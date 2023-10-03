@@ -44,6 +44,7 @@ import com.example.eaglemap.ui.theme.yellow
 import com.example.eaglemap.util.supportWideScreen
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.Marker
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerState
@@ -81,7 +82,7 @@ fun SplashScreen(){
                 CircularProgressIndicator(strokeWidth = 2.dp)
             }
         }
-        
+
     }
 }
 
@@ -104,7 +105,7 @@ fun LoginScreen(){
             .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
             ){
-            
+
             Spacer(modifier = Modifier.height(60.dp))
             Text(text = "Welcome To", style = MaterialTheme.typography.headlineMedium)
             Text(text = "Eagle Map", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary)
@@ -169,9 +170,9 @@ fun LoginScreen(){
 
             }
 
-            
-            
-            
+
+
+
         }
     }
 }
@@ -235,14 +236,32 @@ fun ConnectionSpaceScreen(){
 
 @Composable
 fun  MapScreen(){
+
+
+    val markers = mutableListOf<Marker>()
+    @Composable
+    fun myMarker(position : LatLng,title:String?,snippet:String?) {
+        Marker(
+            state = MarkerState(position=position),
+            title =title,
+            snippet = snippet
+        )
+    }
+
+
+
+
     Surface(modifier = Modifier.supportWideScreen()) {
-        val singapore = LatLng(1.35, 103.87)
+        val singapore = LatLng(30.2514, 57.0655)
         val cameraPositionState = rememberCameraPositionState {
             position = CameraPosition.fromLatLngZoom(singapore, 10f)
         }
         GoogleMap(
             modifier = Modifier.fillMaxSize(),
-            cameraPositionState = cameraPositionState
+            cameraPositionState = cameraPositionState,
+            onMapClick = {
+
+            }
         ) {
             Marker(
                 state = MarkerState(position = singapore),
