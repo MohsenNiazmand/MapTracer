@@ -27,6 +27,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -238,16 +239,21 @@ fun ConnectionSpaceScreen(){
 fun  MapScreen(){
 
 
-    val markers = mutableListOf<Marker>()
-    @Composable
-    fun myMarker(position : LatLng,title:String?,snippet:String?) {
-        Marker(
-            state = MarkerState(position=position),
-            title =title,
-            snippet = snippet
-        )
-    }
+//    val markers = mutableListOf<Marker>()
+//    @Composable
+//    fun myMarker(position : LatLng,title:String?,snippet:String?) {
+//        Marker(
+//            state = MarkerState(position=position),
+//            title =title,
+//            snippet = snippet
+//        )
+//    }
+    val singapore = LatLng(30.2514, 57.0655)
+    val singapore3 = LatLng(30.2414, 57.0655)
 
+    val markers = remember {
+        mutableStateListOf(MarkerState(singapore), MarkerState(singapore3))
+    }
 
 
 
@@ -260,17 +266,22 @@ fun  MapScreen(){
             modifier = Modifier.fillMaxSize(),
             cameraPositionState = cameraPositionState,
             onMapClick = {
+                markers.add(
+                    MarkerState(
+                        position = it,
 
+                    )
+                )
             }
         ) {
-            Marker(
-                state = MarkerState(position = singapore),
-                title = "Singapore",
-                snippet = "Marker in Singapore"
-            )
+            for (marker in markers) {
+                Marker(
+                    state = marker,
+                    title = "Marker in Singapore"
+                )
+            }
         }
     }
-
 }
 
 
