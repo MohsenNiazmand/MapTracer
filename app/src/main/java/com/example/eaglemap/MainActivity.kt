@@ -238,29 +238,14 @@ fun ConnectionSpaceScreen(){
 @Composable
 fun  MapScreen(){
 
-
-//    val markers = mutableListOf<Marker>()
-//    @Composable
-//    fun myMarker(position : LatLng,title:String?,snippet:String?) {
-//        Marker(
-//            state = MarkerState(position=position),
-//            title =title,
-//            snippet = snippet
-//        )
-//    }
-    val singapore = LatLng(30.2514, 57.0655)
-    val singapore3 = LatLng(30.2414, 57.0655)
-
     val markers = remember {
-        mutableStateListOf(MarkerState(singapore), MarkerState(singapore3))
+        mutableStateListOf<MarkerState>()
     }
 
-
-
     Surface(modifier = Modifier.supportWideScreen()) {
-        val singapore = LatLng(30.2514, 57.0655)
+        val kerman = LatLng(30.2514, 57.0655)
         val cameraPositionState = rememberCameraPositionState {
-            position = CameraPosition.fromLatLngZoom(singapore, 10f)
+            position = CameraPosition.fromLatLngZoom(kerman, 10f)
         }
         GoogleMap(
             modifier = Modifier.fillMaxSize(),
@@ -274,10 +259,10 @@ fun  MapScreen(){
                 )
             }
         ) {
-            for (marker in markers) {
+            for (marker in  markers) {
                 Marker(
                     state = marker,
-                    title = "Marker in Singapore"
+                    title = "Marker ${markers.indexOf(marker)+1}"
                 )
             }
         }
