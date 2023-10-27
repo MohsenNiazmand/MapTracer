@@ -1,0 +1,71 @@
+package com.example.eaglemap.ui.pages
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import com.example.eaglemap.ui.theme.blacky
+import com.example.eaglemap.ui.theme.whity
+import com.example.eaglemap.ui.theme.yellow
+import com.example.eaglemap.util.supportWideScreen
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ConnectionSpaceScreen(navController: NavController){
+    Surface(modifier = Modifier.supportWideScreen()) {
+        Column(
+            Modifier.fillMaxSize(),
+            verticalArrangement =  Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+
+        ) {
+            Icon(Icons.Rounded.Search, contentDescription = "asdasd", Modifier.size(100.dp), tint = yellow)
+        }
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(bottom = 40.dp, start = 20.dp, end = 20.dp),
+            verticalArrangement = Arrangement.Bottom,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Button(
+                onClick = {
+                },
+                colors = ButtonDefaults.buttonColors(blacky),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(text = "Join space", color = whity)
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Button(
+                onClick = {
+                },
+                colors = ButtonDefaults.buttonColors(yellow),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(text = "Create Space as host", color = blacky)
+            }
+
+        }
+    }
+}

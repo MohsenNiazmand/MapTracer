@@ -38,6 +38,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation.compose.rememberNavController
+import com.example.eaglemap.ui.navigation.NavigationComposable
+import com.example.eaglemap.ui.pages.MapScreen
 import com.example.eaglemap.ui.theme.EagleMapTheme
 import com.example.eaglemap.ui.theme.blacky
 import com.example.eaglemap.ui.theme.whity
@@ -55,13 +58,14 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
+
             EagleMapTheme {
                 // A surface container using the 'background' color from the theme
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    MapScreen()
+                    NavigationComposable()
                 }
             }
         }
@@ -69,232 +73,6 @@ class MainActivity : ComponentActivity() {
 }
 
 
-@Composable
-fun SplashScreen(){
-    Surface(modifier = Modifier.supportWideScreen()) {
-        Column(modifier = Modifier
-            .fillMaxWidth(),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-            Image(painter = painterResource(id = R.drawable.eagle_ic), contentDescription = null)
-            Spacer(modifier = Modifier.height(100.dp))
-            Box (Modifier.size(18.dp)){
-                CircularProgressIndicator(strokeWidth = 2.dp)
-            }
-        }
-
-    }
-}
-
-//@Preview(showBackground = true, widthDp = 340)
-//@Composable
-//fun SplashPreview(){
-//    EagleMapTheme {
-//        SplashScreen()
-//    }
-//}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun LoginScreen(){
-    val mContext = LocalContext.current;
-    var usernameText by remember { mutableStateOf(TextFieldValue("")) }
-    var passwordText by remember { mutableStateOf(TextFieldValue("")) }
-    Surface(modifier = Modifier.supportWideScreen()) {
-        Column(modifier = Modifier
-            .fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally
-            ){
-
-            Spacer(modifier = Modifier.height(60.dp))
-            Text(text = "Welcome To", style = MaterialTheme.typography.headlineMedium)
-            Text(text = "Eagle Map", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary)
-            Spacer(modifier = Modifier.height(30.dp))
-
-            Box(modifier = Modifier.padding(start = 20.dp, bottom = 60.dp)) {
-                Text(
-                    text = "Login or Register", Modifier.fillMaxWidth()
-                )
-            }
-
-            OutlinedTextField(value = usernameText,
-                onValueChange = { it -> usernameText = it },
-                label = ({ Text(text = "Username") }),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 10.dp)
-            )
-            OutlinedTextField(value = passwordText,
-                onValueChange = { it -> passwordText = it },
-                label = ({ Text(text = "Password") }),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 10.dp)
-            )
-
-
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .padding(bottom = 40.dp, start = 20.dp, end = 20.dp),
-                verticalArrangement = Arrangement.Bottom,
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Button(
-                    onClick = {
-
-                        if (usernameText.text.isNotBlank() && passwordText.text.isNotBlank() ) {
-//                            sharedPreferences.edit().putString("userName", usernameText.text).apply()
-                            Toast.makeText(mContext, "Registration successful", Toast.LENGTH_SHORT)
-                                .show()
-//                            navController.navigate(Home.route) {
-//                                popUpTo(0)
-//                            }
-
-
-                        } else {
-                            Toast.makeText(
-                                mContext,
-                                "Registration unsuccessful. Please enter all data",
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
-
-
-                    },
-                    colors = ButtonDefaults.buttonColors(yellow),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(text = "Login", color = blacky)
-                }
-
-            }
 
 
 
-
-        }
-    }
-}
-
-
-//@Preview(showBackground = true, widthDp = 340)
-//@Composable
-//fun LoginScreenPreview(){
-//    EagleMapTheme{
-//        LoginScreen()
-//    }
-//}
-
-
-
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun ConnectionSpaceScreen(){
-    Surface(modifier = Modifier.supportWideScreen()) {
-        Column(
-            Modifier.fillMaxSize(),
-            verticalArrangement =  Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-
-        ) {
-            Icon(Icons.Rounded.Search, contentDescription = "asdasd", Modifier.size(100.dp), tint = yellow)
-        }
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .padding(bottom = 40.dp, start = 20.dp, end = 20.dp),
-                verticalArrangement = Arrangement.Bottom,
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Button(
-                    onClick = {
-                              },
-                    colors = ButtonDefaults.buttonColors(blacky),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(text = "Join space", color = whity)
-                }
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                Button(
-                    onClick = {
-                    },
-                    colors = ButtonDefaults.buttonColors(yellow),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(text = "Create Space as host", color = blacky)
-                }
-
-            }
-    }
-}
-
-
-
-@Composable
-fun  MapScreen(){
-
-    val markers = remember {
-        mutableStateListOf<MarkerState>()
-    }
-
-    Surface(modifier = Modifier.supportWideScreen()) {
-        val kerman = LatLng(30.2514, 57.0655)
-        val cameraPositionState = rememberCameraPositionState {
-            position = CameraPosition.fromLatLngZoom(kerman, 10f)
-        }
-        GoogleMap(
-            modifier = Modifier.fillMaxSize(),
-            cameraPositionState = cameraPositionState,
-            onMapClick = {
-                markers.add(
-                    MarkerState(
-                        position = it,
-
-                    )
-                )
-            }
-        ) {
-            for (marker in  markers) {
-                Marker(
-                    state = marker,
-                    title = "Marker ${markers.indexOf(marker)+1}"
-                )
-            }
-        }
-    }
-}
-
-
-
-
-
-@Preview(showBackground = true)
-@Composable
-fun ConnectionPreview(){
-    ConnectionSpaceScreen()
-}
-
-
-
-
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-//@Preview(showBackground = true)
-//@Composable
-//fun GreetingPreview() {
-//    EagleMapTheme {
-//        Greeting("Android")
-//    }
-//}
