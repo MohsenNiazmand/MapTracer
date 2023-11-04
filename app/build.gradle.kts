@@ -68,10 +68,7 @@ dependencies {
 
     implementation ("androidx.navigation:navigation-compose:2.7.4")
 
-//    implementation ("org.osmdroid:osmdroid-android:6.1.16")
-//
-//
-//    implementation ("tech.utsmankece:osm-androd-compose:0.0.5")
+    implementation ("androidx.compose.material3:material3:1.2.0-alpha02")
 
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.1.5")
