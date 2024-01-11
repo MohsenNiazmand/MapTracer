@@ -1,5 +1,6 @@
 package com.example.eaglemap.ui.navigation
 
+import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -10,7 +11,7 @@ import com.example.eaglemap.ui.pages.MapScreen
 import com.example.eaglemap.ui.pages.SplashPage
 
 @Composable
-fun NavigationComposable(){
+fun NavigationComposable(context: Context){
     val navController = rememberNavController()
     NavHost(navController = navController, startDestination = Splash.route) {
 
@@ -18,7 +19,7 @@ fun NavigationComposable(){
             SplashPage(navController=navController)
         }
         composable(Map.route) {
-            MapScreen(navController = navController)
+            MapScreen(navController = navController, context = context)
         }
 
         composable(Login.route) {
