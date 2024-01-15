@@ -32,7 +32,6 @@ import com.example.eaglemap.util.supportWideScreen
 import com.example.eaglemap.ui.modal.CreateSpaceAsHostModal
 import com.example.eaglemap.ui.modal.JoinSpaceModal
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConnectionSpaceScreen(navController: NavController){
     var showCreateModalSheet by remember { mutableStateOf(false) }
