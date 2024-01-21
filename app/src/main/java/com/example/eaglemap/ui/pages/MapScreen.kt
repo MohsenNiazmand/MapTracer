@@ -1,7 +1,9 @@
 package com.example.eaglemap.ui.pages
 
 import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Build
+import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,14 +25,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
-import com.example.eaglemap.service.BgLocationWorker
+import androidx.work.WorkRequest
 import com.example.eaglemap.util.PermissionBox
 import com.example.eaglemap.util.getCurrentLocation
 import com.example.eaglemap.util.supportWideScreen
+import com.example.eaglemap.worker.BgLocationWorker
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMapOptions
 import com.google.android.gms.maps.model.CameraPosition
@@ -42,16 +45,17 @@ import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
 import kotlinx.coroutines.launch
-import java.util.concurrent.TimeUnit
 
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
 fun  MapScreen(navController: NavController){
   PermissionBox(
         permissions = listOf(
             Manifest.permission.ACCESS_COARSE_LOCATION,
             Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.POST_NOTIFICATIONS,
         ),
-        requiredPermissions = listOf(Manifest.permission.ACCESS_COARSE_LOCATION),
+        requiredPermissions = listOf(Manifest.permission.ACCESS_COARSE_LOCATION,Manifest.permission.POST_NOTIFICATIONS,),
         onGranted = {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 PermissionBox(permissions = listOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION)) {
@@ -75,40 +79,6 @@ fun MapContent(navController:NavController){
     val markers = remember {
         mutableStateListOf<MarkerState>()
     }
-
-    val workManager = WorkManager.getInstance(context)
-//    data class ControlsState(val text: String, val action: String, val onClick: () -> Unit)
-//    val workerState by workManager.getWorkInfosForUniqueWorkLiveData(BgLocationWorker.workName)
-//        .observeAsState()
-//    val controlsState = remember(workerState) {
-//        // Find if there is any enqueued or running worker and provide UI state
-//        val enqueued = workerState?.find { !it.state.isFinished } != null
-//        if (enqueued) {
-//            ControlsState(
-//                text = "Check the logcat for location updates every 15 min",
-//                action = "Disable updates",
-//                onClick = {
-//                    workManager.cancelUniqueWork(BgLocationWorker.workName)
-//                },
-//            )
-//        } else {
-//            ControlsState(
-//                text = "Enable location updates and bring the app in the background.",
-//                action = "Enable updates",
-//                onClick = {
-//                    // Schedule a periodic worker to check for location every 15 min
-//                    workManager.enqueueUniquePeriodicWork(
-//                        BgLocationWorker.workName,
-//                        ExistingPeriodicWorkPolicy.KEEP,
-//                        PeriodicWorkRequestBuilder<BgLocationWorker>(
-//                            15,
-//                            TimeUnit.SECONDS,
-//                        ).build(),
-//                    )
-//                },
-//            )
-//        }
-//    }
 
 
 
@@ -179,14 +149,22 @@ fun MapContent(navController:NavController){
 
             FloatingActionButton(onClick ={
                 //                navController.navigate(ConnectionSpace.route)
-                workManager.enqueueUniquePeriodicWork(
-                    BgLocationWorker.workName,
-                    ExistingPeriodicWorkPolicy.KEEP,
-                    PeriodicWorkRequestBuilder<BgLocationWorker>(
-                        1,
-                        TimeUnit.SECONDS
-                    ).build(),
-                )
+                            if (ContextCompat.checkSelfPermission(
+                                    context,
+                                    Manifest.permission.POST_NOTIFICATIONS
+                                ) == PackageManager.PERMISSION_GRANTED) {
+                                val uploadWorkRequest: WorkRequest =
+                                    OneTimeWorkRequestBuilder<BgLocationWorker>()
+                                        .build()
+                                WorkManager
+                                    .getInstance(context)
+                                    .enqueue(uploadWorkRequest)
+                            }else{
+                                Toast.makeText(context,"accept permissions",Toast.LENGTH_SHORT).show()
+                            }
+
+
+
             }
 
             ) {
