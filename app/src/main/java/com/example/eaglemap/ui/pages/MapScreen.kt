@@ -3,7 +3,6 @@ package com.example.eaglemap.ui.pages
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
-import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,6 +29,7 @@ import androidx.navigation.NavController
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkRequest
+import com.example.eaglemap.ui.navigation.ConnectionSpace
 import com.example.eaglemap.util.PermissionBox
 import com.example.eaglemap.util.getCurrentLocation
 import com.example.eaglemap.util.supportWideScreen
@@ -105,6 +105,20 @@ fun MapContent(navController:NavController){
                     }
 
                 }
+                if (ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.POST_NOTIFICATIONS
+                    ) == PackageManager.PERMISSION_GRANTED) {
+                    val uploadWorkRequest: WorkRequest =
+                        OneTimeWorkRequestBuilder<BgLocationWorker>()
+                            .build()
+                    WorkManager
+                        .getInstance(context)
+                        .enqueue(uploadWorkRequest)
+                }
+//                else{
+//                    Toast.makeText(context,"accept permissions", Toast.LENGTH_SHORT).show()
+//                }
             },
             properties = MapProperties(isMyLocationEnabled = true),
             uiSettings = MapUiSettings(myLocationButtonEnabled = false, zoomControlsEnabled = false),
@@ -148,20 +162,20 @@ fun MapContent(navController:NavController){
 
 
             FloatingActionButton(onClick ={
-                //                navController.navigate(ConnectionSpace.route)
-                            if (ContextCompat.checkSelfPermission(
-                                    context,
-                                    Manifest.permission.POST_NOTIFICATIONS
-                                ) == PackageManager.PERMISSION_GRANTED) {
-                                val uploadWorkRequest: WorkRequest =
-                                    OneTimeWorkRequestBuilder<BgLocationWorker>()
-                                        .build()
-                                WorkManager
-                                    .getInstance(context)
-                                    .enqueue(uploadWorkRequest)
-                            }else{
-                                Toast.makeText(context,"accept permissions",Toast.LENGTH_SHORT).show()
-                            }
+                                navController.navigate(ConnectionSpace.route)
+//                            if (ContextCompat.checkSelfPermission(
+//                                    context,
+//                                    Manifest.permission.POST_NOTIFICATIONS
+//                                ) == PackageManager.PERMISSION_GRANTED) {
+//                                val uploadWorkRequest: WorkRequest =
+//                                    OneTimeWorkRequestBuilder<BgLocationWorker>()
+//                                        .build()
+//                                WorkManager
+//                                    .getInstance(context)
+//                                    .enqueue(uploadWorkRequest)
+//                            }else{
+//                                Toast.makeText(context,"accept permissions",Toast.LENGTH_SHORT).show()
+//                            }
 
 
 
