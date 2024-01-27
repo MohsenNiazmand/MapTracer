@@ -52,7 +52,7 @@ fun SingInScreen(navController: NavController){
         ){
 
             Text(text = "Create Account", style = MaterialTheme.typography.headlineMedium)
-            Text(text = "Please enter valid information to access your dashboard", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Start)
+            Text(text = "Please enter valid information to access your dashboard", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
             Spacer(modifier = Modifier.height(48.dp))
 
 //            Box(modifier = Modifier.padding(start = 20.dp, bottom = 60.dp)) {
