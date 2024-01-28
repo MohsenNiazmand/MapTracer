@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,10 +33,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.rememberNavController
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkRequest
@@ -60,7 +63,6 @@ import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MapScreen(navController: NavController) {
     val highApiPermission = listOf<String>(
@@ -98,7 +100,6 @@ fun MapScreen(navController: NavController) {
 
 @Composable
 fun MapContent(
-    navController: NavController,
     modifier: Modifier,
     cameraPositionState: CameraPositionState
 ) {
@@ -121,6 +122,8 @@ fun MapContent(
             cameraPositionState = cameraPositionState,
             googleMapOptionsFactory = { GoogleMapOptions() },
             onMapLoaded = {
+                    context.startService(Intent(context, LocationService::class.java))
+
                 getCurrentLocation(context) {
                     coroutineScope.launch {
                         cameraPositionState.animate(
@@ -131,6 +134,7 @@ fun MapContent(
                     }
 
                 }
+
 //                if (ContextCompat.checkSelfPermission(
 //                        context,
 //                        Manifest.permission.POST_NOTIFICATIONS
@@ -172,7 +176,7 @@ fun MapContent(
             Modifier
                 .fillMaxSize()
                 .fillMaxWidth()
-                .padding(bottom = 120.dp, start = 32.dp), verticalArrangement = Arrangement.Bottom
+                .padding(bottom = 100.dp, start = 16.dp), verticalArrangement = Arrangement.Bottom
         ) {
 
 
@@ -191,14 +195,9 @@ fun MapContent(
 }
 
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NavBar(navController: NavController) {
-    val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
-    var presses by remember { mutableIntStateOf(0) }
-    var selectedItem by remember { mutableIntStateOf(0) }
-    val items = listOf("Songs", "Artists", "Playlists")
     val kerman = LatLng(30.2514, 57.0655)
 
     val cameraPositionState = rememberCameraPositionState {
@@ -243,14 +242,14 @@ fun NavBar(navController: NavController) {
                     label = { Text("Home") },
                     selected = navController.currentDestination.toString() == "Map",
                     onClick = {
-                        navController.navigate(MapPage.route) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-
-                        }
+//                        navController.navigate(MapPage.route) {
+//                            popUpTo(navController.graph.findStartDestination().id) {
+//                                saveState = true
+//                            }
+//                            launchSingleTop = true
+//                            restoreState = true
+//
+//                        }
                     }
                 )
                 NavigationBarItem(
@@ -258,14 +257,14 @@ fun NavBar(navController: NavController) {
                     label = { Text("Connections") },
                     selected = navController.currentDestination.toString() == "ConnectionSpace",
                     onClick = {
-                        navController.navigate(ConnectionSpace.route) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-
-                        }
+//                        navController.navigate(ConnectionSpace.route) {
+//                            popUpTo(navController.graph.findStartDestination().id) {
+//                                saveState = true
+//                            }
+//                            launchSingleTop = true
+//                            restoreState = true
+//
+//                        }
                     }
                 )
                 NavigationBarItem(
@@ -273,14 +272,14 @@ fun NavBar(navController: NavController) {
                     label = { Text("Profile") },
                     selected = navController.currentDestination.toString() == "Login",
                     onClick = {
-                        navController.navigate(Login.route) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-
-                        }
+//                        navController.navigate(Login.route) {
+//                            popUpTo(navController.graph.findStartDestination().id) {
+//                                saveState = true
+//                            }
+//                            launchSingleTop = true
+//                            restoreState = true
+//
+//                        }
                     }
                 )
 
@@ -289,12 +288,20 @@ fun NavBar(navController: NavController) {
 
         ) { innerPadding ->
         MapContent(
-            navController = navController,
             modifier = Modifier.padding(innerPadding),
             cameraPositionState = cameraPositionState
         )
     }
 
 
+}
+
+
+
+@Composable
+@Preview()
+fun MapScreenPreview(){
+    val navController = rememberNavController()
+    MapScreen(navController =navController )
 }
 

@@ -1,11 +1,10 @@
 package com.example.eaglemap.service
 
 import android.Manifest
-import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
@@ -15,51 +14,60 @@ import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Build
 import android.os.IBinder
-import android.widget.Toast
-import androidx.annotation.RequiresApi
 import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import com.example.eaglemap.MainActivity
 import com.example.eaglemap.R
-
+import com.example.eaglemap.data.CHANNEL_ID
+import com.example.eaglemap.data.TAG
 class LocationService : Service(), LocationListener {
+  private var coordinates : String=""
+    private lateinit var notification : NotificationCompat.Builder
 
     companion object {
-        private const val locationChannelId = "locationChannelId"
-        private const val channelName = "locationName"
-        private const val minTimeLocationUpdateInMillisecond = 10000L
-        private const val minDistanceLocationUpdateInMeter = 1000F
+
+        private const val minTimeLocationUpdateInMillisecond = 5000L
+        private const val minDistanceLocationUpdateInMeter = 1F
     }
 
-    @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate() {
         notificationService()
         super.onCreate()
     }
 
+
+
+    private fun createNotificationChannel() {
+         val notificationManager = this@LocationService.getSystemService(NotificationManager::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val notificationChannel = notificationManager?.getNotificationChannel(CHANNEL_ID)
+            if (notificationChannel == null) {
+                notificationManager?.createNotificationChannel(
+                    NotificationChannel(
+                        CHANNEL_ID, TAG, NotificationManager.IMPORTANCE_HIGH
+                    )
+                )
+            }
+        }
+    }
     /**
      * The Notification is mandatory for background services
      * */
-    @RequiresApi(Build.VERSION_CODES.O)
     private fun notificationService() {
-        Notification.Builder(this, locationChannelId).apply {
-            setContentTitle("getString(R.string.location_service)")
+         val intent = Intent(applicationContext, MainActivity::class.java)
+         val activity: PendingIntent = PendingIntent.getActivity(applicationContext, 0, intent, PendingIntent.FLAG_MUTABLE)
+        createNotificationChannel()
+        notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID).apply {
+            setContentTitle("Eagle Service")
             setOngoing(true)
-            setContentText("getString(R.string.running_service_to_find_you_location)")
+            .addAction(1,"open app", activity)
             setSmallIcon(R.drawable.eagle_ic)
-            val importance = NotificationManager.IMPORTANCE_DEFAULT
-            NotificationChannel(locationChannelId, channelName, importance).apply {
-                description = "R.string.running_service_to_find_you_location"
-                with((this@LocationService.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)) {
-                    createNotificationChannel(this@apply)
-                }
-            }
-            //need core 1.12 and higher and SDK 29 and higher
-            ServiceCompat.startForeground(
-                this@LocationService, 1, this.build(),
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
-            )
-            //this@LocationService.startForeground(1, this.build())
         }
+        ServiceCompat.startForeground(
+            this@LocationService, 1, notification.build(),
+           if(Build.VERSION.SDK_INT>Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0
+        )
     }
 
     /**
@@ -75,7 +83,7 @@ class LocationService : Service(), LocationListener {
         } else {
             findTheLocationForSdkLowerThan31(locationManager = locationManager)
         }
-        return START_STICKY
+        return START_REDELIVER_INTENT
     }
 
     private fun findTheLocationForSdkBiggerThan30(locationManager: LocationManager) {
@@ -156,11 +164,12 @@ class LocationService : Service(), LocationListener {
      * Call back to get the update coordination
      * */
     override fun onLocationChanged(location: Location) {
-        Toast.makeText(
-            this,
-            "${location.latitude} and ${location.longitude}",
-            Toast.LENGTH_LONG
-        ).show()
+        coordinates="${location.latitude} and ${location.longitude}"
+//        Toast.makeText(
+//            this,
+//            "${location.latitude} and ${location.longitude}",
+//            Toast.LENGTH_LONG
+//        ).show()
     }
 
     private fun checkIfLocationPermissionIsGrande() = ActivityCompat.checkSelfPermission(
