@@ -1,10 +1,8 @@
 package com.example.eaglemap.ui.pages
 
 import android.Manifest
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,7 +14,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.sharp.Place
 import androidx.compose.material.icons.sharp.Share
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -25,27 +23,20 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.rememberNavController
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkRequest
-import com.example.eaglemap.service.LocationService
 import com.example.eaglemap.ui.navigation.ConnectionSpace
-import com.example.eaglemap.ui.navigation.Login
-import com.example.eaglemap.ui.navigation.MapPage
 import com.example.eaglemap.util.PermissionBox
 import com.example.eaglemap.util.getCurrentLocation
 import com.example.eaglemap.util.supportWideScreen
@@ -62,6 +53,7 @@ import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
 import kotlinx.coroutines.launch
+import java.util.concurrent.TimeUnit
 
 @Composable
 fun MapScreen(navController: NavController) {
@@ -82,13 +74,13 @@ fun MapScreen(navController: NavController) {
         onGranted = {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 PermissionBox(permissions = listOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION) + highApiPermission) {
-                    NavBar(navController = navController)
+                    MaterialPage(navController = navController)
 
                 }
             } else {
 
 //                MapContent(navController = navController)
-                NavBar(navController = navController)
+                MaterialPage(navController = navController)
 
             }
         },
@@ -100,6 +92,7 @@ fun MapScreen(navController: NavController) {
 
 @Composable
 fun MapContent(
+    navController: NavController,
     modifier: Modifier,
     cameraPositionState: CameraPositionState
 ) {
@@ -122,7 +115,20 @@ fun MapContent(
             cameraPositionState = cameraPositionState,
             googleMapOptionsFactory = { GoogleMapOptions() },
             onMapLoaded = {
-                    context.startService(Intent(context, LocationService::class.java))
+                if (ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.POST_NOTIFICATIONS
+                    ) == PackageManager.PERMISSION_GRANTED
+                ) {
+                    val uploadWorkRequest: WorkRequest =
+                        OneTimeWorkRequestBuilder<BgLocationWorker>()
+                            .setInitialDelay(10, TimeUnit.SECONDS)
+                            .build()
+                    WorkManager
+                        .getInstance(context)
+                        .enqueue(uploadWorkRequest)
+
+                }
 
                 getCurrentLocation(context) {
                     coroutineScope.launch {
@@ -135,20 +141,6 @@ fun MapContent(
 
                 }
 
-//                if (ContextCompat.checkSelfPermission(
-//                        context,
-//                        Manifest.permission.POST_NOTIFICATIONS
-//                    ) == PackageManager.PERMISSION_GRANTED) {
-//                    val uploadWorkRequest: WorkRequest =
-//                        OneTimeWorkRequestBuilder<BgLocationWorker>()
-//                            .build()
-//                    WorkManager
-//                        .getInstance(context)
-//                        .enqueue(uploadWorkRequest)
-//                }
-//                else{
-//                    Toast.makeText(context,"accept permissions", Toast.LENGTH_SHORT).show()
-//                }
             },
             properties = MapProperties(isMyLocationEnabled = true),
             uiSettings = MapUiSettings(
@@ -181,8 +173,8 @@ fun MapContent(
 
 
             FloatingActionButton(onClick = {
-//                navController.navigate(ConnectionSpace.route)
-                context.stopService(Intent(context, LocationService::class.java))
+                navController.navigate(ConnectionSpace.route)
+//                context.stopService(Intent(context, LocationService::class.java))
 
             }
 
@@ -196,9 +188,10 @@ fun MapContent(
 
 
 @Composable
-fun NavBar(navController: NavController) {
+fun MaterialPage(navController: NavController) {
     val context = LocalContext.current
     val kerman = LatLng(30.2514, 57.0655)
+    val coroutineScope = rememberCoroutineScope()
 
     val cameraPositionState = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(kerman, 10f)
@@ -206,29 +199,14 @@ fun NavBar(navController: NavController) {
     Scaffold(
         floatingActionButton = {
             FloatingActionButton(onClick = { /*TODO*/
-                if (ContextCompat.checkSelfPermission(
-                        context,
-                        Manifest.permission.POST_NOTIFICATIONS
-                    ) == PackageManager.PERMISSION_GRANTED
-                ) {
-//                    val uploadWorkRequest: WorkRequest =
-//                        OneTimeWorkRequestBuilder<BgLocationWorker>()
-//                            .build()
-//                    WorkManager
-//                        .getInstance(context)
-//                        .enqueue(uploadWorkRequest)
 
-                    context.startService(Intent(context, LocationService::class.java))
-
-
+                getCurrentLocation(context){
+                    coroutineScope.launch {
+                        cameraPositionState.animate(update = CameraUpdateFactory.newCameraPosition(
+                            CameraPosition(it,16f,0f,0f)
+                        ),1500)
+                    }
                 }
-//                getCurrentLocation(context){
-//                    coroutineScope.launch {
-//                        cameraPositionState.animate(update = CameraUpdateFactory.newCameraPosition(
-//                            CameraPosition(it,16f,0f,0f)
-//                        ),1500)
-//                    }
-//                }
 
             }) {
                 Icon(Icons.Sharp.Place, contentDescription = "asdasd")
@@ -288,6 +266,7 @@ fun NavBar(navController: NavController) {
 
         ) { innerPadding ->
         MapContent(
+            navController=navController,
             modifier = Modifier.padding(innerPadding),
             cameraPositionState = cameraPositionState
         )

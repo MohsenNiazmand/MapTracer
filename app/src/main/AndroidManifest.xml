@@ -38,12 +38,7 @@
             android:stopWithTask="false"
             tools:node="merge" />
 
-        <!--Service-->
-        <service
-            android:name=".service.LocationService"
-            android:enabled="true"
-            android:exported="false"
-            android:foregroundServiceType="location" />
+
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"
