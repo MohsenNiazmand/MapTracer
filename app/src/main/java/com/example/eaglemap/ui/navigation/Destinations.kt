@@ -12,6 +12,9 @@ object Splash: Destinations{
 object MapPage : Destinations{
     override val route= "Map"
 }
+object MainScreen : Destinations{
+    override val route= "MainScreen"
+}
 
 object Login : Destinations{
     override val route= "Login"
@@ -19,6 +22,10 @@ object Login : Destinations{
 
 object SignIn : Destinations{
     override val route= "SignIn"
+}
+
+object Profile : Destinations{
+    override val route= "Profile"
 }
 
 object ConnectionSpace : Destinations{

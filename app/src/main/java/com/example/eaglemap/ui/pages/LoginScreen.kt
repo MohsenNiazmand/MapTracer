@@ -1,5 +1,6 @@
 package com.example.eaglemap.ui.pages
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -34,17 +35,21 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.eaglemap.ui.modal.PrivacyPolicyModal
 import com.example.eaglemap.ui.modal.TermsAndConditionsModal
+import com.example.eaglemap.ui.navigation.MainScreen
 import com.example.eaglemap.ui.navigation.MapPage
 import com.example.eaglemap.ui.navigation.SignIn
 import com.example.eaglemap.ui.theme.blacky
 import com.example.eaglemap.ui.theme.whity
 import com.example.eaglemap.ui.theme.yellow
+import com.example.eaglemap.util.PreferencesManager
 import com.example.eaglemap.util.supportWideScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LoginScreen(navController: NavController){
+fun LoginScreen(navController: NavController) {
     val mContext = LocalContext.current;
+    val preferencesManager = remember { PreferencesManager(mContext) }
+
     var usernameText by remember { mutableStateOf(TextFieldValue("")) }
     var passwordText by remember { mutableStateOf(TextFieldValue("")) }
 
@@ -66,25 +71,30 @@ fun LoginScreen(navController: NavController){
     val privacyPolicy = "Privacy policy"
     val annotatedString = buildAnnotatedString {
         append("By joining, you agree to the ")
-        withStyle(style = SpanStyle(color = Color.Blue), ) {
+        withStyle(style = SpanStyle(color = Color.Blue)) {
             pushStringAnnotation(tag = tnc, annotation = tnc)
             append(tnc)
         }
         append(" and ")
-        withStyle(style = SpanStyle(color = Color.Blue), ) {
+        withStyle(style = SpanStyle(color = Color.Blue)) {
             pushStringAnnotation(tag = privacyPolicy, annotation = privacyPolicy)
             append(privacyPolicy)
         }
     }
     Surface(modifier = Modifier.supportWideScreen()) {
-        Column(modifier = Modifier
-            .fillMaxWidth(),
+        Column(
+            modifier = Modifier
+                .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
-        ){
+        ) {
 
             Text(text = "Welcome To", style = MaterialTheme.typography.headlineMedium)
-            Text(text = "Eagle Map", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary)
+            Text(
+                text = "Eagle Map",
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
             Spacer(modifier = Modifier.height(48.dp))
 
 //            Box(modifier = Modifier.padding(start = 20.dp, bottom = 60.dp)) {
@@ -93,14 +103,16 @@ fun LoginScreen(navController: NavController){
 //                )
 //            }
 
-            OutlinedTextField(value = usernameText,
+            OutlinedTextField(
+                value = usernameText,
                 onValueChange = { it -> usernameText = it },
                 label = ({ Text(text = "Username") }),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 10.dp)
             )
-            OutlinedTextField(value = passwordText,
+            OutlinedTextField(
+                value = passwordText,
                 onValueChange = { it -> passwordText = it },
                 label = ({ Text(text = "Password") }),
                 modifier = Modifier
@@ -113,21 +125,23 @@ fun LoginScreen(navController: NavController){
             Button(
                 onClick = {
 
-//                        if (usernameText.text.isNotBlank() && passwordText.text.isNotBlank() ) {
-//                            sharedPreferences.edit().putString("userName", usernameText.text).apply()
+                    if (usernameText.text.isNotBlank() && passwordText.text.isNotBlank()) {
+                        preferencesManager.saveData("userName", usernameText.text)
+                        preferencesManager.saveData("password", passwordText.text)
 
-                    navController.navigate(MapPage.route) {
-                        popUpTo(0)
+                        navController.navigate(MainScreen.route) {
+                            popUpTo(0)
+                        }
                     }
 
-
-//                        } else {
-//                            Toast.makeText(
-//                                mContext,
-//                                "Registration unsuccessful. Please enter all data",
-//                                Toast.LENGTH_SHORT
-//                            ).show()
 //                        }
+                    else {
+                        Toast.makeText(
+                            mContext,
+                            "Registration unsuccessful. Please enter all data",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
 
 
                 },
@@ -168,18 +182,19 @@ fun LoginScreen(navController: NavController){
             Spacer(modifier = Modifier.height(72.dp))
             ClickableText(modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 32.dp), style = TextStyle(lineHeight = 30.sp),text = annotatedString, onClick = { offset ->
-                annotatedString.getStringAnnotations(offset, offset)
-                    .firstOrNull()?.let { span ->
-                        if(span.item==tnc){
-                            showTermsAndConditions=true
-                        }else{
-                            showPrivacyPolicy=true
+                .padding(horizontal = 32.dp),
+                style = TextStyle(lineHeight = 30.sp),
+                text = annotatedString,
+                onClick = { offset ->
+                    annotatedString.getStringAnnotations(offset, offset)
+                        .firstOrNull()?.let { span ->
+                            if (span.item == tnc) {
+                                showTermsAndConditions = true
+                            } else {
+                                showPrivacyPolicy = true
+                            }
                         }
-                    }
-            })
-
-
+                })
 
 
         }
@@ -187,11 +202,10 @@ fun LoginScreen(navController: NavController){
 }
 
 
-
 @Composable
 @Preview(showBackground = true, device = "id:pixel_5", heightDp = 700)
-fun  LoginScreenPreview(){
+fun LoginScreenPreview() {
     val mContext = LocalContext.current
-    val navController:NavController=NavController(mContext)
+    val navController: NavController = NavController(mContext)
     LoginScreen(navController = navController)
 }

@@ -2,30 +2,22 @@ package com.example.eaglemap.ui.pages
 
 import android.Manifest
 import android.content.pm.PackageManager
-import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.sharp.Place
+import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.sharp.Share
-import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
@@ -37,7 +29,6 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkRequest
 import com.example.eaglemap.ui.navigation.ConnectionSpace
-import com.example.eaglemap.util.PermissionBox
 import com.example.eaglemap.util.getCurrentLocation
 import com.example.eaglemap.util.supportWideScreen
 import com.example.eaglemap.worker.BgLocationWorker
@@ -56,47 +47,15 @@ import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 
 @Composable
-fun MapScreen(navController: NavController) {
-    val highApiPermission = listOf<String>(
-        Manifest.permission.POST_NOTIFICATIONS,
-        Manifest.permission.FOREGROUND_SERVICE,
-        Manifest.permission.FOREGROUND_SERVICE_LOCATION,
-    )
-    PermissionBox(
-        permissions = listOf(
-            Manifest.permission.ACCESS_COARSE_LOCATION,
-            Manifest.permission.ACCESS_FINE_LOCATION,
-        ) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
-        requiredPermissions = listOf(
-            Manifest.permission.ACCESS_COARSE_LOCATION,
-            Manifest.permission.ACCESS_FINE_LOCATION
-        ) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
-        onGranted = {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                PermissionBox(permissions = listOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION) + highApiPermission) {
-                    MaterialPage(navController = navController)
-
-                }
-            } else {
-
-//                MapContent(navController = navController)
-                MaterialPage(navController = navController)
-
-            }
-        },
-    )
-
-
-}
-
-
-@Composable
-fun MapContent(
+fun MapScreen(
     navController: NavController,
-    modifier: Modifier,
-    cameraPositionState: CameraPositionState
+    modifier: Modifier?,
 ) {
+    val kerman = LatLng(30.2514, 57.0655)
 
+    val cameraPositionState = rememberCameraPositionState {
+        position = CameraPosition.fromLatLngZoom(kerman, 10f)
+    }
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
 
@@ -168,38 +127,12 @@ fun MapContent(
             Modifier
                 .fillMaxSize()
                 .fillMaxWidth()
-                .padding(bottom = 100.dp, start = 16.dp), verticalArrangement = Arrangement.Bottom
+                .padding(bottom = 16.dp, end = 16.dp), verticalArrangement = Arrangement.Bottom,
+            horizontalAlignment = Alignment.End
         ) {
 
 
             FloatingActionButton(onClick = {
-                navController.navigate(ConnectionSpace.route)
-//                context.stopService(Intent(context, LocationService::class.java))
-
-            }
-
-            ) {
-                Icon(Icons.Sharp.Share, contentDescription = "asdasd")
-            }
-        }
-    }
-
-}
-
-
-@Composable
-fun MaterialPage(navController: NavController) {
-    val context = LocalContext.current
-    val kerman = LatLng(30.2514, 57.0655)
-    val coroutineScope = rememberCoroutineScope()
-
-    val cameraPositionState = rememberCameraPositionState {
-        position = CameraPosition.fromLatLngZoom(kerman, 10f)
-    }
-    Scaffold(
-        floatingActionButton = {
-            FloatingActionButton(onClick = { /*TODO*/
-
                 getCurrentLocation(context){
                     coroutineScope.launch {
                         cameraPositionState.animate(update = CameraUpdateFactory.newCameraPosition(
@@ -207,80 +140,21 @@ fun MaterialPage(navController: NavController) {
                         ),1500)
                     }
                 }
-
-            }) {
-                Icon(Icons.Sharp.Place, contentDescription = "asdasd")
             }
-        },
-        bottomBar = {
-            NavigationBar {
 
-                NavigationBarItem(
-                    icon = { Icon(Icons.Filled.Home, contentDescription = "item") },
-                    label = { Text("Home") },
-                    selected = navController.currentDestination.toString() == "Map",
-                    onClick = {
-//                        navController.navigate(MapPage.route) {
-//                            popUpTo(navController.graph.findStartDestination().id) {
-//                                saveState = true
-//                            }
-//                            launchSingleTop = true
-//                            restoreState = true
-//
-//                        }
-                    }
-                )
-                NavigationBarItem(
-                    icon = { Icon(Icons.Filled.Share, contentDescription = "item") },
-                    label = { Text("Connections") },
-                    selected = navController.currentDestination.toString() == "ConnectionSpace",
-                    onClick = {
-//                        navController.navigate(ConnectionSpace.route) {
-//                            popUpTo(navController.graph.findStartDestination().id) {
-//                                saveState = true
-//                            }
-//                            launchSingleTop = true
-//                            restoreState = true
-//
-//                        }
-                    }
-                )
-                NavigationBarItem(
-                    icon = { Icon(Icons.Rounded.Person, contentDescription = "item") },
-                    label = { Text("Profile") },
-                    selected = navController.currentDestination.toString() == "Login",
-                    onClick = {
-//                        navController.navigate(Login.route) {
-//                            popUpTo(navController.graph.findStartDestination().id) {
-//                                saveState = true
-//                            }
-//                            launchSingleTop = true
-//                            restoreState = true
-//
-//                        }
-                    }
-                )
-
+            ) {
+                Icon(Icons.Rounded.LocationOn, contentDescription = "asdasd")
             }
-        },
-
-        ) { innerPadding ->
-        MapContent(
-            navController=navController,
-            modifier = Modifier.padding(innerPadding),
-            cameraPositionState = cameraPositionState
-        )
+        }
     }
 
-
 }
+
 
 
 
 @Composable
 @Preview()
 fun MapScreenPreview(){
-    val navController = rememberNavController()
-    MapScreen(navController =navController )
+    MainScreen( )
 }
-

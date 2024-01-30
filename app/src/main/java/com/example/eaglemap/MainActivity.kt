@@ -7,12 +7,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
-import com.example.eaglemap.ui.navigation.NavigationComposable
+import androidx.lifecycle.MutableLiveData
+import com.example.eaglemap.ui.navigation.HomeNavigationComposable
+import com.example.eaglemap.ui.navigation.MainNavigationComposable
+import com.example.eaglemap.ui.pages.MainScreen
 import com.example.eaglemap.ui.theme.EagleMapTheme
+import com.example.eaglemap.util.PreferencesManager
 
 class MainActivity : ComponentActivity() {
+    private var token = MutableLiveData<String>()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val sharedPreferences = PreferencesManager(context = this)
+        token.value = sharedPreferences.getData("userName", "");
         setContent {
 
             EagleMapTheme {
@@ -21,7 +28,11 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    NavigationComposable()
+                    if(token.value!!.isEmpty()){
+                        MainNavigationComposable()
+                    }else{
+                        MainScreen()
+                    }
                 }
             }
         }

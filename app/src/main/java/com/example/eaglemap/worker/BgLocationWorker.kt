@@ -12,6 +12,8 @@ import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
 import android.location.Location
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.sharp.Close
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.work.CoroutineWorker
@@ -50,7 +52,7 @@ class BgLocationWorker(
         .setSmallIcon(R.drawable.eagle_ic)
         .setContentTitle("Important background job")
         .addAction(
-            0,
+            1,
             "close service",
             WorkManager.getInstance(applicationContext).createCancelPendingIntent(id)
         )
@@ -104,11 +106,12 @@ class BgLocationWorker(
 
     }
 
-    private suspend fun showContent(content: String) {
 
+    private suspend fun showContent(content: String) {
         val notification = notificationBuilder
             .setContentTitle("Current Location")
             .setContentText(content)
+
             .build()
         val foregroundInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ForegroundInfo(
             NOTIFICATION_ID,
