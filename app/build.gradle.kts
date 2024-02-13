@@ -75,6 +75,7 @@ dependencies {
 
      //Hilt
     implementation ("com.google.dagger:hilt-android:2.44")
+    implementation("androidx.compose.ui:ui-test-junit4-android:1.6.1")
     kapt ("com.google.dagger:hilt-compiler:2.44")
 
     implementation("androidx.work:work-runtime-ktx:2.9.0")
@@ -95,4 +96,8 @@ dependencies {
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
+
+    androidTestImplementation ("androidx.navigation:navigation-testing:2.7.7")
+    androidTestImplementation ("androidx.compose.ui:ui-test-junit4:1.6.1")
+
 }

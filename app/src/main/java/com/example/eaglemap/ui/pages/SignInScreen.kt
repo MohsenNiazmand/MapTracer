@@ -27,7 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.example.eaglemap.ui.navigation.MapPage
+import com.example.eaglemap.ui.navigation.MainScreen
 import com.example.eaglemap.ui.theme.blacky
 import com.example.eaglemap.ui.theme.yellow
 import com.example.eaglemap.util.supportWideScreen
@@ -109,7 +109,7 @@ fun SingInScreen(navController: NavController){
                             if(!emailConfirmed){
                                 emailConfirmed=!emailConfirmed
                             }else{
-                                navController.navigate(MapPage.route) {
+                                navController.navigate(MainScreen.route) {
                         popUpTo(0)
                     }
                             }
