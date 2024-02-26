@@ -24,6 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -46,7 +48,11 @@ import com.example.eaglemap.util.supportWideScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LoginScreen(navController: NavController) {
+fun LoginScreen(
+    onLoginClicked: () -> Unit = {},
+    onSignInClicked: () -> Unit = {},
+
+) {
     val mContext = LocalContext.current;
     val preferencesManager = remember { PreferencesManager(mContext) }
 
@@ -81,7 +87,11 @@ fun LoginScreen(navController: NavController) {
             append(privacyPolicy)
         }
     }
-    Surface(modifier = Modifier.supportWideScreen()) {
+    Surface(modifier = Modifier.supportWideScreen()
+        .semantics { contentDescription = "Login Screen" }
+
+
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth(),
@@ -129,9 +139,7 @@ fun LoginScreen(navController: NavController) {
                         preferencesManager.saveData("userName", usernameText.text)
                         preferencesManager.saveData("password", passwordText.text)
 
-                        navController.navigate(MainScreen.route) {
-                            popUpTo(0)
-                        }
+                        onLoginClicked()
                     }
 
 //                        }
@@ -159,8 +167,7 @@ fun LoginScreen(navController: NavController) {
 //                        if (usernameText.text.isNotBlank() && passwordText.text.isNotBlank() ) {
 //                            sharedPreferences.edit().putString("userName", usernameText.text).apply()
 
-                    navController.navigate(SignIn.route)
-
+                            onSignInClicked()
 
 //                        } else {
 //                            Toast.makeText(
@@ -205,7 +212,5 @@ fun LoginScreen(navController: NavController) {
 @Composable
 @Preview(showBackground = true, device = "id:pixel_5", heightDp = 700)
 fun LoginScreenPreview() {
-    val mContext = LocalContext.current
-    val navController: NavController = NavController(mContext)
-    LoginScreen(navController = navController)
+    LoginScreen()
 }

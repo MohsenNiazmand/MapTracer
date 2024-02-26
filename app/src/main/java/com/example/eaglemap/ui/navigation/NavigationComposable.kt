@@ -18,20 +18,36 @@ import com.example.eaglemap.ui.pages.SingInScreen
 import com.example.eaglemap.ui.pages.SplashPage
 
 @Composable
-fun MainNavigationComposable(){
-    val navController = rememberNavController()
+fun MainNavigationComposable( navController: NavHostController,
+                              modifier: Modifier = Modifier){
     NavHost(navController = navController, startDestination = Splash.route) {
         composable(Splash.route) {
-            SplashPage(navController=navController)
+            SplashPage(onSplashDone ={
+                navController.navigate(Login.route) {
+                    popUpTo(0)
+                }
+            } )
         }
         composable(MainScreen.route) {
             MainScreen()
         }
         composable(Login.route) {
-            LoginScreen(navController = navController)
+            LoginScreen(onLoginClicked = {
+                navController.navigate(MainScreen.route) {
+                    popUpTo(0)
+                }
+            },
+                onSignInClicked = {
+                    navController.navigate(SignIn.route)
+                }
+                )
         }
         composable(SignIn.route) {
-            SingInScreen(navController = navController)
+            SingInScreen(onSignInConfirmClicked = {
+                navController.navigate(MainScreen.route) {
+                    popUpTo(0)
+                }
+            })
         }
     }
 }
