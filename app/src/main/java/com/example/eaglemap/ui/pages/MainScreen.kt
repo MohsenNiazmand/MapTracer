@@ -13,10 +13,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.eaglemap.R
 import com.example.eaglemap.ui.navigation.ConnectionSpace
 import com.example.eaglemap.ui.navigation.HomeNavigationComposable
 import com.example.eaglemap.ui.navigation.MapPage
@@ -68,8 +70,8 @@ fun MaterialPage() {
         bottomBar = {
             NavigationBar {
                 NavigationBarItem(
-                    icon = { Icon(Icons.Filled.Home, contentDescription = "item") },
-                    label = { Text("Map") },
+                    icon = { Icon(Icons.Filled.Home, contentDescription = stringResource(R.string.item)) },
+                    label = { Text(stringResource(R.string.map)) },
                     selected =currentDestination?.hierarchy?.any { it.route == MapPage.route } == true,
                     onClick = {
                         navController.navigate(MapPage.route) {
@@ -84,7 +86,7 @@ fun MaterialPage() {
                 )
                 NavigationBarItem(
                     icon = { Icon(Icons.Filled.Share, contentDescription = "item") },
-                    label = { Text("Connections") },
+                    label = { Text(stringResource(R.string.connections)) },
                     selected = currentDestination?.hierarchy?.any { it.route == ConnectionSpace.route } == true,
                     onClick = {
                         navController.navigate(ConnectionSpace.route) {
@@ -99,7 +101,7 @@ fun MaterialPage() {
                 )
                 NavigationBarItem(
                     icon = { Icon(Icons.Rounded.Person, contentDescription = "item") },
-                    label = { Text("Profile") },
+                    label = { Text(stringResource(R.string.profile)) },
                     selected = currentDestination?.hierarchy?.any { it.route == Profile.route } == true,
                     onClick = {
                         navController.navigate(Profile.route) {

@@ -22,11 +22,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.eaglemap.R
 import com.example.eaglemap.ui.navigation.MainScreen
 import com.example.eaglemap.ui.theme.blacky
 import com.example.eaglemap.ui.theme.yellow
@@ -51,8 +53,8 @@ fun SingInScreen(navController: NavController){
             verticalArrangement = Arrangement.Center
         ){
 
-            Text(text = "Create Account", style = MaterialTheme.typography.headlineMedium)
-            Text(text = "Please enter valid information to access your dashboard", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+            Text(text = stringResource(R.string.create_account), style = MaterialTheme.typography.headlineMedium)
+            Text(text = stringResource(R.string.please_enter_valid_information_to_access_your_dashboard), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
             Spacer(modifier = Modifier.height(48.dp))
 
 //            Box(modifier = Modifier.padding(start = 20.dp, bottom = 60.dp)) {
@@ -64,14 +66,14 @@ fun SingInScreen(navController: NavController){
             Column {
                 OutlinedTextField(value = emailConfirmationCodeText,
                     onValueChange = { it -> emailConfirmationCodeText = it },
-                    label = ({ Text(text = "Email Confirmation Code") }),
+                    label = ({ Text(text = stringResource(R.string.email_confirmation_code)) }),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp, vertical = 10.dp)
                 )
                 OutlinedTextField(value = usernameText,
                     onValueChange = { it -> usernameText = it },
-                    label = ({ Text(text = "Username") }),
+                    label = ({ Text(text = stringResource(id = R.string.username)) }),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp, vertical = 10.dp)
@@ -79,14 +81,14 @@ fun SingInScreen(navController: NavController){
 
                 OutlinedTextField(value = passwordText,
                     onValueChange = { it -> passwordText = it },
-                    label = ({ Text(text = "Password") }),
+                    label = ({ Text(text = stringResource(id = R.string.password)) }),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp, vertical = 10.dp)
                 )
                 OutlinedTextField(value = confirmPasswordText,
                     onValueChange = { it -> confirmPasswordText = it },
-                    label = ({ Text(text = "Confirm Password") }),
+                    label = ({ Text(text = stringResource(R.string.confirm_password)) }),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp, vertical = 10.dp)
@@ -94,7 +96,7 @@ fun SingInScreen(navController: NavController){
             }else
                 OutlinedTextField(value = emailText,
                     onValueChange = { it -> emailText = it },
-                    label = ({ Text(text = "Email") }),
+                    label = ({ Text(text = stringResource(id = R.string.email)) }),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp, vertical = 10.dp)
@@ -134,7 +136,7 @@ fun SingInScreen(navController: NavController){
                     .fillMaxWidth()
                     .padding(horizontal = 32.dp)
             ) {
-                Text(text = "Confirm", color = blacky)
+                Text(text = stringResource(R.string.confirm), color = blacky)
             }
 
 

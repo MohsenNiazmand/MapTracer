@@ -14,7 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -25,14 +24,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.eaglemap.R
+import com.example.eaglemap.ui.modal.CreateSpaceAsHostModal
+import com.example.eaglemap.ui.modal.JoinSpaceModal
 import com.example.eaglemap.ui.theme.blacky
 import com.example.eaglemap.ui.theme.whity
 import com.example.eaglemap.ui.theme.yellow
 import com.example.eaglemap.util.supportWideScreen
-import com.example.eaglemap.ui.modal.CreateSpaceAsHostModal
-import com.example.eaglemap.ui.modal.JoinSpaceModal
 
 @Composable
 fun ConnectionSpaceScreen(navController: NavController){
@@ -52,7 +53,9 @@ fun ConnectionSpaceScreen(navController: NavController){
 
     Surface(modifier = Modifier.supportWideScreen()) {
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
             verticalArrangement =  Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
 
@@ -73,7 +76,7 @@ fun ConnectionSpaceScreen(navController: NavController){
                 colors = ButtonDefaults.buttonColors(blacky),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(text = "Join space", color = whity)
+                Text(text = stringResource(R.string.join_space), color = whity)
             }
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -85,7 +88,7 @@ fun ConnectionSpaceScreen(navController: NavController){
                 colors = ButtonDefaults.buttonColors(yellow),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(text = "Create Space as host", color = blacky)
+                Text(text = stringResource(R.string.create_space_as_host), color = blacky)
             }
 
         }

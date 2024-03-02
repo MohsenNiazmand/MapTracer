@@ -19,9 +19,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.eaglemap.R
 import com.example.eaglemap.ui.theme.blacky
 import com.example.eaglemap.ui.theme.yellow
 
@@ -43,43 +45,47 @@ fun CreateSpaceAsHostModal(onDismiss:()->Unit) {
             .fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 modifier = Modifier.padding(bottom = 30.dp),
-                text = "Enter the desired information",
+                text = stringResource(R.string.enter_the_desired_information),
                 style = MaterialTheme.typography.titleLarge.copy(color = MaterialTheme.colorScheme.primary)
             )
 
             OutlinedTextField(value = spaceNameText,
                 onValueChange = { it -> spaceNameText = it },
-                label = ({ Text(text = "Space Name") }),
+                label = ({ Text(text = stringResource(R.string.space_name)) }),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 10.dp)
             )
             OutlinedTextField(value = spacePasswordText,
                 onValueChange = { it -> spacePasswordText = it },
-                label = ({ Text(text = "Space Password") }),
+                label = ({ Text(text = stringResource(R.string.space_password)) }),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp,top=10.dp, bottom = 30.dp)
+                    .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 30.dp)
             )
             Button(
                 onClick = {
                     onDismiss()
                 },
                 colors = ButtonDefaults.buttonColors(blacky),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 10.dp)
 
             ) {
-                Text(text = "cancel", color = MaterialTheme.colorScheme.background)
+                Text(text = stringResource(R.string.cancel), color = MaterialTheme.colorScheme.background)
             }
             Button(
                 onClick = {
                     onDismiss()
                 },
                 colors = ButtonDefaults.buttonColors(yellow),
-                modifier = Modifier.fillMaxWidth().padding(end = 20.dp, start = 20.dp, bottom = 20.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(end = 20.dp, start = 20.dp, bottom = 20.dp)
 
             ) {
-                Text(text = "Create", color = blacky)
+                Text(text = stringResource(R.string.create), color = blacky)
             }
            }
        

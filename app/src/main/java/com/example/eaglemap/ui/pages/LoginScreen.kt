@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -33,10 +34,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.eaglemap.R
 import com.example.eaglemap.ui.modal.PrivacyPolicyModal
 import com.example.eaglemap.ui.modal.TermsAndConditionsModal
 import com.example.eaglemap.ui.navigation.MainScreen
-import com.example.eaglemap.ui.navigation.MapPage
 import com.example.eaglemap.ui.navigation.SignIn
 import com.example.eaglemap.ui.theme.blacky
 import com.example.eaglemap.ui.theme.whity
@@ -67,15 +68,15 @@ fun LoginScreen(navController: NavController) {
         }
     }
 
-    val tnc = "Terms and Condition"
-    val privacyPolicy = "Privacy policy"
+    val tnc = stringResource(id = R.string.terms_and_conditions)
+    val privacyPolicy = stringResource(id = R.string.privacy_policy)
     val annotatedString = buildAnnotatedString {
-        append("By joining, you agree to the ")
+        append(stringResource(R.string.by_joining_you_agree_to_the))
         withStyle(style = SpanStyle(color = Color.Blue)) {
             pushStringAnnotation(tag = tnc, annotation = tnc)
             append(tnc)
         }
-        append(" and ")
+        append(stringResource(R.string.and))
         withStyle(style = SpanStyle(color = Color.Blue)) {
             pushStringAnnotation(tag = privacyPolicy, annotation = privacyPolicy)
             append(privacyPolicy)
@@ -89,9 +90,9 @@ fun LoginScreen(navController: NavController) {
             verticalArrangement = Arrangement.Center
         ) {
 
-            Text(text = "Welcome To", style = MaterialTheme.typography.headlineMedium)
+            Text(text = stringResource(R.string.welcome_to), style = MaterialTheme.typography.headlineMedium)
             Text(
-                text = "Eagle Map",
+                text = stringResource(R.string.eagle_map),
                 style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -106,7 +107,7 @@ fun LoginScreen(navController: NavController) {
             OutlinedTextField(
                 value = usernameText,
                 onValueChange = { it -> usernameText = it },
-                label = ({ Text(text = "Username") }),
+                label = ({ Text(text = stringResource(R.string.username)) }),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 10.dp)
@@ -114,7 +115,7 @@ fun LoginScreen(navController: NavController) {
             OutlinedTextField(
                 value = passwordText,
                 onValueChange = { it -> passwordText = it },
-                label = ({ Text(text = "Password") }),
+                label = ({ Text(text = stringResource(R.string.password)) }),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 10.dp)
@@ -150,7 +151,7 @@ fun LoginScreen(navController: NavController) {
                     .fillMaxWidth()
                     .padding(horizontal = 32.dp)
             ) {
-                Text(text = "Login", color = blacky)
+                Text(text = stringResource(R.string.login), color = blacky)
             }
             Spacer(modifier = Modifier.height(8.dp))
             Button(
@@ -177,7 +178,7 @@ fun LoginScreen(navController: NavController) {
                     .fillMaxWidth()
                     .padding(horizontal = 32.dp)
             ) {
-                Text(text = "Sing In", color = whity)
+                Text(text = stringResource(R.string.sing_in), color = whity)
             }
             Spacer(modifier = Modifier.height(72.dp))
             ClickableText(modifier = Modifier

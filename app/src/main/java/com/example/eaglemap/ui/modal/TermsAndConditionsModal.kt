@@ -22,8 +22,10 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.eaglemap.R
 import com.example.eaglemap.ui.theme.blacky
 import com.example.eaglemap.ui.theme.yellow
 
@@ -68,23 +70,50 @@ fun TermsAndConditionsModal(onDismiss: () -> Unit) {
                     items(1){
                         Text(
                             modifier = Modifier.padding(bottom = 30.dp),
-                            text = "Terms and Conditions",
+                            text = stringResource(R.string.terms_and_conditions),
                             style = MaterialTheme.typography.titleLarge,
                         )
                         Text(
-                            text = "Welcome to Eagle Map. By using the App, you agree to comply with and be bound by the following terms and conditions. Please read these terms carefully before using the App.",
+                            text = stringResource(R.string.terms_and_conditions_info),
                             style = MaterialTheme.typography.bodyMedium
                         )
                         Spacer(modifier = Modifier.height(16.dp))
-                        TermsAndConditionsItem(title = "1. Acceptance of Terms", description = "By accessing or using the App, you agree to be bound by these terms and conditions. If you do not agree with any part of these terms, you may not use the App.")
-                        TermsAndConditionsItem(title = "2. User Registration", description = "To use certain features of the App, you may be required to register for an account. You agree to provide accurate, current, and complete information during the registration process and to update such information to keep it accurate, current, and complete")
-                        TermsAndConditionsItem(title = "3. Location Tracking", description = "The App may collect and use location data to provide location-based services. By using the App, you consent to the collection and use of your location information. You can control the location tracking settings in your device.")
-                        TermsAndConditionsItem(title = "4. User Content", description = "You retain ownership of any content you submit or upload to the App (\"User Content\"). By submitting User Content, you grant us a worldwide, non-exclusive, royalty-free license to use, reproduce, modify, distribute, and display the User Content.")
-                        TermsAndConditionsItem(title = "5. Data Security", description = "We take reasonable measures to protect the data collected through the App. However, we cannot guarantee the security of your information. You acknowledge and agree that you provide information at your own risk.")
-                        TermsAndConditionsItem(title = "6. Updates and Changes", description = "We reserve the right to update, modify, or change these terms and conditions at any time without prior notice. Your continued use of the App after such modifications will constitute your acceptance of the updated terms.")
-                        TermsAndConditionsItem(title = "7. Termination", description = "We reserve the right to terminate or suspend your account and access to the App at our sole discretion, without prior notice or liability, for any reason.")
-                        TermsAndConditionsItem(title = "8. Governing Law", description = "These terms and conditions are governed by and construed in accordance with the laws of [Your Jurisdiction]. Any disputes arising under or in connection with these terms shall be subject to the exclusive jurisdiction of the courts in [Your Jurisdiction].")
-                        TermsAndConditionsItem(title = "Contact Information:", description = "If you have any questions or concerns regarding these terms and conditions, please contact us at [insert contact email]")
+                        TermsAndConditionsItem(title = stringResource(R.string._1_acceptance_of_terms), description = stringResource(
+                            R.string.by_accessing_or_using_the_app_you_agree_to_be_bound_by_these_terms_and_conditions_if_you_do_not_agree_with_any_part_of_these_terms_you_may_not_use_the_app
+                        )
+                        )
+                        TermsAndConditionsItem(title = stringResource(R.string._2_user_registration), description = stringResource(
+                            R.string.to_use_certain_features_of_the_app_you_may_be_required_to_register_for_an_account_you_agree_to_provide_accurate_current_and_complete_information_during_the_registration_process_and_to_update_such_information_to_keep_it_accurate_current_and_complete
+                        )
+                        )
+                        TermsAndConditionsItem(title = stringResource(R.string._3_location_tracking), description = stringResource(
+                            R.string.the_app_may_collect_and_use_location_data_to_provide_location_based_services_by_using_the_app_you_consent_to_the_collection_and_use_of_your_location_information_you_can_control_the_location_tracking_settings_in_your_device
+                        )
+                        )
+                        TermsAndConditionsItem(title = stringResource(R.string._4_user_content), description = stringResource(
+                            R.string.you_retain_ownership_of_any_content_you_submit_or_upload_to_the_app_user_content_by_submitting_user_content_you_grant_us_a_worldwide_non_exclusive_royalty_free_license_to_use_reproduce_modify_distribute_and_display_the_user_content
+                        )
+                        )
+                        TermsAndConditionsItem(title = stringResource(R.string._5_data_security), description = stringResource(
+                            R.string.we_take_reasonable_measures_to_protect_the_data_collected_through_the_app_however_we_cannot_guarantee_the_security_of_your_information_you_acknowledge_and_agree_that_you_provide_information_at_your_own_risk
+                        )
+                        )
+                        TermsAndConditionsItem(title = stringResource(R.string._6_updates_and_changes), description = stringResource(
+                            R.string.we_reserve_the_right_to_update_modify_or_change_these_terms_and_conditions_at_any_time_without_prior_notice_your_continued_use_of_the_app_after_such_modifications_will_constitute_your_acceptance_of_the_updated_terms
+                        )
+                        )
+                        TermsAndConditionsItem(title = stringResource(R.string._7_termination), description = stringResource(
+                            R.string.we_reserve_the_right_to_terminate_or_suspend_your_account_and_access_to_the_app_at_our_sole_discretion_without_prior_notice_or_liability_for_any_reason
+                        )
+                        )
+                        TermsAndConditionsItem(title = stringResource(R.string._8_governing_law), description = stringResource(
+                            R.string.these_terms_and_conditions_are_governed_by_and_construed_in_accordance_with_the_laws_of_your_jurisdiction_any_disputes_arising_under_or_in_connection_with_these_terms_shall_be_subject_to_the_exclusive_jurisdiction_of_the_courts_in_your_jurisdiction
+                        )
+                        )
+                        TermsAndConditionsItem(title = stringResource(R.string.contact_information), description = stringResource(
+                            R.string.if_you_have_any_questions_or_concerns_regarding_these_terms_and_conditions_please_contact_us_at_insert_contact_email
+                        )
+                        )
 
                     }
                 }
@@ -111,7 +140,7 @@ fun TermsAndConditionsModal(onDismiss: () -> Unit) {
                     .padding(all = 16.dp)
 
             ) {
-                Text(text = "Close", color = blacky)
+                Text(text = stringResource(id = R.string.close), color = blacky)
             }
         }
 

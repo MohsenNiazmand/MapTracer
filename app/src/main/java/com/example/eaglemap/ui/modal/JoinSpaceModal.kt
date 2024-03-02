@@ -20,8 +20,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import com.example.eaglemap.R
 import com.example.eaglemap.ui.theme.blacky
 import com.example.eaglemap.ui.theme.yellow
 
@@ -44,23 +46,23 @@ fun JoinSpaceModal(onDismiss:()->Unit) {
            , horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 modifier = Modifier.padding(bottom = 30.dp),
-                text = "Enter the specifications of the desired space",
+                text = stringResource(R.string.enter_the_specifications_of_the_desired_space),
                 style = MaterialTheme.typography.titleMedium,
             )
 
             OutlinedTextField(value = spaceNameText,
                 onValueChange = { it -> spaceNameText = it },
-                label = ({ Text(text = "Space Name") }),
+                label = ({ Text(text = stringResource(id = R.string.space_name)) }),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 10.dp)
             )
             OutlinedTextField(value = spacePasswordText,
                 onValueChange = { it -> spacePasswordText = it },
-                label = ({ Text(text = "Space Password") }),
+                label = ({ Text(text = stringResource(id = R.string.space_password)) }),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp,top=10.dp, bottom = 30.dp)
+                    .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 30.dp)
             )
 
             Button(
@@ -68,20 +70,24 @@ fun JoinSpaceModal(onDismiss:()->Unit) {
                     onDismiss()
                 },
                 colors = ButtonDefaults.buttonColors(blacky),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 10.dp)
 
             ) {
-                Text(text = "cancel", color = MaterialTheme.colorScheme.background)
+                Text(text =stringResource(id = R.string.cancel), color = MaterialTheme.colorScheme.background)
             }
             Button(
                 onClick = {
                     onDismiss()
                 },
                 colors = ButtonDefaults.buttonColors(yellow),
-                modifier = Modifier.fillMaxWidth().padding(end = 20.dp, start = 20.dp, bottom = 20.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(end = 20.dp, start = 20.dp, bottom = 20.dp)
 
             ) {
-                Text(text = "Request to join", color = blacky)
+                Text(text = stringResource(R.string.request_to_join), color = blacky)
             }
         }
 
