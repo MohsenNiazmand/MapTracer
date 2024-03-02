@@ -36,7 +36,9 @@ import com.example.eaglemap.util.supportWideScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SingInScreen(navController: NavController){
+fun SingInScreen(
+    onSignInConfirmClicked:()->Unit={}
+){
     val mContext = LocalContext.current;
     var usernameText by remember { mutableStateOf(TextFieldValue("")) }
     var emailText by remember { mutableStateOf(TextFieldValue("")) }
@@ -111,9 +113,7 @@ fun SingInScreen(navController: NavController){
                             if(!emailConfirmed){
                                 emailConfirmed=!emailConfirmed
                             }else{
-                                navController.navigate(MainScreen.route) {
-                        popUpTo(0)
-                    }
+                            onSignInConfirmClicked()
                             }
 //                        if (usernameText.text.isNotBlank() && passwordText.text.isNotBlank() ) {
 //                            sharedPreferences.edit().putString("userName", usernameText.text).apply()
@@ -153,7 +153,5 @@ fun SingInScreen(navController: NavController){
 @Composable
 @Preview(showBackground = true, device = "id:pixel_5", heightDp = 700)
 fun  SingInScreenPreview(){
-    val mContext = LocalContext.current
-    val navController:NavController=NavController(mContext)
-    SingInScreen(navController = navController)
+    SingInScreen()
 }

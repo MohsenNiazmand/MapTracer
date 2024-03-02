@@ -5,6 +5,12 @@
       <entry key="app">
         <State />
       </entry>
+      <entry key="mainNavHost_loginScreenStartDestination()">
+        <State />
+      </entry>
+      <entry key="mainNavHost_mainScreenStartDestination()">
+        <State />
+      </entry>
     </value>
   </component>
 </project>

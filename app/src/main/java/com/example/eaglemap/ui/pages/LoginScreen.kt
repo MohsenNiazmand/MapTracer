@@ -24,7 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -34,10 +35,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.eaglemap.R
 import com.example.eaglemap.ui.modal.PrivacyPolicyModal
 import com.example.eaglemap.ui.modal.TermsAndConditionsModal
 import com.example.eaglemap.ui.navigation.MainScreen
+import com.example.eaglemap.ui.navigation.MapPage
 import com.example.eaglemap.ui.navigation.SignIn
 import com.example.eaglemap.ui.theme.blacky
 import com.example.eaglemap.ui.theme.whity
@@ -47,7 +48,11 @@ import com.example.eaglemap.util.supportWideScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LoginScreen(navController: NavController) {
+fun LoginScreen(
+    onLoginClicked: () -> Unit = {},
+    onSignInClicked: () -> Unit = {},
+
+) {
     val mContext = LocalContext.current;
     val preferencesManager = remember { PreferencesManager(mContext) }
 
@@ -68,21 +73,25 @@ fun LoginScreen(navController: NavController) {
         }
     }
 
-    val tnc = stringResource(id = R.string.terms_and_conditions)
-    val privacyPolicy = stringResource(id = R.string.privacy_policy)
+    val tnc = "Terms and Condition"
+    val privacyPolicy = "Privacy policy"
     val annotatedString = buildAnnotatedString {
-        append(stringResource(R.string.by_joining_you_agree_to_the))
+        append("By joining, you agree to the ")
         withStyle(style = SpanStyle(color = Color.Blue)) {
             pushStringAnnotation(tag = tnc, annotation = tnc)
             append(tnc)
         }
-        append(stringResource(R.string.and))
+        append(" and ")
         withStyle(style = SpanStyle(color = Color.Blue)) {
             pushStringAnnotation(tag = privacyPolicy, annotation = privacyPolicy)
             append(privacyPolicy)
         }
     }
-    Surface(modifier = Modifier.supportWideScreen()) {
+    Surface(modifier = Modifier.supportWideScreen()
+        .semantics { contentDescription = "Login Screen" }
+
+
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth(),
@@ -90,9 +99,9 @@ fun LoginScreen(navController: NavController) {
             verticalArrangement = Arrangement.Center
         ) {
 
-            Text(text = stringResource(R.string.welcome_to), style = MaterialTheme.typography.headlineMedium)
+            Text(text = "Welcome To", style = MaterialTheme.typography.headlineMedium)
             Text(
-                text = stringResource(R.string.eagle_map),
+                text = "Eagle Map",
                 style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -107,7 +116,7 @@ fun LoginScreen(navController: NavController) {
             OutlinedTextField(
                 value = usernameText,
                 onValueChange = { it -> usernameText = it },
-                label = ({ Text(text = stringResource(R.string.username)) }),
+                label = ({ Text(text = "Username") }),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 10.dp)
@@ -115,7 +124,7 @@ fun LoginScreen(navController: NavController) {
             OutlinedTextField(
                 value = passwordText,
                 onValueChange = { it -> passwordText = it },
-                label = ({ Text(text = stringResource(R.string.password)) }),
+                label = ({ Text(text = "Password") }),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 10.dp)
@@ -130,9 +139,7 @@ fun LoginScreen(navController: NavController) {
                         preferencesManager.saveData("userName", usernameText.text)
                         preferencesManager.saveData("password", passwordText.text)
 
-                        navController.navigate(MainScreen.route) {
-                            popUpTo(0)
-                        }
+                        onLoginClicked()
                     }
 
 //                        }
@@ -151,7 +158,7 @@ fun LoginScreen(navController: NavController) {
                     .fillMaxWidth()
                     .padding(horizontal = 32.dp)
             ) {
-                Text(text = stringResource(R.string.login), color = blacky)
+                Text(text = "Login", color = blacky)
             }
             Spacer(modifier = Modifier.height(8.dp))
             Button(
@@ -160,8 +167,7 @@ fun LoginScreen(navController: NavController) {
 //                        if (usernameText.text.isNotBlank() && passwordText.text.isNotBlank() ) {
 //                            sharedPreferences.edit().putString("userName", usernameText.text).apply()
 
-                    navController.navigate(SignIn.route)
-
+                            onSignInClicked()
 
 //                        } else {
 //                            Toast.makeText(
@@ -178,7 +184,7 @@ fun LoginScreen(navController: NavController) {
                     .fillMaxWidth()
                     .padding(horizontal = 32.dp)
             ) {
-                Text(text = stringResource(R.string.sing_in), color = whity)
+                Text(text = "Sing In", color = whity)
             }
             Spacer(modifier = Modifier.height(72.dp))
             ClickableText(modifier = Modifier
@@ -206,7 +212,5 @@ fun LoginScreen(navController: NavController) {
 @Composable
 @Preview(showBackground = true, device = "id:pixel_5", heightDp = 700)
 fun LoginScreenPreview() {
-    val mContext = LocalContext.current
-    val navController: NavController = NavController(mContext)
-    LoginScreen(navController = navController)
+    LoginScreen()
 }

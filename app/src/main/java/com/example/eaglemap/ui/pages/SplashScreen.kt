@@ -17,6 +17,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.eaglemap.R
@@ -32,13 +34,15 @@ import java.util.concurrent.TimeUnit
 import kotlin.concurrent.schedule
 
 @Composable
-fun SplashPage(navController: NavController){
+fun SplashPage(
+    onSplashDone: () -> Unit = {},
+
+
+) {
 
 
     Handler(Looper.getMainLooper()).postDelayed({
-        navController.navigate(Login.route){
-            popUpTo(0)
-        }
+       onSplashDone()
     }, 2000)
 
 
@@ -55,17 +59,21 @@ fun SplashPage(navController: NavController){
 //    }
 
 
-    Surface(modifier = Modifier.supportWideScreen().clickable {
+    Surface(modifier = Modifier
+        .semantics { contentDescription = "Splash Screen" }
+        .supportWideScreen()
+        .clickable {
 
-    }) {
-        Column(modifier = Modifier
-            .fillMaxWidth(),
+        }) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth(),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Image(painter = painterResource(id = R.drawable.eagle_ic), contentDescription = null)
             Spacer(modifier = Modifier.height(100.dp))
-            Box (Modifier.size(18.dp)){
+            Box(Modifier.size(18.dp)) {
                 CircularProgressIndicator(strokeWidth = 2.dp)
             }
         }
