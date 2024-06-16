@@ -1,0 +1,55 @@
+{
+  "project_info": {
+    "project_number": "905307976147",
+    "project_id": "eagle-map-c5357",
+    "storage_bucket": "eagle-map-c5357.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:905307976147:android:b0c8a41335ce85ac58ff26",
+        "android_client_info": {
+          "package_name": "com.example.eaglemap"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "905307976147-3j57l58agmk0rep8sn59fgmgr6rcsv4f.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.eaglemap",
+            "certificate_hash": "ff779f87e77a0e4bfee5db306f0485e50795278c"
+          }
+        },
+        {
+          "client_id": "905307976147-4k5hro72dte1an34v3njedfpmso4hdp0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.eaglemap",
+            "certificate_hash": "75fb55f1907cfa5678dc40283037453404121910"
+          }
+        },
+        {
+          "client_id": "905307976147-3c8r71i3qa4d8iu6rmh82grrcgjgddhi.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBcLpxH-52wzC-DTfUhdR8kcEyMG6QqUCg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "905307976147-3c8r71i3qa4d8iu6rmh82grrcgjgddhi.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
