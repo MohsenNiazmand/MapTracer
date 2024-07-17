@@ -4,7 +4,6 @@ plugins {
     id ("com.google.android.libraries.mapsplatform.secrets-gradle-plugin")
     id ("kotlin-kapt")
     id ("com.google.dagger.hilt.android")
-    id("com.google.gms.google-services")
 }
 
 android {
@@ -86,22 +85,9 @@ dependencies {
      //Hilt
     implementation ("com.google.dagger:hilt-android:2.44")
     implementation("androidx.compose.ui:ui-test-junit4-android:1.6.8")
-    implementation("com.google.firebase:firebase-auth:23.0.0")
     kapt ("com.google.dagger:hilt-compiler:2.44")
 
-    //firebase auth
-    implementation ("com.firebaseui:firebase-ui-auth:7.2.0")
-    // Import the Firebase BoM
-    implementation(platform("com.google.firebase:firebase-bom:33.1.0"))
 
-
-    // TODO: Add the dependencies for Firebase products you want to use
-    // When using the BoM, don't specify versions in Firebase dependencies
-    implementation("com.google.firebase:firebase-analytics")
-
-
-    // Add the dependencies for any other desired Firebase products
-    // https://firebase.google.com/docs/android/setup#available-libraries
 
     implementation("androidx.work:work-runtime-ktx:2.9.0")
 
