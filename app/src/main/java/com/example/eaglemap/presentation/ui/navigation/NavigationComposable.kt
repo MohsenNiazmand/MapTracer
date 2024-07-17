@@ -1,4 +1,4 @@
-package com.example.eaglemap.ui.navigation
+package com.example.eaglemap.presentation.ui.navigation
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
@@ -9,13 +9,13 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.eaglemap.ui.pages.ConnectionSpaceScreen
-import com.example.eaglemap.ui.pages.LoginScreen
-import com.example.eaglemap.ui.pages.MainScreen
-import com.example.eaglemap.ui.pages.MapScreen
-import com.example.eaglemap.ui.pages.ProfileScreen
-import com.example.eaglemap.ui.pages.SingInScreen
-import com.example.eaglemap.ui.pages.SplashPage
+import com.example.eaglemap.presentation.ui.pages.ConnectionSpaceScreen
+import com.example.eaglemap.presentation.ui.pages.LoginScreen
+import com.example.eaglemap.presentation.ui.pages.MainScreen
+import com.example.eaglemap.presentation.ui.pages.MapScreen
+import com.example.eaglemap.presentation.ui.pages.ProfileScreen
+import com.example.eaglemap.presentation.ui.pages.SingInScreen
+import com.example.eaglemap.presentation.ui.pages.SplashPage
 
 @Composable
 fun MainNavigationComposable( navController: NavHostController,

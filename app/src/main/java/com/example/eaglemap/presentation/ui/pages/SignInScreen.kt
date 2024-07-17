@@ -1,4 +1,4 @@
-package com.example.eaglemap.ui.pages
+package com.example.eaglemap.presentation.ui.pages
 
 
 import androidx.compose.foundation.layout.Arrangement
@@ -29,9 +29,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.eaglemap.R
-import com.example.eaglemap.ui.navigation.MainScreen
-import com.example.eaglemap.ui.theme.blacky
-import com.example.eaglemap.ui.theme.yellow
+import com.example.eaglemap.presentation.ui.navigation.MainScreen
+import com.example.eaglemap.presentation.ui.theme.blacky
+import com.example.eaglemap.presentation.ui.theme.yellow
 import com.example.eaglemap.util.supportWideScreen
 
 @OptIn(ExperimentalMaterial3Api::class)

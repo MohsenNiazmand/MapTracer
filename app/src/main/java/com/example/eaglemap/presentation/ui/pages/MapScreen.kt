@@ -1,4 +1,4 @@
-package com.example.eaglemap.ui.pages
+package com.example.eaglemap.presentation.ui.pages
 
 import android.Manifest
 import android.content.pm.PackageManager

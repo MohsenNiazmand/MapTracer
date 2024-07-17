@@ -1,4 +1,4 @@
-package com.example.eaglemap.ui.pages
+package com.example.eaglemap.presentation.ui.pages
 
 import android.Manifest
 import android.os.Build
@@ -19,10 +19,10 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.eaglemap.R
-import com.example.eaglemap.ui.navigation.ConnectionSpace
-import com.example.eaglemap.ui.navigation.HomeNavigationComposable
-import com.example.eaglemap.ui.navigation.MapPage
-import com.example.eaglemap.ui.navigation.Profile
+import com.example.eaglemap.presentation.ui.navigation.ConnectionSpace
+import com.example.eaglemap.presentation.ui.navigation.HomeNavigationComposable
+import com.example.eaglemap.presentation.ui.navigation.MapPage
+import com.example.eaglemap.presentation.ui.navigation.Profile
 import com.example.eaglemap.util.PermissionBox
 
 @Composable

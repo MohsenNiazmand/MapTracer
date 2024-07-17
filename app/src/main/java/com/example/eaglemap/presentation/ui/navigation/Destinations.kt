@@ -1,33 +1,33 @@
-package com.example.eaglemap.ui.navigation
+package com.example.eaglemap.presentation.ui.navigation
 
 
 interface Destinations {
     val route:String
 }
 
-object Splash: Destinations{
+object Splash: Destinations {
     override val route= "Splash"
 }
 
-object MapPage : Destinations{
+object MapPage : Destinations {
     override val route= "Map"
 }
-object MainScreen : Destinations{
+object MainScreen : Destinations {
     override val route= "MainScreen"
 }
 
-object Login : Destinations{
+object Login : Destinations {
     override val route= "Login"
 }
 
-object SignIn : Destinations{
+object SignIn : Destinations {
     override val route= "SignIn"
 }
 
-object Profile : Destinations{
+object Profile : Destinations {
     override val route= "Profile"
 }
 
-object ConnectionSpace : Destinations{
+object ConnectionSpace : Destinations {
     override val route= "ConnectionSpace"
 }

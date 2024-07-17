@@ -1,4 +1,4 @@
-package com.example.eaglemap.ui.pages
+package com.example.eaglemap.presentation.ui.pages
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -35,14 +35,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.example.eaglemap.ui.modal.PrivacyPolicyModal
-import com.example.eaglemap.ui.modal.TermsAndConditionsModal
-import com.example.eaglemap.ui.navigation.MainScreen
-import com.example.eaglemap.ui.navigation.MapPage
-import com.example.eaglemap.ui.navigation.SignIn
-import com.example.eaglemap.ui.theme.blacky
-import com.example.eaglemap.ui.theme.whity
-import com.example.eaglemap.ui.theme.yellow
+import com.example.eaglemap.presentation.ui.modal.PrivacyPolicyModal
+import com.example.eaglemap.presentation.ui.modal.TermsAndConditionsModal
+import com.example.eaglemap.presentation.ui.navigation.MainScreen
+import com.example.eaglemap.presentation.ui.navigation.MapPage
+import com.example.eaglemap.presentation.ui.navigation.SignIn
+import com.example.eaglemap.presentation.ui.theme.blacky
+import com.example.eaglemap.presentation.ui.theme.whity
+import com.example.eaglemap.presentation.ui.theme.yellow
 import com.example.eaglemap.util.PreferencesManager
 import com.example.eaglemap.util.supportWideScreen
 

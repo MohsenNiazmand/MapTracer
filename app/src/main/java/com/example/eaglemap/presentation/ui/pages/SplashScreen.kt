@@ -1,4 +1,4 @@
-package com.example.eaglemap.ui.pages
+package com.example.eaglemap.presentation.ui.pages
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable

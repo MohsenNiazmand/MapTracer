@@ -1,4 +1,4 @@
-package com.example.eaglemap.ui.modal
+package com.example.eaglemap.presentation.ui.modal
 
 
 import androidx.compose.foundation.gestures.Orientation
@@ -26,8 +26,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.eaglemap.R
-import com.example.eaglemap.ui.theme.blacky
-import com.example.eaglemap.ui.theme.yellow
+import com.example.eaglemap.presentation.ui.theme.blacky
+import com.example.eaglemap.presentation.ui.theme.yellow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

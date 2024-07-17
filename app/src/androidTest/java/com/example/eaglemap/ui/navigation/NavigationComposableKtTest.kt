@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.navigation.compose.ComposeNavigator
 import androidx.navigation.testing.TestNavHostController
+import com.example.eaglemap.presentation.ui.navigation.MainNavigationComposable
 //import androidx.navigation.testing.TestNavHostController
 import org.junit.Assert.assertEquals
 import org.junit.Before

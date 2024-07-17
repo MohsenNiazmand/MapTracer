@@ -1,4 +1,4 @@
-package com.example.eaglemap.ui.theme
+package com.example.eaglemap.presentation.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
