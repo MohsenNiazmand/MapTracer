@@ -1,0 +1,72 @@
+package com.example.eaglemap.presentation.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.eaglemap.data.model.ConfirmationCodeResponse
+import com.example.eaglemap.data.model.ForgotPasswordResponse
+import com.example.eaglemap.data.model.LoginResponse
+import com.example.eaglemap.data.model.ResetPasswordResponse
+import com.example.eaglemap.data.model.SignUpResponse
+import com.example.eaglemap.domain.repository.AuthRepository
+import com.example.eaglemap.util.ResultBody
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class AuthViewModel @Inject constructor(
+    private val authRepository: AuthRepository
+) : ViewModel() {
+
+    private val _loginState = MutableStateFlow<ResultBody<LoginResponse>?>(null)
+    val loginState: StateFlow<ResultBody<LoginResponse>?> get() = _loginState
+
+    private val _confirmationCodeState = MutableStateFlow<ResultBody<ConfirmationCodeResponse>?>(null)
+    val confirmationCodeState: StateFlow<ResultBody<ConfirmationCodeResponse>?> get() = _confirmationCodeState
+
+    private val _signUpState = MutableStateFlow<ResultBody<SignUpResponse>?>(null)
+    val signUpState: StateFlow<ResultBody<SignUpResponse>?> get() = _signUpState
+
+    private val _forgotPasswordState = MutableStateFlow<ResultBody<ForgotPasswordResponse>?>(null)
+    val forgotPasswordState: StateFlow<ResultBody<ForgotPasswordResponse>?> get() = _forgotPasswordState
+
+    private val _resetPasswordState = MutableStateFlow<ResultBody<ResetPasswordResponse>?>(null)
+    val resetPasswordState: StateFlow<ResultBody<ResetPasswordResponse>?> get() = _resetPasswordState
+
+    fun login(email: String, password: String) {
+        viewModelScope.launch {
+            _loginState.value=ResultBody.Loading
+            _loginState.value = authRepository.login(email, password)
+        }
+    }
+
+    fun sendConfirmationCode(email: String) {
+        viewModelScope.launch {
+            _confirmationCodeState.value=ResultBody.Loading
+            _confirmationCodeState.value = authRepository.sendConfirmationCode(email)
+        }
+    }
+
+    fun signUp(email: String, password: String, name: String, code: String) {
+        viewModelScope.launch {
+            _signUpState.value=ResultBody.Loading
+            _signUpState.value = authRepository.signUp(email, password, name, code)
+        }
+    }
+
+    fun forgotPassword(email: String) {
+        viewModelScope.launch {
+            _forgotPasswordState.value=ResultBody.Loading
+            _forgotPasswordState.value = authRepository.forgotPassword(email)
+        }
+    }
+
+    fun resetPassword(token: String, password: String) {
+        viewModelScope.launch {
+            _resetPasswordState.value=ResultBody.Loading
+            _resetPasswordState.value = authRepository.resetPassword(token, password)
+        }
+    }
+}

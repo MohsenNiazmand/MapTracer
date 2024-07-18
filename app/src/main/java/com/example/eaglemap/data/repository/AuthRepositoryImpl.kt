@@ -1,0 +1,68 @@
+package com.example.eaglemap.data.repository
+
+import com.example.eaglemap.data.model.ConfirmationCodeRequest
+
+import com.example.eaglemap.data.model.ConfirmationCodeResponse
+import com.example.eaglemap.data.model.ForgotPasswordRequest
+import com.example.eaglemap.data.model.ForgotPasswordResponse
+import com.example.eaglemap.data.model.LoginRequest
+import com.example.eaglemap.data.model.LoginResponse
+import com.example.eaglemap.data.model.ResetPasswordRequest
+import com.example.eaglemap.data.model.ResetPasswordResponse
+import com.example.eaglemap.data.model.SignUpRequest
+import com.example.eaglemap.data.model.SignUpResponse
+import com.example.eaglemap.data.remote.ApiService
+import com.example.eaglemap.domain.repository.AuthRepository
+import com.example.eaglemap.util.ErrorHandler
+import com.example.eaglemap.util.ResultBody
+import javax.inject.Inject
+
+class AuthRepositoryImpl @Inject constructor(
+    private val apiService: ApiService
+) : AuthRepository {
+
+    override suspend fun signUp(email: String, password: String, name: String, code: String): ResultBody<SignUpResponse> {
+        return try {
+            val response = apiService.signUp(SignUpRequest(email, password, name, code))
+            ErrorHandler.handle(response)
+        } catch (e: Throwable) {
+            ErrorHandler.handle(e)
+        }
+    }
+
+    override suspend fun login(email: String, password: String): ResultBody<LoginResponse> {
+        return try {
+            val response = apiService.login(LoginRequest(email, password))
+            ErrorHandler.handle(response)
+        } catch (e: Throwable) {
+            ErrorHandler.handle(e)
+        }
+    }
+
+    override suspend fun sendConfirmationCode(email: String): ResultBody<ConfirmationCodeResponse> {
+        return try {
+            val response = apiService.sendConfirmationCode(ConfirmationCodeRequest(email))
+            ErrorHandler.handle(response)
+        } catch (e: Throwable) {
+            ErrorHandler.handle(e)
+        }
+    }
+
+    override suspend fun resetPassword(token: String, password: String): ResultBody<ResetPasswordResponse> {
+        return try {
+            val response = apiService.resetPassword(token, ResetPasswordRequest(password))
+            ErrorHandler.handle(response)
+        } catch (e: Throwable) {
+            ErrorHandler.handle(e)
+        }
+    }
+
+    override suspend fun forgotPassword(email: String): ResultBody<ForgotPasswordResponse> {
+        return try {
+            val response = apiService.forgotPassword(ForgotPasswordRequest(email))
+            ErrorHandler.handle(response)
+        } catch (e: Throwable) {
+            ErrorHandler.handle(e)
+        }
+    }
+}
