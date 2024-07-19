@@ -16,6 +16,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,15 +35,14 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.eaglemap.presentation.ui.modal.PrivacyPolicyModal
 import com.example.eaglemap.presentation.ui.modal.TermsAndConditionsModal
-import com.example.eaglemap.presentation.ui.navigation.MainScreen
-import com.example.eaglemap.presentation.ui.navigation.MapPage
-import com.example.eaglemap.presentation.ui.navigation.SignIn
 import com.example.eaglemap.presentation.ui.theme.blacky
 import com.example.eaglemap.presentation.ui.theme.whity
 import com.example.eaglemap.presentation.ui.theme.yellow
+import com.example.eaglemap.presentation.viewmodel.AuthViewModel
 import com.example.eaglemap.util.PreferencesManager
 import com.example.eaglemap.util.supportWideScreen
 
@@ -51,8 +51,10 @@ import com.example.eaglemap.util.supportWideScreen
 fun LoginScreen(
     onLoginClicked: () -> Unit = {},
     onSignInClicked: () -> Unit = {},
-
+    authViewModel: AuthViewModel = hiltViewModel()
 ) {
+    val loginState by authViewModel.loginState.collectAsState()
+
     val mContext = LocalContext.current;
     val preferencesManager = remember { PreferencesManager(mContext) }
 
@@ -136,13 +138,13 @@ fun LoginScreen(
                 onClick = {
 
                     if (usernameText.text.isNotBlank() && passwordText.text.isNotBlank()) {
-                        preferencesManager.saveData("userName", usernameText.text)
-                        preferencesManager.saveData("password", passwordText.text)
-
-                        onLoginClicked()
+                        authViewModel.login(usernameText.text, passwordText.text)
+//                        preferencesManager.saveData("userName", usernameText.text)
+//                        preferencesManager.saveData("password", passwordText.text)
+//
+//                        onLoginClicked()
                     }
 
-//                        }
                     else {
                         Toast.makeText(
                             mContext,
