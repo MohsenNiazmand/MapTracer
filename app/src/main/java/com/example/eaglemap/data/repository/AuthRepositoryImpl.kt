@@ -21,18 +21,18 @@ class AuthRepositoryImpl @Inject constructor(
     private val apiService: ApiService
 ) : AuthRepository {
 
-    override suspend fun signUp(email: String, password: String, name: String, code: String): ResultBody<SignUpResponse> {
+    override suspend fun signUp(email: String, password: String, username: String, code: String): ResultBody<SignUpResponse> {
         return try {
-            val response = apiService.signUp(SignUpRequest(email, password, name, code))
+            val response = apiService.signUp(SignUpRequest(email, password, username, code))
             ErrorHandler.handle(response)
         } catch (e: Throwable) {
             ErrorHandler.handle(e)
         }
     }
 
-    override suspend fun login(email: String, password: String): ResultBody<LoginResponse> {
+    override suspend fun login(identifier: String, password: String): ResultBody<LoginResponse> {
         return try {
-            val response = apiService.login(LoginRequest(email, password))
+            val response = apiService.login(LoginRequest(identifier, password))
             ErrorHandler.handle(response)
         } catch (e: Throwable) {
             ErrorHandler.handle(e)

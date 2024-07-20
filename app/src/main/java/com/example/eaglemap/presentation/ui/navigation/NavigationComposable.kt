@@ -4,17 +4,15 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
 import com.example.eaglemap.presentation.ui.pages.ConnectionSpaceScreen
 import com.example.eaglemap.presentation.ui.pages.LoginScreen
 import com.example.eaglemap.presentation.ui.pages.MainScreen
 import com.example.eaglemap.presentation.ui.pages.MapScreen
 import com.example.eaglemap.presentation.ui.pages.ProfileScreen
-import com.example.eaglemap.presentation.ui.pages.SingInScreen
+import com.example.eaglemap.presentation.ui.pages.SignUpScreen
 import com.example.eaglemap.presentation.ui.pages.SplashPage
 
 @Composable
@@ -43,7 +41,7 @@ fun MainNavigationComposable( navController: NavHostController,
                 )
         }
         composable(SignIn.route) {
-            SingInScreen(onSignInConfirmClicked = {
+            SignUpScreen(onSignInConfirmClicked = {
                 navController.navigate(MainScreen.route) {
                     popUpTo(0)
                 }

@@ -9,9 +9,9 @@ import com.example.eaglemap.util.ResultBody
 
 
 interface AuthRepository {
-    suspend fun login(email: String, password: String): ResultBody<LoginResponse>
+    suspend fun login(identifier: String, password: String): ResultBody<LoginResponse>
     suspend fun sendConfirmationCode(email: String): ResultBody<ConfirmationCodeResponse>
-    suspend fun signUp(email: String, password: String, name: String, code: String): ResultBody<SignUpResponse>
+    suspend fun signUp(email: String, password: String, username: String, code: String): ResultBody<SignUpResponse>
     suspend fun resetPassword(token: String, password: String): ResultBody<ResetPasswordResponse>
     suspend fun forgotPassword(email: String): ResultBody<ForgotPasswordResponse>
 }

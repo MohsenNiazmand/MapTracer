@@ -35,10 +35,10 @@ class AuthViewModel @Inject constructor(
     private val _resetPasswordState = MutableStateFlow<ResultBody<ResetPasswordResponse>?>(null)
     val resetPasswordState: StateFlow<ResultBody<ResetPasswordResponse>?> get() = _resetPasswordState
 
-    fun login(email: String, password: String) {
+    fun login(identifier: String, password: String) {
         viewModelScope.launch {
             _loginState.value=ResultBody.Loading
-            _loginState.value = authRepository.login(email, password)
+            _loginState.value = authRepository.login(identifier, password)
         }
     }
 

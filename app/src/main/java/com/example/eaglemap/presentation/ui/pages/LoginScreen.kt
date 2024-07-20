@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.ClickableText
+import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -16,6 +17,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.eaglemap.data.model.LoginResponse
 import com.example.eaglemap.presentation.ui.modal.PrivacyPolicyModal
 import com.example.eaglemap.presentation.ui.modal.TermsAndConditionsModal
 import com.example.eaglemap.presentation.ui.theme.blacky
@@ -44,6 +47,7 @@ import com.example.eaglemap.presentation.ui.theme.whity
 import com.example.eaglemap.presentation.ui.theme.yellow
 import com.example.eaglemap.presentation.viewmodel.AuthViewModel
 import com.example.eaglemap.util.PreferencesManager
+import com.example.eaglemap.util.ResultBody
 import com.example.eaglemap.util.supportWideScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -100,6 +104,23 @@ fun LoginScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
+            when (loginState) {
+                is ResultBody.Loading -> {
+                    CircularProgressIndicator()
+                }
+                is ResultBody.Success -> {
+//                    Text("Login Successful: ${(loginState as ResultBody.Success<LoginResponse>).data.token}")
+                    LaunchedEffect(Unit) {
+                        onLoginClicked()
+                    }
+                }
+                is ResultBody.Error -> {
+                    Text("Login Failed: ${(loginState as ResultBody.Error).exception.message}")
+                }
+                null -> {
+                    // No state yet, do nothing or show default UI
+                }
+            }
 
             Text(text = "Welcome To", style = MaterialTheme.typography.headlineMedium)
             Text(
@@ -186,7 +207,7 @@ fun LoginScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 32.dp)
             ) {
-                Text(text = "Sing In", color = whity)
+                Text(text = "SignUp", color = whity)
             }
             Spacer(modifier = Modifier.height(72.dp))
             ClickableText(modifier = Modifier
