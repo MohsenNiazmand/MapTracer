@@ -16,6 +16,10 @@ object MainScreen : Destinations {
     override val route= "MainScreen"
 }
 
+object ForgotPassword : Destinations {
+    override val route= "ForgotPassword"
+}
+
 object Login : Destinations {
     override val route= "Login"
 }

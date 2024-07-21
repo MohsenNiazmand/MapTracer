@@ -8,20 +8,17 @@ import com.example.eaglemap.data.model.ForgotPasswordRequest
 import com.example.eaglemap.data.model.ForgotPasswordResponse
 import com.example.eaglemap.data.model.LoginRequest
 import com.example.eaglemap.data.model.LoginResponse
-import com.example.eaglemap.data.model.Post
 import com.example.eaglemap.data.model.ResetPasswordRequest
 import com.example.eaglemap.data.model.ResetPasswordResponse
 import com.example.eaglemap.data.model.SignUpRequest
 import com.example.eaglemap.data.model.SignUpResponse
 import retrofit2.Response
 import retrofit2.http.Body
-import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
 
 interface ApiService {
-    @GET("posts")
-    fun getPosts(): Response<List<Post>>
+
     @POST("auth/login")
     suspend fun login(@Body loginRequest: LoginRequest): Response<LoginResponse>
 

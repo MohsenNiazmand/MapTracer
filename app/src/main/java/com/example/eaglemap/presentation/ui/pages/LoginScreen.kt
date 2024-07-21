@@ -1,14 +1,13 @@
 package com.example.eaglemap.presentation.ui.pages
 
 import android.widget.Toast
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.ClickableText
-import androidx.compose.material.CircularProgressIndicator
+import androidx.compose.material.LinearProgressIndicator
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -16,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -38,8 +38,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.eaglemap.data.model.LoginResponse
 import com.example.eaglemap.presentation.ui.modal.PrivacyPolicyModal
 import com.example.eaglemap.presentation.ui.modal.TermsAndConditionsModal
 import com.example.eaglemap.presentation.ui.theme.blacky
@@ -55,6 +53,7 @@ import com.example.eaglemap.util.supportWideScreen
 fun LoginScreen(
     onLoginClicked: () -> Unit = {},
     onSignInClicked: () -> Unit = {},
+    onForgotClicked: () -> Unit = {},
     authViewModel: AuthViewModel = hiltViewModel()
 ) {
     val loginState by authViewModel.loginState.collectAsState()
@@ -93,7 +92,8 @@ fun LoginScreen(
             append(privacyPolicy)
         }
     }
-    Surface(modifier = Modifier.supportWideScreen()
+    Surface(modifier = Modifier
+        .supportWideScreen()
         .semantics { contentDescription = "Login Screen" }
 
 
@@ -102,25 +102,34 @@ fun LoginScreen(
             modifier = Modifier
                 .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
         ) {
             when (loginState) {
                 is ResultBody.Loading -> {
-                    CircularProgressIndicator()
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
+
                 }
+
                 is ResultBody.Success -> {
-//                    Text("Login Successful: ${(loginState as ResultBody.Success<LoginResponse>).data.token}")
                     LaunchedEffect(Unit) {
                         onLoginClicked()
                     }
                 }
+
                 is ResultBody.Error -> {
-                    Text("Login Failed: ${(loginState as ResultBody.Error).exception.message}")
+                    LaunchedEffect(Unit) {
+                        Toast.makeText(
+                            mContext,
+                            (loginState as ResultBody.Error).message,
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
                 }
+
                 null -> {
                     // No state yet, do nothing or show default UI
                 }
             }
+            Spacer(modifier = Modifier.height(80.dp))
 
             Text(text = "Welcome To", style = MaterialTheme.typography.headlineMedium)
             Text(
@@ -164,9 +173,7 @@ fun LoginScreen(
 //                        preferencesManager.saveData("password", passwordText.text)
 //
 //                        onLoginClicked()
-                    }
-
-                    else {
+                    } else {
                         Toast.makeText(
                             mContext,
                             "Registration unsuccessful. Please enter all data",
@@ -190,7 +197,7 @@ fun LoginScreen(
 //                        if (usernameText.text.isNotBlank() && passwordText.text.isNotBlank() ) {
 //                            sharedPreferences.edit().putString("userName", usernameText.text).apply()
 
-                            onSignInClicked()
+                    onSignInClicked()
 
 //                        } else {
 //                            Toast.makeText(
@@ -209,6 +216,17 @@ fun LoginScreen(
             ) {
                 Text(text = "SignUp", color = whity)
             }
+            Spacer(modifier = Modifier.height(16.dp))
+            TextButton(onClick = {
+                onForgotClicked()
+            }) {
+                Text(
+//                modifier = Modifier.clickable((){}),
+                    text = "Need help?",
+                    style = MaterialTheme.typography.bodyMedium
+                    , color = Color.Blue)
+            }
+
             Spacer(modifier = Modifier.height(72.dp))
             ClickableText(modifier = Modifier
                 .fillMaxWidth()
@@ -225,6 +243,11 @@ fun LoginScreen(
                             }
                         }
                 })
+
+            Spacer(modifier = Modifier.height(60.dp))
+
+
+
 
 
         }

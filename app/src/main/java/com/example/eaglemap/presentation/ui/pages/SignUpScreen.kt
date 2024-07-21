@@ -39,7 +39,6 @@ import com.example.eaglemap.presentation.viewmodel.AuthViewModel
 import com.example.eaglemap.util.ResultBody
 import com.example.eaglemap.util.supportWideScreen
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SignUpScreen(
     onSignInConfirmClicked: () -> Unit = {},
@@ -138,7 +137,13 @@ fun SignUpScreen(
                     }
                 }
                 is ResultBody.Error -> {
-                    Text(" Failed: ${(confirmationCodeState as ResultBody.Error).exception.message}")
+                    LaunchedEffect(Unit) {
+                        Toast.makeText(
+                            mContext,
+                            "SignUp Failed: ${(confirmationCodeState as ResultBody.Error).exception.message}",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
                 null -> {
                     // No state yet, do nothing or show default UI
@@ -157,7 +162,13 @@ fun SignUpScreen(
                     }
                 }
                 is ResultBody.Error -> {
-                    Text("SignUp Failed: ${(signUpState as ResultBody.Error).exception.message}")
+                    LaunchedEffect(Unit) {
+                        Toast.makeText(
+                            mContext,
+                            "SignUp Failed: ${(signUpState as ResultBody.Error).exception.message}",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
                 null -> {
                     // No state yet, do nothing or show default UI

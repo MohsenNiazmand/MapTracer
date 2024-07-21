@@ -8,6 +8,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.eaglemap.presentation.ui.pages.ConnectionSpaceScreen
+import com.example.eaglemap.presentation.ui.pages.ForgotPasswordScreen
 import com.example.eaglemap.presentation.ui.pages.LoginScreen
 import com.example.eaglemap.presentation.ui.pages.MainScreen
 import com.example.eaglemap.presentation.ui.pages.MapScreen
@@ -16,15 +17,17 @@ import com.example.eaglemap.presentation.ui.pages.SignUpScreen
 import com.example.eaglemap.presentation.ui.pages.SplashPage
 
 @Composable
-fun MainNavigationComposable( navController: NavHostController,
-                              modifier: Modifier = Modifier){
+fun MainNavigationComposable(
+    navController: NavHostController,
+    modifier: Modifier = Modifier
+) {
     NavHost(navController = navController, startDestination = Splash.route) {
         composable(Splash.route) {
-            SplashPage(onSplashDone ={
+            SplashPage(onSplashDone = {
                 navController.navigate(Login.route) {
                     popUpTo(0)
                 }
-            } )
+            })
         }
         composable(MainScreen.route) {
             MainScreen()
@@ -37,8 +40,12 @@ fun MainNavigationComposable( navController: NavHostController,
             },
                 onSignInClicked = {
                     navController.navigate(SignIn.route)
+                },
+                onForgotClicked = {
+                    navController.navigate(ForgotPassword.route)
+
                 }
-                )
+            )
         }
         composable(SignIn.route) {
             SignUpScreen(onSignInConfirmClicked = {
@@ -47,11 +54,22 @@ fun MainNavigationComposable( navController: NavHostController,
                 }
             })
         }
+        composable(ForgotPassword.route) {
+            ForgotPasswordScreen(
+                onSendClicked = {
+                    navController.popBackStack()
+
+                },
+                onBackClicked = {
+                    navController.popBackStack()
+                }
+            )
+        }
     }
 }
 
 @Composable
-fun HomeNavigationComposable(navController:NavHostController,paddingValues:PaddingValues){
+fun HomeNavigationComposable(navController: NavHostController, paddingValues: PaddingValues) {
     NavHost(
         navController = navController,
         startDestination = MapPage.route,

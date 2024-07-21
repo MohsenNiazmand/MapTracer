@@ -7,7 +7,11 @@ import com.example.eaglemap.data.model.ForgotPasswordResponse
 import com.example.eaglemap.data.model.LoginResponse
 import com.example.eaglemap.data.model.ResetPasswordResponse
 import com.example.eaglemap.data.model.SignUpResponse
-import com.example.eaglemap.domain.repository.AuthRepository
+import com.example.eaglemap.domain.usecase.ForgotPasswordUseCase
+import com.example.eaglemap.domain.usecase.LoginUseCase
+import com.example.eaglemap.domain.usecase.ResetPasswordUseCase
+import com.example.eaglemap.domain.usecase.SendConfirmationCodeUseCase
+import com.example.eaglemap.domain.usecase.SignUpUseCase
 import com.example.eaglemap.util.ResultBody
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,7 +21,11 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AuthViewModel @Inject constructor(
-    private val authRepository: AuthRepository
+    private val loginUseCase: LoginUseCase,
+    private val sendConfirmationCodeUseCase: SendConfirmationCodeUseCase,
+    private val signUpUseCase: SignUpUseCase,
+    private val resetPasswordUseCase: ResetPasswordUseCase,
+    private val forgotPasswordUseCase: ForgotPasswordUseCase
 ) : ViewModel() {
 
     private val _loginState = MutableStateFlow<ResultBody<LoginResponse>?>(null)
@@ -38,35 +46,35 @@ class AuthViewModel @Inject constructor(
     fun login(identifier: String, password: String) {
         viewModelScope.launch {
             _loginState.value=ResultBody.Loading
-            _loginState.value = authRepository.login(identifier, password)
+            _loginState.value = loginUseCase(identifier, password)
         }
     }
 
     fun sendConfirmationCode(email: String) {
         viewModelScope.launch {
             _confirmationCodeState.value=ResultBody.Loading
-            _confirmationCodeState.value = authRepository.sendConfirmationCode(email)
+            _confirmationCodeState.value = sendConfirmationCodeUseCase(email)
         }
     }
 
     fun signUp(email: String, password: String, name: String, code: String) {
         viewModelScope.launch {
             _signUpState.value=ResultBody.Loading
-            _signUpState.value = authRepository.signUp(email, password, name, code)
+            _signUpState.value = signUpUseCase(email, password, name, code)
         }
     }
 
     fun forgotPassword(email: String) {
         viewModelScope.launch {
             _forgotPasswordState.value=ResultBody.Loading
-            _forgotPasswordState.value = authRepository.forgotPassword(email)
+            _forgotPasswordState.value = forgotPasswordUseCase(email)
         }
     }
 
     fun resetPassword(token: String, password: String) {
         viewModelScope.launch {
             _resetPasswordState.value=ResultBody.Loading
-            _resetPasswordState.value = authRepository.resetPassword(token, password)
+            _resetPasswordState.value = resetPasswordUseCase(token, password)
         }
     }
 }
