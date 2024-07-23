@@ -4,5 +4,6 @@ const val TAG = "ForegroundWorker"
 const val NOTIFICATION_ID = 42
 const val CHANNEL_ID = "Eagle progress"
 const val ARG_PROGRESS = "Progress"
-const val BASE_URL_DEVICE = "https://192.168.111.77:3000/"
+//const val BASE_URL_DEVICE = "https://192.168.111.77:3000/"
+const val BASE_URL_DEVICE = "https://192.168.1.103:3000/"
 const val BASE_URL_EMU = "https://10.0.2.2:3000/"

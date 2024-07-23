@@ -5,13 +5,17 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.CircularProgressIndicator
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.LinearProgressIndicator
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -25,8 +29,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -47,6 +55,7 @@ fun SignUpScreen(
 ) {
     val signUpState by authViewModel.signUpState.collectAsState()
     val confirmationCodeState by authViewModel.confirmationCodeState.collectAsState()
+    val scrollState = rememberScrollState()
 
     val mContext = LocalContext.current;
     var usernameText by remember { mutableStateOf(TextFieldValue("")) }
@@ -56,86 +65,30 @@ fun SignUpScreen(
     var confirmPasswordText by remember { mutableStateOf(TextFieldValue("")) }
     var emailConfirmed by remember { mutableStateOf(false) }
 
+    val focusManager = LocalFocusManager.current
+    val userNameFocusRequester = FocusRequester()
+    val fPasswordFocusRequester = FocusRequester()
+    val sPasswordFocusRequester = FocusRequester()
 
     Surface(modifier = Modifier.supportWideScreen()) {
         Column(
             modifier = Modifier
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
         ) {
-
-            Text(
-                text = stringResource(R.string.create_account),
-                style = MaterialTheme.typography.headlineMedium
-            )
-            Text(
-                text = stringResource(R.string.please_enter_valid_information_to_access_your_dashboard),
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center
-            )
-            Spacer(modifier = Modifier.height(48.dp))
-
-//            Box(modifier = Modifier.padding(start = 20.dp, bottom = 60.dp)) {
-//                Text(
-//                    text = "Login or Register", Modifier.fillMaxWidth()
-//                )
-//            }
-            if (emailConfirmed)
-                Column {
-                    OutlinedTextField(
-                        value = emailConfirmationCodeText,
-                        onValueChange = { it -> emailConfirmationCodeText = it },
-                        label = ({ Text(text = stringResource(R.string.email_confirmation_code)) }),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 10.dp)
-                    )
-                    OutlinedTextField(
-                        value = usernameText,
-                        onValueChange = { it -> usernameText = it },
-                        label = ({ Text(text = stringResource(id = R.string.username)) }),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 10.dp)
-                    )
-
-                    OutlinedTextField(
-                        value = passwordText,
-                        onValueChange = { it -> passwordText = it },
-                        label = ({ Text(text = stringResource(id = R.string.password)) }),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 10.dp)
-                    )
-                    OutlinedTextField(
-                        value = confirmPasswordText,
-                        onValueChange = { it -> confirmPasswordText = it },
-                        label = ({ Text(text = stringResource(R.string.confirm_password)) }),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 10.dp)
-                    )
-                } else
-                OutlinedTextField(
-                    value = emailText,
-                    onValueChange = { it -> emailText = it },
-                    label = ({ Text(text = stringResource(id = R.string.email)) }),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 10.dp)
-                )
-
             when (confirmationCodeState) {
                 is ResultBody.Loading -> {
-                    CircularProgressIndicator()
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
+
                 is ResultBody.Success -> {
 //                    Text("Login Successful: ${(loginState as ResultBody.Success<LoginResponse>).data.token}")
                     LaunchedEffect(Unit) {
-                        emailConfirmed=true
+                        emailConfirmed = true
                     }
                 }
+
                 is ResultBody.Error -> {
                     LaunchedEffect(Unit) {
                         Toast.makeText(
@@ -145,6 +98,7 @@ fun SignUpScreen(
                         ).show()
                     }
                 }
+
                 null -> {
                     // No state yet, do nothing or show default UI
                 }
@@ -152,8 +106,9 @@ fun SignUpScreen(
 
             when (signUpState) {
                 is ResultBody.Loading -> {
-                    CircularProgressIndicator()
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
+
                 is ResultBody.Success -> {
 //                    Text("Login Successful: ${(loginState as ResultBody.Success<LoginResponse>).data.token}")
                     LaunchedEffect(Unit) {
@@ -161,6 +116,7 @@ fun SignUpScreen(
 
                     }
                 }
+
                 is ResultBody.Error -> {
                     LaunchedEffect(Unit) {
                         Toast.makeText(
@@ -170,51 +126,176 @@ fun SignUpScreen(
                         ).show()
                     }
                 }
+
                 null -> {
                     // No state yet, do nothing or show default UI
                 }
             }
 
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .fillMaxSize()
+                    .verticalScroll(scrollState)
+                    .weight(1f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
 
-            Spacer(modifier = Modifier.height(30.dp))
+            ) {
+                Text(
+                    text = stringResource(R.string.create_account),
+                    style = MaterialTheme.typography.headlineMedium
+                )
+                Text(
+                    text = stringResource(R.string.please_enter_valid_information_to_access_your_dashboard),
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(48.dp))
 
-            Button(
-                onClick = {
-                    if (!emailConfirmed) {
-                        authViewModel.sendConfirmationCode(emailText.text)
-                    } else {
-                        if(emailText.text.isNotBlank()&&passwordText.text.isNotBlank()&&usernameText.text.isNotBlank()&&emailConfirmationCodeText.text.isNotBlank()){
-                            authViewModel.signUp(emailText.text,passwordText.text,usernameText.text,emailConfirmationCodeText.text)
-                        }else{
-                            Toast.makeText(
-                                mContext,
-                                "Please enter all required info",
-                                Toast.LENGTH_SHORT
-                            ).show()
+                if (emailConfirmed)
+                    Column {
+                        OutlinedTextField(
+                            singleLine = true,
+                            value = emailConfirmationCodeText,
+                            onValueChange = { it -> emailConfirmationCodeText = it },
+                            label = ({ Text(text = stringResource(R.string.email_confirmation_code)) }),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp, vertical = 10.dp),
+                            keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
+                            keyboardActions = KeyboardActions(
+                                onNext = { userNameFocusRequester.requestFocus() }
+                            )
+
+                        )
+                        OutlinedTextField(
+                            singleLine = true,
+                            value = usernameText,
+                            onValueChange = { it -> usernameText = it },
+                            label = ({ Text(text = stringResource(id = R.string.username)) }),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .focusRequester(userNameFocusRequester)
+                                .padding(horizontal = 20.dp, vertical = 10.dp),
+                            keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
+                            keyboardActions = KeyboardActions(
+                                onNext = { fPasswordFocusRequester.requestFocus() }
+                            )
+                        )
+
+                        OutlinedTextField(
+                            singleLine = true,
+                            value = passwordText,
+                            onValueChange = { it -> passwordText = it },
+                            label = ({ Text(text = stringResource(id = R.string.password)) }),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp, vertical = 10.dp)
+                                .focusRequester(fPasswordFocusRequester),
+                            keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
+                            keyboardActions = KeyboardActions(
+                                onNext = { sPasswordFocusRequester.requestFocus() }
+                            )
+                        )
+                        OutlinedTextField(
+                            singleLine = true,
+                            value = confirmPasswordText,
+                            onValueChange = { it -> confirmPasswordText = it },
+                            label = ({ Text(text = stringResource(R.string.confirm_password)) }),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp, vertical = 10.dp)
+                                .focusRequester(sPasswordFocusRequester),
+                            keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
+                            keyboardActions = KeyboardActions(
+                                onNext = {
+                                    focusManager.clearFocus()
+                                    if (passwordText.text != confirmPasswordText.text) {
+                                        Toast.makeText(
+                                            mContext,
+                                            "Passwords not equal",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                        return@KeyboardActions
+                                    }
+                                    if (emailText.text.isNotBlank() && passwordText.text.isNotBlank() && usernameText.text.isNotBlank() && emailConfirmationCodeText.text.isNotBlank()) {
+                                        authViewModel.signUp(
+                                            emailText.text,
+                                            passwordText.text,
+                                            usernameText.text,
+                                            emailConfirmationCodeText.text
+                                        )
+                                    }
+                                }
+                            )
+
+                        )
+                    } else
+                    OutlinedTextField(
+                        singleLine = true,
+                        value = emailText,
+                        onValueChange = { it -> emailText = it },
+                        label = ({ Text(text = stringResource(id = R.string.email)) }),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 10.dp),
+                        keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(
+                            onDone = {
+                                if (!emailConfirmed && emailText.text.isNotBlank()) {
+                                    authViewModel.sendConfirmationCode(emailText.text)
+                                }
+                                focusManager.clearFocus()
+                            }
+                        )
+                    )
+
+
+
+
+                Spacer(modifier = Modifier.height(30.dp))
+
+                Button(
+                    onClick = {
+                        if (!emailConfirmed && emailText.text.isNotBlank()) {
+                            authViewModel.sendConfirmationCode(emailText.text)
+                        } else {
+                            if (passwordText.text != confirmPasswordText.text) {
+                                Toast.makeText(
+                                    mContext,
+                                    "Passwords not equal",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                                return@Button
+                            }
+                            if (emailText.text.isNotBlank() && passwordText.text.isNotBlank() && usernameText.text.isNotBlank() && emailConfirmationCodeText.text.isNotBlank()) {
+                                authViewModel.signUp(
+                                    emailText.text,
+                                    passwordText.text,
+                                    usernameText.text,
+                                    emailConfirmationCodeText.text
+                                )
+                            } else {
+                                Toast.makeText(
+                                    mContext,
+                                    "Please enter all required info",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
                         }
-                    }
-//                        if (usernameText.text.isNotBlank() && passwordText.text.isNotBlank() ) {
 //                            sharedPreferences.edit().putString("userName", usernameText.text).apply()
 
-//
 
 
-//                        } else {
-//                            Toast.makeText(
-//                                mContext,
-//                                "Registration unsuccessful. Please enter all data",
-//                                Toast.LENGTH_SHORT
-//                            ).show()
-//                        }
-
-
-                },
-                colors = ButtonDefaults.buttonColors(yellow),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 32.dp)
-            ) {
-                Text(text = stringResource(R.string.confirm), color = blacky)
+                    },
+                    colors = ButtonDefaults.buttonColors(yellow),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 32.dp)
+                ) {
+                    Text(text = stringResource(R.string.confirm), color = blacky)
+                }
             }
 
 

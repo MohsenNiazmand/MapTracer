@@ -3,10 +3,15 @@ package com.example.eaglemap.presentation.ui.pages
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.ClickableText
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.LinearProgressIndicator
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -25,13 +30,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
@@ -48,7 +57,6 @@ import com.example.eaglemap.util.PreferencesManager
 import com.example.eaglemap.util.ResultBody
 import com.example.eaglemap.util.supportWideScreen
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(
     onLoginClicked: () -> Unit = {},
@@ -57,12 +65,15 @@ fun LoginScreen(
     authViewModel: AuthViewModel = hiltViewModel()
 ) {
     val loginState by authViewModel.loginState.collectAsState()
-
+    val scrollState = rememberScrollState()
     val mContext = LocalContext.current;
     val preferencesManager = remember { PreferencesManager(mContext) }
 
     var usernameText by remember { mutableStateOf(TextFieldValue("")) }
     var passwordText by remember { mutableStateOf(TextFieldValue("")) }
+
+    val passwordFocusRequester = FocusRequester()
+    val focusManager = LocalFocusManager.current
 
     var showTermsAndConditions by remember { mutableStateOf(false) }
     var showPrivacyPolicy by remember { mutableStateOf(false) }
@@ -92,6 +103,7 @@ fun LoginScreen(
             append(privacyPolicy)
         }
     }
+
     Surface(modifier = Modifier
         .supportWideScreen()
         .semantics { contentDescription = "Login Screen" }
@@ -100,7 +112,10 @@ fun LoginScreen(
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .fillMaxSize()
+                .verticalScroll(scrollState),
+
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             when (loginState) {
@@ -139,27 +154,38 @@ fun LoginScreen(
             )
             Spacer(modifier = Modifier.height(48.dp))
 
-//            Box(modifier = Modifier.padding(start = 20.dp, bottom = 60.dp)) {
-//                Text(
-//                    text = "Login or Register", Modifier.fillMaxWidth()
-//                )
-//            }
-
             OutlinedTextField(
+                singleLine = true,
                 value = usernameText,
                 onValueChange = { it -> usernameText = it },
                 label = ({ Text(text = "Username") }),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 10.dp)
+                    .padding(horizontal = 20.dp, vertical = 10.dp),
+                keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
+                keyboardActions = KeyboardActions(
+                    onNext = { passwordFocusRequester.requestFocus() }
+                )
             )
             OutlinedTextField(
+                singleLine = true,
                 value = passwordText,
                 onValueChange = { it -> passwordText = it },
                 label = ({ Text(text = "Password") }),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 10.dp)
+                    .focusRequester(passwordFocusRequester),
+
+                keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        if (usernameText.text.isNotBlank() && passwordText.text.isNotBlank()) {
+                            authViewModel.login(usernameText.text, passwordText.text)
+                        }
+                        focusManager.clearFocus()
+                    }
+                )
             )
             Spacer(modifier = Modifier.height(30.dp))
 
@@ -193,19 +219,7 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(8.dp))
             Button(
                 onClick = {
-
-//                        if (usernameText.text.isNotBlank() && passwordText.text.isNotBlank() ) {
-//                            sharedPreferences.edit().putString("userName", usernameText.text).apply()
-
                     onSignInClicked()
-
-//                        } else {
-//                            Toast.makeText(
-//                                mContext,
-//                                "Registration unsuccessful. Please enter all data",
-//                                Toast.LENGTH_SHORT
-//                            ).show()
-//                        }
 
 
                 },
@@ -221,10 +235,9 @@ fun LoginScreen(
                 onForgotClicked()
             }) {
                 Text(
-//                modifier = Modifier.clickable((){}),
                     text = "Need help?",
-                    style = MaterialTheme.typography.bodyMedium
-                    , color = Color.Blue)
+                    style = MaterialTheme.typography.bodyMedium, color = Color.Blue
+                )
             }
 
             Spacer(modifier = Modifier.height(72.dp))
@@ -245,9 +258,6 @@ fun LoginScreen(
                 })
 
             Spacer(modifier = Modifier.height(60.dp))
-
-
-
 
 
         }

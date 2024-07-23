@@ -72,10 +72,14 @@ fun MainNavigationComposable(
         composable(
             "auth/reset/{token}",
             arguments = listOf(navArgument("token") { type = NavType.StringType }),
-            deepLinks = listOf(navDeepLink { uriPattern = "https://localhost:3000/auth/reset/{token}" })
+            deepLinks = listOf(navDeepLink { uriPattern = "https://eaglemap:3000/auth/reset/{token}" })
         ) { backStackEntry ->
             val token = backStackEntry.arguments?.getString("token")
-            ResetPasswordScreen(navController, token)
+            ResetPasswordScreen( token, onConfirmClicked = {
+                navController.navigate(Login.route) {
+                    popUpTo(0)
+                }
+            })
         }
     }
 }
