@@ -5,14 +5,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
+import androidx.navigation.navDeepLink
 import com.example.eaglemap.presentation.ui.pages.ConnectionSpaceScreen
 import com.example.eaglemap.presentation.ui.pages.ForgotPasswordScreen
 import com.example.eaglemap.presentation.ui.pages.LoginScreen
 import com.example.eaglemap.presentation.ui.pages.MainScreen
 import com.example.eaglemap.presentation.ui.pages.MapScreen
 import com.example.eaglemap.presentation.ui.pages.ProfileScreen
+import com.example.eaglemap.presentation.ui.pages.ResetPasswordScreen
 import com.example.eaglemap.presentation.ui.pages.SignUpScreen
 import com.example.eaglemap.presentation.ui.pages.SplashPage
 
@@ -64,6 +68,14 @@ fun MainNavigationComposable(
                     navController.popBackStack()
                 }
             )
+        }
+        composable(
+            "auth/reset/{token}",
+            arguments = listOf(navArgument("token") { type = NavType.StringType }),
+            deepLinks = listOf(navDeepLink { uriPattern = "https://localhost:3000/auth/reset/{token}" })
+        ) { backStackEntry ->
+            val token = backStackEntry.arguments?.getString("token")
+            ResetPasswordScreen(navController, token)
         }
     }
 }

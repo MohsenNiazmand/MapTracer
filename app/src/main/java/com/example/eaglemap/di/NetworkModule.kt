@@ -1,6 +1,7 @@
 package com.example.eaglemap.di
 
 
+import com.example.eaglemap.data.BASE_URL_DEVICE
 import com.example.eaglemap.data.remote.ApiService
 import dagger.Module
 import dagger.Provides
@@ -50,10 +51,7 @@ object NetworkModule {
 //            })
 //            .build()
         return Retrofit.Builder()
-            //real device url
-            .baseUrl("https://192.168.111.77:3000/")
-            //emulator url
-//            .baseUrl("https://10.0.2.2:3000/")
+            .baseUrl(BASE_URL_DEVICE)
             .addConverterFactory(GsonConverterFactory.create())
             .client(okHttpClient)
             .build()
