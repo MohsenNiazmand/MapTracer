@@ -15,5 +15,4 @@ data class ResetPasswordResponse(val message: String)
 data class ForgotPasswordRequest(val email: String)
 data class ForgotPasswordResponse(val message: String)
 
-
-data class User(val id: String, val name: String, val email: String)
+data class User(val id: Int, val username: String, val email: String,val profilePicture: String)

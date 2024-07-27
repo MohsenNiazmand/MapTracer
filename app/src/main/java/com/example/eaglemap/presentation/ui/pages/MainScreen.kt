@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.eaglemap.R
@@ -26,7 +27,7 @@ import com.example.eaglemap.presentation.ui.navigation.Profile
 import com.example.eaglemap.util.PermissionBox
 
 @Composable
-fun MainScreen() {
+fun MainScreen(parentNav: NavHostController) {
     val highApiPermission = listOf<String>(
         Manifest.permission.POST_NOTIFICATIONS,
         Manifest.permission.FOREGROUND_SERVICE,
@@ -44,12 +45,12 @@ fun MainScreen() {
         onGranted = {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 PermissionBox(permissions = listOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION) ) {
-                    MaterialPage()
+                    MaterialPage(parentNav=parentNav)
 
                 }
             } else {
 
-                MaterialPage()
+                MaterialPage(parentNav=parentNav)
 
             }
         },
@@ -62,7 +63,9 @@ fun MainScreen() {
 
 
 @Composable
-fun MaterialPage() {
+fun MaterialPage(
+    parentNav: NavHostController
+) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
@@ -119,7 +122,7 @@ fun MaterialPage() {
         },
 
         ) { paddingValues ->
-        HomeNavigationComposable(navController = navController, paddingValues = paddingValues )
+        HomeNavigationComposable(parentNav=parentNav,navController = navController, paddingValues = paddingValues )
     }
 }
 

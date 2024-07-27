@@ -24,6 +24,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkRequest
@@ -154,5 +155,7 @@ fun MapScreen(
 @Composable
 @Preview()
 fun MapScreenPreview(){
-    MainScreen( )
+    val navController = rememberNavController()
+
+    MainScreen(parentNav = navController )
 }

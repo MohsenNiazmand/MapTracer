@@ -40,7 +40,7 @@ fun MainNavigationComposable(
             )
         }
         composable(MainScreen.route) {
-            MainScreen()
+            MainScreen(parentNav = navController)
         }
         composable(Login.route) {
             LoginScreen(onLoginClicked = {
@@ -91,7 +91,9 @@ fun MainNavigationComposable(
 }
 
 @Composable
-fun HomeNavigationComposable(navController: NavHostController, paddingValues: PaddingValues) {
+fun HomeNavigationComposable(
+    parentNav: NavHostController,
+    navController: NavHostController, paddingValues: PaddingValues) {
     NavHost(
         navController = navController,
         startDestination = MapPage.route,
@@ -104,7 +106,7 @@ fun HomeNavigationComposable(navController: NavHostController, paddingValues: Pa
             ConnectionSpaceScreen(navController = navController)
         }
         composable(Profile.route) {
-            ProfileScreen(navController = navController)
+            ProfileScreen(parentNav = parentNav)
         }
     }
 }

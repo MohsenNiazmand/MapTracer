@@ -33,6 +33,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.eaglemap.R
+import com.example.eaglemap.presentation.ui.navigation.Login
 import com.example.eaglemap.presentation.ui.theme.blacky
 import com.example.eaglemap.presentation.ui.theme.whity
 import com.example.eaglemap.presentation.viewmodel.AuthViewModel
@@ -41,7 +42,7 @@ import com.example.eaglemap.util.supportWideScreen
 
 @Composable
 fun ProfileScreen(
-    navController: NavController,
+    parentNav: NavController,
     authViewModel: AuthViewModel = hiltViewModel()
 
 
@@ -99,6 +100,9 @@ fun ProfileScreen(
         Button(
             onClick = {
                 authViewModel.logout()
+                parentNav.navigate(Login.route) {
+                    popUpTo(0)
+                }
             },
             colors = ButtonDefaults.buttonColors(blacky),
             modifier = Modifier
@@ -122,5 +126,5 @@ fun ProfileScreen(
 fun ProfilePreview() {
     val navController = rememberNavController()
 
-    ProfileScreen(navController = navController)
+    ProfileScreen(parentNav = navController)
 }
