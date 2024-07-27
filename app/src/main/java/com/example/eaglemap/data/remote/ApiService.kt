@@ -11,6 +11,9 @@ import com.example.eaglemap.data.model.ResetPasswordRequest
 import com.example.eaglemap.data.model.ResetPasswordResponse
 import com.example.eaglemap.data.model.SignUpRequest
 import com.example.eaglemap.data.model.SignUpResponse
+import com.example.eaglemap.data.model.UploadProfileBody
+import com.example.eaglemap.data.model.UploadProfileResponse
+import com.example.eaglemap.data.model.User
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.POST
@@ -38,11 +41,11 @@ interface ApiService {
 
 
     @POST("user/upload-profile-picture")
-    suspend fun uploadPicture(): Response<String>
+    suspend fun uploadPicture(@Body uploadProfileBody: UploadProfileBody): Response<UploadProfileResponse>
 
     @POST("user/get-profile")
-    suspend fun getPicture(): Response<String>
+    suspend fun getProfile(): Response<User>
 
     @POST("user/state")
-    suspend fun getState(): Response<String>
+    suspend fun getState(): Response<User>
 }

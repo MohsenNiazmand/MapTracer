@@ -1,9 +1,30 @@
 package com.example.eaglemap.domain.usecase
 
+import com.example.eaglemap.data.model.UploadProfileResponse
 import com.example.eaglemap.data.model.User
 import com.example.eaglemap.domain.repository.UserRepository
+import com.example.eaglemap.util.ResultBody
 import kotlinx.coroutines.flow.Flow
+import java.io.File
 import javax.inject.Inject
+
+class FetchUserUseCase @Inject constructor(private val repository: UserRepository) {
+    suspend operator fun invoke() :ResultBody<User?> {
+        return repository.fetchUser()
+    }
+}
+
+class FetchUserStateUseCase @Inject constructor(private val repository: UserRepository) {
+    suspend operator fun invoke() :ResultBody<User?> {
+        return repository.fetchUserState()
+    }
+}
+
+class UpdateUserUseCaseNetwork @Inject constructor(private val repository: UserRepository) {
+    suspend operator fun invoke(id:Int,picture: File) : ResultBody<UploadProfileResponse?> {
+        return repository.updateUserNetwork(id,picture)
+    }
+}
 
 class InsertUserUseCase @Inject constructor(private val repository: UserRepository) {
     suspend operator fun invoke(user: User) {

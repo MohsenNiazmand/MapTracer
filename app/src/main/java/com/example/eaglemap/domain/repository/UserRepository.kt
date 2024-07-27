@@ -1,9 +1,15 @@
 package com.example.eaglemap.domain.repository
 
+import com.example.eaglemap.data.model.UploadProfileResponse
 import com.example.eaglemap.data.model.User
+import com.example.eaglemap.util.ResultBody
 import kotlinx.coroutines.flow.Flow
+import java.io.File
 
 interface UserRepository {
+    suspend fun fetchUser() : ResultBody<User?>
+    suspend fun fetchUserState(): ResultBody<User?>
+    suspend fun updateUserNetwork(id:Int,profile: File): ResultBody<UploadProfileResponse?>
     suspend fun insertUser(user: User)
     suspend fun updateUser(user: User)
     suspend fun deleteUser(user: User)
