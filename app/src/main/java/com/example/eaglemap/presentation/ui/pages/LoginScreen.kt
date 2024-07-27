@@ -15,7 +15,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.LinearProgressIndicator
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -35,25 +34,27 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.eaglemap.R
 import com.example.eaglemap.presentation.ui.modal.PrivacyPolicyModal
 import com.example.eaglemap.presentation.ui.modal.TermsAndConditionsModal
 import com.example.eaglemap.presentation.ui.theme.blacky
 import com.example.eaglemap.presentation.ui.theme.whity
 import com.example.eaglemap.presentation.ui.theme.yellow
 import com.example.eaglemap.presentation.viewmodel.AuthViewModel
-import com.example.eaglemap.util.PreferencesManager
 import com.example.eaglemap.util.ResultBody
 import com.example.eaglemap.util.supportWideScreen
 
@@ -67,7 +68,6 @@ fun LoginScreen(
     val loginState by authViewModel.loginState.collectAsState()
     val scrollState = rememberScrollState()
     val mContext = LocalContext.current;
-    val preferencesManager = remember { PreferencesManager(mContext) }
 
     var usernameText by remember { mutableStateOf(TextFieldValue("")) }
     var passwordText by remember { mutableStateOf(TextFieldValue("")) }
@@ -89,15 +89,15 @@ fun LoginScreen(
         }
     }
 
-    val tnc = "Terms and Condition"
-    val privacyPolicy = "Privacy policy"
+    val tnc = stringResource(id = R.string.terms_and_conditions)
+    val privacyPolicy = stringResource(id = R.string.privacy_policy)
     val annotatedString = buildAnnotatedString {
-        append("By joining, you agree to the ")
+        append(stringResource(id = R.string.by_joining_you_agree_to_the))
         withStyle(style = SpanStyle(color = Color.Blue)) {
             pushStringAnnotation(tag = tnc, annotation = tnc)
             append(tnc)
         }
-        append(" and ")
+        append(stringResource(id = R.string.and))
         withStyle(style = SpanStyle(color = Color.Blue)) {
             pushStringAnnotation(tag = privacyPolicy, annotation = privacyPolicy)
             append(privacyPolicy)
@@ -146,9 +146,9 @@ fun LoginScreen(
             }
             Spacer(modifier = Modifier.height(80.dp))
 
-            Text(text = "Welcome To", style = MaterialTheme.typography.headlineMedium)
+            Text(text = stringResource(id = R.string.welcome_to), style = MaterialTheme.typography.headlineMedium)
             Text(
-                text = "Eagle Map",
+                text = stringResource(id = R.string.eagle_map),
                 style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -158,7 +158,7 @@ fun LoginScreen(
                 singleLine = true,
                 value = usernameText,
                 onValueChange = { it -> usernameText = it },
-                label = ({ Text(text = "Username") }),
+                label = ({ Text(text = stringResource(id = R.string.username_or_email)) }),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 10.dp),
@@ -176,7 +176,7 @@ fun LoginScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 10.dp)
                     .focusRequester(passwordFocusRequester),
-
+                visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(
                     onDone = {
@@ -195,10 +195,6 @@ fun LoginScreen(
 
                     if (usernameText.text.isNotBlank() && passwordText.text.isNotBlank()) {
                         authViewModel.login(usernameText.text, passwordText.text)
-//                        preferencesManager.saveData("userName", usernameText.text)
-//                        preferencesManager.saveData("password", passwordText.text)
-//
-//                        onLoginClicked()
                     } else {
                         Toast.makeText(
                             mContext,

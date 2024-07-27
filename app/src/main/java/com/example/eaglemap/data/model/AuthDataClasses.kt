@@ -1,7 +1,7 @@
 package com.example.eaglemap.data.model
 
 data class LoginRequest(val identifier: String, val password: String)
-data class LoginResponse(val token: String)
+data class LoginResponse(val accessToken: String,val refreshToken: String)
 
 data class ConfirmationCodeRequest(val email: String)
 data class ConfirmationCodeResponse(val message: String)

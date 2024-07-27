@@ -35,6 +35,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -55,11 +57,14 @@ fun SignUpScreen(
 ) {
     val signUpState by authViewModel.signUpState.collectAsState()
     val confirmationCodeState by authViewModel.confirmationCodeState.collectAsState()
+    val loginState by authViewModel.loginState.collectAsState()
     val scrollState = rememberScrollState()
 
     val mContext = LocalContext.current;
     var usernameText by remember { mutableStateOf(TextFieldValue("")) }
     var emailText by remember { mutableStateOf(TextFieldValue("")) }
+    var isError by remember { mutableStateOf(false) }
+    val emailRegex = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")
     var emailConfirmationCodeText by remember { mutableStateOf(TextFieldValue("")) }
     var passwordText by remember { mutableStateOf(TextFieldValue("")) }
     var confirmPasswordText by remember { mutableStateOf(TextFieldValue("")) }
@@ -110,7 +115,39 @@ fun SignUpScreen(
                 }
 
                 is ResultBody.Success -> {
-//                    Text("Login Successful: ${(loginState as ResultBody.Success<LoginResponse>).data.token}")
+//
+                    LaunchedEffect(Unit) {
+                        Toast.makeText(
+                            mContext,
+                            "Successfully Registered",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        authViewModel.login(identifier = usernameText.text,passwordText.text)
+
+                    }
+                }
+
+                is ResultBody.Error -> {
+                    LaunchedEffect(Unit) {
+                        Toast.makeText(
+                            mContext,
+                            "SignUp Failed: ${(signUpState as ResultBody.Error).exception.message}",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+
+                null -> {
+                    // No state yet, do nothing or show default UI
+                }
+            }
+
+            when (loginState) {
+                is ResultBody.Loading -> {
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                }
+
+                is ResultBody.Success -> {
                     LaunchedEffect(Unit) {
                         onSignInConfirmClicked()
 
@@ -121,7 +158,7 @@ fun SignUpScreen(
                     LaunchedEffect(Unit) {
                         Toast.makeText(
                             mContext,
-                            "SignUp Failed: ${(signUpState as ResultBody.Error).exception.message}",
+                            "login Failed: ${(loginState as ResultBody.Error).exception.message}",
                             Toast.LENGTH_SHORT
                         ).show()
                     }
@@ -193,6 +230,7 @@ fun SignUpScreen(
                                 .fillMaxWidth()
                                 .padding(horizontal = 20.dp, vertical = 10.dp)
                                 .focusRequester(fPasswordFocusRequester),
+                            visualTransformation = PasswordVisualTransformation(),
                             keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
                             keyboardActions = KeyboardActions(
                                 onNext = { sPasswordFocusRequester.requestFocus() }
@@ -207,6 +245,7 @@ fun SignUpScreen(
                                 .fillMaxWidth()
                                 .padding(horizontal = 20.dp, vertical = 10.dp)
                                 .focusRequester(sPasswordFocusRequester),
+                            visualTransformation = PasswordVisualTransformation(),
                             keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
                             keyboardActions = KeyboardActions(
                                 onNext = {
@@ -235,18 +274,28 @@ fun SignUpScreen(
                     OutlinedTextField(
                         singleLine = true,
                         value = emailText,
-                        onValueChange = { it -> emailText = it },
+                        isError = isError,
+                        onValueChange = { it ->
+                            emailText = it
+                            isError = !emailRegex.matches(it.text) && it.text.isNotEmpty()
+
+                        },
                         label = ({ Text(text = stringResource(id = R.string.email)) }),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp, vertical = 10.dp),
-                        keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
+                        keyboardOptions = KeyboardOptions.Default.copy(
+                            keyboardType = KeyboardType.Email,
+                            imeAction = ImeAction.Done
+                        ),
                         keyboardActions = KeyboardActions(
                             onDone = {
-                                if (!emailConfirmed && emailText.text.isNotBlank()) {
+                                if (!emailConfirmed && emailRegex.matches(emailText.text)) {
                                     authViewModel.sendConfirmationCode(emailText.text)
+                                    focusManager.clearFocus()
+                                } else {
+                                    isError = true
                                 }
-                                focusManager.clearFocus()
                             }
                         )
                     )
@@ -258,7 +307,7 @@ fun SignUpScreen(
 
                 Button(
                     onClick = {
-                        if (!emailConfirmed && emailText.text.isNotBlank()) {
+                        if (!emailConfirmed && emailRegex.matches(emailText.text)) {
                             authViewModel.sendConfirmationCode(emailText.text)
                         } else {
                             if (passwordText.text != confirmPasswordText.text) {
@@ -279,13 +328,12 @@ fun SignUpScreen(
                             } else {
                                 Toast.makeText(
                                     mContext,
-                                    "Please enter all required info",
+                                    "Please enter correct info",
                                     Toast.LENGTH_SHORT
                                 ).show()
                             }
                         }
 //                            sharedPreferences.edit().putString("userName", usernameText.text).apply()
-
 
 
                     },

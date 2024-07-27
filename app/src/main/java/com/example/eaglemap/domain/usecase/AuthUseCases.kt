@@ -38,3 +38,22 @@ class ForgotPasswordUseCase @Inject constructor(private val repository: AuthRepo
         return repository.forgotPassword(email)
     }
 }
+
+class GetTokenUseCase @Inject constructor(private val repository: AuthRepository) {
+    suspend operator fun invoke(): String? {
+        return repository.getToken()
+    }
+}
+
+class GetRefreshTokenUseCase @Inject constructor(private val repository: AuthRepository) {
+    suspend operator fun invoke(): String? {
+        return repository.getRefreshToken()
+    }
+}
+
+class RemoveTokensUseCase @Inject constructor(private val repository: AuthRepository) {
+    suspend operator fun invoke() {
+        return repository.removeTokens()
+    }
+}
+

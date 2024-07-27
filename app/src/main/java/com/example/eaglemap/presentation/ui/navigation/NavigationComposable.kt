@@ -27,11 +27,17 @@ fun MainNavigationComposable(
 ) {
     NavHost(navController = navController, startDestination = Splash.route) {
         composable(Splash.route) {
-            SplashPage(onSplashDone = {
+            SplashPage(onSplashToLogin = {
                 navController.navigate(Login.route) {
                     popUpTo(0)
                 }
-            })
+            },
+                onSplashToMainScreen = {
+                    navController.navigate(MainScreen.route) {
+                        popUpTo(0)
+                    }
+                }
+            )
         }
         composable(MainScreen.route) {
             MainScreen()

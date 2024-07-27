@@ -15,11 +15,31 @@ import com.example.eaglemap.data.remote.ApiService
 import com.example.eaglemap.domain.repository.AuthRepository
 import com.example.eaglemap.util.ErrorHandler
 import com.example.eaglemap.util.ResultBody
+import com.example.eaglemap.util.SecureStorage
 import javax.inject.Inject
 
 class AuthRepositoryImpl @Inject constructor(
-    private val apiService: ApiService
+    private val apiService: ApiService,
+    private val secureStorage: SecureStorage
+
 ) : AuthRepository {
+
+    private fun saveToken(token: String, refreshToken: String) {
+        secureStorage.saveToken(token)
+        secureStorage.saveRefreshToken(refreshToken)
+    }
+
+    override suspend  fun getToken(): String? {
+        return secureStorage.getToken()
+    }
+
+    override suspend  fun getRefreshToken(): String? {
+        return secureStorage.getRefreshToken()
+    }
+
+    override suspend fun removeTokens() {
+        return secureStorage.removeTokens()
+    }
 
     override suspend fun signUp(email: String, password: String, username: String, code: String): ResultBody<SignUpResponse> {
         return try {
@@ -33,6 +53,7 @@ class AuthRepositoryImpl @Inject constructor(
     override suspend fun login(identifier: String, password: String): ResultBody<LoginResponse> {
         return try {
             val response = apiService.login(LoginRequest(identifier, password))
+            response.body()?.let { saveToken(it.accessToken, response.body()!!.refreshToken) }
             ErrorHandler.handle(response)
         } catch (e: Throwable) {
             ErrorHandler.handle(e)

@@ -1,0 +1,34 @@
+package com.example.eaglemap.util
+
+import android.content.SharedPreferences
+import javax.inject.Inject
+
+class SecureStorage @Inject constructor(
+    private val encryptedSharedPreferences: SharedPreferences
+) {
+
+    companion object {
+        private const val TOKEN_KEY = "token_key"
+        private const val REFRESH_TOKEN_KEY = "refresh_token_key"
+    }
+
+    fun saveToken(token: String) {
+        encryptedSharedPreferences.edit().putString(TOKEN_KEY, token).apply()
+    }
+
+    fun saveRefreshToken(refreshToken: String) {
+        encryptedSharedPreferences.edit().putString(REFRESH_TOKEN_KEY, refreshToken).apply()
+    }
+
+    fun getToken(): String? {
+        return encryptedSharedPreferences.getString(TOKEN_KEY, null)
+    }
+
+    fun getRefreshToken(): String? {
+        return encryptedSharedPreferences.getString(REFRESH_TOKEN_KEY, null)
+    }
+
+    fun removeTokens(){
+        encryptedSharedPreferences.edit().remove(TOKEN_KEY).apply()
+        encryptedSharedPreferences.edit().remove(REFRESH_TOKEN_KEY).apply()    }
+}

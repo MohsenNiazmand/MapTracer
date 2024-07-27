@@ -2,7 +2,6 @@ package com.example.eaglemap.presentation.ui.pages
 
 
 import android.widget.Toast
-import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,6 +34,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -59,6 +59,9 @@ fun ForgotPasswordScreen(
     val mContext = LocalContext.current;
 
     var emailText by remember { mutableStateOf(TextFieldValue("")) }
+    var isError by remember { mutableStateOf(false) }
+    val emailRegex = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")
+
     val focusManager = LocalFocusManager.current
 
 
@@ -123,19 +126,29 @@ fun ForgotPasswordScreen(
             OutlinedTextField(
                 singleLine = true,
                 value = emailText,
-                onValueChange = { it -> emailText = it },
+                onValueChange = { newText ->
+                    emailText = newText
+                    isError = !emailRegex.matches(newText.text) && newText.text.isNotEmpty()
+
+                },
+                isError=isError,
                 label = ({ Text(text = stringResource(R.string.email)) }),
                 placeholder = ({ Text(text = stringResource(R.string.email_hint)) }),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 32.dp, vertical = 10.dp),
-                keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
+                keyboardOptions = KeyboardOptions.Default.copy(
+                    keyboardType = KeyboardType.Email,
+                    imeAction = ImeAction.Done
+                ),
                 keyboardActions = KeyboardActions(
                     onDone = {
-                        if (emailText.text.isNotBlank()) {
+                        if (emailRegex.matches(emailText.text)) {
                             authViewModel.forgotPassword(emailText.text)
+                            focusManager.clearFocus()
+                        } else {
+                            isError = true
                         }
-                        focusManager.clearFocus()
                     }
                 )
             )
@@ -164,12 +177,12 @@ fun ForgotPasswordScreen(
 
             Button(
                 onClick = {
-                    if (emailText.text.isNotBlank()) {
+                    if (emailRegex.matches(emailText.text)) {
                         authViewModel.forgotPassword(emailText.text)
                     } else {
                         Toast.makeText(
                             mContext,
-                            "Please enter your email",
+                            "Please enter correct email",
                             Toast.LENGTH_SHORT
                         ).show()
                     }

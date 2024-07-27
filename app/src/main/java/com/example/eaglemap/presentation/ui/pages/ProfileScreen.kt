@@ -29,24 +29,30 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.eaglemap.R
-import com.example.eaglemap.presentation.ui.navigation.Login
 import com.example.eaglemap.presentation.ui.theme.blacky
 import com.example.eaglemap.presentation.ui.theme.whity
+import com.example.eaglemap.presentation.viewmodel.AuthViewModel
 import com.example.eaglemap.util.PreferencesManager
 import com.example.eaglemap.util.supportWideScreen
 
 @Composable
-fun ProfileScreen(navController: NavController,){
+fun ProfileScreen(
+    navController: NavController,
+    authViewModel: AuthViewModel = hiltViewModel()
+
+
+) {
     val mContext = LocalContext.current;
     val preferencesManager = remember { PreferencesManager(mContext) }
 
     var usernameText by remember { mutableStateOf(("")) }
     var emailText by remember { mutableStateOf(("")) }
-    usernameText= preferencesManager.getData("userName", "")
-    emailText= preferencesManager.getData("password", "")
+    usernameText = preferencesManager.getData("userName", "")
+    emailText = preferencesManager.getData("password", "")
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -55,10 +61,16 @@ fun ProfileScreen(navController: NavController,){
             .fillMaxWidth()
             .fillMaxHeight()
             .supportWideScreen()
-            .padding(16.dp)) {
-            Text(text = stringResource(id = R.string.profile), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Start, modifier = Modifier
+            .padding(16.dp)
+    ) {
+        Text(
+            text = stringResource(id = R.string.profile),
+            style = MaterialTheme.typography.headlineMedium,
+            textAlign = TextAlign.Start,
+            modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 48.dp))
+                .padding(bottom = 48.dp)
+        )
 
 
 
@@ -66,7 +78,7 @@ fun ProfileScreen(navController: NavController,){
             readOnly = true,
             value = usernameText,
             onValueChange = { it -> usernameText = it },
-            label = ({ Text(text =stringResource(id = R.string.username)) }),
+            label = ({ Text(text = stringResource(id = R.string.username)) }),
             modifier = Modifier
                 .fillMaxWidth()
         )
@@ -86,7 +98,7 @@ fun ProfileScreen(navController: NavController,){
 
         Button(
             onClick = {
-//                showCreateModalSheet=true
+                authViewModel.logout()
             },
             colors = ButtonDefaults.buttonColors(blacky),
             modifier = Modifier
@@ -95,10 +107,10 @@ fun ProfileScreen(navController: NavController,){
                 .padding(top = 10.dp),
             shape = RoundedCornerShape(20),
 
-        ) {
+            ) {
             Text(text = stringResource(R.string.log_out), color = whity)
             Spacer(modifier = Modifier.width(16.dp))
-            Icon( Icons.Rounded.ExitToApp, contentDescription ="Exit Icon" )
+            Icon(Icons.Rounded.ExitToApp, contentDescription = "Exit Icon")
         }
     }
 
@@ -107,8 +119,8 @@ fun ProfileScreen(navController: NavController,){
 
 @Composable
 @Preview(showBackground = true, heightDp = 600)
-fun  ProfilePreview(){
+fun ProfilePreview() {
     val navController = rememberNavController()
 
-    ProfileScreen(navController =navController )
+    ProfileScreen(navController = navController)
 }

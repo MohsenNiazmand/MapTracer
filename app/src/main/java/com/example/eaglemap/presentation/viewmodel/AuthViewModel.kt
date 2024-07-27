@@ -8,7 +8,10 @@ import com.example.eaglemap.data.model.LoginResponse
 import com.example.eaglemap.data.model.ResetPasswordResponse
 import com.example.eaglemap.data.model.SignUpResponse
 import com.example.eaglemap.domain.usecase.ForgotPasswordUseCase
+import com.example.eaglemap.domain.usecase.GetRefreshTokenUseCase
+import com.example.eaglemap.domain.usecase.GetTokenUseCase
 import com.example.eaglemap.domain.usecase.LoginUseCase
+import com.example.eaglemap.domain.usecase.RemoveTokensUseCase
 import com.example.eaglemap.domain.usecase.ResetPasswordUseCase
 import com.example.eaglemap.domain.usecase.SendConfirmationCodeUseCase
 import com.example.eaglemap.domain.usecase.SignUpUseCase
@@ -25,7 +28,11 @@ class AuthViewModel @Inject constructor(
     private val sendConfirmationCodeUseCase: SendConfirmationCodeUseCase,
     private val signUpUseCase: SignUpUseCase,
     private val resetPasswordUseCase: ResetPasswordUseCase,
-    private val forgotPasswordUseCase: ForgotPasswordUseCase
+    private val forgotPasswordUseCase: ForgotPasswordUseCase,
+    private val getToken:GetTokenUseCase,
+    private val getRefreshTokenUseCase: GetRefreshTokenUseCase,
+    private val removeTokensUseCase: RemoveTokensUseCase
+
 ) : ViewModel() {
 
     private val _loginState = MutableStateFlow<ResultBody<LoginResponse>?>(null)
@@ -42,6 +49,17 @@ class AuthViewModel @Inject constructor(
 
     private val _resetPasswordState = MutableStateFlow<ResultBody<ResetPasswordResponse>?>(null)
     val resetPasswordState: StateFlow<ResultBody<ResetPasswordResponse>?> get() = _resetPasswordState
+
+
+    private val _token = MutableStateFlow<String?>(null)
+    val token: StateFlow<String?> = _token
+
+
+    init {
+        viewModelScope.launch {
+            _token.value = getToken.invoke()
+        }
+    }
 
     fun login(identifier: String, password: String) {
         viewModelScope.launch {
@@ -75,6 +93,12 @@ class AuthViewModel @Inject constructor(
         viewModelScope.launch {
             _resetPasswordState.value=ResultBody.Loading
             _resetPasswordState.value = resetPasswordUseCase(token, password)
+        }
+    }
+
+    fun logout(){
+        viewModelScope.launch {
+            removeTokensUseCase.invoke()
         }
     }
 }
