@@ -1,8 +1,11 @@
 package com.example.eaglemap.di
 
+import com.example.eaglemap.data.dao.UserDao
 import com.example.eaglemap.data.remote.ApiService
 import com.example.eaglemap.data.repository.AuthRepositoryImpl
+import com.example.eaglemap.data.repository.UserRepositoryImpl
 import com.example.eaglemap.domain.repository.AuthRepository
+import com.example.eaglemap.domain.repository.UserRepository
 import com.example.eaglemap.util.SecureStorage
 import dagger.Module
 import dagger.Provides
@@ -17,7 +20,13 @@ object RepositoryModule {
 
     @Provides
     @Singleton
-    fun provideAuthRepository(apiService: ApiService,secureStorage: SecureStorage): AuthRepository {
-        return AuthRepositoryImpl(apiService,secureStorage)
+    fun provideAuthRepository(apiService: ApiService,secureStorage: SecureStorage,userDao: UserDao): AuthRepository {
+        return AuthRepositoryImpl(apiService,secureStorage,)
+    }
+
+    @Provides
+    @Singleton
+    fun provideUserRepository(apiService: ApiService,userDao: UserDao) : UserRepository{
+        return UserRepositoryImpl(apiService,userDao)
     }
 }

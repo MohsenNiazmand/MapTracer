@@ -1,7 +1,6 @@
 package com.example.eaglemap.data.remote
 
 
-
 import com.example.eaglemap.data.model.ConfirmationCodeRequest
 import com.example.eaglemap.data.model.ConfirmationCodeResponse
 import com.example.eaglemap.data.model.ForgotPasswordRequest
@@ -29,8 +28,21 @@ interface ApiService {
     suspend fun signUp(@Body signUpRequest: SignUpRequest): Response<SignUpResponse>
 
     @POST("auth/reset/{token}")
-    suspend fun resetPassword(@Path("token") token: String, @Body resetPasswordRequest: ResetPasswordRequest): Response<ResetPasswordResponse>
+    suspend fun resetPassword(
+        @Path("token") token: String,
+        @Body resetPasswordRequest: ResetPasswordRequest
+    ): Response<ResetPasswordResponse>
 
     @POST("auth/forgot")
     suspend fun forgotPassword(@Body forgotPasswordRequest: ForgotPasswordRequest): Response<ForgotPasswordResponse>
+
+
+    @POST("user/upload-profile-picture")
+    suspend fun uploadPicture(): Response<String>
+
+    @POST("user/get-profile")
+    suspend fun getPicture(): Response<String>
+
+    @POST("user/state")
+    suspend fun getState(): Response<String>
 }
