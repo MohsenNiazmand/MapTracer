@@ -16,6 +16,7 @@ import com.example.eaglemap.data.model.UploadProfileResponse
 import com.example.eaglemap.data.model.User
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
 
@@ -43,7 +44,7 @@ interface ApiService {
     @POST("user/upload-profile-picture")
     suspend fun uploadPicture(@Body uploadProfileBody: UploadProfileBody): Response<UploadProfileResponse>
 
-    @POST("user/get-profile")
+    @GET("user/get-profile")
     suspend fun getProfile(): Response<User>
 
     @POST("user/state")

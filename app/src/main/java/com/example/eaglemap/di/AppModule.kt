@@ -5,9 +5,10 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
-import com.example.eaglemap.data.BASE_URL_DEVICE
+import com.example.eaglemap.data.BASE_URL_EMU
 import com.example.eaglemap.data.remote.ApiService
 import com.example.eaglemap.util.SecureStorage
+import com.example.eaglemap.util.TokenInterceptor
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -30,7 +31,7 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideRetrofit(): Retrofit {
+    fun provideRetrofit(secureStorage: SecureStorage): Retrofit {
         val trustAllCerts = arrayOf<TrustManager>(object : X509TrustManager {
             override fun checkClientTrusted(chain: Array<java.security.cert.X509Certificate>, authType: String) {}
             override fun checkServerTrusted(chain: Array<java.security.cert.X509Certificate>, authType: String) {}
@@ -47,6 +48,8 @@ object AppModule {
             .addInterceptor(HttpLoggingInterceptor().apply {
                 setLevel(HttpLoggingInterceptor.Level.BODY)
             })
+            .addInterceptor(TokenInterceptor(secureStorage)) // Add the TokenInterceptor
+
             .connectTimeout(30, TimeUnit.SECONDS)  // Increase the timeout
             .readTimeout(30, TimeUnit.SECONDS)     // Increase the timeout
             .writeTimeout(30, TimeUnit.SECONDS)    // Increase the timeout
@@ -57,7 +60,7 @@ object AppModule {
 //            })
 //            .build()
         return Retrofit.Builder()
-            .baseUrl(BASE_URL_DEVICE)
+            .baseUrl(BASE_URL_EMU)
             .addConverterFactory(GsonConverterFactory.create())
             .client(okHttpClient)
             .build()

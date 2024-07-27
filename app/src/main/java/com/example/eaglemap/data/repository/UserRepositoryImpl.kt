@@ -16,16 +16,19 @@ class UserRepositoryImpl @Inject constructor(
     private val userDao: UserDao
 
 ) : UserRepository {
-    override suspend fun fetchUser(): ResultBody<User?> {
+    override suspend fun fetchUser(): ResultBody<User>? {
          return try {
             val response = apiService.getProfile()
+             if(response.body()!=null){
+                 insertUser(response.body()!!)
+             }
             ErrorHandler.handle(response)
         } catch (e: Throwable) {
             ErrorHandler.handle(e)
         }
     }
 
-    override suspend fun fetchUserState(): ResultBody<User?> {
+    override suspend fun fetchUserState(): ResultBody<User>? {
         return try {
             val response = apiService.getState()
             ErrorHandler.handle(response)
@@ -35,7 +38,7 @@ class UserRepositoryImpl @Inject constructor(
     }
 
 
-    override suspend fun updateUserNetwork(id:Int, profile: File): ResultBody<UploadProfileResponse?> {
+    override suspend fun updateUserNetwork(id:Int, profile: File): ResultBody<UploadProfileResponse>? {
         return try {
             val response = apiService.uploadPicture(UploadProfileBody(id,profile))
             ErrorHandler.handle(response)
@@ -56,7 +59,7 @@ class UserRepositoryImpl @Inject constructor(
         userDao.delete(user)
     }
 
-    override suspend fun getUser(): Flow<User?> {
+    override suspend fun getUser(): Flow<User>? {
         return userDao.getUser()
     }
 }

@@ -37,13 +37,15 @@ import com.example.eaglemap.presentation.ui.navigation.Login
 import com.example.eaglemap.presentation.ui.theme.blacky
 import com.example.eaglemap.presentation.ui.theme.whity
 import com.example.eaglemap.presentation.viewmodel.AuthViewModel
+import com.example.eaglemap.presentation.viewmodel.UserViewModel
 import com.example.eaglemap.util.PreferencesManager
 import com.example.eaglemap.util.supportWideScreen
 
 @Composable
 fun ProfileScreen(
     parentNav: NavController,
-    authViewModel: AuthViewModel = hiltViewModel()
+    authViewModel: AuthViewModel = hiltViewModel(),
+    userViewModel: UserViewModel = hiltViewModel()
 
 
 ) {
@@ -99,10 +101,11 @@ fun ProfileScreen(
 
         Button(
             onClick = {
-                authViewModel.logout()
-                parentNav.navigate(Login.route) {
-                    popUpTo(0)
-                }
+//                authViewModel.logout()
+//                parentNav.navigate(Login.route) {
+//                    popUpTo(0)
+//                }
+                userViewModel.getUser()
             },
             colors = ButtonDefaults.buttonColors(blacky),
             modifier = Modifier

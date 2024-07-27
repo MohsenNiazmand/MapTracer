@@ -9,19 +9,19 @@ import java.io.File
 import javax.inject.Inject
 
 class FetchUserUseCase @Inject constructor(private val repository: UserRepository) {
-    suspend operator fun invoke() :ResultBody<User?> {
+    suspend operator fun invoke() :ResultBody<User>? {
         return repository.fetchUser()
     }
 }
 
 class FetchUserStateUseCase @Inject constructor(private val repository: UserRepository) {
-    suspend operator fun invoke() :ResultBody<User?> {
+    suspend operator fun invoke() :ResultBody<User>? {
         return repository.fetchUserState()
     }
 }
 
 class UpdateUserUseCaseNetwork @Inject constructor(private val repository: UserRepository) {
-    suspend operator fun invoke(id:Int,picture: File) : ResultBody<UploadProfileResponse?> {
+    suspend operator fun invoke(id:Int,picture: File) : ResultBody<UploadProfileResponse>? {
         return repository.updateUserNetwork(id,picture)
     }
 }
@@ -39,7 +39,7 @@ class UpdateUserUseCase @Inject constructor(private val repository: UserReposito
 }
 
 class GetUserUseCase @Inject constructor(private val repository: UserRepository) {
-    suspend operator fun invoke(): Flow<User?> {
+    suspend operator fun invoke(): Flow<User>? {
         return repository.getUser()
     }
 }

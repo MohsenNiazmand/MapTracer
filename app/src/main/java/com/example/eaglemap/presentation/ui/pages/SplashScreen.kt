@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -24,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.eaglemap.R
 import com.example.eaglemap.presentation.viewmodel.AuthViewModel
+import com.example.eaglemap.presentation.viewmodel.UserViewModel
 import com.example.eaglemap.util.supportWideScreen
 import kotlinx.coroutines.delay
 
@@ -31,18 +34,22 @@ import kotlinx.coroutines.delay
 fun SplashPage(
     onSplashToLogin: () -> Unit = {},
     onSplashToMainScreen: () -> Unit = {},
-    authViewModel: AuthViewModel = hiltViewModel()
+    authViewModel: AuthViewModel = hiltViewModel(),
+    userViewModel: UserViewModel = hiltViewModel()
 
 
 ) {
 
     val tokenState by authViewModel.token.collectAsState()
+    val userState by userViewModel.user.collectAsState()
 
     LaunchedEffect(Unit) {
         delay(2000)
-        if(tokenState?.isNotBlank() == true){
+        if (tokenState?.isNotBlank() == true) {
             onSplashToMainScreen()
-        }else{
+            userViewModel.ggetUser()
+
+        } else {
             onSplashToLogin()
 
         }
@@ -62,6 +69,11 @@ fun SplashPage(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Image(painter = painterResource(id = R.drawable.eagle_ic), contentDescription = null)
+            Button(onClick = {
+                userViewModel.fetchUserFromServer()
+            }) {
+                Text(text ="ASDASDASD")
+            }
             Spacer(modifier = Modifier.height(100.dp))
             Box(Modifier.size(18.dp)) {
                 CircularProgressIndicator(strokeWidth = 2.dp)
