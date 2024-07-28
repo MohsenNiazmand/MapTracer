@@ -126,6 +126,10 @@ dependencies {
     //EncryptedSharedPreferences
     implementation ("androidx.security:security-crypto:1.1.0-alpha06")
 
+    //image loading
+    implementation ("io.coil-kt:coil-compose:2.1.0")
+
+
 
     testImplementation ("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
     testImplementation ("io.mockk:mockk:1.12.0")

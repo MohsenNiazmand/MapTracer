@@ -9,10 +9,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -25,8 +23,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.eaglemap.R
+import com.example.eaglemap.data.model.User
 import com.example.eaglemap.presentation.viewmodel.AuthViewModel
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
+import com.example.eaglemap.util.ResultBody
 import com.example.eaglemap.util.supportWideScreen
 import kotlinx.coroutines.delay
 
@@ -46,8 +46,8 @@ fun SplashPage(
     LaunchedEffect(Unit) {
         delay(2000)
         if (tokenState?.isNotBlank() == true) {
+            userViewModel.getUser()
             onSplashToMainScreen()
-            userViewModel.ggetUser()
 
         } else {
             onSplashToLogin()
@@ -68,12 +68,37 @@ fun SplashPage(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Image(painter = painterResource(id = R.drawable.eagle_ic), contentDescription = null)
-            Button(onClick = {
-                userViewModel.fetchUserFromServer()
-            }) {
-                Text(text ="ASDASDASD")
+            when (userState) {
+                is ResultBody.Loading -> {
+//                    LinearProgressIndicator(Modifier.fillMaxWidth())
+
+                }
+
+                is ResultBody.Success -> {
+//                    Text()
+                    LaunchedEffect(Unit) {
+                        println("Login Successful: ${(userState as ResultBody.Success<User>).data}")
+//                        onLoginClicked()
+
+                    }
+                }
+
+                is ResultBody.Error -> {
+                    LaunchedEffect(Unit) {
+                        println("Login Failed: ${(userState as ResultBody.Error).exception.message}")
+//                        Toast.makeText(
+//                            mContext,
+//                            (loginState as ResultBody.Error).message,
+//                            Toast.LENGTH_LONG
+//                        ).show()
+                    }
+                }
+
+                null -> {
+                    // No state yet, do nothing or show default UI
+                }
             }
+            Image(painter = painterResource(id = R.drawable.eagle_ic), contentDescription = null)
             Spacer(modifier = Modifier.height(100.dp))
             Box(Modifier.size(18.dp)) {
                 CircularProgressIndicator(strokeWidth = 2.dp)

@@ -29,31 +29,11 @@ class UserViewModel @Inject constructor(
     val user: StateFlow<ResultBody<User>?> get() = _user
 
 
-    init {
-        viewModelScope.launch {
-//            getUserUseCase()?.collect { user ->
-//                _user.value = ResultBody.Success(user)
-//            }
-            fetchUserFromServer()
-        }
-    }
-
-    fun ggetUser(){
-        viewModelScope.launch {
-            getUserUseCase()?.collect { user ->
-                if(user!=null){
-                    _user.value = ResultBody.Success(user)
-                    println("${user.email}")
-                }
-
-            }
-            fetchUserFromServer()
-        }
-    }
 
     fun getUser() {
         viewModelScope.launch {
-           getUserUseCase()?.collect{user-> println(user.email) }
+            fetchUserFromDB()
+            fetchUserFromServer()
         }
     }
 
@@ -75,10 +55,22 @@ class UserViewModel @Inject constructor(
         }
     }
 
-    fun fetchUserFromServer(){
+    fun fetchUserFromServer() {
         viewModelScope.launch {
-            _user.value=ResultBody.Loading
-            _user.value=fetchUserUseCase.invoke()
+            _user.value = ResultBody.Loading
+            _user.value = fetchUserUseCase.invoke()
+        }
+    }
+
+    fun fetchUserFromDB() {
+        viewModelScope.launch {
+            getUserUseCase()?.collect { user ->
+                _user.value = if (user != null) {
+                    ResultBody.Success(user)
+                } else {
+                    ResultBody.Error(Throwable(), "User not found in the database")
+                }
+            }
         }
     }
 }

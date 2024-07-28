@@ -9,6 +9,6 @@ data class User(
     val id: Int = 0,
     val username: String,
     val email: String,
-    val profilePicture: String,
+    val profilePicture: String?,
 //    val spaces: List<Space>
 )

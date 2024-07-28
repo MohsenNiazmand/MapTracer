@@ -1,5 +1,7 @@
 package com.example.eaglemap.presentation.ui.pages
 
+import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -7,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -14,16 +17,20 @@ import androidx.compose.material.icons.rounded.ExitToApp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -31,32 +38,36 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
+import coil.compose.rememberImagePainter
+import coil.transform.CircleCropTransformation
 import com.example.eaglemap.R
+import com.example.eaglemap.data.model.User
 import com.example.eaglemap.presentation.ui.navigation.Login
 import com.example.eaglemap.presentation.ui.theme.blacky
 import com.example.eaglemap.presentation.ui.theme.whity
 import com.example.eaglemap.presentation.viewmodel.AuthViewModel
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
 import com.example.eaglemap.util.PreferencesManager
+import com.example.eaglemap.util.ResultBody
 import com.example.eaglemap.util.supportWideScreen
 
 @Composable
 fun ProfileScreen(
     parentNav: NavController,
     authViewModel: AuthViewModel = hiltViewModel(),
-    userViewModel: UserViewModel = hiltViewModel()
-
-
+    userViewModel: UserViewModel = hiltViewModel(),
 ) {
     val mContext = LocalContext.current;
-    val preferencesManager = remember { PreferencesManager(mContext) }
+    remember { PreferencesManager(mContext) }
+    val userState by userViewModel.user.collectAsState()
 
     var usernameText by remember { mutableStateOf(("")) }
     var emailText by remember { mutableStateOf(("")) }
-    usernameText = preferencesManager.getData("userName", "")
-    emailText = preferencesManager.getData("password", "")
 
+
+    LaunchedEffect(Unit) {
+        userViewModel.getUser()
+    }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -66,6 +77,39 @@ fun ProfileScreen(
             .supportWideScreen()
             .padding(16.dp)
     ) {
+        when (userState) {
+            is ResultBody.Loading -> {
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
+
+            }
+
+            is ResultBody.Success -> {
+                if((userState as ResultBody.Success<User>).data.profilePicture!=null){
+                    ProfilePicture(imageUrl = "${(userState as ResultBody.Success<User>).data.profilePicture}")
+                }
+                LaunchedEffect(Unit) {
+                    usernameText=(userState as ResultBody.Success<User>).data.username
+                    emailText=(userState as ResultBody.Success<User>).data.email
+
+                }
+            }
+
+            is ResultBody.Error -> {
+                LaunchedEffect(Unit) {
+                        Toast.makeText(
+                            mContext,
+                            "Login Failed: ${(userState as ResultBody.Error).exception.message}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                }
+            }
+
+            null -> {
+                // No state yet, do nothing or show default UI
+            }
+        }
+
+
         Text(
             text = stringResource(id = R.string.profile),
             style = MaterialTheme.typography.headlineMedium,
@@ -74,6 +118,7 @@ fun ProfileScreen(
                 .fillMaxWidth()
                 .padding(bottom = 48.dp)
         )
+        
 
 
 
@@ -101,11 +146,11 @@ fun ProfileScreen(
 
         Button(
             onClick = {
-//                authViewModel.logout()
-//                parentNav.navigate(Login.route) {
-//                    popUpTo(0)
-//                }
-                userViewModel.getUser()
+                authViewModel.logout()
+                parentNav.navigate(Login.route) {
+                    popUpTo(0)
+                }
+//                userViewModel.getUser()
             },
             colors = ButtonDefaults.buttonColors(blacky),
             modifier = Modifier
@@ -123,11 +168,30 @@ fun ProfileScreen(
 
 }
 
+@Composable
+fun ProfilePicture(imageUrl: String) {
+    Image(
+        painter = rememberImagePainter(
+            data = imageUrl,
+            builder = {
+                transformations(CircleCropTransformation())
+//                placeholder(R.drawable.placeholder)
+//                error(R.drawable.error)
+            }
+        ),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier
+            .size(100.dp)
+            .padding(8.dp)
+    )
+}
+
 
 @Composable
 @Preview(showBackground = true, heightDp = 600)
 fun ProfilePreview() {
-    val navController = rememberNavController()
+//    val navController = rememberNavController()
 
-    ProfileScreen(parentNav = navController)
+//    ProfileScreen(parentNav = navController)
 }

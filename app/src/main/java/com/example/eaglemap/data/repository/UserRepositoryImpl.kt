@@ -19,10 +19,12 @@ class UserRepositoryImpl @Inject constructor(
     override suspend fun fetchUser(): ResultBody<User>? {
          return try {
             val response = apiService.getProfile()
-             if(response.body()!=null){
+             if(response.isSuccessful && response.body()!=null){
                  insertUser(response.body()!!)
+                 ResultBody.Success(response.body()!!)
+             }else{
+                 ErrorHandler.handle(response)
              }
-            ErrorHandler.handle(response)
         } catch (e: Throwable) {
             ErrorHandler.handle(e)
         }
