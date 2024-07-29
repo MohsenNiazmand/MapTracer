@@ -20,9 +20,9 @@ class FetchUserStateUseCase @Inject constructor(private val repository: UserRepo
     }
 }
 
-class UpdateUserUseCaseNetwork @Inject constructor(private val repository: UserRepository) {
+class UploadUserProfileUseCase @Inject constructor(private val repository: UserRepository) {
     suspend operator fun invoke(id:Int,picture: File) : ResultBody<UploadProfileResponse>? {
-        return repository.updateUserNetwork(id,picture)
+        return repository.uploadUserProfile(id,picture)
     }
 }
 

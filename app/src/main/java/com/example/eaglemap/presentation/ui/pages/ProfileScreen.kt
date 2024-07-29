@@ -1,9 +1,14 @@
 package com.example.eaglemap.presentation.ui.pages
 
+import android.app.Activity
+import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,6 +46,7 @@ import androidx.navigation.NavController
 import coil.compose.rememberImagePainter
 import coil.transform.CircleCropTransformation
 import com.example.eaglemap.R
+import com.example.eaglemap.data.model.UploadProfileResponse
 import com.example.eaglemap.data.model.User
 import com.example.eaglemap.presentation.ui.modal.ProfilePictureModal
 import com.example.eaglemap.presentation.ui.navigation.Login
@@ -51,6 +57,8 @@ import com.example.eaglemap.presentation.viewmodel.UserViewModel
 import com.example.eaglemap.util.PreferencesManager
 import com.example.eaglemap.util.ResultBody
 import com.example.eaglemap.util.supportWideScreen
+import com.yalantis.ucrop.UCrop
+import java.io.File
 
 @Composable
 fun ProfileScreen(
@@ -75,6 +83,37 @@ fun ProfileScreen(
     LaunchedEffect(Unit) {
         userViewModel.getUser()
     }
+    val activity = LocalContext.current as Activity
+
+    val pickImageLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        uri?.let {
+            userViewModel.onCropImage(it,activity)
+        }
+    }
+
+    val takePictureLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success: Boolean ->
+        if (success) {
+            userViewModel.pickedImageUri.value?.let {
+                userViewModel.onCropImage(it,activity)
+            }
+        }
+    }
+
+    val uCropResultLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val uri = UCrop.getOutput(result.data!!)
+            uri?.let {
+                userViewModel.uploadImage(File(it.path!!))
+            }
+        }
+    }
+
+    // Initialize the ViewModel launchers
+    LaunchedEffect(Unit) {
+        userViewModel.initLaunchers(pickImageLauncher, takePictureLauncher, uCropResultLauncher)
+    }
+    val uploadResult by userViewModel.uploadResult.collectAsState()
+    val error by userViewModel.error.collectAsState()
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
@@ -133,8 +172,68 @@ fun ProfileScreen(
 
 
 
+        when (uploadResult) {
+            is ResultBody.Loading -> {
+
+            }
+
+            is ResultBody.Success -> {
+                ProfilePicture(
+                    imageUrl = "${(uploadResult as ResultBody.Success<UploadProfileResponse>).data.profilePicture}",
+                    onClick = {
+                        showProfilePictureModalSheet = true
+                    })
+
+                LaunchedEffect(Unit) {
+//                    usernameText = (uploadResult as ResultBody.Success<UploadProfileResponse>).data.username
+//                    emailText = (uploadResult as ResultBody.Success<UploadProfileResponse>).data.email
+
+                }
+            }
+
+            is ResultBody.Error -> {
+                LaunchedEffect(Unit) {
+                    Toast.makeText(
+                        mContext,
+                        "Login Failed: ${(uploadResult as ResultBody.Error).exception.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+
+            null -> {
+                // No state yet, do nothing or show default UI
+            }
+        }
+
+
 
         Spacer(modifier = Modifier.height(32.dp))
+
+
+        Row (){
+            Button(onClick = { userViewModel.onPickImage() }) {
+                Text(text = "Gallery")
+            }
+            Spacer(modifier = Modifier.width(16.dp))
+            Button(onClick = {
+                val photoUri =userViewModel.createImageUri(mContext) // Function to create URI for camera image
+                userViewModel.onTakePicture(photoUri)
+
+            }) {
+                Text(text = "Camera")
+            }
+        }
+
+        // Handle upload result
+        uploadResult?.let {
+            // Handle the upload result (e.g., show a message or update UI)
+        }
+
+        // Handle error
+        error?.let {
+            // Show error message
+        }
 
 
 

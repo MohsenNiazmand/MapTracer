@@ -40,7 +40,7 @@ class UserRepositoryImpl @Inject constructor(
     }
 
 
-    override suspend fun updateUserNetwork(id:Int, profile: File): ResultBody<UploadProfileResponse>? {
+    override suspend fun uploadUserProfile(id:Int, profile: File): ResultBody<UploadProfileResponse>? {
         return try {
             val response = apiService.uploadPicture(UploadProfileBody(id,profile))
             ErrorHandler.handle(response)

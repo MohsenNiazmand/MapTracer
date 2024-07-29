@@ -9,7 +9,7 @@ import java.io.File
 interface UserRepository {
     suspend fun fetchUser() : ResultBody<User>?
     suspend fun fetchUserState(): ResultBody<User>?
-    suspend fun updateUserNetwork(id:Int,profile: File): ResultBody<UploadProfileResponse>?
+    suspend fun uploadUserProfile(id:Int, profile: File): ResultBody<UploadProfileResponse>?
     suspend fun insertUser(user: User)
     suspend fun updateUser(user: User)
     suspend fun deleteUser(user: User)
