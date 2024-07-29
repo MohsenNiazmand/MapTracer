@@ -2,7 +2,7 @@ package com.example.eaglemap.presentation.ui.pages
 
 import android.widget.Toast
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -42,6 +42,7 @@ import coil.compose.rememberImagePainter
 import coil.transform.CircleCropTransformation
 import com.example.eaglemap.R
 import com.example.eaglemap.data.model.User
+import com.example.eaglemap.presentation.ui.modal.ProfilePictureModal
 import com.example.eaglemap.presentation.ui.navigation.Login
 import com.example.eaglemap.presentation.ui.theme.blacky
 import com.example.eaglemap.presentation.ui.theme.whity
@@ -60,6 +61,12 @@ fun ProfileScreen(
     val mContext = LocalContext.current;
     remember { PreferencesManager(mContext) }
     val userState by userViewModel.user.collectAsState()
+    var showProfilePictureModalSheet by remember { mutableStateOf(false) }
+    if (showProfilePictureModalSheet) {
+        ProfilePictureModal {
+            showProfilePictureModalSheet = false
+        }
+    }
 
     var usernameText by remember { mutableStateOf(("")) }
     var emailText by remember { mutableStateOf(("")) }
@@ -70,37 +77,52 @@ fun ProfileScreen(
     }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
         modifier = Modifier
             .fillMaxWidth()
             .fillMaxHeight()
             .supportWideScreen()
             .padding(16.dp)
     ) {
+        if (userState is ResultBody.Loading)
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        Text(
+            text = stringResource(id = R.string.profile),
+            style = MaterialTheme.typography.headlineMedium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 48.dp)
+        )
+
         when (userState) {
             is ResultBody.Loading -> {
-                    LinearProgressIndicator(Modifier.fillMaxWidth())
 
             }
 
             is ResultBody.Success -> {
-                if((userState as ResultBody.Success<User>).data.profilePicture!=null){
-                    ProfilePicture(imageUrl = "${(userState as ResultBody.Success<User>).data.profilePicture}")
-                }
+                ProfilePicture(
+                    imageUrl = "${(userState as ResultBody.Success<User>).data.profilePicture}",
+                    onClick = {
+                        showProfilePictureModalSheet = true
+                    })
+
                 LaunchedEffect(Unit) {
-                    usernameText=(userState as ResultBody.Success<User>).data.username
-                    emailText=(userState as ResultBody.Success<User>).data.email
+                    usernameText = (userState as ResultBody.Success<User>).data.username
+                    emailText = (userState as ResultBody.Success<User>).data.email
 
                 }
             }
 
             is ResultBody.Error -> {
                 LaunchedEffect(Unit) {
-                        Toast.makeText(
-                            mContext,
-                            "Login Failed: ${(userState as ResultBody.Error).exception.message}",
-                            Toast.LENGTH_LONG
-                        ).show()
+                    Toast.makeText(
+                        mContext,
+                        "Login Failed: ${(userState as ResultBody.Error).exception.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
             }
 
@@ -110,15 +132,9 @@ fun ProfileScreen(
         }
 
 
-        Text(
-            text = stringResource(id = R.string.profile),
-            style = MaterialTheme.typography.headlineMedium,
-            textAlign = TextAlign.Start,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 48.dp)
-        )
-        
+
+
+        Spacer(modifier = Modifier.height(32.dp))
 
 
 
@@ -169,22 +185,26 @@ fun ProfileScreen(
 }
 
 @Composable
-fun ProfilePicture(imageUrl: String) {
+fun ProfilePicture(imageUrl: String, onClick: () -> Unit) {
     Image(
+        modifier = Modifier
+            .size(100.dp)
+            .padding(8.dp)
+            .clickable {
+                onClick()
+            },
         painter = rememberImagePainter(
             data = imageUrl,
             builder = {
                 transformations(CircleCropTransformation())
-//                placeholder(R.drawable.placeholder)
-//                error(R.drawable.error)
+                placeholder(R.drawable.profile_place_holder)
+                error(R.drawable.error_place_holder)
             }
         ),
         contentDescription = null,
         contentScale = ContentScale.Crop,
-        modifier = Modifier
-            .size(100.dp)
-            .padding(8.dp)
-    )
+
+        )
 }
 
 
