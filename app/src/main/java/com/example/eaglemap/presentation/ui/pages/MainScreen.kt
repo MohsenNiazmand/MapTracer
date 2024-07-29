@@ -12,8 +12,11 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -24,6 +27,7 @@ import com.example.eaglemap.presentation.ui.navigation.ConnectionSpace
 import com.example.eaglemap.presentation.ui.navigation.HomeNavigationComposable
 import com.example.eaglemap.presentation.ui.navigation.MapPage
 import com.example.eaglemap.presentation.ui.navigation.Profile
+import com.example.eaglemap.presentation.viewmodel.SessionViewModel
 import com.example.eaglemap.util.PermissionBox
 
 @Composable
@@ -64,11 +68,26 @@ fun MainScreen(parentNav: NavHostController) {
 
 @Composable
 fun MaterialPage(
-    parentNav: NavHostController
+    parentNav: NavHostController,
+    sessionViewModel: SessionViewModel = hiltViewModel()
+
 ) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
+    val logoutEvent by sessionViewModel.logoutEvent.collectAsState()
+
+    LaunchedEffect(logoutEvent) {
+        if (logoutEvent) {
+            // Handle logout navigation
+            parentNav.navigate("login_route") {
+                popUpTo(parentNav.graph.startDestinationId) {
+                    inclusive = true
+                }
+            }
+            sessionViewModel.resetLogoutEvent()
+        }
+    }
     Scaffold(
         bottomBar = {
             NavigationBar {
