@@ -7,7 +7,6 @@ import com.example.eaglemap.data.model.ForgotPasswordRequest
 import com.example.eaglemap.data.model.ForgotPasswordResponse
 import com.example.eaglemap.data.model.LoginRequest
 import com.example.eaglemap.data.model.LoginResponse
-import com.example.eaglemap.data.model.RefreshTokenResponse
 import com.example.eaglemap.data.model.ResetPasswordRequest
 import com.example.eaglemap.data.model.ResetPasswordResponse
 import com.example.eaglemap.data.model.SignUpRequest
@@ -82,21 +81,6 @@ class AuthRepositoryImpl @Inject constructor(
     override suspend fun forgotPassword(email: String): ResultBody<ForgotPasswordResponse> {
         return try {
             val response = apiService.forgotPassword(ForgotPasswordRequest(email))
-            ErrorHandler.handle(response)
-        } catch (e: Throwable) {
-            ErrorHandler.handle(e)
-        }
-    }
-
-    override suspend fun refreshToken(refreshToken: String): ResultBody<RefreshTokenResponse> {
-        return try {
-            val response = apiService.refreshToken(refreshToken)
-            if (response.isSuccessful) {
-                response.body()?.let {
-                    saveToken(it.accessToken!!, it.refreshToken!!)
-                    return ResultBody.Success(it)
-                }
-            }
             ErrorHandler.handle(response)
         } catch (e: Throwable) {
             ErrorHandler.handle(e)

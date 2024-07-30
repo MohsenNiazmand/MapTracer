@@ -15,19 +15,19 @@ object ErrorHandler {
         } else {
             val errorResponse = response.errorBody()?.string()
             val errorMessage = parseErrorMessage(errorResponse)
-            ResultBody.Error(HttpException(response), errorMessage,response.code())
+            ResultBody.Error(HttpException(response), errorMessage)
         }
     }
 
     fun handle(exception: Throwable): ResultBody.Error {
         return when (exception) {
-            is IOException -> ResultBody.Error(exception, exception.message ?: "Network error",-1)
+            is IOException -> ResultBody.Error(exception, exception.message ?: "Network error")
             is HttpException -> {
                 val errorResponse = exception.response()?.errorBody()?.string()
                 val errorMessage = parseErrorMessage(errorResponse)
-                ResultBody.Error(exception, errorMessage,exception.code())
+                ResultBody.Error(exception, errorMessage)
             }
-            else -> ResultBody.Error(Exception("Unknown Error"), "Unknown Error",-1)
+            else -> ResultBody.Error(Exception("Unknown Error"), "Unknown Error")
         }
     }
 
