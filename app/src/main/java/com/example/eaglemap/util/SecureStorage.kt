@@ -1,6 +1,8 @@
 package com.example.eaglemap.util
 
 import android.content.SharedPreferences
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
 
 class SecureStorage @Inject constructor(
@@ -31,4 +33,19 @@ class SecureStorage @Inject constructor(
     fun removeTokens(){
         encryptedSharedPreferences.edit().remove(TOKEN_KEY).apply()
         encryptedSharedPreferences.edit().remove(REFRESH_TOKEN_KEY).apply()    }
+
+
+    private val _authState = MutableStateFlow<AuthState>(AuthState.LoggedIn)
+    val authState: StateFlow<AuthState> = _authState
+
+    fun logoutUser() {
+        removeTokens()
+        _authState.value = AuthState.LoggedOut
+    }
+}
+
+
+sealed class AuthState {
+    object LoggedIn : AuthState()
+    object LoggedOut : AuthState()
 }

@@ -7,6 +7,7 @@ import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import com.example.eaglemap.data.BASE_URL_EMU
 import com.example.eaglemap.data.remote.ApiService
+import com.example.eaglemap.util.ErrorHandler
 import com.example.eaglemap.util.SecureStorage
 import com.example.eaglemap.util.TokenInterceptor
 import dagger.Module
@@ -19,6 +20,7 @@ import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
+import javax.inject.Provider
 import javax.inject.Singleton
 import javax.net.ssl.SSLContext
 import javax.net.ssl.TrustManager
@@ -31,10 +33,22 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideRetrofit(secureStorage: SecureStorage): Retrofit {
+    fun provideOkHttpClient(
+        tokenInterceptor: TokenInterceptor
+    ): OkHttpClient {
         val trustAllCerts = arrayOf<TrustManager>(object : X509TrustManager {
-            override fun checkClientTrusted(chain: Array<java.security.cert.X509Certificate>, authType: String) {}
-            override fun checkServerTrusted(chain: Array<java.security.cert.X509Certificate>, authType: String) {}
+            override fun checkClientTrusted(
+                chain: Array<java.security.cert.X509Certificate>,
+                authType: String
+            ) {
+            }
+
+            override fun checkServerTrusted(
+                chain: Array<java.security.cert.X509Certificate>,
+                authType: String
+            ) {
+            }
+
             override fun getAcceptedIssuers(): Array<java.security.cert.X509Certificate> = arrayOf()
         })
 
@@ -42,13 +56,15 @@ object AppModule {
         sslContext.init(null, trustAllCerts, java.security.SecureRandom())
         val sslSocketFactory = sslContext.socketFactory
 
-        val okHttpClient = OkHttpClient.Builder()
+        return OkHttpClient.Builder()
             .sslSocketFactory(sslSocketFactory, trustAllCerts[0] as X509TrustManager)
             .hostnameVerifier { _, _ -> true }
             .addInterceptor(HttpLoggingInterceptor().apply {
                 setLevel(HttpLoggingInterceptor.Level.BODY)
             })
-            .addInterceptor(TokenInterceptor(secureStorage)) // Add the TokenInterceptor
+            .addInterceptor(
+                tokenInterceptor
+            ) // Add the TokenInterceptor
 
             .connectTimeout(30, TimeUnit.SECONDS)  // Increase the timeout
             .readTimeout(30, TimeUnit.SECONDS)     // Increase the timeout
@@ -59,6 +75,25 @@ object AppModule {
 //                setLevel(HttpLoggingInterceptor.Level.BODY)
 //            })
 //            .build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideApiService(retrofit: Retrofit): ApiService {
+        return retrofit.create(ApiService::class.java)
+    }
+
+
+    @Provides
+    @Singleton
+    fun provideErrorHandler(): ErrorHandler {
+        return ErrorHandler
+    }
+
+    @Provides
+    @Singleton
+    fun provideRetrofit(okHttpClient: OkHttpClient): Retrofit {
+
         return Retrofit.Builder()
             .baseUrl(BASE_URL_EMU)
             .addConverterFactory(GsonConverterFactory.create())
@@ -66,10 +101,11 @@ object AppModule {
             .build()
     }
 
+
     @Provides
     @Singleton
-    fun provideApiService(retrofit: Retrofit): ApiService {
-        return retrofit.create(ApiService::class.java)
+    fun provideSecureStorage(encryptedSharedPreferences: SharedPreferences): SecureStorage {
+        return SecureStorage(encryptedSharedPreferences)
     }
 
     @Provides
@@ -87,10 +123,15 @@ object AppModule {
             EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
         )
     }
+
     @Provides
     @Singleton
-    fun provideSecureStorage(encryptedSharedPreferences: SharedPreferences): SecureStorage {
-        return SecureStorage(encryptedSharedPreferences)
+    fun provideTokenInterceptor(
+        secureStorage: SecureStorage,
+        apiServiceProvider: Provider<ApiService>,
+        errorHandler: ErrorHandler,
+        @ApplicationContext context: Context
+    ): TokenInterceptor {
+        return TokenInterceptor(secureStorage, apiServiceProvider, errorHandler,context)
     }
-
 }
