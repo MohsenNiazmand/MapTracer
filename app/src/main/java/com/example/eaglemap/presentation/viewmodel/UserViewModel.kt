@@ -150,7 +150,7 @@ class UserViewModel @Inject constructor(
                 _user.value = if (user != null) {
                     ResultBody.Success(user)
                 } else {
-                    ResultBody.Error(Throwable(), "User not found in the database")
+                    ResultBody.Error(Throwable(), "User not found in the database",-1)
                 }
             }
         }

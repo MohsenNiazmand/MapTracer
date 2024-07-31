@@ -7,6 +7,7 @@ import com.example.eaglemap.data.model.ForgotPasswordRequest
 import com.example.eaglemap.data.model.ForgotPasswordResponse
 import com.example.eaglemap.data.model.LoginRequest
 import com.example.eaglemap.data.model.LoginResponse
+import com.example.eaglemap.data.model.RefreshTokenResponse
 import com.example.eaglemap.data.model.ResetPasswordRequest
 import com.example.eaglemap.data.model.ResetPasswordResponse
 import com.example.eaglemap.data.model.SignUpRequest
@@ -40,6 +41,10 @@ interface ApiService {
     @POST("auth/forgot")
     suspend fun forgotPassword(@Body forgotPasswordRequest: ForgotPasswordRequest): Response<ForgotPasswordResponse>
 
+
+
+    @POST("auth/refresh-token")
+    suspend fun refreshToken(@Body refreshToken: String): Response<RefreshTokenResponse>
 
     @POST("user/upload-profile-picture")
     suspend fun uploadPicture(@Body uploadProfileBody: UploadProfileBody): Response<UploadProfileResponse>
