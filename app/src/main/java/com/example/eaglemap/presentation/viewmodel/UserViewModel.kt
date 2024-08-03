@@ -90,19 +90,20 @@ class UserViewModel @Inject constructor(
 
     fun onCropImage(uri: Uri,context: Activity) {
         val options = UCrop.Options()
-        UCrop.of(uri, Uri.fromFile(createTempFile()))
+        val destinationUri = Uri.fromFile(createTempFilE(context))
+        UCrop.of(uri, destinationUri)
             .withOptions(options)
-            .start(context) // Pass context from your Compose UI
+            .start(context)
     }
 
     fun createImageUri(context: Context): Uri {
         val timeStamp: String = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
         val storageDir: File? = context.getExternalFilesDir(Environment.DIRECTORY_PICTURES)
         val file = File.createTempFile("JPEG_${timeStamp}_", ".jpg", storageDir)
-        return FileProvider.getUriForFile(context, "com.example.myapp.fileprovider", file)
+        return FileProvider.getUriForFile(context, "com.example.eaglemap.fileprovider", file)
     }
 
-    fun createTempFile(context: Context): File {
+    fun createTempFilE(context: Context): File {
         val timeStamp: String = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
         val storageDir: File? = context.cacheDir
         return File.createTempFile("JPEG_${timeStamp}_", ".jpg", storageDir)

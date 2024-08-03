@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
-import com.example.eaglemap.data.BASE_URL_DEVICE
+import com.example.eaglemap.data.BASE_URL_EMU
 import com.example.eaglemap.data.remote.ApiService
 import com.example.eaglemap.util.ErrorHandler
 import com.example.eaglemap.util.SecureStorage
@@ -95,7 +95,7 @@ object AppModule {
     fun provideRetrofit(okHttpClient: OkHttpClient): Retrofit {
 
         return Retrofit.Builder()
-            .baseUrl(BASE_URL_DEVICE)
+            .baseUrl(BASE_URL_EMU)
             .addConverterFactory(GsonConverterFactory.create())
             .client(okHttpClient)
             .build()
