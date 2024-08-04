@@ -9,8 +9,10 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.eaglemap.data.model.CommonResponse
 import com.example.eaglemap.data.model.UploadProfileResponse
 import com.example.eaglemap.data.model.User
+import com.example.eaglemap.domain.usecase.DeleteUserProfileUseCase
 import com.example.eaglemap.domain.usecase.DeleteUserUseCase
 import com.example.eaglemap.domain.usecase.FetchUserUseCase
 import com.example.eaglemap.domain.usecase.GetUserUseCase
@@ -40,7 +42,8 @@ class UserViewModel @Inject constructor(
     private val updateUserUseCase: UpdateUserUseCase,
     private val deleteUserUseCase: DeleteUserUseCase,
     private val fetchUserUseCase: FetchUserUseCase,
-    private val uploadUserProfileUseCase: UploadUserProfileUseCase
+    private val uploadUserProfileUseCase: UploadUserProfileUseCase,
+    private val deleteUserProfileUseCase: DeleteUserProfileUseCase
 ) : ViewModel() {
 
     private val _user = MutableStateFlow<ResultBody<User>?>(null)
@@ -57,6 +60,9 @@ class UserViewModel @Inject constructor(
 
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> get() = _error
+
+    private val _deleteResult = MutableStateFlow<ResultBody<CommonResponse>?>(null) // Add this line
+    val deleteResult: StateFlow<ResultBody<CommonResponse>?> get() = _deleteResult
 
     private var userId: Int? = null
 
@@ -93,7 +99,7 @@ class UserViewModel @Inject constructor(
     fun onCropImage(uri: Uri, context: Activity) {
         val options = UCrop.Options()
         val destinationUri = Uri.fromFile(createTempFile(context))
-        val intent =   UCrop.of(uri, destinationUri)
+        val intent = UCrop.of(uri, destinationUri)
             .withOptions(options)
             .getIntent(context)
         uCropResultLauncher.launch(intent)
@@ -101,14 +107,16 @@ class UserViewModel @Inject constructor(
     }
 
     fun createImageUri(context: Context): Uri {
-        val timeStamp: String = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+        val timeStamp: String =
+            SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
         val storageDir: File? = context.getExternalFilesDir(Environment.DIRECTORY_PICTURES)
         val file = File.createTempFile("JPEG_${timeStamp}_", ".jpg", storageDir)
         return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
     }
 
     private fun createTempFile(context: Context): File {
-        val timeStamp: String = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+        val timeStamp: String =
+            SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
         val storageDir: File? = context.cacheDir
         return File.createTempFile("JPEG_${timeStamp}_", ".jpg", storageDir)
     }
@@ -116,9 +124,11 @@ class UserViewModel @Inject constructor(
     fun uploadImage(uri: Uri) {
         viewModelScope.launch {
             try {
+                _uploadResult.value=ResultBody.Loading
                 val file = File(uri.path!!)
                 val requestBody = file.asRequestBody("image/jpeg".toMediaTypeOrNull())
-                val part = MultipartBody.Part.createFormData("profilePicture", file.name, requestBody)
+                val part =
+                    MultipartBody.Part.createFormData("profilePicture", file.name, requestBody)
                 userId?.let {
                     val response = uploadUserProfileUseCase(it, part)
                     _uploadResult.value = response
@@ -131,6 +141,14 @@ class UserViewModel @Inject constructor(
         }
     }
 
+    fun deleteProfilePicture(){
+        viewModelScope.launch {
+            _deleteResult.value=ResultBody.Loading
+            _deleteResult.value=  deleteUserProfileUseCase()
+
+        }
+    }
+
     private fun fetchUserFromServer() {
         viewModelScope.launch {
             _user.value = ResultBody.Loading
@@ -138,7 +156,8 @@ class UserViewModel @Inject constructor(
             if (result is ResultBody.Success) {
                 userId = result.data.id
             }
-            _user.value = result        }
+            _user.value = result
+        }
     }
 
     private fun fetchUserFromDB() {
@@ -148,7 +167,8 @@ class UserViewModel @Inject constructor(
                     userId = user.id  // Assuming 'id' is a field in the User data class
                     _user.value = ResultBody.Success(user)
                 } else {
-                    _user.value = ResultBody.Error(Throwable(), "User not found in the database", -1)
+                    _user.value =
+                        ResultBody.Error(Throwable(), "User not found in the database", -1)
                 }
 
             }

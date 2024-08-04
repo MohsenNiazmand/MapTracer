@@ -70,7 +70,7 @@ fun ProfileScreen(
     val userState by userViewModel.user.collectAsState()
     var showProfilePictureModalSheet by remember { mutableStateOf(false) }
     if (showProfilePictureModalSheet) {
-        ProfilePictureModal {
+        ProfilePictureModal(userViewModel = userViewModel) {
             showProfilePictureModalSheet = false
         }
     }

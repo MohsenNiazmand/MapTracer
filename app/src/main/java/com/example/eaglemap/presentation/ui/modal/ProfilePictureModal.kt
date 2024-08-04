@@ -25,10 +25,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.eaglemap.presentation.ui.theme.blacky
+import com.example.eaglemap.presentation.viewmodel.UserViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProfilePictureModal(onDismiss: () -> Unit) {
+fun ProfilePictureModal(userViewModel: UserViewModel, onDismiss: () -> Unit) {
     val modalBottomSheetState = rememberModalBottomSheetState()
 
 
@@ -57,7 +58,9 @@ fun ProfilePictureModal(onDismiss: () -> Unit) {
             }
             Spacer(modifier = Modifier.height(4.dp))
 
-            OutlinedButton(onClick = { /*TODO*/ }, shape = RoundedCornerShape(8.dp)) {
+            OutlinedButton(onClick = {
+                userViewModel.deleteProfilePicture()
+            }, shape = RoundedCornerShape(8.dp)) {
                 Row(modifier = Modifier.fillMaxWidth()) {
                     Icon(
                         imageVector = Icons.Outlined.Delete,

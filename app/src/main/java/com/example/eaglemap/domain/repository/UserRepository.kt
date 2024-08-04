@@ -1,5 +1,6 @@
 package com.example.eaglemap.domain.repository
 
+import com.example.eaglemap.data.model.CommonResponse
 import com.example.eaglemap.data.model.UploadProfileResponse
 import com.example.eaglemap.data.model.User
 import com.example.eaglemap.util.ResultBody
@@ -10,6 +11,7 @@ interface UserRepository {
     suspend fun fetchUser() : ResultBody<User>?
     suspend fun fetchUserState(): ResultBody<User>?
     suspend fun uploadUserProfile(id:Int, profile: MultipartBody.Part): ResultBody<UploadProfileResponse>?
+    suspend fun deleteUserProfile(): ResultBody<CommonResponse>?
     suspend fun insertUser(user: User)
     suspend fun updateUser(user: User)
     suspend fun deleteUser(user: User)

@@ -1,5 +1,6 @@
 package com.example.eaglemap.domain.usecase
 
+import com.example.eaglemap.data.model.CommonResponse
 import com.example.eaglemap.data.model.UploadProfileResponse
 import com.example.eaglemap.data.model.User
 import com.example.eaglemap.domain.repository.UserRepository
@@ -9,20 +10,29 @@ import okhttp3.MultipartBody
 import javax.inject.Inject
 
 class FetchUserUseCase @Inject constructor(private val repository: UserRepository) {
-    suspend operator fun invoke() :ResultBody<User>? {
+    suspend operator fun invoke(): ResultBody<User>? {
         return repository.fetchUser()
     }
 }
 
 class FetchUserStateUseCase @Inject constructor(private val repository: UserRepository) {
-    suspend operator fun invoke() :ResultBody<User>? {
+    suspend operator fun invoke(): ResultBody<User>? {
         return repository.fetchUserState()
     }
 }
 
 class UploadUserProfileUseCase @Inject constructor(private val repository: UserRepository) {
-    suspend operator fun invoke(id:Int,picture: MultipartBody.Part) : ResultBody<UploadProfileResponse>? {
-        return repository.uploadUserProfile(id,picture)
+    suspend operator fun invoke(
+        id: Int,
+        picture: MultipartBody.Part
+    ): ResultBody<UploadProfileResponse>? {
+        return repository.uploadUserProfile(id, picture)
+    }
+}
+
+class DeleteUserProfileUseCase @Inject constructor(private val repository: UserRepository) {
+    suspend operator fun invoke(): ResultBody<CommonResponse>? {
+        return repository.deleteUserProfile()
     }
 }
 

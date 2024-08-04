@@ -1,5 +1,7 @@
 package com.example.eaglemap.data.repository
+
 import com.example.eaglemap.data.dao.UserDao
+import com.example.eaglemap.data.model.CommonResponse
 import com.example.eaglemap.data.model.UploadProfileResponse
 import com.example.eaglemap.data.model.User
 import com.example.eaglemap.data.remote.ApiService
@@ -16,14 +18,14 @@ class UserRepositoryImpl @Inject constructor(
 
 ) : UserRepository {
     override suspend fun fetchUser(): ResultBody<User>? {
-         return try {
+        return try {
             val response = apiService.getProfile()
-             if(response.isSuccessful && response.body()!=null){
-                 insertUser(response.body()!!)
-                 ResultBody.Success(response.body()!!)
-             }else{
-                 ErrorHandler.handle(response)
-             }
+            if (response.isSuccessful && response.body() != null) {
+                insertUser(response.body()!!)
+                ResultBody.Success(response.body()!!)
+            } else {
+                ErrorHandler.handle(response)
+            }
         } catch (e: Throwable) {
             ErrorHandler.handle(e)
         }
@@ -39,9 +41,21 @@ class UserRepositoryImpl @Inject constructor(
     }
 
 
-    override suspend fun uploadUserProfile(id:Int, profile: MultipartBody.Part): ResultBody<UploadProfileResponse>? {
+    override suspend fun uploadUserProfile(
+        id: Int,
+        profile: MultipartBody.Part
+    ): ResultBody<UploadProfileResponse>? {
         return try {
-            val response = apiService.uploadPicture(id,profile)
+            val response = apiService.uploadPicture(id, profile)
+            ErrorHandler.handle(response)
+        } catch (e: Throwable) {
+            ErrorHandler.handle(e)
+        }
+    }
+
+    override suspend fun deleteUserProfile(): ResultBody<CommonResponse>? {
+        return try {
+            val response = apiService.deleteProfilePicture()
             ErrorHandler.handle(response)
         } catch (e: Throwable) {
             ErrorHandler.handle(e)

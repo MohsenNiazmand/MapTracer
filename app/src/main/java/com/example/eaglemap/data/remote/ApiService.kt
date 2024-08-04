@@ -1,6 +1,7 @@
 package com.example.eaglemap.data.remote
 
 
+import com.example.eaglemap.data.model.CommonResponse
 import com.example.eaglemap.data.model.ConfirmationCodeRequest
 import com.example.eaglemap.data.model.ConfirmationCodeResponse
 import com.example.eaglemap.data.model.ForgotPasswordRequest
@@ -17,6 +18,7 @@ import com.example.eaglemap.data.model.User
 import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.POST
@@ -52,6 +54,10 @@ interface ApiService {
     suspend fun uploadPicture(
         @Part("id") userId: Int, @Part image: MultipartBody.Part
     ): Response<UploadProfileResponse>
+
+
+    @DELETE("user/delete-profile-picture")
+    suspend fun deleteProfilePicture(): Response<CommonResponse>
 
     @GET("user/get-profile")
     suspend fun getProfile(): Response<User>

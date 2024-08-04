@@ -23,6 +23,7 @@ class SecureStorage @Inject constructor(
     }
 
     fun getToken(): String? {
+        println(" ACCESS_TOKEN : "+encryptedSharedPreferences.getString(TOKEN_KEY, null))
         return encryptedSharedPreferences.getString(TOKEN_KEY, null)
     }
 
