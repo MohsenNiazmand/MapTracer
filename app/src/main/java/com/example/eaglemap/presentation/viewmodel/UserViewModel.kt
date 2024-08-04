@@ -23,6 +23,9 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.asRequestBody
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -38,14 +41,12 @@ class UserViewModel @Inject constructor(
     private val deleteUserUseCase: DeleteUserUseCase,
     private val fetchUserUseCase: FetchUserUseCase,
     private val uploadUserProfileUseCase: UploadUserProfileUseCase
-
 ) : ViewModel() {
 
     private val _user = MutableStateFlow<ResultBody<User>?>(null)
     val user: StateFlow<ResultBody<User>?> get() = _user
 
-
-    private val _pickedImageUri = MutableStateFlow<Uri?>(null)
+    var _pickedImageUri = MutableStateFlow<Uri?>(null)
     val pickedImageUri: StateFlow<Uri?> get() = _pickedImageUri
 
     private val _croppedImageUri = MutableStateFlow<Uri?>(null)
@@ -57,10 +58,12 @@ class UserViewModel @Inject constructor(
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> get() = _error
 
+    private var userId: Int? = null
+
+
     private lateinit var pickImageLauncher: ActivityResultLauncher<String>
     private lateinit var takePictureLauncher: ActivityResultLauncher<Uri>
     private lateinit var uCropResultLauncher: ActivityResultLauncher<Intent>
-
 
     fun getUser() {
         viewModelScope.launch {
@@ -68,7 +71,6 @@ class UserViewModel @Inject constructor(
             fetchUserFromServer()
         }
     }
-
 
     fun initLaunchers(
         pickImageLauncher: ActivityResultLauncher<String>,
@@ -88,71 +90,67 @@ class UserViewModel @Inject constructor(
         takePictureLauncher.launch(photoUri)
     }
 
-    fun onCropImage(uri: Uri,context: Activity) {
+    fun onCropImage(uri: Uri, context: Activity) {
         val options = UCrop.Options()
-        val destinationUri = Uri.fromFile(createTempFilE(context))
-        UCrop.of(uri, destinationUri)
+        val destinationUri = Uri.fromFile(createTempFile(context))
+        val intent =   UCrop.of(uri, destinationUri)
             .withOptions(options)
-            .start(context)
+            .getIntent(context)
+        uCropResultLauncher.launch(intent)
+
     }
 
     fun createImageUri(context: Context): Uri {
         val timeStamp: String = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
         val storageDir: File? = context.getExternalFilesDir(Environment.DIRECTORY_PICTURES)
         val file = File.createTempFile("JPEG_${timeStamp}_", ".jpg", storageDir)
-        return FileProvider.getUriForFile(context, "com.example.eaglemap.fileprovider", file)
+        return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
     }
 
-    fun createTempFilE(context: Context): File {
+    private fun createTempFile(context: Context): File {
         val timeStamp: String = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
         val storageDir: File? = context.cacheDir
         return File.createTempFile("JPEG_${timeStamp}_", ".jpg", storageDir)
     }
 
-    fun uploadImage(file: File) {
+    fun uploadImage(uri: Uri) {
         viewModelScope.launch {
             try {
-                val response = uploadUserProfileUseCase(0, file)
-                _uploadResult.value = response
+                val file = File(uri.path!!)
+                val requestBody = file.asRequestBody("image/jpeg".toMediaTypeOrNull())
+                val part = MultipartBody.Part.createFormData("profilePicture", file.name, requestBody)
+                userId?.let {
+                    val response = uploadUserProfileUseCase(it, part)
+                    _uploadResult.value = response
+                } ?: run {
+                    _error.value = "User ID is not available"
+                }
             } catch (e: Exception) {
                 _error.value = e.message
             }
         }
     }
 
-//    fun addUser(user: User) {
-//        viewModelScope.launch {
-//            insertUserUseCase(user)
-//        }
-//    }
-
-//    fun deleteUser(user: User) {
-//        viewModelScope.launch {
-//            deleteUserUseCase(user)
-//        }
-//    }
-
-//    fun updateUser(user: User) {
-//        viewModelScope.launch {
-//            updateUserUseCase(user)
-//        }
-//    }
-
-    fun fetchUserFromServer() {
+    private fun fetchUserFromServer() {
         viewModelScope.launch {
             _user.value = ResultBody.Loading
-            _user.value = fetchUserUseCase.invoke()
-        }
+            val result = fetchUserUseCase.invoke()
+            if (result is ResultBody.Success) {
+                userId = result.data.id
+            }
+            _user.value = result        }
     }
 
-    fun fetchUserFromDB() {
+    private fun fetchUserFromDB() {
         viewModelScope.launch {
             getUserUseCase()?.collect { user ->
-                _user.value = if (user != null) {
-                    ResultBody.Success(user)
+                if (user != null) {
+                    userId = user.id  // Assuming 'id' is a field in the User data class
+                    _user.value = ResultBody.Success(user)
                 } else {
-                    ResultBody.Error(Throwable(), "User not found in the database",-1)
+                    _user.value = ResultBody.Error(Throwable(), "User not found in the database", -1)
                 }
+
             }
         }
     }

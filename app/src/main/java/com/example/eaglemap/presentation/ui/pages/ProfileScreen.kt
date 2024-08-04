@@ -46,7 +46,6 @@ import androidx.navigation.NavController
 import coil.compose.rememberImagePainter
 import coil.transform.CircleCropTransformation
 import com.example.eaglemap.R
-import com.example.eaglemap.data.model.UploadProfileResponse
 import com.example.eaglemap.data.model.User
 import com.example.eaglemap.presentation.ui.modal.ProfilePictureModal
 import com.example.eaglemap.presentation.ui.navigation.Login
@@ -58,7 +57,6 @@ import com.example.eaglemap.util.PreferencesManager
 import com.example.eaglemap.util.ResultBody
 import com.example.eaglemap.util.supportWideScreen
 import com.yalantis.ucrop.UCrop
-import java.io.File
 
 @Composable
 fun ProfileScreen(
@@ -66,8 +64,9 @@ fun ProfileScreen(
     authViewModel: AuthViewModel = hiltViewModel(),
     userViewModel: UserViewModel = hiltViewModel(),
 ) {
-    val mContext = LocalContext.current;
+    val mContext = LocalContext.current
     remember { PreferencesManager(mContext) }
+
     val userState by userViewModel.user.collectAsState()
     var showProfilePictureModalSheet by remember { mutableStateOf(false) }
     if (showProfilePictureModalSheet) {
@@ -76,44 +75,53 @@ fun ProfileScreen(
         }
     }
 
-    var usernameText by remember { mutableStateOf(("")) }
-    var emailText by remember { mutableStateOf(("")) }
-
+    var usernameText by remember { mutableStateOf("") }
+    var emailText by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         userViewModel.getUser()
     }
+
     val activity = LocalContext.current as Activity
 
     val pickImageLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         uri?.let {
-            userViewModel.onCropImage(it,activity)
+            userViewModel.onCropImage(it, activity)
         }
     }
 
     val takePictureLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success: Boolean ->
         if (success) {
             userViewModel.pickedImageUri.value?.let {
-                userViewModel.onCropImage(it,activity)
+                userViewModel.onCropImage(it, activity)
             }
         }
     }
 
-    val uCropResultLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+    val uCropResultLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
-            val uri = UCrop.getOutput(result.data!!)
-            uri?.let {
-                userViewModel.uploadImage(File(it.path!!))
+            result.data?.let { intent ->
+                val resultUri = UCrop.getOutput(intent)
+                resultUri?.let { uri ->
+                    userViewModel.uploadImage(uri)
+                }
             }
+        } else if (result.resultCode == UCrop.RESULT_ERROR) {
+            val cropError = UCrop.getError(result.data!!)
+            cropError?.printStackTrace()
         }
     }
 
-    // Initialize the ViewModel launchers
+
     LaunchedEffect(Unit) {
         userViewModel.initLaunchers(pickImageLauncher, takePictureLauncher, uCropResultLauncher)
     }
+
     val uploadResult by userViewModel.uploadResult.collectAsState()
     val error by userViewModel.error.collectAsState()
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
@@ -137,21 +145,19 @@ fun ProfileScreen(
         )
 
         when (userState) {
-            is ResultBody.Loading -> {
-
-            }
+            is ResultBody.Loading -> { /* Loading state UI */ }
 
             is ResultBody.Success -> {
-                ProfilePicture(
-                    imageUrl = "${(userState as ResultBody.Success<User>).data.profilePicture}",
-                    onClick = {
-                        showProfilePictureModalSheet = true
-                    })
+                (userState as ResultBody.Success<User>).data.profilePicture?.let {
+                    ProfilePicture(
+                        imageUrl = it,
+                        onClick = { showProfilePictureModalSheet = true }
+                    )
+                }
 
                 LaunchedEffect(Unit) {
                     usernameText = (userState as ResultBody.Success<User>).data.username
                     emailText = (userState as ResultBody.Success<User>).data.email
-
                 }
             }
 
@@ -159,67 +165,26 @@ fun ProfileScreen(
                 LaunchedEffect(Unit) {
                     Toast.makeText(
                         mContext,
-                        "Login Failed: ${(userState as ResultBody.Error).exception.message}",
+                        "Error: ${(userState as ResultBody.Error).exception.message}",
                         Toast.LENGTH_LONG
                     ).show()
                 }
             }
 
-            null -> {
-                // No state yet, do nothing or show default UI
-            }
+            null -> { /* Default or empty state */ }
         }
-
-
-
-        when (uploadResult) {
-            is ResultBody.Loading -> {
-
-            }
-
-            is ResultBody.Success -> {
-                ProfilePicture(
-                    imageUrl = "${(uploadResult as ResultBody.Success<UploadProfileResponse>).data.profilePicture}",
-                    onClick = {
-                        showProfilePictureModalSheet = true
-                    })
-
-                LaunchedEffect(Unit) {
-//                    usernameText = (uploadResult as ResultBody.Success<UploadProfileResponse>).data.username
-//                    emailText = (uploadResult as ResultBody.Success<UploadProfileResponse>).data.email
-
-                }
-            }
-
-            is ResultBody.Error -> {
-                LaunchedEffect(Unit) {
-                    Toast.makeText(
-                        mContext,
-                        "Login Failed: ${(uploadResult as ResultBody.Error).exception.message}",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-            }
-
-            null -> {
-                // No state yet, do nothing or show default UI
-            }
-        }
-
-
 
         Spacer(modifier = Modifier.height(32.dp))
 
-
-        Row (){
+        Row {
             Button(onClick = { userViewModel.onPickImage() }) {
                 Text(text = "Gallery")
             }
             Spacer(modifier = Modifier.width(16.dp))
             Button(onClick = {
-                val photoUri =userViewModel.createImageUri(mContext) // Function to create URI for camera image
+                val photoUri = userViewModel.createImageUri(mContext)
+                userViewModel._pickedImageUri.value = photoUri
                 userViewModel.onTakePicture(photoUri)
-
             }) {
                 Text(text = "Camera")
             }
@@ -227,36 +192,36 @@ fun ProfileScreen(
 
         // Handle upload result
         uploadResult?.let {
-            // Handle the upload result (e.g., show a message or update UI)
+            if (it is ResultBody.Success) {
+                Toast.makeText(mContext, "Upload Successful", Toast.LENGTH_SHORT).show()
+            } else if (it is ResultBody.Error) {
+                Toast.makeText(mContext, "Upload Error: ${(it as ResultBody.Error).exception.message}", Toast.LENGTH_LONG).show()
+            }
         }
 
         // Handle error
         error?.let {
-            // Show error message
+            Toast.makeText(mContext, "Error: $it", Toast.LENGTH_LONG).show()
         }
-
-
 
         OutlinedTextField(
             readOnly = true,
             value = usernameText,
-            onValueChange = { it -> usernameText = it },
-            label = ({ Text(text = stringResource(id = R.string.username)) }),
-            modifier = Modifier
-                .fillMaxWidth()
+            onValueChange = { usernameText = it },
+            label = { Text(text = stringResource(id = R.string.username)) },
+            modifier = Modifier.fillMaxWidth()
         )
-
-
 
         OutlinedTextField(
             readOnly = true,
             value = emailText,
-            onValueChange = { it -> emailText = it },
-            label = ({ Text(text = stringResource(R.string.email)) }),
+            onValueChange = { emailText = it },
+            label = { Text(text = stringResource(R.string.email)) },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 16.dp)
         )
+
         Spacer(modifier = Modifier.height(30.dp))
 
         Button(
@@ -265,7 +230,6 @@ fun ProfileScreen(
                 parentNav.navigate(Login.route) {
                     popUpTo(0)
                 }
-//                userViewModel.getUser()
             },
             colors = ButtonDefaults.buttonColors(blacky),
             modifier = Modifier
@@ -273,16 +237,13 @@ fun ProfileScreen(
                 .height(56.dp)
                 .padding(top = 10.dp),
             shape = RoundedCornerShape(20),
-
-            ) {
+        ) {
             Text(text = stringResource(R.string.log_out), color = whity)
             Spacer(modifier = Modifier.width(16.dp))
             Icon(Icons.Rounded.ExitToApp, contentDescription = "Exit Icon")
         }
     }
-
 }
-
 @Composable
 fun ProfilePicture(imageUrl: String, onClick: () -> Unit) {
     Image(

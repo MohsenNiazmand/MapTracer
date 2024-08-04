@@ -5,7 +5,7 @@ import com.example.eaglemap.data.model.User
 import com.example.eaglemap.domain.repository.UserRepository
 import com.example.eaglemap.util.ResultBody
 import kotlinx.coroutines.flow.Flow
-import java.io.File
+import okhttp3.MultipartBody
 import javax.inject.Inject
 
 class FetchUserUseCase @Inject constructor(private val repository: UserRepository) {
@@ -21,7 +21,7 @@ class FetchUserStateUseCase @Inject constructor(private val repository: UserRepo
 }
 
 class UploadUserProfileUseCase @Inject constructor(private val repository: UserRepository) {
-    suspend operator fun invoke(id:Int,picture: File) : ResultBody<UploadProfileResponse>? {
+    suspend operator fun invoke(id:Int,picture: MultipartBody.Part) : ResultBody<UploadProfileResponse>? {
         return repository.uploadUserProfile(id,picture)
     }
 }

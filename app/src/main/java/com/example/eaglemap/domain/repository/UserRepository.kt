@@ -4,12 +4,12 @@ import com.example.eaglemap.data.model.UploadProfileResponse
 import com.example.eaglemap.data.model.User
 import com.example.eaglemap.util.ResultBody
 import kotlinx.coroutines.flow.Flow
-import java.io.File
+import okhttp3.MultipartBody
 
 interface UserRepository {
     suspend fun fetchUser() : ResultBody<User>?
     suspend fun fetchUserState(): ResultBody<User>?
-    suspend fun uploadUserProfile(id:Int, profile: File): ResultBody<UploadProfileResponse>?
+    suspend fun uploadUserProfile(id:Int, profile: MultipartBody.Part): ResultBody<UploadProfileResponse>?
     suspend fun insertUser(user: User)
     suspend fun updateUser(user: User)
     suspend fun deleteUser(user: User)

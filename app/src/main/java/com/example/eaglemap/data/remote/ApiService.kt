@@ -12,13 +12,15 @@ import com.example.eaglemap.data.model.ResetPasswordRequest
 import com.example.eaglemap.data.model.ResetPasswordResponse
 import com.example.eaglemap.data.model.SignUpRequest
 import com.example.eaglemap.data.model.SignUpResponse
-import com.example.eaglemap.data.model.UploadProfileBody
 import com.example.eaglemap.data.model.UploadProfileResponse
 import com.example.eaglemap.data.model.User
+import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.POST
+import retrofit2.http.Part
 import retrofit2.http.Path
 
 interface ApiService {
@@ -42,12 +44,14 @@ interface ApiService {
     suspend fun forgotPassword(@Body forgotPasswordRequest: ForgotPasswordRequest): Response<ForgotPasswordResponse>
 
 
-
     @POST("auth/refresh-token")
     suspend fun refreshToken(@Body refreshToken: String): Response<RefreshTokenResponse>
 
+    @Multipart
     @POST("user/upload-profile-picture")
-    suspend fun uploadPicture(@Body uploadProfileBody: UploadProfileBody): Response<UploadProfileResponse>
+    suspend fun uploadPicture(
+        @Part("id") userId: Int, @Part image: MultipartBody.Part
+    ): Response<UploadProfileResponse>
 
     @GET("user/get-profile")
     suspend fun getProfile(): Response<User>
