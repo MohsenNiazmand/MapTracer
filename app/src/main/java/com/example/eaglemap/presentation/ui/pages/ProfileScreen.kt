@@ -31,7 +31,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,7 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -51,6 +50,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import coil.compose.AsyncImagePainter
 import coil.compose.rememberImagePainter
 import coil.transform.CircleCropTransformation
 import com.example.eaglemap.R
@@ -59,6 +59,7 @@ import com.example.eaglemap.presentation.ui.modal.ProfilePictureModal
 import com.example.eaglemap.presentation.ui.navigation.Login
 import com.example.eaglemap.presentation.ui.theme.blacky
 import com.example.eaglemap.presentation.ui.theme.whity
+import com.example.eaglemap.presentation.ui.theme.yellow
 import com.example.eaglemap.presentation.viewmodel.AuthViewModel
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
 import com.example.eaglemap.util.PreferencesManager
@@ -253,9 +254,8 @@ fun ProfileScreen(
 
 
         Box() {
-            if (profileLoading)
-                CircularProgressIndicator(modifier = Modifier.size(140.dp))
             ProfilePicture(
+                loading = profileLoading,
                 imageUrl = profilePictureUrl,
                 onClick = { showProfilePictureModalSheet = true }
             )
@@ -313,32 +313,42 @@ fun ProfileScreen(
 }
 
 @Composable
-fun ProfilePicture(imageUrl: String?, onClick: () -> Unit) {
-    Surface(
+fun ProfilePicture(imageUrl: String?, onClick: () -> Unit,loading: Boolean) {
+    val painter = rememberImagePainter(
+        data = imageUrl,
+        builder = {
+            transformations(CircleCropTransformation())
+            placeholder(R.drawable.profile_place_holder)
+            error(R.drawable.profile_place_holder)
+        }
+    )
+
+    val painterState = painter.state
+
+    Box(
         modifier = Modifier
             .size(140.dp)
             .clickable(
                 onClick = onClick,
                 indication = rememberRipple(bounded = false, radius = 80.dp),
                 interactionSource = remember { MutableInteractionSource() }
-            ),
-        shape = CircleShape,
-        color = Color.Transparent // to ensure the Surface itself is transparent
+            )
     ) {
         Image(
-            modifier = Modifier
-                .size(140.dp),
-            painter = rememberImagePainter(
-                data = imageUrl,
-                builder = {
-                    transformations(CircleCropTransformation())
-                    placeholder(R.drawable.profile_place_holder)
-                    error(R.drawable.profile_place_holder)
-                }
-            ),
+            painter = painter,
             contentDescription = null,
             contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .size(140.dp)
+                .clip(CircleShape)
+        )
 
+        if ((painterState is AsyncImagePainter.State.Loading) || loading)
+            CircularProgressIndicator(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .size(140.dp),
+                color = yellow
             )
     }
 }

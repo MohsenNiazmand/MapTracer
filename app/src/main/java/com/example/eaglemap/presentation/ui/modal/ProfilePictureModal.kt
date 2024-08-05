@@ -73,8 +73,9 @@ fun ProfilePictureModal(userViewModel: UserViewModel,hasProfile: Boolean, onDism
                 Spacer(modifier = Modifier.height(8.dp))
 
                 OutlinedButton(modifier = Modifier.height(56.dp),onClick = {
-                    onDismiss()
                     userViewModel.deleteProfilePicture()
+                    onDismiss()
+
                 }, shape = RoundedCornerShape(8.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically ) {
                         Image(
