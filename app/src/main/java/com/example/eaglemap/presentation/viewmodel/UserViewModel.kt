@@ -58,8 +58,6 @@ class UserViewModel @Inject constructor(
     private val _uploadResult = MutableStateFlow<ResultBody<UploadProfileResponse>?>(null)
     val uploadResult: StateFlow<ResultBody<UploadProfileResponse>?> get() = _uploadResult
 
-    private val _error = MutableStateFlow<String?>(null)
-    val error: StateFlow<String?> get() = _error
 
     private val _deleteResult = MutableStateFlow<ResultBody<CommonResponse>?>(null) // Add this line
     val deleteResult: StateFlow<ResultBody<CommonResponse>?> get() = _deleteResult
@@ -133,10 +131,12 @@ class UserViewModel @Inject constructor(
                     val response = uploadUserProfileUseCase(it, part)
                     _uploadResult.value = response
                 } ?: run {
-                    _error.value = "User ID is not available"
+                    _uploadResult.value =
+                        ResultBody.Error(Throwable(), "User ID is not available", -1)
                 }
             } catch (e: Exception) {
-                _error.value = e.message
+                _uploadResult.value =
+                    ResultBody.Error(Throwable(), e.message.toString(), -1)
             }
         }
     }
