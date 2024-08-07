@@ -13,6 +13,7 @@ import com.example.eaglemap.data.model.ResetPasswordRequest
 import com.example.eaglemap.data.model.ResetPasswordResponse
 import com.example.eaglemap.data.model.SignUpRequest
 import com.example.eaglemap.data.model.SignUpResponse
+import com.example.eaglemap.data.model.Space
 import com.example.eaglemap.data.model.UploadProfileResponse
 import com.example.eaglemap.data.model.User
 import okhttp3.MultipartBody
@@ -64,4 +65,28 @@ interface ApiService {
 
     @POST("user/state")
     suspend fun getState(): Response<User>
+
+    @POST("spaces/create")
+    suspend fun createSpace(@Body name:String,@Body password:String): Response<Space>
+
+    @POST("spaces/join")
+    suspend fun joinSpace(@Body spaceId:Int,@Body password:String): Response<CommonResponse>
+
+    @POST("spaces/leave")
+    suspend fun leaveSpace(@Body spaceId:Int): Response<CommonResponse>
+
+    @DELETE("spaces/{id}")
+    suspend fun deleteSpace(
+        @Path("id") spaceId: Int,
+    ): Response<CommonResponse>
+
+    @GET("spaces/search")
+    suspend fun searchSpace(@retrofit2.http.Query("name") spaceName: String): Response<List<Space>?>
+
+    @POST("spaces/{id}/manage")
+    suspend fun manageSpace(@Path("id") spaceId: Int,@Body userId: Int,@Body action:String) : Response<CommonResponse>
+
+
+    @GET("spaces/{id}")
+    suspend fun viewSpace(@Path("id") spaceId: Int) : Response<Space>
 }

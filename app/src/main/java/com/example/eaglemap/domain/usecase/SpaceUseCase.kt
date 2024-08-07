@@ -1,0 +1,54 @@
+package com.example.eaglemap.domain.usecase
+
+import com.example.eaglemap.data.model.CommonResponse
+import com.example.eaglemap.data.model.Space
+import com.example.eaglemap.domain.repository.SpaceRepository
+import com.example.eaglemap.util.ResultBody
+import javax.inject.Inject
+
+class CreateSpaceUseCase @Inject constructor(private val repository: SpaceRepository) {
+    suspend operator fun invoke( name: String,
+                                 password:String): ResultBody<Space> {
+        return repository.createSpace(name,password)
+    }
+}
+
+
+class JoinSpaceUseCase @Inject constructor(private val repository: SpaceRepository){
+    suspend operator fun invoke(spaceId:Int,password:String) : ResultBody<CommonResponse>{
+        return  repository.joinSpace(spaceId,password)
+    }
+}
+
+class LeaveSpaceUseCase @Inject constructor(private val repository: SpaceRepository) {
+    suspend operator fun invoke(spaceId: Int): ResultBody<CommonResponse> {
+        return repository.leaveSpace(spaceId)
+    }
+}
+
+
+class DeleteSpaceUseCase @Inject constructor (private val repository: SpaceRepository) {
+    suspend operator fun invoke(spaceId: Int): ResultBody<CommonResponse> {
+        return repository.deleteSpace(spaceId)
+    }
+}
+
+class SearchSpaceUseCase @Inject constructor (private val repository: SpaceRepository) {
+    suspend operator fun invoke(spaceName: String): ResultBody<List<Space>?> {
+        return repository.searchSpace(spaceName)
+    }
+}
+
+
+class ManageSpaceUseCase @Inject constructor (private val repository: SpaceRepository) {
+    suspend operator fun invoke(action: String, userId: Int, spaceId: Int): ResultBody<CommonResponse> {
+        return repository.manageSpace(action, userId, spaceId)
+    }
+}
+
+
+class ViewSpaceUseCase @Inject constructor (private val repository: SpaceRepository) {
+    suspend operator fun invoke(spaceId: Int): ResultBody<Space> {
+        return repository.viewSpace(spaceId)
+    }
+}
