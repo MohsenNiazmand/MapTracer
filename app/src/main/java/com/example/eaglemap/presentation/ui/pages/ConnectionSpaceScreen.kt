@@ -19,6 +19,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +28,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +41,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.eaglemap.R
 import com.example.eaglemap.data.model.Space
+import com.example.eaglemap.data.model.SpaceMember
 import com.example.eaglemap.presentation.ui.modal.CreateSpaceAsHostModal
 import com.example.eaglemap.presentation.ui.modal.JoinSpaceModal
 import com.example.eaglemap.presentation.ui.theme.blacky
@@ -50,7 +53,8 @@ import com.example.eaglemap.util.supportWideScreen
 
 @Composable
 fun ConnectionSpaceScreen(
-    navController: NavController,
+    onJoinDone: () -> Unit = {},
+
     spaceViewModel: SpaceViewModel = hiltViewModel(),
     ) {
     val mContext = LocalContext.current
@@ -58,8 +62,15 @@ fun ConnectionSpaceScreen(
     var showCreateModalSheet by remember { mutableStateOf(false) }
     var showJoinModalSheet by remember { mutableStateOf(false) }
 
+
+
     val createSpaceState by spaceViewModel.createState.collectAsState()
     val joinSpaceState by spaceViewModel.joinState.collectAsState()
+    val currentSpaceState by spaceViewModel.viewState.collectAsState()
+
+    LaunchedEffect(Unit) {
+        spaceViewModel.viewSpace()
+    }
 
     if (showCreateModalSheet) {
         CreateSpaceAsHostModal(spaceViewModel=spaceViewModel) {
@@ -71,8 +82,36 @@ fun ConnectionSpaceScreen(
             showJoinModalSheet = false
         }
     }
-
     Surface(modifier = Modifier.supportWideScreen()) {
+        when (currentSpaceState) {
+            is ResultBody.Loading -> {
+                LaunchedEffect(Unit) {
+//                    profileLoading = true
+                }
+            }
+
+            is ResultBody.Success -> {
+                LaunchedEffect(Unit) {
+//                    if((currentSpaceState as ResultBody.Success<Space>).data.members?.isEmpty() == true){
+                      onJoinDone()
+//                    }
+                }
+
+            }
+
+            is ResultBody.Error -> {
+                LaunchedEffect(Unit) {
+                    Toast.makeText(
+                        mContext,
+                        "Error: ${(currentSpaceState as ResultBody.Error).message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+
+            null -> { /* Default or empty state */
+            }
+        }
         when (createSpaceState) {
             is ResultBody.Loading -> {
                 LaunchedEffect(Unit) {
@@ -120,12 +159,12 @@ fun ConnectionSpaceScreen(
                 LaunchedEffect(Unit) {
                     Toast.makeText(
                         mContext,
-                        "Successfully",
+                        "Request Sent Successfully",
                         Toast.LENGTH_LONG
                     ).show()
 
                 }
-                spaceViewModel.viewSpace()
+//                spaceViewModel.viewSpace()
 
             }
 
@@ -207,4 +246,5 @@ fun ConnectionSpaceScreen(
             )
         }
     }
+
 }

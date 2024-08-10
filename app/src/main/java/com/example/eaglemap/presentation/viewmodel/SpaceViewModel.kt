@@ -50,7 +50,7 @@ class SpaceViewModel @Inject constructor(
     private val _viewState = MutableStateFlow<ResultBody<Space>?>(null)
     val viewState: StateFlow<ResultBody<Space>?> get() = _viewState
 
-    var spaceId: Int? = null
+    var spaceId: Int? = 1
 
 
     fun createSpace(name:String,password:String){
@@ -97,8 +97,11 @@ class SpaceViewModel @Inject constructor(
 
     fun viewSpace(){
         viewModelScope.launch {
-            _viewState.value=ResultBody.Loading
-            _viewState.value= spaceId?.let { viewSpaceUseCase.invoke(it) }
+            if(spaceId!=null){
+                _viewState.value=ResultBody.Loading
+                _viewState.value= spaceId?.let { viewSpaceUseCase.invoke(it) }
+            }
+
         }
     }
 }

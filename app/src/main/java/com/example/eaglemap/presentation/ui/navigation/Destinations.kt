@@ -35,3 +35,7 @@ object Profile : Destinations {
 object ConnectionSpace : Destinations {
     override val route= "ConnectionSpace"
 }
+
+object ConnectedSpace : Destinations {
+    override val route= "ConnectedSpace"
+}

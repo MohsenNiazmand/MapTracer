@@ -8,8 +8,10 @@ import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
+import com.example.eaglemap.presentation.ui.pages.ConnectedSpaceScreen
 import com.example.eaglemap.presentation.ui.pages.ConnectionSpaceScreen
 import com.example.eaglemap.presentation.ui.pages.ForgotPasswordScreen
 import com.example.eaglemap.presentation.ui.pages.LoginScreen
@@ -103,10 +105,30 @@ fun HomeNavigationComposable(
             MapScreen(navController = navController, modifier = null)
         }
         composable(ConnectionSpace.route) {
-            ConnectionSpaceScreen(navController = navController)
+            ConnectionSpaceNavGraph()
         }
+
         composable(Profile.route) {
             ProfileScreen(parentNav = parentNav)
+        }
+
+    }
+}
+
+@Composable
+fun ConnectionSpaceNavGraph() {
+    val nestedNavController = rememberNavController()
+    NavHost(
+        navController = nestedNavController,
+        startDestination = ConnectionSpace.route
+    ) {
+        composable(ConnectionSpace.route) {
+            ConnectionSpaceScreen(onJoinDone = {
+                nestedNavController.navigate(ConnectedSpace.route)
+            })
+        }
+        composable(ConnectedSpace.route) {
+            ConnectedSpaceScreen()
         }
     }
 }
