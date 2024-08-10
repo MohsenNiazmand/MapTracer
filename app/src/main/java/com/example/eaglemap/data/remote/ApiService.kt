@@ -14,8 +14,10 @@ import com.example.eaglemap.data.model.ResetPasswordResponse
 import com.example.eaglemap.data.model.SignUpRequest
 import com.example.eaglemap.data.model.SignUpResponse
 import com.example.eaglemap.data.model.Space
+import com.example.eaglemap.data.model.SpaceRequest
 import com.example.eaglemap.data.model.UploadProfileResponse
 import com.example.eaglemap.data.model.User
+import com.example.eaglemap.data.model.UserState
 import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.Body
@@ -63,14 +65,14 @@ interface ApiService {
     @GET("user/get-profile")
     suspend fun getProfile(): Response<User>
 
-    @POST("user/state")
-    suspend fun getState(): Response<User>
+    @GET("user/state")
+    suspend fun getState(): Response<UserState>
 
     @POST("spaces/create")
-    suspend fun createSpace(@Body name:String,@Body password:String): Response<Space>
+    suspend fun createSpace(@Body request: SpaceRequest): Response<Space>
 
     @POST("spaces/join")
-    suspend fun joinSpace(@Body spaceId:Int,@Body password:String): Response<CommonResponse>
+    suspend fun joinSpace(@Body request: SpaceRequest): Response<CommonResponse>
 
     @POST("spaces/leave")
     suspend fun leaveSpace(@Body spaceId:Int): Response<CommonResponse>

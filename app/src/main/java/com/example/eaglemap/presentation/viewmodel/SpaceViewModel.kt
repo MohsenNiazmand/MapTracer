@@ -1,6 +1,9 @@
 package com.example.eaglemap.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.eaglemap.data.model.CommonResponse
+import com.example.eaglemap.data.model.Space
 import com.example.eaglemap.domain.usecase.CreateSpaceUseCase
 import com.example.eaglemap.domain.usecase.DeleteSpaceUseCase
 import com.example.eaglemap.domain.usecase.JoinSpaceUseCase
@@ -8,7 +11,11 @@ import com.example.eaglemap.domain.usecase.LeaveSpaceUseCase
 import com.example.eaglemap.domain.usecase.ManageSpaceUseCase
 import com.example.eaglemap.domain.usecase.SearchSpaceUseCase
 import com.example.eaglemap.domain.usecase.ViewSpaceUseCase
+import com.example.eaglemap.util.ResultBody
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -21,4 +28,77 @@ class SpaceViewModel @Inject constructor(
     private val manageSpaceUseCase: ManageSpaceUseCase,
     private val viewSpaceUseCase: ViewSpaceUseCase
 ) : ViewModel() {
+
+    private val _createState = MutableStateFlow<ResultBody<Space>?>(null)
+    val createState: StateFlow<ResultBody<Space>?> get() = _createState
+
+    private val _joinState = MutableStateFlow<ResultBody<CommonResponse>?>(null)
+    val joinState: StateFlow<ResultBody<CommonResponse>?> get() = _joinState
+
+    private val _leaveState = MutableStateFlow<ResultBody<CommonResponse>?>(null)
+    val leaveState: StateFlow<ResultBody<CommonResponse>?> get() = _leaveState
+
+    private val _deleteState = MutableStateFlow<ResultBody<CommonResponse>?>(null)
+    val deleteState: StateFlow<ResultBody<CommonResponse>?> get() = _deleteState
+
+    private val _searchState = MutableStateFlow<ResultBody<List<Space>?>?>(null)
+    val searchState: StateFlow<ResultBody<List<Space>?>?> get() = _searchState
+
+    private val _manageState = MutableStateFlow<ResultBody<CommonResponse>?>(null)
+    val manageState: StateFlow<ResultBody<CommonResponse>?> get() = _manageState
+
+    private val _viewState = MutableStateFlow<ResultBody<Space>?>(null)
+    val viewState: StateFlow<ResultBody<Space>?> get() = _viewState
+
+    var spaceId: Int? = null
+
+
+    fun createSpace(name:String,password:String){
+        viewModelScope.launch {
+            _createState.value=ResultBody.Loading
+            _createState.value=createSpaceUseCase.invoke(name,password)
+        }
+    }
+
+    fun joinSpace(nameOrId:String,password:String){
+        viewModelScope.launch {
+            _joinState.value=ResultBody.Loading
+            _joinState.value=joinSpaceUseCase.invoke(nameOrId,password)
+        }
+    }
+
+    fun leaveSpace(spaceId:Int){
+        viewModelScope.launch {
+            _leaveState.value=ResultBody.Loading
+            _leaveState.value=leaveSpaceUseCase.invoke(spaceId)
+        }
+    }
+
+    fun deleteSpace(spaceId:Int){
+        viewModelScope.launch {
+            _deleteState.value=ResultBody.Loading
+            _deleteState.value=deleteSpaceUseCase.invoke(spaceId)
+        }
+    }
+
+    fun searchSpace(spaceName:String){
+        viewModelScope.launch {
+            _searchState.value=ResultBody.Loading
+            _searchState.value=searchSpaceUseCase.invoke(spaceName)
+        }
+    }
+
+    fun manageSpace(action:String,userId:Int,spaceId: Int){
+        viewModelScope.launch {
+            _manageState.value=ResultBody.Loading
+            _manageState.value=manageSpaceUseCase.invoke(action,userId,spaceId)
+        }
+    }
+
+    fun viewSpace(){
+        viewModelScope.launch {
+            _viewState.value=ResultBody.Loading
+            _viewState.value= spaceId?.let { viewSpaceUseCase.invoke(it) }
+        }
+    }
 }

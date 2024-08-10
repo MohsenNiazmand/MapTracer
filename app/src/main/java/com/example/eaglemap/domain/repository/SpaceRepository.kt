@@ -6,7 +6,7 @@ import com.example.eaglemap.util.ResultBody
 
 interface SpaceRepository {
     suspend fun createSpace(name:String, password:String): ResultBody<Space>
-    suspend fun joinSpace(spaceId:Int,password:String): ResultBody<CommonResponse>
+    suspend fun joinSpace(spaceNameOrId:String,password:String): ResultBody<CommonResponse>
     suspend fun leaveSpace(spaceId:Int): ResultBody<CommonResponse>
     suspend fun deleteSpace(spaceId:Int): ResultBody<CommonResponse>
     suspend fun searchSpace(spaceName:String): ResultBody<List<Space>?>

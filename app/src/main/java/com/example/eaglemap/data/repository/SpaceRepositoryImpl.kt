@@ -2,6 +2,7 @@ package com.example.eaglemap.data.repository
 
 import com.example.eaglemap.data.model.CommonResponse
 import com.example.eaglemap.data.model.Space
+import com.example.eaglemap.data.model.SpaceRequest
 import com.example.eaglemap.data.remote.ApiService
 import com.example.eaglemap.domain.repository.SpaceRepository
 import com.example.eaglemap.util.ErrorHandler
@@ -13,16 +14,16 @@ class SpaceRepositoryImpl @Inject constructor(
     ) : SpaceRepository{
     override suspend fun createSpace(name: String, password:String): ResultBody<Space> {
         return try {
-            val response = apiService.createSpace(name,password)
+            val response = apiService.createSpace(SpaceRequest(name,password))
             ErrorHandler.handle(response)
         } catch (e: Throwable) {
             ErrorHandler.handle(e)
         }
     }
 
-    override suspend fun joinSpace(spaceId: Int,password: String): ResultBody<CommonResponse> {
+    override suspend fun joinSpace(spaceNameOrId:String,password: String): ResultBody<CommonResponse> {
         return try {
-            val response = apiService.joinSpace(spaceId,password)
+            val response = apiService.joinSpace(SpaceRequest(spaceNameOrId,password))
             ErrorHandler.handle(response)
         } catch (e: Throwable) {
             ErrorHandler.handle(e)

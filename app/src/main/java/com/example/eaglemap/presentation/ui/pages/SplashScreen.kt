@@ -24,7 +24,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.eaglemap.R
 import com.example.eaglemap.data.model.User
+import com.example.eaglemap.data.model.UserState
 import com.example.eaglemap.presentation.viewmodel.AuthViewModel
+import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
 import com.example.eaglemap.util.ResultBody
 import com.example.eaglemap.util.supportWideScreen
@@ -35,20 +37,21 @@ fun SplashPage(
     onSplashToLogin: () -> Unit = {},
     onSplashToMainScreen: () -> Unit = {},
     authViewModel: AuthViewModel = hiltViewModel(),
-    userViewModel: UserViewModel = hiltViewModel()
-
+    userViewModel: UserViewModel = hiltViewModel(),
+    spaceViewModel: SpaceViewModel= hiltViewModel()
 
 ) {
 
     val tokenState by authViewModel.token.collectAsState()
     val userState by userViewModel.user.collectAsState()
+    val userSState by userViewModel.userState.collectAsState()
 
     LaunchedEffect(Unit) {
         delay(2000)
         if (tokenState?.isNotBlank() == true) {
             userViewModel.getUser()
             onSplashToMainScreen()
-
+            userViewModel.getUserState()
         } else {
             onSplashToLogin()
 
@@ -96,6 +99,29 @@ fun SplashPage(
 
                 null -> {
                     // No state yet, do nothing or show default UI
+                }
+            }
+
+            when (userSState) {
+                is ResultBody.Loading -> {
+                }
+
+                is ResultBody.Success -> {
+                    LaunchedEffect(Unit) {
+                        val data=(userSState as ResultBody.Success<UserState>).data
+                        println("USer STate: ${data}")
+                        spaceViewModel.spaceId=data.id
+                    }
+                }
+
+                is ResultBody.Error -> {
+                    LaunchedEffect(Unit) {
+                        println("Login Failed: ${(userSState as ResultBody.Error).exception.message}")
+
+                    }
+                }
+
+                null -> {
                 }
             }
             Image(painter = painterResource(id = R.drawable.eagle_ic), contentDescription = null)

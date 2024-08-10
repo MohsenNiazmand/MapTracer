@@ -10,5 +10,4 @@ data class User(
     val username: String,
     val email: String,
     val profilePicture: String?,
-//    val spaces: List<Space>
 )

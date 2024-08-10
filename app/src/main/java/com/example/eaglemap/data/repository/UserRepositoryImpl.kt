@@ -4,6 +4,7 @@ import com.example.eaglemap.data.dao.UserDao
 import com.example.eaglemap.data.model.CommonResponse
 import com.example.eaglemap.data.model.UploadProfileResponse
 import com.example.eaglemap.data.model.User
+import com.example.eaglemap.data.model.UserState
 import com.example.eaglemap.data.remote.ApiService
 import com.example.eaglemap.domain.repository.UserRepository
 import com.example.eaglemap.util.ErrorHandler
@@ -31,7 +32,7 @@ class UserRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun fetchUserState(): ResultBody<User>? {
+    override suspend fun fetchUserState(): ResultBody<UserState>? {
         return try {
             val response = apiService.getState()
             ErrorHandler.handle(response)

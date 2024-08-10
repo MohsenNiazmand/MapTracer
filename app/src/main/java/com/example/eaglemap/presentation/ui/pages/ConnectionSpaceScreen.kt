@@ -1,6 +1,9 @@
 package com.example.eaglemap.presentation.ui.pages
 
+import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,53 +17,148 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.eaglemap.R
+import com.example.eaglemap.data.model.Space
 import com.example.eaglemap.presentation.ui.modal.CreateSpaceAsHostModal
 import com.example.eaglemap.presentation.ui.modal.JoinSpaceModal
 import com.example.eaglemap.presentation.ui.theme.blacky
 import com.example.eaglemap.presentation.ui.theme.whity
 import com.example.eaglemap.presentation.ui.theme.yellow
+import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
+import com.example.eaglemap.util.ResultBody
 import com.example.eaglemap.util.supportWideScreen
 
 @Composable
-fun ConnectionSpaceScreen(navController: NavController){
+fun ConnectionSpaceScreen(
+    navController: NavController,
+    spaceViewModel: SpaceViewModel = hiltViewModel(),
+    ) {
+    val mContext = LocalContext.current
+
     var showCreateModalSheet by remember { mutableStateOf(false) }
     var showJoinModalSheet by remember { mutableStateOf(false) }
 
+    val createSpaceState by spaceViewModel.createState.collectAsState()
+    val joinSpaceState by spaceViewModel.joinState.collectAsState()
+
     if (showCreateModalSheet) {
-        CreateSpaceAsHostModal() {
+        CreateSpaceAsHostModal(spaceViewModel=spaceViewModel) {
             showCreateModalSheet = false
         }
     }
     if (showJoinModalSheet) {
-        JoinSpaceModal() {
+        JoinSpaceModal(spaceViewModel = spaceViewModel) {
             showJoinModalSheet = false
         }
     }
 
     Surface(modifier = Modifier.supportWideScreen()) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement =  Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
+        when (createSpaceState) {
+            is ResultBody.Loading -> {
+                LaunchedEffect(Unit) {
+//                    profileLoading = true
+                }
+            }
 
-        ) {
-            Icon(Icons.Rounded.Search, contentDescription = "asdasd", Modifier.size(100.dp), tint = yellow)
+            is ResultBody.Success -> {
+                showCreateModalSheet=false
+                LaunchedEffect(Unit) {
+                    Toast.makeText(
+                        mContext,
+                        "Successfully",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    spaceViewModel.spaceId=(createSpaceState as ResultBody.Success<Space>).data.id
+                    spaceViewModel.viewSpace()
+                }
+
+            }
+
+            is ResultBody.Error -> {
+                LaunchedEffect(Unit) {
+                    Toast.makeText(
+                        mContext,
+                        "Error: ${(createSpaceState as ResultBody.Error).message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+
+            null -> { /* Default or empty state */
+            }
+        }
+
+        when (joinSpaceState) {
+            is ResultBody.Loading -> {
+                LaunchedEffect(Unit) {
+//                    profileLoading = true
+                }
+            }
+
+            is ResultBody.Success -> {
+                showJoinModalSheet=false
+                LaunchedEffect(Unit) {
+                    Toast.makeText(
+                        mContext,
+                        "Successfully",
+                        Toast.LENGTH_LONG
+                    ).show()
+
+                }
+                spaceViewModel.viewSpace()
+
+            }
+
+            is ResultBody.Error -> {
+                LaunchedEffect(Unit) {
+                    Toast.makeText(
+                        mContext,
+                        "Error: ${(joinSpaceState as ResultBody.Error).message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+
+            null -> { /* Default or empty state */
+            }
+        }
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+
+            ) {
+
+                Icon(
+                    Icons.Rounded.Search,
+                    contentDescription = "asdasd",
+                    Modifier.size(100.dp),
+                    tint = yellow
+                )
+            }
         }
         Column(
             Modifier
@@ -71,7 +169,7 @@ fun ConnectionSpaceScreen(navController: NavController){
         ) {
             Button(
                 onClick = {
-                         showJoinModalSheet=true
+                    showJoinModalSheet = true
                 },
                 colors = ButtonDefaults.buttonColors(blacky),
                 modifier = Modifier.fillMaxWidth()
@@ -83,7 +181,7 @@ fun ConnectionSpaceScreen(navController: NavController){
 
             Button(
                 onClick = {
-                    showCreateModalSheet=true
+                    showCreateModalSheet = true
                 },
                 colors = ButtonDefaults.buttonColors(yellow),
                 modifier = Modifier.fillMaxWidth()
@@ -91,6 +189,22 @@ fun ConnectionSpaceScreen(navController: NavController){
                 Text(text = stringResource(R.string.create_space_as_host), color = blacky)
             }
 
+        }
+
+        if (createSpaceState is ResultBody.Loading || joinSpaceState is ResultBody.Loading )
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.5f))
+                .zIndex(1f),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(50.dp),
+                color = Color.White,
+                strokeWidth = 4.dp
+            )
         }
     }
 }

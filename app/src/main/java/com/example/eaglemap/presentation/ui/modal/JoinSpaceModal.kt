@@ -26,10 +26,11 @@ import androidx.compose.ui.unit.dp
 import com.example.eaglemap.R
 import com.example.eaglemap.presentation.ui.theme.blacky
 import com.example.eaglemap.presentation.ui.theme.yellow
+import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun JoinSpaceModal(onDismiss:()->Unit) {
+fun JoinSpaceModal(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit) {
     val modalBottomSheetState = rememberModalBottomSheetState()
     var spaceNameText by remember { mutableStateOf(TextFieldValue("")) }
     var spacePasswordText by remember { mutableStateOf(TextFieldValue("")) }
@@ -41,28 +42,33 @@ fun JoinSpaceModal(onDismiss:()->Unit) {
         containerColor = MaterialTheme.colorScheme.background,
         dragHandle = { BottomSheetDefaults.DragHandle() },
     ) {
-        Column(modifier = Modifier
-            .fillMaxWidth()
-           , horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp, 16.dp, 16.dp, 48.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             Text(
                 modifier = Modifier.padding(bottom = 30.dp),
                 text = stringResource(R.string.enter_the_specifications_of_the_desired_space),
                 style = MaterialTheme.typography.titleMedium,
             )
 
-            OutlinedTextField(value = spaceNameText,
+            OutlinedTextField(
+                value = spaceNameText,
                 onValueChange = { it -> spaceNameText = it },
                 label = ({ Text(text = stringResource(id = R.string.space_name)) }),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 10.dp)
+                    .padding(vertical = 10.dp)
             )
-            OutlinedTextField(value = spacePasswordText,
+            OutlinedTextField(
+                value = spacePasswordText,
                 onValueChange = { it -> spacePasswordText = it },
                 label = ({ Text(text = stringResource(id = R.string.space_password)) }),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 30.dp)
+                    .padding(top = 10.dp, bottom = 30.dp)
             )
 
             Button(
@@ -72,19 +78,22 @@ fun JoinSpaceModal(onDismiss:()->Unit) {
                 colors = ButtonDefaults.buttonColors(blacky),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 10.dp)
+                    .padding( vertical = 10.dp)
 
             ) {
-                Text(text =stringResource(id = R.string.cancel), color = MaterialTheme.colorScheme.background)
+                Text(
+                    text = stringResource(id = R.string.cancel),
+                    color = MaterialTheme.colorScheme.background
+                )
             }
             Button(
                 onClick = {
-                    onDismiss()
+                    if(spaceNameText.text.isNotBlank() && spacePasswordText.text.isNotBlank())
+                    spaceViewModel.joinSpace(spaceNameText.text,spacePasswordText.text)
                 },
                 colors = ButtonDefaults.buttonColors(yellow),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(end = 20.dp, start = 20.dp, bottom = 20.dp)
 
             ) {
                 Text(text = stringResource(R.string.request_to_join), color = blacky)
