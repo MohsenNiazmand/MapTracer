@@ -64,6 +64,8 @@ class UserViewModel @Inject constructor(
 
     private var userId: Int? = null
 
+    private val _errorState = MutableStateFlow<Throwable?>(null)
+    val errorState: StateFlow<Throwable?> get() = _errorState
 
     private lateinit var pickImageLauncher: ActivityResultLauncher<String>
     private lateinit var takePictureLauncher: ActivityResultLauncher<Uri>
@@ -122,7 +124,7 @@ class UserViewModel @Inject constructor(
     fun uploadImage(uri: Uri) {
         viewModelScope.launch {
             try {
-                _uploadResult.value=ResultBody.Loading
+                _uploadResult.value = ResultBody.Loading
                 val file = File(uri.path!!)
                 val requestBody = file.asRequestBody("image/jpeg".toMediaTypeOrNull())
                 val part =
@@ -141,10 +143,10 @@ class UserViewModel @Inject constructor(
         }
     }
 
-    fun deleteProfilePicture(){
+    fun deleteProfilePicture() {
         viewModelScope.launch {
-            _deleteResult.value=ResultBody.Loading
-            _deleteResult.value=  deleteUserProfileUseCase()
+            _deleteResult.value = ResultBody.Loading
+            _deleteResult.value = deleteUserProfileUseCase()
 
         }
     }
@@ -155,23 +157,24 @@ class UserViewModel @Inject constructor(
             val result = fetchUserUseCase.invoke()
             if (result is ResultBody.Success) {
                 userId = result.data.id
+            } else {
+                _errorState.value = (result as ResultBody.Error).exception
             }
-            _user.value = result
+
         }
     }
 
     private fun fetchUserFromDB() {
         viewModelScope.launch {
-            getUserUseCase()?.collect { user ->
-                if (user != null) {
-                    userId = user.id  // Assuming 'id' is a field in the User data class
-                    _user.value = ResultBody.Success(user)
-                } else {
-                    _user.value =
-                        ResultBody.Error(Throwable(), "User not found in the database", -1)
+                getUserUseCase()?.collect { user ->
+                    if (user != null) {
+                        userId = user.id  // Assuming 'id' is a field in the User data class
+                        _user.value = ResultBody.Success(user)
+                    } else {
+                        _errorState.value = Throwable(message = "User not found in the database")
+                    }
                 }
 
-            }
         }
     }
 }

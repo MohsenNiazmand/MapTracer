@@ -77,6 +77,7 @@ fun ProfileScreen(
     remember { PreferencesManager(mContext) }
 
     val userState by userViewModel.user.collectAsState()
+    val errorState by userViewModel.errorState.collectAsState()
 
 
     var usernameText by remember { mutableStateOf("") }
@@ -157,6 +158,7 @@ fun ProfileScreen(
                 .fillMaxWidth()
                 .padding(bottom = 64.dp)
         )
+
         when (uploadResult) {
             is ResultBody.Loading -> {
                 LaunchedEffect(Unit) {
@@ -240,9 +242,19 @@ fun ProfileScreen(
             is ResultBody.Error -> {
                 LaunchedEffect(Unit) {
                     profileLoading = false
+                }
+            }
+
+            null -> { /* Default or empty state */
+            }
+        }
+
+        when (errorState) {
+            is Throwable -> {
+                LaunchedEffect(Unit) {
                     Toast.makeText(
                         mContext,
-                        "Error: ${(userState as ResultBody.Error).exception.message}",
+                        "Error: ${errorState?.message}",
                         Toast.LENGTH_LONG
                     ).show()
                 }
