@@ -73,7 +73,11 @@ class SpaceRepositoryImpl @Inject constructor(
     override suspend fun viewSpace(spaceId: Int): ResultBody<Space> {
         return try {
             val response = apiService.viewSpace(spaceId)
-            ErrorHandler.handle(response)
+            if (response.isSuccessful && response.body() != null) {
+                ResultBody.Success(response.body()!!)
+            } else {
+                ErrorHandler.handle(response)
+            }
         } catch (e: Throwable) {
             ErrorHandler.handle(e)
         }

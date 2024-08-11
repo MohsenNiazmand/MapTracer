@@ -3,7 +3,6 @@ package com.example.eaglemap.domain.usecase
 import com.example.eaglemap.data.model.CommonResponse
 import com.example.eaglemap.data.model.UploadProfileResponse
 import com.example.eaglemap.data.model.User
-import com.example.eaglemap.data.model.UserState
 import com.example.eaglemap.domain.repository.UserRepository
 import com.example.eaglemap.util.ResultBody
 import kotlinx.coroutines.flow.Flow
@@ -16,11 +15,6 @@ class FetchUserUseCase @Inject constructor(private val repository: UserRepositor
     }
 }
 
-class FetchUserStateUseCase @Inject constructor(private val repository: UserRepository) {
-    suspend operator fun invoke(): ResultBody<UserState>? {
-        return repository.fetchUserState()
-    }
-}
 
 class UploadUserProfileUseCase @Inject constructor(private val repository: UserRepository) {
     suspend operator fun invoke(

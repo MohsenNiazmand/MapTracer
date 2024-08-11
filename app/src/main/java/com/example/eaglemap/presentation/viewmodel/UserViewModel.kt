@@ -12,10 +12,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.eaglemap.data.model.CommonResponse
 import com.example.eaglemap.data.model.UploadProfileResponse
 import com.example.eaglemap.data.model.User
-import com.example.eaglemap.data.model.UserState
 import com.example.eaglemap.domain.usecase.DeleteUserProfileUseCase
 import com.example.eaglemap.domain.usecase.DeleteUserUseCase
-import com.example.eaglemap.domain.usecase.FetchUserStateUseCase
 import com.example.eaglemap.domain.usecase.FetchUserUseCase
 import com.example.eaglemap.domain.usecase.GetUserUseCase
 import com.example.eaglemap.domain.usecase.InsertUserUseCase
@@ -46,14 +44,11 @@ class UserViewModel @Inject constructor(
     private val fetchUserUseCase: FetchUserUseCase,
     private val uploadUserProfileUseCase: UploadUserProfileUseCase,
     private val deleteUserProfileUseCase: DeleteUserProfileUseCase,
-    private val fetchUserStateUseCase: FetchUserStateUseCase
 ) : ViewModel() {
 
     private val _user = MutableStateFlow<ResultBody<User>?>(null)
     val user: StateFlow<ResultBody<User>?> get() = _user
 
-    private val _userState = MutableStateFlow<ResultBody<UserState>?>(null)
-    val userState: StateFlow<ResultBody<UserState>?> get() = _userState
 
     var _pickedImageUri = MutableStateFlow<Uri?>(null)
     val pickedImageUri: StateFlow<Uri?> get() = _pickedImageUri
@@ -163,6 +158,8 @@ class UserViewModel @Inject constructor(
             val result = fetchUserUseCase.invoke()
             if (result is ResultBody.Success) {
                 userId = result.data.id
+//                spaceViewModel.spaceId=data.id
+
             } else {
                 _errorState.value = (result as ResultBody.Error).exception
             }
@@ -181,12 +178,6 @@ class UserViewModel @Inject constructor(
                     }
                 }
 
-        }
-    }
-     fun  getUserState(){
-        viewModelScope.launch {
-            _userState.value=ResultBody.Loading
-            _userState.value=fetchUserStateUseCase.invoke()
         }
     }
 }

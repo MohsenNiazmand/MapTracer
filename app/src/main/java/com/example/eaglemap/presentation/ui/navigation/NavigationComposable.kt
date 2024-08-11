@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -21,6 +22,7 @@ import com.example.eaglemap.presentation.ui.pages.ProfileScreen
 import com.example.eaglemap.presentation.ui.pages.ResetPasswordScreen
 import com.example.eaglemap.presentation.ui.pages.SignUpScreen
 import com.example.eaglemap.presentation.ui.pages.SplashPage
+import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 
 @Composable
 fun MainNavigationComposable(
@@ -118,17 +120,22 @@ fun HomeNavigationComposable(
 @Composable
 fun ConnectionSpaceNavGraph() {
     val nestedNavController = rememberNavController()
+    val spaceViewModel: SpaceViewModel = hiltViewModel()
+
     NavHost(
         navController = nestedNavController,
         startDestination = ConnectionSpace.route
     ) {
         composable(ConnectionSpace.route) {
-            ConnectionSpaceScreen(onJoinDone = {
-                nestedNavController.navigate(ConnectedSpace.route)
-            })
+            ConnectionSpaceScreen(
+                spaceViewModel = spaceViewModel,
+                onJoinDone = {
+                    nestedNavController.navigate(ConnectedSpace.route)
+                }
+            )
         }
         composable(ConnectedSpace.route) {
-            ConnectedSpaceScreen()
+            ConnectedSpaceScreen(spaceViewModel = spaceViewModel)
         }
     }
 }

@@ -1,14 +1,26 @@
 package com.example.eaglemap.presentation.ui.pages
 
 import android.widget.Toast
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -23,24 +35,33 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import coil.compose.AsyncImagePainter
+import coil.compose.rememberAsyncImagePainter
+import coil.request.ImageRequest
+import coil.transform.CircleCropTransformation
+import com.example.eaglemap.R
 import com.example.eaglemap.data.model.Space
-import com.example.eaglemap.data.model.SpaceMember
+import com.example.eaglemap.data.model.User
+import com.example.eaglemap.presentation.ui.theme.yellow
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 import com.example.eaglemap.util.ResultBody
 import com.example.eaglemap.util.supportWideScreen
 
 @Composable
 fun ConnectedSpaceScreen(
-    spaceViewModel: SpaceViewModel = hiltViewModel(),
+    spaceViewModel: SpaceViewModel
 
     ) {
     val mContext = LocalContext.current
-    var members by rememberSaveable { mutableStateOf(emptyList<SpaceMember>()) }
+    var members by rememberSaveable { mutableStateOf(emptyList<User>()) }
     var stateLoading by remember { mutableStateOf(false) }
-    var spaceName by remember { mutableStateOf("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA") }
+    var spaceName by remember { mutableStateOf("") }
     val currentSpaceState by spaceViewModel.viewState.collectAsState()
 
 
@@ -65,7 +86,7 @@ fun ConnectedSpaceScreen(
             is ResultBody.Success -> {
                 LaunchedEffect(Unit) {
                     stateLoading = false
-
+                    println((currentSpaceState as ResultBody.Success<Space>).data.toString())
                     spaceName= (currentSpaceState as ResultBody.Success<Space>).data.name.toString()
                     (currentSpaceState as ResultBody.Success<Space>).data.members.let {
                         if (it != null) {
@@ -95,29 +116,120 @@ fun ConnectedSpaceScreen(
         Spacer(modifier = Modifier.height(48.dp))
 
 
-        Text(text = spaceName, style = MaterialTheme.typography.bodyLarge)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Text(text = stringResource(id = R.string.space_name) + " : ", style = MaterialTheme.typography.titleLarge)
+            Text(text = spaceName, style = MaterialTheme.typography.titleLarge)
+        }
+
+        Spacer(modifier = Modifier.height(32.dp))
+
 
         LazyColumn(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp)
+                .padding(16.dp,80.dp,16.dp,16.dp)
         ) {
             items(members) { member ->
-                MemberRow(member)
+                MemberRow(member, onClick = {}, onLongClick = {})
             }
         }
+
+//        Button(
+//            onClick = {
+//
+//            },
+//            colors = ButtonDefaults.buttonColors(Color.Red),
+//            modifier = Modifier
+//                .fillMaxWidth()
+//                .height(70.dp)
+//                .padding(16.dp),
+//            shape = RoundedCornerShape(20),
+//        ) {
+//            Text(text = stringResource(R.string.leave), color = whity)
+//            Spacer(modifier = Modifier.width(16.dp))
+//            Icon(Icons.Outlined.Warning, contentDescription = "Exit Icon")
+//        }
 
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun MemberRow(member: SpaceMember) {
-    Column(
+fun MemberRow(member: User,
+              onClick: () -> Unit = {},
+              onLongClick: () -> Unit = {}
+              ) {
+    Card(
+        shape = RoundedCornerShape(16.dp), // 16dp corner radius
+        colors = CardDefaults.cardColors(containerColor = Color.White), // White background
+        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp), // Add elevation
+
         modifier = Modifier
             .fillMaxWidth()
-            .padding(8.dp)
+            .padding(8.dp) // Padding around the card
+//            .clickable(
+//                onClick = onClick,
+//                indication = rememberRipple(bounded = true, radius = 16.dp), // Ripple effect
+//                interactionSource = remember { MutableInteractionSource() }
+//            )
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick,
+            )
     ) {
-        Text(text = "Name: ${member.username}")
-        Text(text = "Role: ${member.userSpace?.role}")
+        Row(modifier = Modifier.padding(16.dp)) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(8.dp),
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(text = "Name: ${member.username}")
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(text = "Role: ${member.role}")
+            }
+            UserPicture(imageUrl = member.profilePicture,)
+        }
+    }
+}
+
+
+@Composable
+fun UserPicture(imageUrl: String?) {
+    val painter = rememberAsyncImagePainter(
+        ImageRequest.Builder(LocalContext.current).data(data = imageUrl).apply(block = fun ImageRequest.Builder.() {
+            transformations(CircleCropTransformation())
+            placeholder(R.drawable.profile_place_holder)
+            error(R.drawable.profile_place_holder)
+        }).build()
+    )
+
+    val painterState = painter.state
+
+    Box(
+        modifier = Modifier
+            .size(80.dp)
+
+    ) {
+        Image(
+            painter = painter,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .size(140.dp)
+                .clip(CircleShape)
+        )
+
+        if ((painterState is AsyncImagePainter.State.Loading) )
+            CircularProgressIndicator(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .size(140.dp),
+                color = yellow
+            )
     }
 }

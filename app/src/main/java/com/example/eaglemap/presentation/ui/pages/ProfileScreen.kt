@@ -51,7 +51,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImagePainter
-import coil.compose.rememberImagePainter
+import coil.compose.rememberAsyncImagePainter
+import coil.request.ImageRequest
 import coil.transform.CircleCropTransformation
 import com.example.eaglemap.R
 import com.example.eaglemap.data.model.User
@@ -231,8 +232,8 @@ fun ProfileScreen(
 
                 LaunchedEffect(Unit) {
                     val user = (userState as ResultBody.Success<User>).data
-                    usernameText = user.username
-                    emailText = user.email
+                    usernameText = user.username.toString()
+                    emailText = user.email.toString()
                     profilePictureUrl = user.profilePicture
                     profileLoading = false
 
@@ -325,21 +326,20 @@ fun ProfileScreen(
 }
 
 @Composable
-fun ProfilePicture(imageUrl: String?, onClick: () -> Unit,loading: Boolean) {
-    val painter = rememberImagePainter(
-        data = imageUrl,
-        builder = {
+fun ProfilePicture(imageUrl: String?, onClick: () -> Unit,loading: Boolean,size:Double?=null) {
+    val painter = rememberAsyncImagePainter(
+        ImageRequest.Builder(LocalContext.current).data(data = imageUrl).apply(block = fun ImageRequest.Builder.() {
             transformations(CircleCropTransformation())
             placeholder(R.drawable.profile_place_holder)
             error(R.drawable.profile_place_holder)
-        }
+        }).build()
     )
 
     val painterState = painter.state
 
     Box(
         modifier = Modifier
-            .size(140.dp)
+            .size(size?.dp ?: 140.dp)
             .clickable(
                 onClick = onClick,
                 indication = rememberRipple(bounded = false, radius = 80.dp),

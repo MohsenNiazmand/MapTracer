@@ -7,7 +7,9 @@ import androidx.room.PrimaryKey
 data class User(
     @PrimaryKey
     val id: Int = 0,
-    val username: String,
-    val email: String,
+    val spaceId: Int?,
+    val username: String?,
+    val email: String?,
     val profilePicture: String?,
+    val role: String?,
 )

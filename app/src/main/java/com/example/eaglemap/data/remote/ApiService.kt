@@ -17,7 +17,6 @@ import com.example.eaglemap.data.model.Space
 import com.example.eaglemap.data.model.SpaceRequest
 import com.example.eaglemap.data.model.UploadProfileResponse
 import com.example.eaglemap.data.model.User
-import com.example.eaglemap.data.model.UserState
 import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.Body
@@ -65,8 +64,7 @@ interface ApiService {
     @GET("user/get-profile")
     suspend fun getProfile(): Response<User>
 
-    @GET("user/state")
-    suspend fun getState(): Response<UserState>
+
 
     @POST("spaces/create")
     suspend fun createSpace(@Body request: SpaceRequest): Response<Space>

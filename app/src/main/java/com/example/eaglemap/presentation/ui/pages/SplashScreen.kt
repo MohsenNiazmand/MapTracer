@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.eaglemap.R
 import com.example.eaglemap.data.model.User
-import com.example.eaglemap.data.model.UserState
 import com.example.eaglemap.presentation.viewmodel.AuthViewModel
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
@@ -44,14 +43,12 @@ fun SplashPage(
 
     val tokenState by authViewModel.token.collectAsState()
     val userState by userViewModel.user.collectAsState()
-    val userSState by userViewModel.userState.collectAsState()
 
     LaunchedEffect(Unit) {
         delay(2000)
         if (tokenState?.isNotBlank() == true) {
             userViewModel.getUser()
             onSplashToMainScreen()
-            userViewModel.getUserState()
         } else {
             onSplashToLogin()
 
@@ -102,28 +99,6 @@ fun SplashPage(
                 }
             }
 
-            when (userSState) {
-                is ResultBody.Loading -> {
-                }
-
-                is ResultBody.Success -> {
-                    LaunchedEffect(Unit) {
-                        val data=(userSState as ResultBody.Success<UserState>).data
-                        println("USer STate: ${data}")
-                        spaceViewModel.spaceId=data.id
-                    }
-                }
-
-                is ResultBody.Error -> {
-                    LaunchedEffect(Unit) {
-                        println("Login Failed: ${(userSState as ResultBody.Error).exception.message}")
-
-                    }
-                }
-
-                null -> {
-                }
-            }
             Image(painter = painterResource(id = R.drawable.eagle_ic), contentDescription = null)
             Spacer(modifier = Modifier.height(100.dp))
             Box(Modifier.size(18.dp)) {

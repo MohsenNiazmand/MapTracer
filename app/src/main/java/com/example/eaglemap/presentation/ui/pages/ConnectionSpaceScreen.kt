@@ -19,7 +19,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,7 +27,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,10 +36,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavController
 import com.example.eaglemap.R
 import com.example.eaglemap.data.model.Space
-import com.example.eaglemap.data.model.SpaceMember
 import com.example.eaglemap.presentation.ui.modal.CreateSpaceAsHostModal
 import com.example.eaglemap.presentation.ui.modal.JoinSpaceModal
 import com.example.eaglemap.presentation.ui.theme.blacky
@@ -92,9 +88,7 @@ fun ConnectionSpaceScreen(
 
             is ResultBody.Success -> {
                 LaunchedEffect(Unit) {
-//                    if((currentSpaceState as ResultBody.Success<Space>).data.members?.isEmpty() == true){
                       onJoinDone()
-//                    }
                 }
 
             }
