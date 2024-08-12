@@ -180,4 +180,10 @@ class UserViewModel @Inject constructor(
 
         }
     }
+
+    fun deleteUserFromDb(user: User){
+        viewModelScope.launch {
+            deleteUserUseCase.invoke(user);
+        }
+    }
 }

@@ -94,13 +94,13 @@ fun ConnectionSpaceScreen(
             }
 
             is ResultBody.Error -> {
-                LaunchedEffect(Unit) {
-                    Toast.makeText(
-                        mContext,
-                        "Error: ${(currentSpaceState as ResultBody.Error).message}",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
+//                LaunchedEffect(Unit) {
+//                    Toast.makeText(
+//                        mContext,
+//                        "Error: ${(currentSpaceState as ResultBody.Error).message}",
+//                        Toast.LENGTH_LONG
+//                    ).show()
+//                }
             }
 
             null -> { /* Default or empty state */
@@ -121,7 +121,7 @@ fun ConnectionSpaceScreen(
                         "Successfully",
                         Toast.LENGTH_LONG
                     ).show()
-                    spaceViewModel.spaceId=(createSpaceState as ResultBody.Success<Space>).data.id
+                    (createSpaceState as ResultBody.Success<Space>).data.id?.let { spaceViewModel.setSpaceId(id = it) }
                     spaceViewModel.viewSpace()
                 }
 
@@ -158,6 +158,8 @@ fun ConnectionSpaceScreen(
                     ).show()
 
                 }
+
+                //listen to socket acception
 //                spaceViewModel.viewSpace()
 
             }

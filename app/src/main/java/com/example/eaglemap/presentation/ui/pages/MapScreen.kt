@@ -157,5 +157,5 @@ fun MapScreen(
 fun MapScreenPreview(){
     val navController = rememberNavController()
 
-    MainScreen(parentNav = navController )
+//    MainScreen(parentNav = navController )
 }

@@ -85,6 +85,7 @@ fun ProfileScreen(
     var emailText by remember { mutableStateOf("") }
     var profilePictureUrl by remember { mutableStateOf<String?>(null) }
     var profileLoading by remember { mutableStateOf<Boolean>(false) }
+    var user by remember { mutableStateOf<User?>(null) }
 
     var showProfilePictureModalSheet by remember { mutableStateOf(false) }
     if (showProfilePictureModalSheet) {
@@ -231,10 +232,10 @@ fun ProfileScreen(
             is ResultBody.Success -> {
 
                 LaunchedEffect(Unit) {
-                    val user = (userState as ResultBody.Success<User>).data
-                    usernameText = user.username.toString()
-                    emailText = user.email.toString()
-                    profilePictureUrl = user.profilePicture
+                    user = (userState as ResultBody.Success<User>).data
+                    usernameText = user?.username.toString()
+                    emailText = user?.email.toString()
+                    profilePictureUrl = user?.profilePicture
                     profileLoading = false
 
                 }
@@ -302,6 +303,7 @@ fun ProfileScreen(
             Button(
                 onClick = {
                     authViewModel.logout()
+                    user?.let { userViewModel.deleteUserFromDb(it) }
                     parentNav.navigate(Login.route) {
                         popUpTo(0)
                     }

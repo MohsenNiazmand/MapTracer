@@ -26,12 +26,13 @@ import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 
 @Composable
 fun MainNavigationComposable(
-    navController: NavHostController,
-    modifier: Modifier = Modifier
+    navController: NavHostController
 ) {
+    val spaceViewModel: SpaceViewModel = hiltViewModel()
+
     NavHost(navController = navController, startDestination = Splash.route) {
         composable(Splash.route) {
-            SplashPage(onSplashToLogin = {
+            SplashPage(spaceViewModel = spaceViewModel,onSplashToLogin = {
                 navController.navigate(Login.route) {
                     popUpTo(0)
                 }
@@ -44,7 +45,7 @@ fun MainNavigationComposable(
             )
         }
         composable(MainScreen.route) {
-            MainScreen(parentNav = navController)
+            MainScreen(parentNav = navController, spaceViewModel = spaceViewModel)
         }
         composable(Login.route) {
             LoginScreen(onLoginClicked = {
@@ -97,7 +98,7 @@ fun MainNavigationComposable(
 @Composable
 fun HomeNavigationComposable(
     parentNav: NavHostController,
-    navController: NavHostController, paddingValues: PaddingValues) {
+    navController: NavHostController, paddingValues: PaddingValues,spaceViewModel: SpaceViewModel) {
     NavHost(
         navController = navController,
         startDestination = MapPage.route,
@@ -107,7 +108,7 @@ fun HomeNavigationComposable(
             MapScreen(navController = navController, modifier = null)
         }
         composable(ConnectionSpace.route) {
-            ConnectionSpaceNavGraph()
+            ConnectionSpaceNavGraph(spaceViewModel = spaceViewModel)
         }
 
         composable(Profile.route) {
@@ -118,9 +119,10 @@ fun HomeNavigationComposable(
 }
 
 @Composable
-fun ConnectionSpaceNavGraph() {
+fun ConnectionSpaceNavGraph(
+    spaceViewModel: SpaceViewModel
+) {
     val nestedNavController = rememberNavController()
-    val spaceViewModel: SpaceViewModel = hiltViewModel()
 
     NavHost(
         navController = nestedNavController,

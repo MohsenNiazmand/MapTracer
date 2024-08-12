@@ -21,7 +21,7 @@ import javax.inject.Inject
 @HiltViewModel
 class SpaceViewModel @Inject constructor(
     private val createSpaceUseCase: CreateSpaceUseCase,
-    private val  joinSpaceUseCase: JoinSpaceUseCase,
+    private val joinSpaceUseCase: JoinSpaceUseCase,
     private val leaveSpaceUseCase: LeaveSpaceUseCase,
     private val deleteSpaceUseCase: DeleteSpaceUseCase,
     private val searchSpaceUseCase: SearchSpaceUseCase,
@@ -50,57 +50,60 @@ class SpaceViewModel @Inject constructor(
     private val _viewState = MutableStateFlow<ResultBody<Space>?>(null)
     val viewState: StateFlow<ResultBody<Space>?> get() = _viewState
 
-    var spaceId: Int? = 1
+    private val _spaceId = MutableStateFlow<Int?>(null)
+    val spaceId: StateFlow<Int?> get() = _spaceId
 
 
-    fun createSpace(name:String,password:String){
+    fun setSpaceId(id: Int) {
+        _spaceId.value = id
+    }
+
+    fun createSpace(name: String, password: String) {
         viewModelScope.launch {
-            _createState.value=ResultBody.Loading
-            _createState.value=createSpaceUseCase.invoke(name,password)
+            _createState.value = ResultBody.Loading
+            _createState.value = createSpaceUseCase.invoke(name, password)
         }
     }
 
-    fun joinSpace(nameOrId:String,password:String){
+    fun joinSpace(nameOrId: String, password: String) {
         viewModelScope.launch {
-            _joinState.value=ResultBody.Loading
-            _joinState.value=joinSpaceUseCase.invoke(nameOrId,password)
+            _joinState.value = ResultBody.Loading
+            _joinState.value = joinSpaceUseCase.invoke(nameOrId, password)
         }
     }
 
-    fun leaveSpace(spaceId:Int){
+    fun leaveSpace(spaceId: Int) {
         viewModelScope.launch {
-            _leaveState.value=ResultBody.Loading
-            _leaveState.value=leaveSpaceUseCase.invoke(spaceId)
+            _leaveState.value = ResultBody.Loading
+            _leaveState.value = leaveSpaceUseCase.invoke(spaceId)
         }
     }
 
-    fun deleteSpace(spaceId:Int){
+    fun deleteSpace(spaceId: Int) {
         viewModelScope.launch {
-            _deleteState.value=ResultBody.Loading
-            _deleteState.value=deleteSpaceUseCase.invoke(spaceId)
+            _deleteState.value = ResultBody.Loading
+            _deleteState.value = deleteSpaceUseCase.invoke(spaceId)
         }
     }
 
-    fun searchSpace(spaceName:String){
+    fun searchSpace(spaceName: String) {
         viewModelScope.launch {
-            _searchState.value=ResultBody.Loading
-            _searchState.value=searchSpaceUseCase.invoke(spaceName)
+            _searchState.value = ResultBody.Loading
+            _searchState.value = searchSpaceUseCase.invoke(spaceName)
         }
     }
 
-    fun manageSpace(action:String,userId:Int,spaceId: Int){
+    fun manageSpace(action: String, userId: Int, spaceId: Int) {
         viewModelScope.launch {
-            _manageState.value=ResultBody.Loading
-            _manageState.value=manageSpaceUseCase.invoke(action,userId,spaceId)
+            _manageState.value = ResultBody.Loading
+            _manageState.value = manageSpaceUseCase.invoke(action, userId, spaceId)
         }
     }
 
-    fun viewSpace(){
+    fun viewSpace() {
         viewModelScope.launch {
-            if(spaceId!=null){
-                _viewState.value=ResultBody.Loading
-                _viewState.value= spaceId?.let { viewSpaceUseCase.invoke(it) }
-            }
+            _viewState.value = ResultBody.Loading
+            _viewState.value = spaceId.value?.let { viewSpaceUseCase.invoke(it) }
 
         }
     }

@@ -37,7 +37,7 @@ fun SplashPage(
     onSplashToMainScreen: () -> Unit = {},
     authViewModel: AuthViewModel = hiltViewModel(),
     userViewModel: UserViewModel = hiltViewModel(),
-    spaceViewModel: SpaceViewModel= hiltViewModel()
+    spaceViewModel: SpaceViewModel
 
 ) {
 
@@ -45,10 +45,9 @@ fun SplashPage(
     val userState by userViewModel.user.collectAsState()
 
     LaunchedEffect(Unit) {
-        delay(2000)
+        delay(1000)
         if (tokenState?.isNotBlank() == true) {
             userViewModel.getUser()
-            onSplashToMainScreen()
         } else {
             onSplashToLogin()
 
@@ -78,8 +77,12 @@ fun SplashPage(
 //                    Text()
                     LaunchedEffect(Unit) {
                         println("Login Successful: ${(userState as ResultBody.Success<User>).data}")
-//                        onLoginClicked()
-
+                        (userState as ResultBody.Success<User>).data.spaceId?.let {
+                            spaceViewModel.setSpaceId(
+                                it
+                            )
+                        }
+                        onSplashToMainScreen()
                     }
                 }
 

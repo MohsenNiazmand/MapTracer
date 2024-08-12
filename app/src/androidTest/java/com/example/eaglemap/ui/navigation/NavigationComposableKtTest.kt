@@ -1,24 +1,16 @@
 package com.example.eaglemap.ui.navigation
 
-import org.junit.Assert.*
-
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.navigation.compose.ComposeNavigator
 import androidx.navigation.testing.TestNavHostController
 import com.example.eaglemap.presentation.ui.navigation.MainNavigationComposable
 //import androidx.navigation.testing.TestNavHostController
-import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-
-import org.junit.After
 
 class NavigationComposableKtTest {
 
