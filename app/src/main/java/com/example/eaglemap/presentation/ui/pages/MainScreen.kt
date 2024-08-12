@@ -24,10 +24,11 @@ import com.example.eaglemap.presentation.ui.navigation.ConnectionSpace
 import com.example.eaglemap.presentation.ui.navigation.HomeNavigationComposable
 import com.example.eaglemap.presentation.ui.navigation.MapPage
 import com.example.eaglemap.presentation.ui.navigation.Profile
+import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 import com.example.eaglemap.util.PermissionBox
 
 @Composable
-fun MainScreen(parentNav: NavHostController) {
+fun MainScreen(parentNav: NavHostController,spaceViewModel: SpaceViewModel) {
     val highApiPermission = listOf<String>(
         Manifest.permission.POST_NOTIFICATIONS,
         Manifest.permission.FOREGROUND_SERVICE,
@@ -48,12 +49,12 @@ fun MainScreen(parentNav: NavHostController) {
         onGranted = {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 PermissionBox(permissions = listOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION) ) {
-                    MaterialPage(parentNav=parentNav)
+                    MaterialPage(parentNav=parentNav,spaceViewModel)
 
                 }
             } else {
 
-                MaterialPage(parentNav=parentNav)
+                MaterialPage(parentNav=parentNav,spaceViewModel)
 
             }
         },
@@ -67,7 +68,8 @@ fun MainScreen(parentNav: NavHostController) {
 
 @Composable
 fun MaterialPage(
-    parentNav: NavHostController
+    parentNav: NavHostController,
+    spaceViewModel: SpaceViewModel
 ) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -125,7 +127,7 @@ fun MaterialPage(
         },
 
         ) { paddingValues ->
-        HomeNavigationComposable(parentNav=parentNav,navController = navController, paddingValues = paddingValues )
+        HomeNavigationComposable(parentNav=parentNav,navController = navController, paddingValues = paddingValues ,spaceViewModel)
     }
 }
 
