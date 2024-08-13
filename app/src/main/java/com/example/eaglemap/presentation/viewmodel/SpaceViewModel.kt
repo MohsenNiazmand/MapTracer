@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.eaglemap.data.model.CommonResponse
 import com.example.eaglemap.data.model.Space
+import com.example.eaglemap.data.remote.ConnectionStatus
+import com.example.eaglemap.data.remote.JoinRequestResponse
+import com.example.eaglemap.data.remote.SocketManager
 import com.example.eaglemap.domain.usecase.CreateSpaceUseCase
 import com.example.eaglemap.domain.usecase.DeleteSpaceUseCase
 import com.example.eaglemap.domain.usecase.JoinSpaceUseCase
@@ -26,7 +29,9 @@ class SpaceViewModel @Inject constructor(
     private val deleteSpaceUseCase: DeleteSpaceUseCase,
     private val searchSpaceUseCase: SearchSpaceUseCase,
     private val manageSpaceUseCase: ManageSpaceUseCase,
-    private val viewSpaceUseCase: ViewSpaceUseCase
+    private val viewSpaceUseCase: ViewSpaceUseCase,
+    private val socketManager: SocketManager
+
 ) : ViewModel() {
 
     private val _createState = MutableStateFlow<ResultBody<Space>?>(null)
@@ -52,6 +57,30 @@ class SpaceViewModel @Inject constructor(
 
     private val _spaceId = MutableStateFlow<Int?>(null)
     val spaceId: StateFlow<Int?> get() = _spaceId
+
+    val connectionStatus: StateFlow<ConnectionStatus> = socketManager.connectionStatus
+    val joinRequestResponse: StateFlow<JoinRequestResponse?> = socketManager.joinRequestResponse
+
+    init {
+        connectSocket()
+    }
+
+     fun connectSocket() {
+        socketManager.connectSocket()
+    }
+
+    fun disconnectSocket() {
+        socketManager.disconnectSocket()
+    }
+
+    fun joinRoom(userId: String, role: String) {
+        socketManager.joinRoom(userId, role)
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        disconnectSocket()
+    }
 
 
     fun setSpaceId(id: Int) {

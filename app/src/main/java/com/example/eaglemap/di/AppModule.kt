@@ -7,6 +7,7 @@ import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import com.example.eaglemap.data.BASE_URL_EMU
 import com.example.eaglemap.data.remote.ApiService
+import com.example.eaglemap.data.remote.SocketManager
 import com.example.eaglemap.util.ErrorHandler
 import com.example.eaglemap.util.SecureStorage
 import com.example.eaglemap.util.TokenInterceptor
@@ -133,5 +134,14 @@ object AppModule {
         @ApplicationContext context: Context
     ): TokenInterceptor {
         return TokenInterceptor(secureStorage, apiServiceProvider, errorHandler,context)
+    }
+
+    @Module
+    @InstallIn(SingletonComponent::class)
+    object SocketModule {
+        @Provides
+        fun provideSocketManager(okHttpClient: OkHttpClient): SocketManager {
+            return SocketManager(okHttpClient=okHttpClient)
+        }
     }
 }

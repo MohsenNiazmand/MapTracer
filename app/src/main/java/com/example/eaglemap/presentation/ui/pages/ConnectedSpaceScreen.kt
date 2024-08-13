@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -64,7 +65,8 @@ fun ConnectedSpaceScreen(
     var spaceName by remember { mutableStateOf("") }
     val currentSpaceState by spaceViewModel.viewState.collectAsState()
 
-
+    val connectionStatus by spaceViewModel.connectionStatus.collectAsState()
+    val joinRequestResponse by spaceViewModel.joinRequestResponse.collectAsState()
 
     Surface(modifier = Modifier.supportWideScreen()) {
         Column(
@@ -75,68 +77,83 @@ fun ConnectedSpaceScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-        }
-        when (currentSpaceState) {
-            is ResultBody.Loading -> {
-                LaunchedEffect(Unit) {
-                    stateLoading = true
-                }
+            Text(text = "Connection Status: $connectionStatus")
+
+            Button(onClick = {
+                spaceViewModel.connectSocket()
+            }) {
+                Text(text = "Connect")
             }
 
-            is ResultBody.Success -> {
-                LaunchedEffect(Unit) {
-                    stateLoading = false
-                    println((currentSpaceState as ResultBody.Success<Space>).data.toString())
-                    spaceName= (currentSpaceState as ResultBody.Success<Space>).data.name.toString()
-                    (currentSpaceState as ResultBody.Success<Space>).data.members.let {
-                        if (it != null) {
-                            members=it
-                        }
+            Button(onClick = {
+                spaceViewModel.disconnectSocket()
+            }) {
+                Text(text = "DisConnect")
+            }
+
+
+
+            when (currentSpaceState) {
+                is ResultBody.Loading -> {
+                    LaunchedEffect(Unit) {
+                        stateLoading = true
                     }
                 }
 
-            }
+                is ResultBody.Success -> {
+                    LaunchedEffect(Unit) {
+                        stateLoading = false
+                        println((currentSpaceState as ResultBody.Success<Space>).data.toString())
+                        spaceName= (currentSpaceState as ResultBody.Success<Space>).data.name.toString()
+                        (currentSpaceState as ResultBody.Success<Space>).data.members.let {
+                            if (it != null) {
+                                members=it
+                            }
+                        }
+                    }
 
-            is ResultBody.Error -> {
-                LaunchedEffect(Unit) {
-                    stateLoading = false
-                    Toast.makeText(
-                        mContext,
-                        "Error: ${(currentSpaceState as ResultBody.Error).message}",
-                        Toast.LENGTH_LONG
-                    ).show()
+                }
+
+                is ResultBody.Error -> {
+                    LaunchedEffect(Unit) {
+                        stateLoading = false
+                        Toast.makeText(
+                            mContext,
+                            "Error: ${(currentSpaceState as ResultBody.Error).message}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+
+                null -> { /* Default or empty state */
                 }
             }
+            if(stateLoading)
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            Spacer(modifier = Modifier.height(48.dp))
 
-            null -> { /* Default or empty state */
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Text(text = stringResource(id = R.string.space_name) + " : ", style = MaterialTheme.typography.titleLarge)
+                Text(text = spaceName, style = MaterialTheme.typography.titleLarge)
             }
-        }
-        if(stateLoading)
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-        Spacer(modifier = Modifier.height(48.dp))
+
+            Spacer(modifier = Modifier.height(32.dp))
 
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.Center
-        ) {
-            Text(text = stringResource(id = R.string.space_name) + " : ", style = MaterialTheme.typography.titleLarge)
-            Text(text = spaceName, style = MaterialTheme.typography.titleLarge)
-        }
-
-        Spacer(modifier = Modifier.height(32.dp))
-
-
-        LazyColumn(
-            modifier = Modifier
-                .padding(16.dp,80.dp,16.dp,16.dp)
-        ) {
-            items(members) { member ->
-                MemberRow(member, onClick = {}, onLongClick = {})
+            LazyColumn(
+                modifier = Modifier
+                    .padding(16.dp,80.dp,16.dp,16.dp)
+            ) {
+                items(members) { member ->
+                    MemberRow(member, onClick = {}, onLongClick = {})
+                }
             }
-        }
 
 //        Button(
 //            onClick = {
@@ -153,6 +170,10 @@ fun ConnectedSpaceScreen(
 //            Spacer(modifier = Modifier.width(16.dp))
 //            Icon(Icons.Outlined.Warning, contentDescription = "Exit Icon")
 //        }
+
+        }
+
+
 
     }
 }

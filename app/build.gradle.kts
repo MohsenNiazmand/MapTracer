@@ -130,7 +130,13 @@ dependencies {
     implementation ("io.coil-kt:coil-compose:2.1.0")
 
 
+    //cropper
     implementation ("com.github.yalantis:ucrop:2.2.9")
+
+
+    //socket io
+    implementation ("io.socket:socket.io-client:2.0.1")
+
 
     testImplementation ("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
     testImplementation ("io.mockk:mockk:1.12.0")
