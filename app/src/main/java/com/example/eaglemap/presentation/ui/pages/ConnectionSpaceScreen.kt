@@ -63,6 +63,8 @@ fun ConnectionSpaceScreen(
     val createSpaceState by spaceViewModel.createState.collectAsState()
     val joinSpaceState by spaceViewModel.joinState.collectAsState()
     val currentSpaceState by spaceViewModel.viewState.collectAsState()
+    val joinRequestResponse by spaceViewModel.joinRequestResponse.collectAsState()
+
 
     LaunchedEffect(Unit) {
         spaceViewModel.viewSpace()

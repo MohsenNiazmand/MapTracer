@@ -6,9 +6,11 @@ import com.example.eaglemap.data.model.CommonResponse
 import com.example.eaglemap.data.model.Space
 import com.example.eaglemap.data.remote.ConnectionStatus
 import com.example.eaglemap.data.remote.JoinRequestResponse
+import com.example.eaglemap.data.remote.NewJoinRequest
 import com.example.eaglemap.data.remote.SocketManager
 import com.example.eaglemap.domain.usecase.CreateSpaceUseCase
 import com.example.eaglemap.domain.usecase.DeleteSpaceUseCase
+import com.example.eaglemap.domain.usecase.GetTokenUseCase
 import com.example.eaglemap.domain.usecase.JoinSpaceUseCase
 import com.example.eaglemap.domain.usecase.LeaveSpaceUseCase
 import com.example.eaglemap.domain.usecase.ManageSpaceUseCase
@@ -30,6 +32,7 @@ class SpaceViewModel @Inject constructor(
     private val searchSpaceUseCase: SearchSpaceUseCase,
     private val manageSpaceUseCase: ManageSpaceUseCase,
     private val viewSpaceUseCase: ViewSpaceUseCase,
+    private val getToken: GetTokenUseCase,
     private val socketManager: SocketManager
 
 ) : ViewModel() {
@@ -60,8 +63,16 @@ class SpaceViewModel @Inject constructor(
 
     val connectionStatus: StateFlow<ConnectionStatus> = socketManager.connectionStatus
     val joinRequestResponse: StateFlow<JoinRequestResponse?> = socketManager.joinRequestResponse
+    val newJoinRequest: StateFlow<NewJoinRequest?> = socketManager.newJoinRequest
+
+    private val _token = MutableStateFlow<String?>(null)
+    val token: StateFlow<String?> get() = _token
 
     init {
+        viewModelScope.launch {
+            _token.value = getToken.invoke()
+        }
+        if(token.value?.isNotBlank() == true)
         connectSocket()
     }
 
@@ -73,9 +84,6 @@ class SpaceViewModel @Inject constructor(
         socketManager.disconnectSocket()
     }
 
-    fun joinRoom(userId: String, role: String) {
-        socketManager.joinRoom(userId, role)
-    }
 
     override fun onCleared() {
         super.onCleared()

@@ -27,6 +27,11 @@ class SocketManager @Inject constructor(
     val connectionStatus: StateFlow<ConnectionStatus> = _connectionStatus.asStateFlow()
 
     // StateFlow to observe join request results
+
+    // StateFlow to observe join request results
+    private val _newJoinRequest = MutableStateFlow<NewJoinRequest?>(null)
+    val newJoinRequest: StateFlow<NewJoinRequest?> = _newJoinRequest.asStateFlow()
+
     private val _joinRequestResponse = MutableStateFlow<JoinRequestResponse?>(null)
     val joinRequestResponse: StateFlow<JoinRequestResponse?> = _joinRequestResponse.asStateFlow()
 
@@ -54,13 +59,6 @@ class SocketManager @Inject constructor(
                 Log.e(TAG, "Socket connection error: ${args[0]}")
             }
 
-//            socket.on(Socket.EVENT_CONNECT_TIMEOUT) {
-//                Log.e(TAG, "Socket connection timed out")
-//            }
-//
-//            socket.on(Socket.EVENT_RECONNECT) {
-//                Log.d(TAG, "Socket reconnected")
-//            }
 
             // Example of handling a custom event from the server
             socket.on("customEvent") { args ->
@@ -88,15 +86,6 @@ class SocketManager @Inject constructor(
         }
     }
 
-    fun joinRoom(userId: String, role: String) {
-        val data = JSONObject().apply {
-            put("userId", userId)
-            put("role", role)
-        }
-        socket.emit("joinRoom", data)
-        Log.d(TAG, "Event joinRoom emitted with data: $data")
-
-    }
 
     private fun setSocketListeners() {
         socket.on(Socket.EVENT_CONNECT) {
@@ -109,34 +98,43 @@ class SocketManager @Inject constructor(
             _connectionStatus.update { ConnectionStatus.DISCONNECTED }
         }
 
+        socket.on("newJoinRequest") { args ->
+            val response = args[0] as JSONObject
+            val spaceId = response.getString("spaceId")
+            val userId = response.getString("userId")
+            val username = response.getString("username")
+            Log.d("SocketManager", "Join request response: $response")
+
+            _newJoinRequest.update {
+                NewJoinRequest(spaceId = spaceId, userId=userId, username = username)
+            }
+        }
+
         socket.on("joinRequestResponse") { args ->
             val response = args[0] as JSONObject
             val spaceId = response.getString("spaceId")
+            val spaceName = response.getString("spaceName")
             val action = response.getString("action")
             Log.d("SocketManager", "Join request response: $response")
 
             _joinRequestResponse.update {
-                JoinRequestResponse(spaceId = spaceId, action = action)
+                JoinRequestResponse(spaceId = spaceId, spaceName=spaceName, action = action)
             }
-        }
-
-        socket.on("joinRoom") { args ->
-            val response = args[0] as JSONObject
-//            val spaceId = response.getString("spaceId")
-//            val action = response.getString("action")
-            Log.d("SocketManager", "joinRoom: $response")
-
-//            _joinRequestResponse.update {
-//                JoinRequestResponse(spaceId = spaceId, action = action)
-//            }
         }
 
         // Additional event listeners can be added here as needed
     }
 }
 
+data class NewJoinRequest(
+    val spaceId: String,
+    val userId: String,
+    val username: String
+)
+
 data class JoinRequestResponse(
     val spaceId: String,
+    val spaceName: String,
     val action: String
 )
 

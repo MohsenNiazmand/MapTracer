@@ -66,7 +66,7 @@ fun ConnectedSpaceScreen(
     val currentSpaceState by spaceViewModel.viewState.collectAsState()
 
     val connectionStatus by spaceViewModel.connectionStatus.collectAsState()
-    val joinRequestResponse by spaceViewModel.joinRequestResponse.collectAsState()
+    val newJoinRequest by spaceViewModel.newJoinRequest.collectAsState()
 
     Surface(modifier = Modifier.supportWideScreen()) {
         Column(
