@@ -1,6 +1,7 @@
 package com.example.eaglemap.data.repository
 
 import com.example.eaglemap.data.model.CommonResponse
+import com.example.eaglemap.data.model.ManageMembersBody
 import com.example.eaglemap.data.model.Space
 import com.example.eaglemap.data.model.SpaceRequest
 import com.example.eaglemap.data.remote.ApiService
@@ -63,7 +64,7 @@ class SpaceRepositoryImpl @Inject constructor(
         spaceId: Int
     ): ResultBody<CommonResponse> {
         return try {
-            val response = apiService.manageSpace(spaceId,userId,action)
+            val response = apiService.manageSpace(spaceId = spaceId, body = ManageMembersBody(userId=userId,action=action))
             ErrorHandler.handle(response)
         } catch (e: Throwable) {
             ErrorHandler.handle(e)

@@ -158,6 +158,7 @@ class UserViewModel @Inject constructor(
             val result = fetchUserUseCase.invoke()
             if (result is ResultBody.Success) {
                 userId = result.data.id
+                _user.value = ResultBody.Success(result.data)
 //                spaceViewModel.spaceId=data.id
 
             } else {

@@ -14,12 +14,14 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
@@ -35,13 +37,21 @@ fun JoinSpaceModal(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit) {
     var spaceNameText by remember { mutableStateOf(TextFieldValue("")) }
     var spacePasswordText by remember { mutableStateOf(TextFieldValue("")) }
 
+    LaunchedEffect(Unit) {
+        modalBottomSheetState.show()
+    }
 
     ModalBottomSheet(
-        onDismissRequest = { onDismiss() },
+        onDismissRequest = {
+            spaceNameText = TextFieldValue("") // Optionally reset text fields
+            spacePasswordText = TextFieldValue("")
+            onDismiss()
+                           },
         sheetState = modalBottomSheetState,
         containerColor = MaterialTheme.colorScheme.background,
         dragHandle = { BottomSheetDefaults.DragHandle() },
     ) {
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -73,6 +83,8 @@ fun JoinSpaceModal(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit) {
 
             Button(
                 onClick = {
+                    spaceNameText = TextFieldValue("")
+                    spacePasswordText = TextFieldValue("")
                     onDismiss()
                 },
                 colors = ButtonDefaults.buttonColors(blacky),
@@ -88,8 +100,13 @@ fun JoinSpaceModal(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit) {
             }
             Button(
                 onClick = {
-                    if(spaceNameText.text.isNotBlank() && spacePasswordText.text.isNotBlank())
-                    spaceViewModel.joinSpace(spaceNameText.text,spacePasswordText.text)
+                    if(spaceNameText.text.isNotBlank() && spacePasswordText.text.isNotBlank()){
+                        spaceViewModel.joinSpace(spaceNameText.text,spacePasswordText.text)
+                        spaceNameText = TextFieldValue("")
+                        spacePasswordText = TextFieldValue("")
+                        onDismiss()
+                    }
+
                 },
                 colors = ButtonDefaults.buttonColors(yellow),
                 modifier = Modifier

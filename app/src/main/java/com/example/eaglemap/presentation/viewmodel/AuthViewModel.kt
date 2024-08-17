@@ -7,6 +7,7 @@ import com.example.eaglemap.data.model.ForgotPasswordResponse
 import com.example.eaglemap.data.model.LoginResponse
 import com.example.eaglemap.data.model.ResetPasswordResponse
 import com.example.eaglemap.data.model.SignUpResponse
+import com.example.eaglemap.data.remote.SocketManager
 import com.example.eaglemap.domain.usecase.ForgotPasswordUseCase
 import com.example.eaglemap.domain.usecase.GetRefreshTokenUseCase
 import com.example.eaglemap.domain.usecase.GetTokenUseCase
@@ -31,7 +32,9 @@ class AuthViewModel @Inject constructor(
     private val forgotPasswordUseCase: ForgotPasswordUseCase,
     private val getToken:GetTokenUseCase,
     private val getRefreshTokenUseCase: GetRefreshTokenUseCase,
-    private val removeTokensUseCase: RemoveTokensUseCase
+    private val removeTokensUseCase: RemoveTokensUseCase,
+    private val socketManager: SocketManager
+
 
 ) : ViewModel() {
 
@@ -59,6 +62,10 @@ class AuthViewModel @Inject constructor(
         viewModelScope.launch {
             _token.value = getToken.invoke()
         }
+    }
+
+    fun connectSocket() {
+        socketManager.connectSocket()
     }
 
     fun login(identifier: String, password: String) {

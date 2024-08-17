@@ -55,6 +55,7 @@ import com.example.eaglemap.presentation.ui.theme.blacky
 import com.example.eaglemap.presentation.ui.theme.whity
 import com.example.eaglemap.presentation.ui.theme.yellow
 import com.example.eaglemap.presentation.viewmodel.AuthViewModel
+import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
 import com.example.eaglemap.util.ResultBody
 import com.example.eaglemap.util.supportWideScreen
@@ -65,7 +66,9 @@ fun LoginScreen(
     onSignInClicked: () -> Unit = {},
     onForgotClicked: () -> Unit = {},
     authViewModel: AuthViewModel = hiltViewModel(),
-    userViewModel: UserViewModel = hiltViewModel()
+    userViewModel: UserViewModel = hiltViewModel(),
+    spaceViewModel: SpaceViewModel
+
 ) {
     val loginState by authViewModel.loginState.collectAsState()
     val scrollState = rememberScrollState()
@@ -130,6 +133,9 @@ fun LoginScreen(
                     LaunchedEffect(Unit) {
                         userViewModel.getUser()
                         onLoginClicked()
+                        authViewModel.connectSocket()
+                        spaceViewModel.viewSpace()
+
                     }
                 }
 
@@ -267,5 +273,5 @@ fun LoginScreen(
 @Composable
 @Preview(showBackground = true, device = "id:pixel_5", heightDp = 700)
 fun LoginScreenPreview() {
-    LoginScreen()
+//    LoginScreen()
 }

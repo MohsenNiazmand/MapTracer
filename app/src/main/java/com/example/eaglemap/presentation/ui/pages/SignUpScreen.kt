@@ -150,6 +150,7 @@ fun SignUpScreen(
                 is ResultBody.Success -> {
                     LaunchedEffect(Unit) {
                         onSignInConfirmClicked()
+                        authViewModel.connectSocket()
 
                     }
                 }

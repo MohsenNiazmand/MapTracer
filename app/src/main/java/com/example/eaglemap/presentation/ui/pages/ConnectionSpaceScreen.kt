@@ -18,6 +18,7 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -27,7 +28,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -47,6 +47,7 @@ import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 import com.example.eaglemap.util.ResultBody
 import com.example.eaglemap.util.supportWideScreen
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConnectionSpaceScreen(
     onJoinDone: () -> Unit = {},
@@ -55,32 +56,88 @@ fun ConnectionSpaceScreen(
     ) {
     val mContext = LocalContext.current
 
-    var showCreateModalSheet by remember { mutableStateOf(false) }
-    var showJoinModalSheet by remember { mutableStateOf(false) }
+    var (createModalSheet, setCreateSheetVisible) = remember { mutableStateOf(false) }
+    var (joinModalSheet, setJoinSheetVisible) = remember { mutableStateOf(false) }
 
 
 
     val createSpaceState by spaceViewModel.createState.collectAsState()
-    val joinSpaceState by spaceViewModel.joinState.collectAsState()
     val currentSpaceState by spaceViewModel.viewState.collectAsState()
     val joinRequestResponse by spaceViewModel.joinRequestResponse.collectAsState()
+    val joinSpaceState by spaceViewModel.joinState.collectAsState()
 
 
     LaunchedEffect(Unit) {
         spaceViewModel.viewSpace()
     }
 
-    if (showCreateModalSheet) {
-        CreateSpaceAsHostModal(spaceViewModel=spaceViewModel) {
-            showCreateModalSheet = false
+    // Show Toast when new data is received
+    LaunchedEffect(joinRequestResponse) {
+        joinRequestResponse?.let { response ->
+            Toast.makeText(
+                mContext,
+                "Space: ${response.spaceName}, Action: ${response.action}",
+                Toast.LENGTH_SHORT
+            ).show()
+
+            if(response.action=="accept"){
+                spaceViewModel.setSpaceId(response.spaceId?:0)
+                spaceViewModel.viewSpace()
+            }
         }
     }
-    if (showJoinModalSheet) {
-        JoinSpaceModal(spaceViewModel = spaceViewModel) {
-            showJoinModalSheet = false
-        }
+
+
+
+    if (createModalSheet) {
+        CreateSpaceAsHostModal(spaceViewModel=spaceViewModel, onDismiss = {
+            setCreateSheetVisible(false)
+        })
+    }
+    if (joinModalSheet) {
+        JoinSpaceModal(spaceViewModel = spaceViewModel, onDismiss = {
+            setJoinSheetVisible(false)
+
+        })
     }
     Surface(modifier = Modifier.supportWideScreen()) {
+        when (joinSpaceState) {
+            is ResultBody.Loading -> {
+                LaunchedEffect(Unit) {
+//                    profileLoading = true
+                }
+            }
+
+            is ResultBody.Success -> {
+                joinModalSheet=false
+                LaunchedEffect(Unit) {
+                    Toast.makeText(
+                        mContext,
+                        "Request Sent Successfully",
+                        Toast.LENGTH_LONG
+                    ).show()
+
+                }
+
+                //listen to socket acception
+//                spaceViewModel.viewSpace()
+
+            }
+
+            is ResultBody.Error -> {
+                LaunchedEffect(Unit) {
+                    Toast.makeText(
+                        mContext,
+                        "Error: ${(joinSpaceState as ResultBody.Error).message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+
+            null -> { /* Default or empty state */
+            }
+        }
+
         when (currentSpaceState) {
             is ResultBody.Loading -> {
                 LaunchedEffect(Unit) {
@@ -116,7 +173,7 @@ fun ConnectionSpaceScreen(
             }
 
             is ResultBody.Success -> {
-                showCreateModalSheet=false
+                createModalSheet=false
                 LaunchedEffect(Unit) {
                     Toast.makeText(
                         mContext,
@@ -143,42 +200,7 @@ fun ConnectionSpaceScreen(
             }
         }
 
-        when (joinSpaceState) {
-            is ResultBody.Loading -> {
-                LaunchedEffect(Unit) {
-//                    profileLoading = true
-                }
-            }
 
-            is ResultBody.Success -> {
-                showJoinModalSheet=false
-                LaunchedEffect(Unit) {
-                    Toast.makeText(
-                        mContext,
-                        "Request Sent Successfully",
-                        Toast.LENGTH_LONG
-                    ).show()
-
-                }
-
-                //listen to socket acception
-//                spaceViewModel.viewSpace()
-
-            }
-
-            is ResultBody.Error -> {
-                LaunchedEffect(Unit) {
-                    Toast.makeText(
-                        mContext,
-                        "Error: ${(joinSpaceState as ResultBody.Error).message}",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-            }
-
-            null -> { /* Default or empty state */
-            }
-        }
         Box(modifier = Modifier.fillMaxSize()) {
             Column(
                 Modifier
@@ -206,7 +228,7 @@ fun ConnectionSpaceScreen(
         ) {
             Button(
                 onClick = {
-                    showJoinModalSheet = true
+                    setJoinSheetVisible(true)
                 },
                 colors = ButtonDefaults.buttonColors(blacky),
                 modifier = Modifier.fillMaxWidth()
@@ -218,7 +240,7 @@ fun ConnectionSpaceScreen(
 
             Button(
                 onClick = {
-                    showCreateModalSheet = true
+                    setCreateSheetVisible(true)
                 },
                 colors = ButtonDefaults.buttonColors(yellow),
                 modifier = Modifier.fillMaxWidth()
@@ -228,7 +250,7 @@ fun ConnectionSpaceScreen(
 
         }
 
-        if (createSpaceState is ResultBody.Loading || joinSpaceState is ResultBody.Loading )
+        if (createSpaceState is ResultBody.Loading )
 
         Box(
             modifier = Modifier

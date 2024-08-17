@@ -1,5 +1,6 @@
 package com.example.eaglemap.presentation.viewmodel
 
+import android.annotation.SuppressLint
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.eaglemap.data.model.CommonResponse
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+@SuppressLint("SuspiciousIndentation")
 @HiltViewModel
 class SpaceViewModel @Inject constructor(
     private val createSpaceUseCase: CreateSpaceUseCase,
@@ -130,10 +132,10 @@ class SpaceViewModel @Inject constructor(
         }
     }
 
-    fun manageSpace(action: String, userId: Int, spaceId: Int) {
+    fun manageSpace(action: String, userId: Int) {
         viewModelScope.launch {
             _manageState.value = ResultBody.Loading
-            _manageState.value = manageSpaceUseCase.invoke(action, userId, spaceId)
+            _manageState.value = manageSpaceUseCase.invoke(action, userId, spaceId.value ?: 0)
         }
     }
 

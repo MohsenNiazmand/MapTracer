@@ -3,6 +3,7 @@ package com.example.eaglemap.data.remote
 import android.util.Log
 import com.example.eaglemap.data.BASE_URL_EMU
 import com.example.eaglemap.data.TAG
+import com.example.eaglemap.util.SecureStorage
 import io.socket.client.IO
 import io.socket.client.Socket
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,8 +18,9 @@ import javax.inject.Singleton
 
 @Singleton
 class SocketManager @Inject constructor(
-    okHttpClient: OkHttpClient
-) {
+    okHttpClient: OkHttpClient,
+    secureStorage: SecureStorage,
+    ) {
 
     private lateinit var socket: Socket
 
@@ -43,6 +45,10 @@ class SocketManager @Inject constructor(
             opts.reconnection = true
             opts.callFactory=okHttpClient
             opts.webSocketFactory=okHttpClient
+            val bearerToken = secureStorage.getToken()
+            opts.extraHeaders = mapOf(
+                "authorization" to listOf("Bearer $bearerToken")
+            )
             // Initialize the socket connection
             socket = IO.socket(BASE_URL_EMU,opts) // Replace with your actual server URL
 
@@ -64,6 +70,31 @@ class SocketManager @Inject constructor(
             socket.on("customEvent") { args ->
                 val data = args[0] as JSONObject
                 Log.d(TAG, "Received custom event with data: $data")
+            }
+
+
+            socket.on("newJoinRequest") { args ->
+                val response = args[0] as JSONObject
+                val spaceId = response.getString("spaceId").toInt()
+                val userId = response.getString("userId").toInt()
+                val username = response.getString("username")
+                Log.d("SocketManager", "Join request response: $response")
+
+                _newJoinRequest.update {
+                    NewJoinRequest(spaceId = spaceId, userId=userId, username = username)
+                }
+            }
+
+            socket.on("joinRequestResponse") { args ->
+                val response = args[0] as JSONObject
+                val spaceId = response.getString("spaceId").toInt()
+                val spaceName = response.getString("spaceName")
+                val action = response.getString("action")
+                Log.d("SocketManager", "Join request response: $response")
+
+                _joinRequestResponse.update {
+                    JoinRequestResponse(spaceId = spaceId, spaceName=spaceName, action = action)
+                }
             }
 
         } catch (e: URISyntaxException) {
@@ -98,44 +129,22 @@ class SocketManager @Inject constructor(
             _connectionStatus.update { ConnectionStatus.DISCONNECTED }
         }
 
-        socket.on("newJoinRequest") { args ->
-            val response = args[0] as JSONObject
-            val spaceId = response.getString("spaceId")
-            val userId = response.getString("userId")
-            val username = response.getString("username")
-            Log.d("SocketManager", "Join request response: $response")
 
-            _newJoinRequest.update {
-                NewJoinRequest(spaceId = spaceId, userId=userId, username = username)
-            }
-        }
-
-        socket.on("joinRequestResponse") { args ->
-            val response = args[0] as JSONObject
-            val spaceId = response.getString("spaceId")
-            val spaceName = response.getString("spaceName")
-            val action = response.getString("action")
-            Log.d("SocketManager", "Join request response: $response")
-
-            _joinRequestResponse.update {
-                JoinRequestResponse(spaceId = spaceId, spaceName=spaceName, action = action)
-            }
-        }
 
         // Additional event listeners can be added here as needed
     }
 }
 
 data class NewJoinRequest(
-    val spaceId: String,
-    val userId: String,
-    val username: String
+    val spaceId: Int?,
+    val userId: Int?,
+    val username: String?
 )
 
 data class JoinRequestResponse(
-    val spaceId: String,
-    val spaceName: String,
-    val action: String
+    val spaceId: Int?,
+    val spaceName: String?,
+    val action: String?
 )
 
 enum class ConnectionStatus {

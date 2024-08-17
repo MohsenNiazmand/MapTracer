@@ -1,5 +1,6 @@
 package com.example.eaglemap.presentation.ui.pages
 
+import android.annotation.SuppressLint
 import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -49,24 +50,35 @@ import coil.transform.CircleCropTransformation
 import com.example.eaglemap.R
 import com.example.eaglemap.data.model.Space
 import com.example.eaglemap.data.model.User
+import com.example.eaglemap.presentation.ui.modal.NewJoinRequestModal
 import com.example.eaglemap.presentation.ui.theme.yellow
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 import com.example.eaglemap.util.ResultBody
 import com.example.eaglemap.util.supportWideScreen
 
+@SuppressLint("SuspiciousIndentation")
 @Composable
 fun ConnectedSpaceScreen(
     spaceViewModel: SpaceViewModel
 
-    ) {
+) {
     val mContext = LocalContext.current
     var members by rememberSaveable { mutableStateOf(emptyList<User>()) }
     var stateLoading by remember { mutableStateOf(false) }
+    val (ownerResponseDialog,setOwnerResponseSheetVisible) = remember { mutableStateOf(false) }
+
     var spaceName by remember { mutableStateOf("") }
     val currentSpaceState by spaceViewModel.viewState.collectAsState()
 
     val connectionStatus by spaceViewModel.connectionStatus.collectAsState()
     val newJoinRequest by spaceViewModel.newJoinRequest.collectAsState()
+    val manageState by spaceViewModel.manageState.collectAsState()
+
+    LaunchedEffect(newJoinRequest) {
+        newJoinRequest?.let {
+            setOwnerResponseSheetVisible(true)
+        }
+    }
 
     Surface(modifier = Modifier.supportWideScreen()) {
         Column(
@@ -76,6 +88,20 @@ fun ConnectedSpaceScreen(
                 .padding(bottom = 40.dp, start = 20.dp, end = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+
+                if(ownerResponseDialog && newJoinRequest?.username!=null && newJoinRequest?.userId !=null)
+                NewJoinRequestModal(onDismiss = { setOwnerResponseSheetVisible(false) }, onDecline = {
+                    spaceViewModel.manageSpace(
+                        action = "decline",
+                        userId = newJoinRequest?.userId ?: 0
+                    )
+
+                }, onAccept = {
+                    spaceViewModel.manageSpace(
+                        action = "accept",
+                        userId = newJoinRequest?.userId ?: 0,
+                    )
+                }, userName = newJoinRequest?.username ?: "")
 
             Text(text = "Connection Status: $connectionStatus")
 
@@ -91,6 +117,40 @@ fun ConnectedSpaceScreen(
                 Text(text = "DisConnect")
             }
 
+            when (manageState) {
+                is ResultBody.Loading -> {
+                    LaunchedEffect(Unit) {
+                        stateLoading = true
+                    }
+                }
+
+                is ResultBody.Success -> {
+                    LaunchedEffect(Unit) {
+                        stateLoading = false
+                        setOwnerResponseSheetVisible(false)
+                        spaceViewModel.viewSpace()
+
+                    }
+
+                }
+
+                is ResultBody.Error -> {
+                    LaunchedEffect(Unit) {
+                        stateLoading = false
+                        setOwnerResponseSheetVisible(false)
+                        Toast.makeText(
+                            mContext,
+                            "Error: ${(manageState as ResultBody.Error).message}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+
+                null -> { /* Default or empty state */
+                }
+            }
+
+
 
 
             when (currentSpaceState) {
@@ -104,10 +164,11 @@ fun ConnectedSpaceScreen(
                     LaunchedEffect(Unit) {
                         stateLoading = false
                         println((currentSpaceState as ResultBody.Success<Space>).data.toString())
-                        spaceName= (currentSpaceState as ResultBody.Success<Space>).data.name.toString()
+                        spaceName =
+                            (currentSpaceState as ResultBody.Success<Space>).data.name.toString()
                         (currentSpaceState as ResultBody.Success<Space>).data.members.let {
                             if (it != null) {
-                                members=it
+                                members = it
                             }
                         }
                     }
@@ -128,7 +189,7 @@ fun ConnectedSpaceScreen(
                 null -> { /* Default or empty state */
                 }
             }
-            if(stateLoading)
+            if (stateLoading)
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             Spacer(modifier = Modifier.height(48.dp))
 
@@ -139,7 +200,10 @@ fun ConnectedSpaceScreen(
                     .padding(16.dp),
                 horizontalArrangement = Arrangement.Center
             ) {
-                Text(text = stringResource(id = R.string.space_name) + " : ", style = MaterialTheme.typography.titleLarge)
+                Text(
+                    text = stringResource(id = R.string.space_name) + " : ",
+                    style = MaterialTheme.typography.titleLarge
+                )
                 Text(text = spaceName, style = MaterialTheme.typography.titleLarge)
             }
 
@@ -148,7 +212,7 @@ fun ConnectedSpaceScreen(
 
             LazyColumn(
                 modifier = Modifier
-                    .padding(16.dp,80.dp,16.dp,16.dp)
+                    .padding(16.dp, 80.dp, 16.dp, 16.dp)
             ) {
                 items(members) { member ->
                     MemberRow(member, onClick = {}, onLongClick = {})
@@ -174,16 +238,16 @@ fun ConnectedSpaceScreen(
         }
 
 
-
     }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun MemberRow(member: User,
-              onClick: () -> Unit = {},
-              onLongClick: () -> Unit = {}
-              ) {
+fun MemberRow(
+    member: User,
+    onClick: () -> Unit = {},
+    onLongClick: () -> Unit = {}
+) {
     Card(
         shape = RoundedCornerShape(16.dp), // 16dp corner radius
         colors = CardDefaults.cardColors(containerColor = Color.White), // White background
@@ -213,7 +277,7 @@ fun MemberRow(member: User,
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(text = "Role: ${member.role}")
             }
-            UserPicture(imageUrl = member.profilePicture,)
+            UserPicture(imageUrl = member.profilePicture)
         }
     }
 }
@@ -222,11 +286,12 @@ fun MemberRow(member: User,
 @Composable
 fun UserPicture(imageUrl: String?) {
     val painter = rememberAsyncImagePainter(
-        ImageRequest.Builder(LocalContext.current).data(data = imageUrl).apply(block = fun ImageRequest.Builder.() {
-            transformations(CircleCropTransformation())
-            placeholder(R.drawable.profile_place_holder)
-            error(R.drawable.profile_place_holder)
-        }).build()
+        ImageRequest.Builder(LocalContext.current).data(data = imageUrl)
+            .apply(block = fun ImageRequest.Builder.() {
+                transformations(CircleCropTransformation())
+                placeholder(R.drawable.profile_place_holder)
+                error(R.drawable.profile_place_holder)
+            }).build()
     )
 
     val painterState = painter.state
@@ -245,7 +310,7 @@ fun UserPicture(imageUrl: String?) {
                 .clip(CircleShape)
         )
 
-        if ((painterState is AsyncImagePainter.State.Loading) )
+        if ((painterState is AsyncImagePainter.State.Loading))
             CircularProgressIndicator(
                 modifier = Modifier
                     .align(Alignment.Center)

@@ -48,7 +48,7 @@ fun MainNavigationComposable(
             MainScreen(parentNav = navController, spaceViewModel = spaceViewModel)
         }
         composable(Login.route) {
-            LoginScreen(onLoginClicked = {
+            LoginScreen(spaceViewModel = spaceViewModel,onLoginClicked = {
                 navController.navigate(MainScreen.route) {
                     popUpTo(0)
                 }

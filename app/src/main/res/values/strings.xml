@@ -100,4 +100,10 @@
     <string name="gallery">Gallery</string>
     <string name="camera">Camera</string>
     <string name="leave">Leave</string>
+    <string name="new_join_request">New Join Request</string>
+    <string name="accept">Accept</string>
+    <string name="decline">Decline</string>
+    <string name="join_request_accepted">Join Request Accepted!</string>
+    <string name="join_request_declined">Join Request Declined!</string>
+    <string name="requested_to_join_your_space">requested to join your space</string>
 </resources>

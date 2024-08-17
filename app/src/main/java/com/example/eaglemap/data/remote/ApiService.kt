@@ -8,6 +8,7 @@ import com.example.eaglemap.data.model.ForgotPasswordRequest
 import com.example.eaglemap.data.model.ForgotPasswordResponse
 import com.example.eaglemap.data.model.LoginRequest
 import com.example.eaglemap.data.model.LoginResponse
+import com.example.eaglemap.data.model.ManageMembersBody
 import com.example.eaglemap.data.model.RefreshTokenResponse
 import com.example.eaglemap.data.model.ResetPasswordRequest
 import com.example.eaglemap.data.model.ResetPasswordResponse
@@ -84,7 +85,7 @@ interface ApiService {
     suspend fun searchSpace(@retrofit2.http.Query("name") spaceName: String): Response<List<Space>?>
 
     @POST("spaces/{id}/manage")
-    suspend fun manageSpace(@Path("id") spaceId: Int,@Body userId: Int,@Body action:String) : Response<CommonResponse>
+    suspend fun manageSpace(@Path("id") spaceId: Int,@Body body: ManageMembersBody) : Response<CommonResponse>
 
 
     @GET("spaces/{id}")
