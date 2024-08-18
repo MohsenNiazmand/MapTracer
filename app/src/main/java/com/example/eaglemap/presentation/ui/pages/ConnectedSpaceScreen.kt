@@ -27,7 +27,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -70,30 +69,57 @@ import com.example.eaglemap.util.supportWideScreen
 @Composable
 fun ConnectedSpaceScreen(
     onLeaveSpace: () -> Unit = {},
-
     spaceViewModel: SpaceViewModel, userViewModel: UserViewModel
 
 ) {
     val mContext = LocalContext.current
     var members by rememberSaveable { mutableStateOf(emptyList<User>()) }
-    var stateLoading by remember { mutableStateOf(false) }
+
+
+//    var stateLoading by remember { mutableStateOf(false) }
     val (ownerResponseDialog, setOwnerResponseDialogVisible) = remember { mutableStateOf(false) }
     val (leaveDialog, setLeaveDialogVisible) = remember { mutableStateOf(false) }
     val (removeDialog, setRemoveDialogVisible) = remember { mutableStateOf(false) }
     var selectedMember by remember { mutableStateOf<User?>(null) }
-
     var spaceName by remember { mutableStateOf("") }
+
+
     val currentSpaceState by spaceViewModel.viewState.collectAsState()
     val userState by userViewModel.user.collectAsState()
-
     val connectionStatus by spaceViewModel.connectionStatus.collectAsState()
     val newJoinRequest by spaceViewModel.newJoinRequest.collectAsState()
+    val userLeftResponse by spaceViewModel.userLeftResponse.collectAsState()
     val leaveSpaceState by spaceViewModel.leaveState.collectAsState()
+    val deleteSpaceState by spaceViewModel.deleteState.collectAsState()
     val manageState by spaceViewModel.manageState.collectAsState()
+    val manageSpaceResponse by spaceViewModel.manageSpaceResponse.collectAsState()
 
-    LaunchedEffect(newJoinRequest) {
-        newJoinRequest?.let {
-            setOwnerResponseDialogVisible(true)
+
+    LaunchedEffect(key1 = manageSpaceResponse?.action) {
+        manageSpaceResponse?.let { response ->
+            if (!response.message.isNullOrBlank()){
+                Toast.makeText(
+                    mContext,
+                    response.message,
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+
+            if (response.action == "remove" && response.userId == userViewModel.userId) {
+                spaceViewModel.setSpaceId(null)
+                onLeaveSpace()
+            }
+            if (response.action == "delete") {
+                spaceViewModel.setSpaceId(null)
+                onLeaveSpace()
+
+            }
+            if ((response.action == "remove" && (response.userId != userViewModel.userId)) || response.action == "accept" || response.action == "leave") {
+                spaceViewModel.viewSpace()
+
+            }
+
+
         }
     }
 
@@ -105,6 +131,27 @@ fun ConnectedSpaceScreen(
                 .padding(bottom = 40.dp, start = 20.dp, end = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+
+
+
+            LaunchedEffect(key1 = newJoinRequest) {
+                newJoinRequest?.let {
+                    if ((userState as ResultBody.Success<User>).data.role == "owner")
+                        setOwnerResponseDialogVisible(true)
+                }
+            }
+
+            LaunchedEffect(key1 =  userLeftResponse) {
+                userLeftResponse?.let {
+                    Toast.makeText(
+                        mContext,
+                        "${userLeftResponse?.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                    spaceViewModel.viewSpace()
+                }
+            }
+
 
             if (ownerResponseDialog && newJoinRequest?.username != null && newJoinRequest?.userId != null) NewJoinRequestDialog(
                 onDismiss = { setOwnerResponseDialogVisible(false) },
@@ -126,7 +173,11 @@ fun ConnectedSpaceScreen(
             if (leaveDialog) EagleWarningDialog(
                 onDismiss = { setLeaveDialogVisible(false) },
                 onAccept = {
-                    spaceViewModel.leaveSpace()
+                    if ((userState as ResultBody.Success<User>).data.role == "owner") {
+                        spaceViewModel.deleteSpace()
+                    } else {
+                        spaceViewModel.leaveSpace()
+                    }
                 },
                 onDecline = { setLeaveDialogVisible(false) },
                 text = if ((userState as ResultBody.Success<User>).data.role == "owner")
@@ -137,30 +188,33 @@ fun ConnectedSpaceScreen(
             if (removeDialog) EagleWarningDialog(
                 onDismiss = { setRemoveDialogVisible(false) },
                 onAccept = {
-                    spaceViewModel.manageSpace("remove",selectedMember?.id ?: 0)
+                    spaceViewModel.manageSpace("remove", selectedMember?.id ?: 0)
                 },
                 onDecline = { setRemoveDialogVisible(false) },
-                text =  "Are you sure to Remove this user?",
+                text = "Are you sure to Remove this user?",
                 icon = {
                     Image(
                         modifier = Modifier.size(90.dp),
                         imageVector = ImageVector.vectorResource(id = R.drawable.trash),
-                        colorFilter = ColorFilter.tint(color = Color.Red, blendMode = BlendMode.SrcIn),
+                        colorFilter = ColorFilter.tint(
+                            color = Color.Red,
+                            blendMode = BlendMode.SrcIn
+                        ),
                         contentDescription = "delete"
                     )
                 }
             )
 
-            when (leaveSpaceState) {
+            when (deleteSpaceState) {
                 is ResultBody.Loading -> {
-                    LaunchedEffect(Unit) {
-                        stateLoading = true
-                    }
+//                    LaunchedEffect(key1 = deleteSpaceState) {
+//                        stateLoading = true
+//                    }
                 }
 
                 is ResultBody.Success -> {
-                    LaunchedEffect(Unit) {
-                        stateLoading = false
+                    LaunchedEffect(key1 = deleteSpaceState) {
+//                        stateLoading = false
                         spaceViewModel.setSpaceId(null)
                         onLeaveSpace()
                     }
@@ -168,12 +222,43 @@ fun ConnectedSpaceScreen(
                 }
 
                 is ResultBody.Error -> {
-                    LaunchedEffect(Unit) {
-                        stateLoading = false
+                    LaunchedEffect(key1 = deleteSpaceState) {
+//                        stateLoading = false
+                        Toast.makeText(
+                            mContext,
+                            "Error: ${(deleteSpaceState as ResultBody.Error).message}",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+
+                null -> { /* Default or empty state */
+                }
+            }
+
+            when (leaveSpaceState) {
+                is ResultBody.Loading -> {
+//                    LaunchedEffect(key1 = leaveSpaceState) {
+//                        stateLoading = true
+//                    }
+                }
+
+                is ResultBody.Success -> {
+                    LaunchedEffect(key1 = leaveSpaceState) {
+//                        stateLoading = false
+                        spaceViewModel.setSpaceId(null)
+                        onLeaveSpace()
+                    }
+
+                }
+
+                is ResultBody.Error -> {
+                    LaunchedEffect(key1 = leaveSpaceState) {
+//                        stateLoading = false
                         Toast.makeText(
                             mContext,
                             "Error: ${(leaveSpaceState as ResultBody.Error).message}",
-                            Toast.LENGTH_LONG
+                            Toast.LENGTH_SHORT
                         ).show()
                     }
                 }
@@ -216,14 +301,14 @@ fun ConnectedSpaceScreen(
 
             when (manageState) {
                 is ResultBody.Loading -> {
-                    LaunchedEffect(Unit) {
-                        stateLoading = true
+                    LaunchedEffect(key1 =  manageState) {
+//                        stateLoading = true
                     }
                 }
 
                 is ResultBody.Success -> {
-                    LaunchedEffect(Unit) {
-                        stateLoading = false
+                    LaunchedEffect(key1 =  manageState) {
+//                        stateLoading = false
                         setOwnerResponseDialogVisible(false)
                         setRemoveDialogVisible(false)
                         spaceViewModel.viewSpace()
@@ -233,14 +318,14 @@ fun ConnectedSpaceScreen(
                 }
 
                 is ResultBody.Error -> {
-                    LaunchedEffect(Unit) {
-                        stateLoading = false
+                    LaunchedEffect(key1 = manageState) {
+//                        stateLoading = false
                         setOwnerResponseDialogVisible(false)
                         setRemoveDialogVisible(false)
                         Toast.makeText(
                             mContext,
                             "Error: ${(manageState as ResultBody.Error).message}",
-                            Toast.LENGTH_LONG
+                            Toast.LENGTH_SHORT
                         ).show()
                     }
                 }
@@ -254,15 +339,14 @@ fun ConnectedSpaceScreen(
 
             when (currentSpaceState) {
                 is ResultBody.Loading -> {
-                    LaunchedEffect(Unit) {
-                        stateLoading = true
-                    }
+//                    LaunchedEffect(key1 = currentSpaceState) {
+//                        stateLoading = true
+//                    }
                 }
 
                 is ResultBody.Success -> {
-                    LaunchedEffect(Unit) {
-                        stateLoading = false
-                        println((currentSpaceState as ResultBody.Success<Space>).data.toString())
+                    LaunchedEffect(key1 = currentSpaceState) {
+//                        stateLoading = false
                         spaceName =
                             (currentSpaceState as ResultBody.Success<Space>).data.name.toString()
                         (currentSpaceState as ResultBody.Success<Space>).data.members.let {
@@ -275,12 +359,12 @@ fun ConnectedSpaceScreen(
                 }
 
                 is ResultBody.Error -> {
-                    LaunchedEffect(Unit) {
-                        stateLoading = false
+                    LaunchedEffect(key1 = currentSpaceState) {
+//                        stateLoading = false
                         Toast.makeText(
                             mContext,
                             "Error: ${(currentSpaceState as ResultBody.Error).message}",
-                            Toast.LENGTH_LONG
+                            Toast.LENGTH_SHORT
                         ).show()
                     }
                 }
@@ -288,7 +372,7 @@ fun ConnectedSpaceScreen(
                 null -> { /* Default or empty state */
                 }
             }
-            if (stateLoading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+//            if (stateLoading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             Spacer(modifier = Modifier.height(48.dp))
 
 
@@ -313,10 +397,10 @@ fun ConnectedSpaceScreen(
             ) {
                 items(members) { member ->
                     MemberRow(member, onClick = {}, onLongClick = {
-                        if ((userState as ResultBody.Success<User>).data.role == "owner" && member.role!="owner"){
-                            selectedMember=member
+                        if ((userState as ResultBody.Success<User>).data.role == "owner" && member.role != "owner") {
+                            selectedMember = member
                             setRemoveDialogVisible(true)
-                        }else
+                        } else
                             null
 
                     })

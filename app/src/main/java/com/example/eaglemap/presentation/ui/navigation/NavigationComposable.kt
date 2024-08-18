@@ -160,6 +160,8 @@ fun ConnectionSpaceNavGraph(
         composable(ConnectionSpace.route) {
             ConnectionSpaceScreen(
                 spaceViewModel = spaceViewModel,
+
+                userViewModel = userViewModel,
                 onJoinDone = {
                     nestedNavController.navigate(ConnectedSpace.route) {
                         popUpTo(ConnectionSpace.route) {

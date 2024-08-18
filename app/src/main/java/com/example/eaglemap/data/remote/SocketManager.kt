@@ -34,8 +34,11 @@ class SocketManager @Inject constructor(
     private val _newJoinRequest = MutableStateFlow<NewJoinRequest?>(null)
     val newJoinRequest: StateFlow<NewJoinRequest?> = _newJoinRequest.asStateFlow()
 
-    private val _joinRequestResponse = MutableStateFlow<JoinRequestResponse?>(null)
-    val joinRequestResponse: StateFlow<JoinRequestResponse?> = _joinRequestResponse.asStateFlow()
+    private val _manageSpaceResponse = MutableStateFlow<ManageSpaceResponse?>(null)
+    val manageSpaceResponse: StateFlow<ManageSpaceResponse?> = _manageSpaceResponse.asStateFlow()
+
+    private val _userLeftResponse = MutableStateFlow<UserLeftResponse?>(null)
+    val userLeftResponse: StateFlow<UserLeftResponse?> = _userLeftResponse.asStateFlow()
 
     init {
         try {
@@ -78,24 +81,42 @@ class SocketManager @Inject constructor(
                 val spaceId = response.getString("spaceId").toInt()
                 val userId = response.getString("userId").toInt()
                 val username = response.getString("username")
-                Log.d("SocketManager", "Join request response: $response")
+                Log.d("SocketManager", "Join request : $response")
 
                 _newJoinRequest.update {
                     NewJoinRequest(spaceId = spaceId, userId=userId, username = username)
                 }
             }
 
-            socket.on("joinRequestResponse") { args ->
+            socket.on("manageSpaceEvent") { args ->
                 val response = args[0] as JSONObject
+                val action = response.getString("action")
                 val spaceId = response.getString("spaceId").toInt()
                 val spaceName = response.getString("spaceName")
-                val action = response.getString("action")
+                val userId = response.getString("userId").toInt()
+                val userName = response.getString("username")
+                val message=response.getString("message")
                 Log.d("SocketManager", "Join request response: $response")
 
-                _joinRequestResponse.update {
-                    JoinRequestResponse(spaceId = spaceId, spaceName=spaceName, action = action)
+                _manageSpaceResponse.update {
+                    ManageSpaceResponse(spaceId = spaceId, userId=userId,spaceName=spaceName,userName=userName ,action = action, message = message)
                 }
             }
+
+//
+//
+//            socket.on("userLeft") { args ->
+//                val response = args[0] as JSONObject
+//                val userId = response.getString("userId").toInt()
+//                val username = response.getString("username")
+//                val message = response.getString("message")
+//
+//                Log.d("SocketManager", "userLeft response: $response")
+//
+//                _userLeftResponse.update {
+//                    UserLeftResponse(userId=userId,username=username,message=message)
+//                }
+//            }
 
         } catch (e: URISyntaxException) {
             Log.e("SocketManager", "Socket initialization error: ${e.message}")
@@ -140,10 +161,18 @@ data class NewJoinRequest(
     val userId: Int?,
     val username: String?
 )
+data class UserLeftResponse(
+    val userId: Int?,
+    val username: String?,
+    val message: String?
+)
 
-data class JoinRequestResponse(
+data class ManageSpaceResponse(
     val spaceId: Int?,
+    val userId: Int?,
     val spaceName: String?,
+    val userName: String?,
+    val message: String?,
     val action: String?
 )
 

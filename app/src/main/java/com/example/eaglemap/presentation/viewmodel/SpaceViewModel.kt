@@ -6,9 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.example.eaglemap.data.model.CommonResponse
 import com.example.eaglemap.data.model.Space
 import com.example.eaglemap.data.remote.ConnectionStatus
-import com.example.eaglemap.data.remote.JoinRequestResponse
+import com.example.eaglemap.data.remote.ManageSpaceResponse
 import com.example.eaglemap.data.remote.NewJoinRequest
 import com.example.eaglemap.data.remote.SocketManager
+import com.example.eaglemap.data.remote.UserLeftResponse
 import com.example.eaglemap.domain.usecase.CreateSpaceUseCase
 import com.example.eaglemap.domain.usecase.DeleteSpaceUseCase
 import com.example.eaglemap.domain.usecase.GetTokenUseCase
@@ -64,8 +65,9 @@ class SpaceViewModel @Inject constructor(
     val spaceId: StateFlow<Int?> get() = _spaceId
 
     val connectionStatus: StateFlow<ConnectionStatus> = socketManager.connectionStatus
-    val joinRequestResponse: StateFlow<JoinRequestResponse?> = socketManager.joinRequestResponse
+    val manageSpaceResponse: StateFlow<ManageSpaceResponse?> = socketManager.manageSpaceResponse
     val newJoinRequest: StateFlow<NewJoinRequest?> = socketManager.newJoinRequest
+    val userLeftResponse: StateFlow<UserLeftResponse?> = socketManager.userLeftResponse
 
     private val _token = MutableStateFlow<String?>(null)
     val token: StateFlow<String?> get() = _token
@@ -114,14 +116,14 @@ class SpaceViewModel @Inject constructor(
     fun leaveSpace() {
         viewModelScope.launch {
             _leaveState.value = ResultBody.Loading
-            _leaveState.value = leaveSpaceUseCase.invoke(spaceId.value ?: 0)
+            _leaveState.value = spaceId.value?.let { leaveSpaceUseCase.invoke(it) }
         }
     }
 
-    fun deleteSpace(spaceId: Int) {
+    fun deleteSpace() {
         viewModelScope.launch {
             _deleteState.value = ResultBody.Loading
-            _deleteState.value = deleteSpaceUseCase.invoke(spaceId)
+            _deleteState.value = spaceId.value?.let { deleteSpaceUseCase.invoke(it) }
         }
     }
 

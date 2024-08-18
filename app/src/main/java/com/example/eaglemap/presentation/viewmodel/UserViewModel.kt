@@ -63,7 +63,7 @@ class UserViewModel @Inject constructor(
     private val _deleteResult = MutableStateFlow<ResultBody<CommonResponse>?>(null) // Add this line
     val deleteResult: StateFlow<ResultBody<CommonResponse>?> get() = _deleteResult
 
-    private var userId: Int? = null
+    var userId: Int? = null
 
     private val _errorState = MutableStateFlow<Throwable?>(null)
     val errorState: StateFlow<Throwable?> get() = _errorState

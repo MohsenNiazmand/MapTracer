@@ -1,5 +1,6 @@
 package com.example.eaglemap.presentation.ui.pages
 
+import android.annotation.SuppressLint
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -44,15 +45,18 @@ import com.example.eaglemap.presentation.ui.theme.blacky
 import com.example.eaglemap.presentation.ui.theme.whity
 import com.example.eaglemap.presentation.ui.theme.yellow
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
+import com.example.eaglemap.presentation.viewmodel.UserViewModel
 import com.example.eaglemap.util.ResultBody
 import com.example.eaglemap.util.supportWideScreen
 
+@SuppressLint("SuspiciousIndentation")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConnectionSpaceScreen(
     onJoinDone: () -> Unit = {},
 
     spaceViewModel: SpaceViewModel = hiltViewModel(),
+    userViewModel: UserViewModel
     ) {
     val mContext = LocalContext.current
 
@@ -63,28 +67,35 @@ fun ConnectionSpaceScreen(
 
     val createSpaceState by spaceViewModel.createState.collectAsState()
     val currentSpaceState by spaceViewModel.viewState.collectAsState()
-    val joinRequestResponse by spaceViewModel.joinRequestResponse.collectAsState()
+    val manageSpaceResponse by spaceViewModel.manageSpaceResponse.collectAsState()
     val joinSpaceState by spaceViewModel.joinState.collectAsState()
 
 
     LaunchedEffect(Unit) {
+        if(spaceViewModel.spaceId.value!=null)
         spaceViewModel.viewSpace()
     }
 
     // Show Toast when new data is received
-    LaunchedEffect(joinRequestResponse) {
-        joinRequestResponse?.let { response ->
+    LaunchedEffect(key1 = manageSpaceResponse) {
+        manageSpaceResponse?.let { response ->
+            if(response.message?.isNotBlank()==true)
             Toast.makeText(
                 mContext,
-                "Space: ${response.spaceName}, Action: ${response.action}",
+                response.message,
                 Toast.LENGTH_SHORT
             ).show()
 
             if(response.action=="accept"){
                 spaceViewModel.setSpaceId(response.spaceId?:0)
                 spaceViewModel.viewSpace()
+                onJoinDone()
             }
-        }
+
+
+
+
+            }
     }
 
 
@@ -103,18 +114,18 @@ fun ConnectionSpaceScreen(
     Surface(modifier = Modifier.supportWideScreen()) {
         when (joinSpaceState) {
             is ResultBody.Loading -> {
-                LaunchedEffect(Unit) {
+                LaunchedEffect(key1 =  joinSpaceState) {
 //                    profileLoading = true
                 }
             }
 
             is ResultBody.Success -> {
                 joinModalSheet=false
-                LaunchedEffect(Unit) {
+                LaunchedEffect(key1 =  joinSpaceState) {
                     Toast.makeText(
                         mContext,
                         "Request Sent Successfully",
-                        Toast.LENGTH_LONG
+                        Toast.LENGTH_SHORT
                     ).show()
 
                 }
@@ -125,11 +136,11 @@ fun ConnectionSpaceScreen(
             }
 
             is ResultBody.Error -> {
-                LaunchedEffect(Unit) {
+                LaunchedEffect(key1 =  joinSpaceState) {
                     Toast.makeText(
                         mContext,
                         "Error: ${(joinSpaceState as ResultBody.Error).message}",
-                        Toast.LENGTH_LONG
+                        Toast.LENGTH_SHORT
                     ).show()
                 }
             }
@@ -140,13 +151,13 @@ fun ConnectionSpaceScreen(
 
         when (currentSpaceState) {
             is ResultBody.Loading -> {
-                LaunchedEffect(Unit) {
+                LaunchedEffect(key1=currentSpaceState) {
 //                    profileLoading = true
                 }
             }
 
             is ResultBody.Success -> {
-                LaunchedEffect(Unit) {
+                LaunchedEffect(key1=currentSpaceState) {
                       onJoinDone()
                 }
 
@@ -167,19 +178,19 @@ fun ConnectionSpaceScreen(
         }
         when (createSpaceState) {
             is ResultBody.Loading -> {
-                LaunchedEffect(Unit) {
+                LaunchedEffect(key1=createSpaceState) {
 //                    profileLoading = true
                 }
             }
 
             is ResultBody.Success -> {
                 createModalSheet=false
-                LaunchedEffect(Unit) {
-                    Toast.makeText(
-                        mContext,
-                        "Successfully",
-                        Toast.LENGTH_LONG
-                    ).show()
+                LaunchedEffect(key1=createSpaceState) {
+//                    Toast.makeText(
+//                        mContext,
+//                        "Successfully",
+//                        Toast.LENGTH_SHORT
+//                    ).show()
                     (createSpaceState as ResultBody.Success<Space>).data.id?.let { spaceViewModel.setSpaceId(id = it) }
                     spaceViewModel.viewSpace()
                 }
@@ -187,11 +198,11 @@ fun ConnectionSpaceScreen(
             }
 
             is ResultBody.Error -> {
-                LaunchedEffect(Unit) {
+                LaunchedEffect(key1=createSpaceState) {
                     Toast.makeText(
                         mContext,
                         "Error: ${(createSpaceState as ResultBody.Error).message}",
-                        Toast.LENGTH_LONG
+                        Toast.LENGTH_SHORT
                     ).show()
                 }
             }
