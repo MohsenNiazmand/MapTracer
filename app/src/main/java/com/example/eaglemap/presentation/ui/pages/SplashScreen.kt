@@ -36,7 +36,7 @@ fun SplashPage(
     onSplashToLogin: () -> Unit = {},
     onSplashToMainScreen: () -> Unit = {},
     authViewModel: AuthViewModel = hiltViewModel(),
-    userViewModel: UserViewModel = hiltViewModel(),
+    userViewModel: UserViewModel,
     spaceViewModel: SpaceViewModel
 
 ) {
@@ -47,7 +47,7 @@ fun SplashPage(
     LaunchedEffect(Unit) {
         delay(1000)
         if (tokenState?.isNotBlank() == true) {
-            userViewModel.getUser()
+            userViewModel.fetchUserFromServer()
         } else {
             onSplashToLogin()
 

@@ -93,7 +93,7 @@ class SpaceViewModel @Inject constructor(
     }
 
 
-    fun setSpaceId(id: Int) {
+    fun setSpaceId(id: Int?) {
         _spaceId.value = id
     }
 
@@ -111,10 +111,10 @@ class SpaceViewModel @Inject constructor(
         }
     }
 
-    fun leaveSpace(spaceId: Int) {
+    fun leaveSpace() {
         viewModelScope.launch {
             _leaveState.value = ResultBody.Loading
-            _leaveState.value = leaveSpaceUseCase.invoke(spaceId)
+            _leaveState.value = leaveSpaceUseCase.invoke(spaceId.value ?: 0)
         }
     }
 

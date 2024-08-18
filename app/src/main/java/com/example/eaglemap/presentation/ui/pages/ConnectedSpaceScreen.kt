@@ -20,9 +20,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Button
+import androidx.compose.material.IconButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -38,10 +42,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImagePainter
 import coil.compose.rememberAsyncImagePainter
@@ -50,33 +58,42 @@ import coil.transform.CircleCropTransformation
 import com.example.eaglemap.R
 import com.example.eaglemap.data.model.Space
 import com.example.eaglemap.data.model.User
-import com.example.eaglemap.presentation.ui.modal.NewJoinRequestModal
+import com.example.eaglemap.presentation.ui.modal.EagleWarningDialog
+import com.example.eaglemap.presentation.ui.modal.NewJoinRequestDialog
 import com.example.eaglemap.presentation.ui.theme.yellow
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
+import com.example.eaglemap.presentation.viewmodel.UserViewModel
 import com.example.eaglemap.util.ResultBody
 import com.example.eaglemap.util.supportWideScreen
 
 @SuppressLint("SuspiciousIndentation")
 @Composable
 fun ConnectedSpaceScreen(
-    spaceViewModel: SpaceViewModel
+    onLeaveSpace: () -> Unit = {},
+
+    spaceViewModel: SpaceViewModel, userViewModel: UserViewModel
 
 ) {
     val mContext = LocalContext.current
     var members by rememberSaveable { mutableStateOf(emptyList<User>()) }
     var stateLoading by remember { mutableStateOf(false) }
-    val (ownerResponseDialog,setOwnerResponseSheetVisible) = remember { mutableStateOf(false) }
+    val (ownerResponseDialog, setOwnerResponseDialogVisible) = remember { mutableStateOf(false) }
+    val (leaveDialog, setLeaveDialogVisible) = remember { mutableStateOf(false) }
+    val (removeDialog, setRemoveDialogVisible) = remember { mutableStateOf(false) }
+    var selectedMember by remember { mutableStateOf<User?>(null) }
 
     var spaceName by remember { mutableStateOf("") }
     val currentSpaceState by spaceViewModel.viewState.collectAsState()
+    val userState by userViewModel.user.collectAsState()
 
     val connectionStatus by spaceViewModel.connectionStatus.collectAsState()
     val newJoinRequest by spaceViewModel.newJoinRequest.collectAsState()
+    val leaveSpaceState by spaceViewModel.leaveState.collectAsState()
     val manageState by spaceViewModel.manageState.collectAsState()
 
     LaunchedEffect(newJoinRequest) {
         newJoinRequest?.let {
-            setOwnerResponseSheetVisible(true)
+            setOwnerResponseDialogVisible(true)
         }
     }
 
@@ -89,19 +106,99 @@ fun ConnectedSpaceScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-                if(ownerResponseDialog && newJoinRequest?.username!=null && newJoinRequest?.userId !=null)
-                NewJoinRequestModal(onDismiss = { setOwnerResponseSheetVisible(false) }, onDecline = {
+            if (ownerResponseDialog && newJoinRequest?.username != null && newJoinRequest?.userId != null) NewJoinRequestDialog(
+                onDismiss = { setOwnerResponseDialogVisible(false) },
+                onDecline = {
                     spaceViewModel.manageSpace(
-                        action = "decline",
-                        userId = newJoinRequest?.userId ?: 0
+                        action = "decline", userId = newJoinRequest?.userId ?: 0
                     )
 
-                }, onAccept = {
+                },
+                onAccept = {
                     spaceViewModel.manageSpace(
                         action = "accept",
                         userId = newJoinRequest?.userId ?: 0,
                     )
-                }, userName = newJoinRequest?.username ?: "")
+                },
+                userName = newJoinRequest?.username ?: ""
+            )
+
+            if (leaveDialog) EagleWarningDialog(
+                onDismiss = { setLeaveDialogVisible(false) },
+                onAccept = {
+                    spaceViewModel.leaveSpace()
+                },
+                onDecline = { setLeaveDialogVisible(false) },
+                text = if ((userState as ResultBody.Success<User>).data.role == "owner")
+                    "Are you sure to remove the space and leave?"
+                else "Are you sure to leave this space?"
+            )
+
+            if (removeDialog) EagleWarningDialog(
+                onDismiss = { setRemoveDialogVisible(false) },
+                onAccept = {
+                    spaceViewModel.manageSpace("remove",selectedMember?.id ?: 0)
+                },
+                onDecline = { setRemoveDialogVisible(false) },
+                text =  "Are you sure to Remove this user?",
+                icon = {
+                    Image(
+                        modifier = Modifier.size(90.dp),
+                        imageVector = ImageVector.vectorResource(id = R.drawable.trash),
+                        colorFilter = ColorFilter.tint(color = Color.Red, blendMode = BlendMode.SrcIn),
+                        contentDescription = "delete"
+                    )
+                }
+            )
+
+            when (leaveSpaceState) {
+                is ResultBody.Loading -> {
+                    LaunchedEffect(Unit) {
+                        stateLoading = true
+                    }
+                }
+
+                is ResultBody.Success -> {
+                    LaunchedEffect(Unit) {
+                        stateLoading = false
+                        spaceViewModel.setSpaceId(null)
+                        onLeaveSpace()
+                    }
+
+                }
+
+                is ResultBody.Error -> {
+                    LaunchedEffect(Unit) {
+                        stateLoading = false
+                        Toast.makeText(
+                            mContext,
+                            "Error: ${(leaveSpaceState as ResultBody.Error).message}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+
+                null -> { /* Default or empty state */
+                }
+            }
+
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.End
+            ) {
+                IconButton(onClick = {
+                    setLeaveDialogVisible(true)
+                }) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.ExitToApp,
+                        contentDescription = stringResource(R.string.item)
+                    )
+                }
+            }
+
 
             Text(text = "Connection Status: $connectionStatus")
 
@@ -127,7 +224,8 @@ fun ConnectedSpaceScreen(
                 is ResultBody.Success -> {
                     LaunchedEffect(Unit) {
                         stateLoading = false
-                        setOwnerResponseSheetVisible(false)
+                        setOwnerResponseDialogVisible(false)
+                        setRemoveDialogVisible(false)
                         spaceViewModel.viewSpace()
 
                     }
@@ -137,7 +235,8 @@ fun ConnectedSpaceScreen(
                 is ResultBody.Error -> {
                     LaunchedEffect(Unit) {
                         stateLoading = false
-                        setOwnerResponseSheetVisible(false)
+                        setOwnerResponseDialogVisible(false)
+                        setRemoveDialogVisible(false)
                         Toast.makeText(
                             mContext,
                             "Error: ${(manageState as ResultBody.Error).message}",
@@ -189,8 +288,7 @@ fun ConnectedSpaceScreen(
                 null -> { /* Default or empty state */
                 }
             }
-            if (stateLoading)
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            if (stateLoading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             Spacer(modifier = Modifier.height(48.dp))
 
 
@@ -211,29 +309,19 @@ fun ConnectedSpaceScreen(
 
 
             LazyColumn(
-                modifier = Modifier
-                    .padding(16.dp, 80.dp, 16.dp, 16.dp)
+                modifier = Modifier.padding(16.dp, 80.dp, 16.dp, 16.dp)
             ) {
                 items(members) { member ->
-                    MemberRow(member, onClick = {}, onLongClick = {})
+                    MemberRow(member, onClick = {}, onLongClick = {
+                        if ((userState as ResultBody.Success<User>).data.role == "owner" && member.role!="owner"){
+                            selectedMember=member
+                            setRemoveDialogVisible(true)
+                        }else
+                            null
+
+                    })
                 }
             }
-
-//        Button(
-//            onClick = {
-//
-//            },
-//            colors = ButtonDefaults.buttonColors(Color.Red),
-//            modifier = Modifier
-//                .fillMaxWidth()
-//                .height(70.dp)
-//                .padding(16.dp),
-//            shape = RoundedCornerShape(20),
-//        ) {
-//            Text(text = stringResource(R.string.leave), color = whity)
-//            Spacer(modifier = Modifier.width(16.dp))
-//            Icon(Icons.Outlined.Warning, contentDescription = "Exit Icon")
-//        }
 
         }
 
@@ -244,9 +332,7 @@ fun ConnectedSpaceScreen(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun MemberRow(
-    member: User,
-    onClick: () -> Unit = {},
-    onLongClick: () -> Unit = {}
+    member: User, onClick: () -> Unit = {}, onLongClick: () -> Unit = {}
 ) {
     Card(
         shape = RoundedCornerShape(16.dp), // 16dp corner radius
@@ -256,11 +342,6 @@ fun MemberRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(8.dp) // Padding around the card
-//            .clickable(
-//                onClick = onClick,
-//                indication = rememberRipple(bounded = true, radius = 16.dp), // Ripple effect
-//                interactionSource = remember { MutableInteractionSource() }
-//            )
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick,
@@ -297,8 +378,7 @@ fun UserPicture(imageUrl: String?) {
     val painterState = painter.state
 
     Box(
-        modifier = Modifier
-            .size(80.dp)
+        modifier = Modifier.size(80.dp)
 
     ) {
         Image(
@@ -310,12 +390,10 @@ fun UserPicture(imageUrl: String?) {
                 .clip(CircleShape)
         )
 
-        if ((painterState is AsyncImagePainter.State.Loading))
-            CircularProgressIndicator(
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .size(140.dp),
-                color = yellow
-            )
+        if ((painterState is AsyncImagePainter.State.Loading)) CircularProgressIndicator(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .size(140.dp), color = yellow
+        )
     }
 }

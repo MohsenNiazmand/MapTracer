@@ -56,6 +56,7 @@ import coil.request.ImageRequest
 import coil.transform.CircleCropTransformation
 import com.example.eaglemap.R
 import com.example.eaglemap.data.model.User
+import com.example.eaglemap.presentation.ui.modal.EagleWarningDialog
 import com.example.eaglemap.presentation.ui.modal.ProfilePictureModal
 import com.example.eaglemap.presentation.ui.navigation.Login
 import com.example.eaglemap.presentation.ui.theme.blacky
@@ -72,7 +73,7 @@ import com.yalantis.ucrop.UCrop
 fun ProfileScreen(
     parentNav: NavController,
     authViewModel: AuthViewModel = hiltViewModel(),
-    userViewModel: UserViewModel = hiltViewModel(),
+    userViewModel: UserViewModel
 ) {
     val mContext = LocalContext.current
     remember { PreferencesManager(mContext) }
@@ -86,6 +87,8 @@ fun ProfileScreen(
     var profilePictureUrl by remember { mutableStateOf<String?>(null) }
     var profileLoading by remember { mutableStateOf<Boolean>(false) }
     var user by remember { mutableStateOf<User?>(null) }
+
+    val (logoutDialog,setLogoutDialogVisible) = remember { mutableStateOf(false) }
 
     var showProfilePictureModalSheet by remember { mutableStateOf(false) }
     if (showProfilePictureModalSheet) {
@@ -149,6 +152,22 @@ fun ProfileScreen(
     ) {
         if (userState is ResultBody.Loading)
             LinearProgressIndicator(Modifier.fillMaxWidth())
+
+        if(logoutDialog)
+            EagleWarningDialog(
+                onDismiss = { setLogoutDialogVisible(false) },
+                onAccept = {
+                    authViewModel.logout()
+                    user?.let { userViewModel.deleteUserFromDb(it) }
+                    parentNav.navigate(Login.route) {
+                        popUpTo(0)
+                    }
+                },
+                onDecline = {
+                    setLogoutDialogVisible(false)
+                },
+                text = "Are you sure to exit?"
+            )
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -302,11 +321,7 @@ fun ProfileScreen(
         Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) {
             Button(
                 onClick = {
-                    authViewModel.logout()
-                    user?.let { userViewModel.deleteUserFromDb(it) }
-                    parentNav.navigate(Login.route) {
-                        popUpTo(0)
-                    }
+                    setLogoutDialogVisible(true)
                 },
                 colors = ButtonDefaults.buttonColors(blacky),
                 modifier = Modifier

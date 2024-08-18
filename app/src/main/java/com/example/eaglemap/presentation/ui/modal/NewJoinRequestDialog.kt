@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
 import com.example.eaglemap.R
 
 @Composable
-fun NewJoinRequestModal(onDismiss: () -> Unit,onAccept: () -> Unit,onDecline: () -> Unit,userName:String){
+fun NewJoinRequestDialog(onDismiss: () -> Unit, onAccept: () -> Unit, onDecline: () -> Unit, userName:String){
 
     AlertDialog(
         shape = RoundedCornerShape(16.dp),  // Set the corner radius here

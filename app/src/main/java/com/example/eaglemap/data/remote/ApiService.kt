@@ -22,6 +22,8 @@ import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
+import retrofit2.http.Field
+import retrofit2.http.FormUrlEncoded
 import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.POST
@@ -73,8 +75,9 @@ interface ApiService {
     @POST("spaces/join")
     suspend fun joinSpace(@Body request: SpaceRequest): Response<CommonResponse>
 
+    @FormUrlEncoded
     @POST("spaces/leave")
-    suspend fun leaveSpace(@Body spaceId:Int): Response<CommonResponse>
+    suspend fun leaveSpace(@Field("spaceId") spaceId:Int): Response<CommonResponse>
 
     @DELETE("spaces/{id}")
     suspend fun deleteSpace(

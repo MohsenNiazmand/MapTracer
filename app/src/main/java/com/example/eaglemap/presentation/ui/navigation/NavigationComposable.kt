@@ -23,20 +23,24 @@ import com.example.eaglemap.presentation.ui.pages.ResetPasswordScreen
 import com.example.eaglemap.presentation.ui.pages.SignUpScreen
 import com.example.eaglemap.presentation.ui.pages.SplashPage
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
+import com.example.eaglemap.presentation.viewmodel.UserViewModel
 
 @Composable
 fun MainNavigationComposable(
     navController: NavHostController
 ) {
     val spaceViewModel: SpaceViewModel = hiltViewModel()
+    val userViewModel: UserViewModel = hiltViewModel()
 
     NavHost(navController = navController, startDestination = Splash.route) {
         composable(Splash.route) {
-            SplashPage(spaceViewModel = spaceViewModel,onSplashToLogin = {
-                navController.navigate(Login.route) {
-                    popUpTo(0)
-                }
-            },
+            SplashPage(spaceViewModel = spaceViewModel,
+                userViewModel = userViewModel,
+                onSplashToLogin = {
+                    navController.navigate(Login.route) {
+                        popUpTo(0)
+                    }
+                },
                 onSplashToMainScreen = {
                     navController.navigate(MainScreen.route) {
                         popUpTo(0)
@@ -45,14 +49,20 @@ fun MainNavigationComposable(
             )
         }
         composable(MainScreen.route) {
-            MainScreen(parentNav = navController, spaceViewModel = spaceViewModel)
+            MainScreen(
+                parentNav = navController,
+                spaceViewModel = spaceViewModel,
+                userViewModel = userViewModel
+            )
         }
         composable(Login.route) {
-            LoginScreen(spaceViewModel = spaceViewModel,onLoginClicked = {
-                navController.navigate(MainScreen.route) {
-                    popUpTo(0)
-                }
-            },
+            LoginScreen(spaceViewModel = spaceViewModel,
+                userViewModel = userViewModel,
+                onLoginClicked = {
+                    navController.navigate(MainScreen.route) {
+                        popUpTo(0)
+                    }
+                },
                 onSignInClicked = {
                     navController.navigate(SignIn.route)
                 },
@@ -83,10 +93,12 @@ fun MainNavigationComposable(
         composable(
             "auth/reset/{token}",
             arguments = listOf(navArgument("token") { type = NavType.StringType }),
-            deepLinks = listOf(navDeepLink { uriPattern = "https://eaglemap:3000/auth/reset/{token}" })
+            deepLinks = listOf(navDeepLink {
+                uriPattern = "https://eaglemap:3000/auth/reset/{token}"
+            })
         ) { backStackEntry ->
             val token = backStackEntry.arguments?.getString("token")
-            ResetPasswordScreen( token, onConfirmClicked = {
+            ResetPasswordScreen(token, onConfirmClicked = {
                 navController.navigate(Login.route) {
                     popUpTo(0)
                 }
@@ -98,7 +110,11 @@ fun MainNavigationComposable(
 @Composable
 fun HomeNavigationComposable(
     parentNav: NavHostController,
-    navController: NavHostController, paddingValues: PaddingValues,spaceViewModel: SpaceViewModel) {
+    navController: NavHostController,
+    paddingValues: PaddingValues,
+    spaceViewModel: SpaceViewModel,
+    userViewModel: UserViewModel
+) {
     NavHost(
         navController = navController,
         startDestination = MapPage.route,
@@ -108,11 +124,23 @@ fun HomeNavigationComposable(
             MapScreen(navController = navController, modifier = null)
         }
         composable(ConnectionSpace.route) {
-            ConnectionSpaceNavGraph(spaceViewModel = spaceViewModel)
+            ConnectionSpaceNavGraph(spaceViewModel = spaceViewModel, userViewModel = userViewModel)
         }
 
         composable(Profile.route) {
-            ProfileScreen(parentNav = parentNav)
+            ProfileScreen(parentNav = parentNav, userViewModel = userViewModel)
+        }
+        composable(ConnectedSpace.route) {
+            ConnectedSpaceScreen(
+                spaceViewModel = spaceViewModel,
+                userViewModel = userViewModel,
+                onLeaveSpace = {
+                    navController.navigate(ConnectionSpace.route) {
+                        popUpTo(ConnectedSpace.route) {
+                            inclusive = true
+                        }
+                    }
+                })
         }
 
     }
@@ -120,7 +148,8 @@ fun HomeNavigationComposable(
 
 @Composable
 fun ConnectionSpaceNavGraph(
-    spaceViewModel: SpaceViewModel
+    spaceViewModel: SpaceViewModel,
+    userViewModel: UserViewModel
 ) {
     val nestedNavController = rememberNavController()
 
@@ -132,12 +161,25 @@ fun ConnectionSpaceNavGraph(
             ConnectionSpaceScreen(
                 spaceViewModel = spaceViewModel,
                 onJoinDone = {
-                    nestedNavController.navigate(ConnectedSpace.route)
+                    nestedNavController.navigate(ConnectedSpace.route) {
+                        popUpTo(ConnectionSpace.route) {
+                            inclusive = true
+                        }
+                    }
                 }
             )
         }
         composable(ConnectedSpace.route) {
-            ConnectedSpaceScreen(spaceViewModel = spaceViewModel)
+            ConnectedSpaceScreen(
+                spaceViewModel = spaceViewModel,
+                userViewModel = userViewModel,
+                onLeaveSpace = {
+                    nestedNavController.navigate(ConnectionSpace.route) {
+                        popUpTo(ConnectedSpace.route) {
+                            inclusive = true
+                        }
+                    }
+                })
         }
     }
 }

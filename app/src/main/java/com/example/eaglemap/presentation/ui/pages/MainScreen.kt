@@ -1,7 +1,5 @@
 package com.example.eaglemap.presentation.ui.pages
 
-import android.Manifest
-import android.os.Build
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Share
@@ -21,56 +19,66 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.eaglemap.R
+import com.example.eaglemap.presentation.ui.navigation.ConnectedSpace
 import com.example.eaglemap.presentation.ui.navigation.ConnectionSpace
 import com.example.eaglemap.presentation.ui.navigation.HomeNavigationComposable
 import com.example.eaglemap.presentation.ui.navigation.MapPage
 import com.example.eaglemap.presentation.ui.navigation.Profile
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
-import com.example.eaglemap.util.PermissionBox
+import com.example.eaglemap.presentation.viewmodel.UserViewModel
+
+//@Composable
+//fun MainScreen(parentNav: NavHostController,spaceViewModel: SpaceViewModel) {
+//    val highApiPermission = listOf<String>(
+//        Manifest.permission.POST_NOTIFICATIONS,
+//        Manifest.permission.FOREGROUND_SERVICE,
+//        Manifest.permission.FOREGROUND_SERVICE_LOCATION,
+//        Manifest.permission.CAMERA,
+//    )
+//    PermissionBox(
+//        permissions =
+//        listOf(
+//            Manifest.permission.ACCESS_COARSE_LOCATION,
+//            Manifest.permission.ACCESS_FINE_LOCATION,
+//        ) +
+//                (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
+//        requiredPermissions = listOf(
+//            Manifest.permission.ACCESS_COARSE_LOCATION,
+//            Manifest.permission.ACCESS_FINE_LOCATION
+//        ) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
+//        onGranted = {
+//            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+//                PermissionBox(permissions = listOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION) ) {
+//                    MaterialPage(parentNav=parentNav,spaceViewModel)
+//
+//                }
+//            } else {
+//
+//                MaterialPage(parentNav=parentNav,spaceViewModel)
+//
+//            }
+//        },
+//    )
+//
+//
+//}
+
 
 @Composable
-fun MainScreen(parentNav: NavHostController,spaceViewModel: SpaceViewModel) {
-    val highApiPermission = listOf<String>(
-        Manifest.permission.POST_NOTIFICATIONS,
-        Manifest.permission.FOREGROUND_SERVICE,
-        Manifest.permission.FOREGROUND_SERVICE_LOCATION,
-        Manifest.permission.CAMERA,
-    )
-    PermissionBox(
-        permissions =
-        listOf(
-            Manifest.permission.ACCESS_COARSE_LOCATION,
-            Manifest.permission.ACCESS_FINE_LOCATION,
-        ) +
-                (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
-        requiredPermissions = listOf(
-            Manifest.permission.ACCESS_COARSE_LOCATION,
-            Manifest.permission.ACCESS_FINE_LOCATION
-        ) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
-        onGranted = {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                PermissionBox(permissions = listOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION) ) {
-                    MaterialPage(parentNav=parentNav,spaceViewModel)
-
-                }
-            } else {
-
-                MaterialPage(parentNav=parentNav,spaceViewModel)
-
-            }
-        },
-    )
-
-
+fun MainScreen(
+    parentNav: NavHostController,
+    spaceViewModel: SpaceViewModel,
+    userViewModel: UserViewModel
+) {
+    MaterialPage(parentNav = parentNav, spaceViewModel, userViewModel)
 }
-
-
 
 
 @Composable
 fun MaterialPage(
     parentNav: NavHostController,
-    spaceViewModel: SpaceViewModel
+    spaceViewModel: SpaceViewModel,
+    userViewModel: UserViewModel
 ) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -82,9 +90,14 @@ fun MaterialPage(
         bottomBar = {
             NavigationBar {
                 NavigationBarItem(
-                    icon = { Icon(Icons.Filled.Home, contentDescription = stringResource(R.string.item)) },
+                    icon = {
+                        Icon(
+                            Icons.Filled.Home,
+                            contentDescription = stringResource(R.string.item)
+                        )
+                    },
                     label = { Text(stringResource(R.string.map)) },
-                    selected =currentDestination?.hierarchy?.any { it.route == MapPage.route } == true,
+                    selected = currentDestination?.hierarchy?.any { it.route == MapPage.route } == true,
                     onClick = {
                         navController.navigate(MapPage.route) {
                             popUpTo(navController.graph.findStartDestination().id) {
@@ -101,14 +114,27 @@ fun MaterialPage(
                     label = { Text(stringResource(R.string.connections)) },
                     selected = currentDestination?.hierarchy?.any { it.route == ConnectionSpace.route } == true,
                     onClick = {
-                        navController.navigate(ConnectionSpace.route) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
+                        if (spaceViewModel.spaceId.value == null) {
+                            navController.navigate(ConnectionSpace.route) {
+                                popUpTo(navController.graph.findStartDestination().id) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
 
+                            }
+                        } else {
+                            spaceViewModel.viewSpace()
+                            navController.navigate(ConnectedSpace.route) {
+                                popUpTo(navController.graph.findStartDestination().id) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
+
+                            }
                         }
+
                     }
                 )
                 NavigationBarItem(
@@ -131,7 +157,13 @@ fun MaterialPage(
         },
 
         ) { paddingValues ->
-        HomeNavigationComposable(parentNav=parentNav,navController = navController, paddingValues = paddingValues ,spaceViewModel)
+        HomeNavigationComposable(
+            parentNav = parentNav,
+            navController = navController,
+            paddingValues = paddingValues,
+            spaceViewModel = spaceViewModel,
+            userViewModel = userViewModel
+        )
     }
 }
 
