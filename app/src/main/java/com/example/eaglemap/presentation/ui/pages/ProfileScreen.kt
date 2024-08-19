@@ -63,6 +63,7 @@ import com.example.eaglemap.presentation.ui.theme.blacky
 import com.example.eaglemap.presentation.ui.theme.whity
 import com.example.eaglemap.presentation.ui.theme.yellow
 import com.example.eaglemap.presentation.viewmodel.AuthViewModel
+import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
 import com.example.eaglemap.util.PreferencesManager
 import com.example.eaglemap.util.ResultBody
@@ -73,7 +74,8 @@ import com.yalantis.ucrop.UCrop
 fun ProfileScreen(
     parentNav: NavController,
     authViewModel: AuthViewModel = hiltViewModel(),
-    userViewModel: UserViewModel
+    userViewModel: UserViewModel,
+    spaceViewModel: SpaceViewModel
 ) {
     val mContext = LocalContext.current
     remember { PreferencesManager(mContext) }
@@ -158,6 +160,7 @@ fun ProfileScreen(
                 onDismiss = { setLogoutDialogVisible(false) },
                 onAccept = {
                     authViewModel.logout()
+                    spaceViewModel.disconnectSocket()
                     user?.let { userViewModel.deleteUserFromDb(it) }
                     parentNav.navigate(Login.route) {
                         popUpTo(0)

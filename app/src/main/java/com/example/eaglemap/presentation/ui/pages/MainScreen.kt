@@ -1,5 +1,7 @@
 package com.example.eaglemap.presentation.ui.pages
 
+import android.Manifest
+import android.os.Build
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Share
@@ -26,52 +28,53 @@ import com.example.eaglemap.presentation.ui.navigation.MapPage
 import com.example.eaglemap.presentation.ui.navigation.Profile
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
-
-//@Composable
-//fun MainScreen(parentNav: NavHostController,spaceViewModel: SpaceViewModel) {
-//    val highApiPermission = listOf<String>(
-//        Manifest.permission.POST_NOTIFICATIONS,
-//        Manifest.permission.FOREGROUND_SERVICE,
-//        Manifest.permission.FOREGROUND_SERVICE_LOCATION,
-//        Manifest.permission.CAMERA,
-//    )
-//    PermissionBox(
-//        permissions =
-//        listOf(
-//            Manifest.permission.ACCESS_COARSE_LOCATION,
-//            Manifest.permission.ACCESS_FINE_LOCATION,
-//        ) +
-//                (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
-//        requiredPermissions = listOf(
-//            Manifest.permission.ACCESS_COARSE_LOCATION,
-//            Manifest.permission.ACCESS_FINE_LOCATION
-//        ) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
-//        onGranted = {
-//            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-//                PermissionBox(permissions = listOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION) ) {
-//                    MaterialPage(parentNav=parentNav,spaceViewModel)
-//
-//                }
-//            } else {
-//
-//                MaterialPage(parentNav=parentNav,spaceViewModel)
-//
-//            }
-//        },
-//    )
-//
-//
-//}
-
+import com.example.eaglemap.util.PermissionBox
 
 @Composable
-fun MainScreen(
-    parentNav: NavHostController,
-    spaceViewModel: SpaceViewModel,
-    userViewModel: UserViewModel
-) {
-    MaterialPage(parentNav = parentNav, spaceViewModel, userViewModel)
+fun MainScreen(parentNav: NavHostController,spaceViewModel: SpaceViewModel,userViewModel: UserViewModel) {
+    val highApiPermission = listOf<String>(
+        Manifest.permission.POST_NOTIFICATIONS,
+        Manifest.permission.FOREGROUND_SERVICE,
+        Manifest.permission.FOREGROUND_SERVICE_LOCATION,
+        Manifest.permission.CAMERA,
+    )
+    PermissionBox(
+        permissions =
+        listOf(
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+        ) +
+                (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
+        requiredPermissions = listOf(
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
+        onGranted = {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                PermissionBox(permissions = listOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION) ) {
+                    MaterialPage(parentNav=parentNav,spaceViewModel=spaceViewModel, userViewModel = userViewModel)
+
+                }
+            } else {
+
+                MaterialPage(parentNav=parentNav,spaceViewModel=spaceViewModel, userViewModel = userViewModel)
+
+            }
+        },
+    )
+
+
 }
+
+
+//@Composable
+//fun MainScreen(
+//    parentNav: NavHostController,
+//    spaceViewModel: SpaceViewModel,
+//    userViewModel: UserViewModel
+//) {
+//    MaterialPage(parentNav = parentNav, spaceViewModel, userViewModel)
+//}
 
 
 @Composable

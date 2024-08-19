@@ -10,6 +10,7 @@ import com.example.eaglemap.data.remote.DeleteSpaceResponse
 import com.example.eaglemap.data.remote.LeaveSpaceResponse
 import com.example.eaglemap.data.remote.ManageSpaceResponse
 import com.example.eaglemap.data.remote.NewJoinRequest
+import com.example.eaglemap.data.remote.ReceivedLocationResponse
 import com.example.eaglemap.data.remote.SocketManager
 import com.example.eaglemap.domain.usecase.CreateSpaceUseCase
 import com.example.eaglemap.domain.usecase.DeleteSpaceUseCase
@@ -74,6 +75,11 @@ class SpaceViewModel @Inject constructor(
     var declineMemberResponse: StateFlow<ManageSpaceResponse?> = socketManager.declineMemberResponse
     var removeMemberResponse: StateFlow<ManageSpaceResponse?> = socketManager.removeMemberResponse
 
+    private val _locationUpdates = MutableStateFlow<List<ReceivedLocationResponse>>(emptyList())
+    val locationUpdates: StateFlow<List<ReceivedLocationResponse>> get() = _locationUpdates
+
+
+
     private val _token = MutableStateFlow<String?>(null)
     val token: StateFlow<String?> get() = _token
 
@@ -81,9 +87,39 @@ class SpaceViewModel @Inject constructor(
         viewModelScope.launch {
             _token.value = getToken.invoke()
         }
-        if(token.value?.isNotBlank() == true)
-        connectSocket()
+        if (token.value?.isNotBlank() == true)
+            connectSocket()
+
+
+        socketManager.listenForLocationUpdates()
+
+        viewModelScope.launch {
+            socketManager.locationUpdates.collect { newUpdate ->
+                newUpdate?.let {
+                    updateLocationList(it)
+                }
+            }
+        }
     }
+
+    private fun updateLocationList(newUpdate: ReceivedLocationResponse) {
+        val currentList = _locationUpdates.value.toMutableList()
+
+        // Find index of the existing data with the same userId
+        val existingIndex = currentList.indexOfFirst { it.userId == newUpdate.userId }
+
+        // If the user already exists in the list, replace the old data with the new one
+        if (existingIndex != -1) {
+            currentList[existingIndex] = newUpdate
+        } else {
+            // If the user is not in the list, add the new data
+            currentList.add(newUpdate)
+        }
+
+        // Emit the updated list
+        _locationUpdates.value = currentList
+    }
+
 
      fun connectSocket() {
         socketManager.connectSocket()
@@ -93,10 +129,14 @@ class SpaceViewModel @Inject constructor(
         socketManager.disconnectSocket()
     }
 
+    fun sendLocation(latitude: Double, longitude: Double) {
+        socketManager.sendLocation(latitude, longitude)
+    }
 
     override fun onCleared() {
         super.onCleared()
         disconnectSocket()
+        socketManager.stopListening()
     }
 
 

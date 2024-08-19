@@ -121,14 +121,14 @@ fun HomeNavigationComposable(
         modifier = Modifier.padding(paddingValues = paddingValues)
     ) {
         composable(MapPage.route) {
-            MapScreen(navController = navController, modifier = null)
+            MapScreen(navController = navController, modifier = null, spaceViewModel = spaceViewModel, userViewModel = userViewModel)
         }
         composable(ConnectionSpace.route) {
             ConnectionSpaceNavGraph(spaceViewModel = spaceViewModel, userViewModel = userViewModel)
         }
 
         composable(Profile.route) {
-            ProfileScreen(parentNav = parentNav, userViewModel = userViewModel)
+            ProfileScreen(parentNav = parentNav, userViewModel = userViewModel, spaceViewModel = spaceViewModel)
         }
         composable(ConnectedSpace.route) {
             ConnectedSpaceScreen(

@@ -49,7 +49,19 @@ class SocketManager @Inject constructor(
     private val _removeMemberResponse = MutableStateFlow<ManageSpaceResponse?>(null)
     val removeMemberResponse: StateFlow<ManageSpaceResponse?> = _removeMemberResponse.asStateFlow()
 
+    private val _locationUpdates = MutableStateFlow<ReceivedLocationResponse?>(null)
+    val locationUpdates: StateFlow<ReceivedLocationResponse?> = _locationUpdates.asStateFlow()
 
+
+    // Call this function to start listening for updates
+    fun startListening() {
+        listenForLocationUpdates()
+    }
+
+    // Call this function to stop listening (if needed)
+    fun stopListening() {
+        socket.off("locationUpdate")
+    }
 
     fun clearSocketData(){
         _newJoinRequest.value=null
@@ -175,10 +187,59 @@ class SocketManager @Inject constructor(
                 }
             }
 
+//            socket.on("locationUpdate") { args ->
+//                val data = args[0] as JSONObject
+//                val userId = data.getInt("userId")
+//                val username = data.getString("username")
+//                val profilePicture = data.getString("profilePicture")
+//
+//// Extract the nested location object
+//                val locationObject = data.getJSONObject("location")
+//                val latitude = locationObject.getDouble("latitude")
+//                val longitude = locationObject.getDouble("longitude")
+//
+//                Log.d(TAG, "Received location update: User $userId - Lat: $latitude, Lng: $longitude")
+//
+//                // Update the location map
+//                _locationUpdates.update { locations ->
+//                    ReceivedLocationResponse(userId = userId, userName = username, profilePicture = profilePicture, latitude = latitude, longitude = longitude)
+//                }
+//            }
+
 
         } catch (e: URISyntaxException) {
             Log.e("SocketManager", "Socket initialization error: ${e.message}")
         }
+    }
+    fun listenForLocationUpdates() {
+        socket.on("locationUpdate") { args ->
+            val data = args[0] as JSONObject
+
+            // Extract the location update details from the received JSON object
+            val userId = data.getInt("userId")
+            val username = data.getString("username")
+            val profilePicture = data.getString("profilePicture")
+            val location = data.getJSONObject("location")
+            val latitude = location.getDouble("latitude")
+            val longitude = location.getDouble("longitude")
+
+            // Emit the data to ViewModel
+            _locationUpdates.value = ReceivedLocationResponse(
+                userId = userId,
+                userName = username,
+                profilePicture = profilePicture,
+                latitude = latitude,
+                longitude = longitude
+            )
+        }
+    }
+
+    fun sendLocation(latitude: Double, longitude: Double) {
+        val locationData = JSONObject().apply {
+            put("latitude", latitude)
+            put("longitude", longitude)
+        }
+        socket.emit("locationUpdate", locationData)
     }
 
     fun connectSocket() {
@@ -238,6 +299,14 @@ data class ManageSpaceResponse(
     val spaceName: String?,
     val userName: String?,
     val message: String?,
+)
+
+data class ReceivedLocationResponse(
+    val userId: Int?,
+    val userName: String?,
+    val profilePicture: String?,
+    val latitude: Double?,
+    val longitude: Double?,
 )
 
 enum class ConnectionStatus {
