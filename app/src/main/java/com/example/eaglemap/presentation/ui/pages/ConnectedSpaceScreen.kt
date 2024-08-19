@@ -84,44 +84,212 @@ fun ConnectedSpaceScreen(
     var spaceName by remember { mutableStateOf("") }
 
 
-    val currentSpaceState by spaceViewModel.viewState.collectAsState()
+    val currentSpaceState by spaceViewModel.getSpaceInfoState.collectAsState()
     val userState by userViewModel.user.collectAsState()
     val connectionStatus by spaceViewModel.connectionStatus.collectAsState()
     val newJoinRequest by spaceViewModel.newJoinRequest.collectAsState()
-    val userLeftResponse by spaceViewModel.userLeftResponse.collectAsState()
-    val leaveSpaceState by spaceViewModel.leaveState.collectAsState()
-    val deleteSpaceState by spaceViewModel.deleteState.collectAsState()
-    val manageState by spaceViewModel.manageState.collectAsState()
-    val manageSpaceResponse by spaceViewModel.manageSpaceResponse.collectAsState()
+    val leaveSpaceStateSocket by spaceViewModel.leaveSpaceResponse.collectAsState()
+    val removeMemberSpaceStateSocket by spaceViewModel.removeMemberResponse.collectAsState()
+    val deleteSpaceStateSocket by spaceViewModel.deleteSpaceResponse.collectAsState()
+    val leaveSpaceStateApi by spaceViewModel.leaveState.collectAsState()
+    val deleteSpaceStateApi by spaceViewModel.deleteState.collectAsState()
+    val manageStateApi by spaceViewModel.manageState.collectAsState()
 
-
-    LaunchedEffect(key1 = manageSpaceResponse?.action) {
-        manageSpaceResponse?.let { response ->
-            if (!response.message.isNullOrBlank()){
-                Toast.makeText(
-                    mContext,
-                    response.message,
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
-
-            if (response.action == "remove" && response.userId == userViewModel.userId) {
-                spaceViewModel.setSpaceId(null)
-                onLeaveSpace()
-            }
-            if (response.action == "delete") {
-                spaceViewModel.setSpaceId(null)
-                onLeaveSpace()
-
-            }
-            if ((response.action == "remove" && (response.userId != userViewModel.userId)) || response.action == "accept" || response.action == "leave") {
-                spaceViewModel.viewSpace()
-
-            }
-
+    LaunchedEffect(key1 = newJoinRequest) {
+        newJoinRequest?.let {
+            if ((userState as ResultBody.Success<User>).data.role == "owner")
+                setOwnerResponseDialogVisible(true)
 
         }
     }
+
+    LaunchedEffect(key1 =  leaveSpaceStateSocket) {
+        leaveSpaceStateSocket?.let {
+            Toast.makeText(
+                mContext,
+                "${leaveSpaceStateSocket?.message}",
+                Toast.LENGTH_SHORT
+            ).show()
+            if((leaveSpaceStateSocket?.userId != userViewModel.userId))
+                spaceViewModel.getSpaceInfo()
+            spaceViewModel.clearSocketData()
+        }
+    }
+    LaunchedEffect(key1 =  removeMemberSpaceStateSocket) {
+        removeMemberSpaceStateSocket?.let {
+            Toast.makeText(
+                mContext,
+                "${removeMemberSpaceStateSocket?.message}",
+                Toast.LENGTH_SHORT
+            ).show()
+            if((removeMemberSpaceStateSocket?.userId != userViewModel.userId)){
+                spaceViewModel.getSpaceInfo()
+                spaceViewModel.clearSocketData()
+            }else{
+                spaceViewModel.setSpaceId(null)
+                spaceViewModel.clearSocketData()
+                spaceViewModel.clearConnectionStates()
+                onLeaveSpace()
+            }
+        }
+    }
+
+    LaunchedEffect(key1 =  deleteSpaceStateSocket) {
+        deleteSpaceStateSocket?.let {
+            Toast.makeText(
+                mContext,
+                "${deleteSpaceStateSocket?.message}",
+                Toast.LENGTH_SHORT
+            ).show()
+            spaceViewModel.clearConnectionStates()
+            spaceViewModel.setSpaceId(null)
+            spaceViewModel.clearSocketData()
+                onLeaveSpace()
+        }
+    }
+    when (deleteSpaceStateApi) {
+        is ResultBody.Loading -> {
+//                    LaunchedEffect(key1 = deleteSpaceState) {
+//                        stateLoading = true
+//                    }
+        }
+
+        is ResultBody.Success -> {
+            LaunchedEffect(key1 = deleteSpaceStateApi) {
+//                        stateLoading = false
+//                spaceViewModel.clearSocket()
+                spaceViewModel.clearConnectionStates()
+                spaceViewModel.clearSocketData()
+                spaceViewModel.setSpaceId(null)
+            }
+
+        }
+
+        is ResultBody.Error -> {
+            LaunchedEffect(key1 = deleteSpaceStateApi) {
+//                        stateLoading = false
+                Toast.makeText(
+                    mContext,
+                    "Error: ${(deleteSpaceStateApi as ResultBody.Error).message}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+        null -> { /* Default or empty state */
+        }
+    }
+
+
+    when (leaveSpaceStateApi) {
+        is ResultBody.Loading -> {
+//                    LaunchedEffect(key1 = leaveSpaceState) {
+//                        stateLoading = true
+//                    }
+        }
+
+        is ResultBody.Success -> {
+            LaunchedEffect(key1 = leaveSpaceStateApi) {
+//                        stateLoading = false
+                spaceViewModel.clearConnectionStates()
+                spaceViewModel.setSpaceId(null)
+                spaceViewModel.clearSocketData()
+                onLeaveSpace()
+            }
+
+        }
+
+        is ResultBody.Error -> {
+            LaunchedEffect(key1 = leaveSpaceStateApi) {
+//                        stateLoading = false
+                Toast.makeText(
+                    mContext,
+                    "Error: ${(leaveSpaceStateApi as ResultBody.Error).message}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+        null -> { /* Default or empty state */
+        }
+    }
+
+    when (manageStateApi) {
+        is ResultBody.Loading -> {
+            LaunchedEffect(key1 =  manageStateApi) {
+//                        stateLoading = true
+            }
+        }
+
+        is ResultBody.Success -> {
+            LaunchedEffect(key1 =  manageStateApi) {
+//                        stateLoading = false
+                setOwnerResponseDialogVisible(false)
+                setRemoveDialogVisible(false)
+                spaceViewModel.getSpaceInfo()
+                spaceViewModel.clearSocketData()
+
+
+            }
+
+        }
+
+        is ResultBody.Error -> {
+            LaunchedEffect(key1 = manageStateApi) {
+//                        stateLoading = false
+                setOwnerResponseDialogVisible(false)
+                setRemoveDialogVisible(false)
+                Toast.makeText(
+                    mContext,
+                    "Error: ${(manageStateApi as ResultBody.Error).message}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+        null -> { /* Default or empty state */
+        }
+    }
+
+
+
+
+    when (currentSpaceState) {
+        is ResultBody.Loading -> {
+//                    LaunchedEffect(key1 = currentSpaceState) {
+//                        stateLoading = true
+//                    }
+        }
+
+        is ResultBody.Success -> {
+            LaunchedEffect(key1 = currentSpaceState) {
+//                        stateLoading = false
+                spaceName =
+                    (currentSpaceState as ResultBody.Success<Space>).data.name.toString()
+                (currentSpaceState as ResultBody.Success<Space>).data.members.let {
+                    if (it != null) {
+                        members = it
+                    }
+                }
+            }
+
+        }
+
+        is ResultBody.Error -> {
+            LaunchedEffect(key1 = currentSpaceState) {
+//                        stateLoading = false
+                Toast.makeText(
+                    mContext,
+                    "Error: ${(currentSpaceState as ResultBody.Error).message}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+        null -> { /* Default or empty state */
+        }
+    }
+
 
     Surface(modifier = Modifier.supportWideScreen()) {
         Column(
@@ -134,23 +302,6 @@ fun ConnectedSpaceScreen(
 
 
 
-            LaunchedEffect(key1 = newJoinRequest) {
-                newJoinRequest?.let {
-                    if ((userState as ResultBody.Success<User>).data.role == "owner")
-                        setOwnerResponseDialogVisible(true)
-                }
-            }
-
-            LaunchedEffect(key1 =  userLeftResponse) {
-                userLeftResponse?.let {
-                    Toast.makeText(
-                        mContext,
-                        "${userLeftResponse?.message}",
-                        Toast.LENGTH_LONG
-                    ).show()
-                    spaceViewModel.viewSpace()
-                }
-            }
 
 
             if (ownerResponseDialog && newJoinRequest?.username != null && newJoinRequest?.userId != null) NewJoinRequestDialog(
@@ -205,67 +356,7 @@ fun ConnectedSpaceScreen(
                 }
             )
 
-            when (deleteSpaceState) {
-                is ResultBody.Loading -> {
-//                    LaunchedEffect(key1 = deleteSpaceState) {
-//                        stateLoading = true
-//                    }
-                }
 
-                is ResultBody.Success -> {
-                    LaunchedEffect(key1 = deleteSpaceState) {
-//                        stateLoading = false
-                        spaceViewModel.setSpaceId(null)
-                        onLeaveSpace()
-                    }
-
-                }
-
-                is ResultBody.Error -> {
-                    LaunchedEffect(key1 = deleteSpaceState) {
-//                        stateLoading = false
-                        Toast.makeText(
-                            mContext,
-                            "Error: ${(deleteSpaceState as ResultBody.Error).message}",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                }
-
-                null -> { /* Default or empty state */
-                }
-            }
-
-            when (leaveSpaceState) {
-                is ResultBody.Loading -> {
-//                    LaunchedEffect(key1 = leaveSpaceState) {
-//                        stateLoading = true
-//                    }
-                }
-
-                is ResultBody.Success -> {
-                    LaunchedEffect(key1 = leaveSpaceState) {
-//                        stateLoading = false
-                        spaceViewModel.setSpaceId(null)
-                        onLeaveSpace()
-                    }
-
-                }
-
-                is ResultBody.Error -> {
-                    LaunchedEffect(key1 = leaveSpaceState) {
-//                        stateLoading = false
-                        Toast.makeText(
-                            mContext,
-                            "Error: ${(leaveSpaceState as ResultBody.Error).message}",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                }
-
-                null -> { /* Default or empty state */
-                }
-            }
 
 
             Row(
@@ -299,79 +390,7 @@ fun ConnectedSpaceScreen(
                 Text(text = "DisConnect")
             }
 
-            when (manageState) {
-                is ResultBody.Loading -> {
-                    LaunchedEffect(key1 =  manageState) {
-//                        stateLoading = true
-                    }
-                }
 
-                is ResultBody.Success -> {
-                    LaunchedEffect(key1 =  manageState) {
-//                        stateLoading = false
-                        setOwnerResponseDialogVisible(false)
-                        setRemoveDialogVisible(false)
-                        spaceViewModel.viewSpace()
-
-                    }
-
-                }
-
-                is ResultBody.Error -> {
-                    LaunchedEffect(key1 = manageState) {
-//                        stateLoading = false
-                        setOwnerResponseDialogVisible(false)
-                        setRemoveDialogVisible(false)
-                        Toast.makeText(
-                            mContext,
-                            "Error: ${(manageState as ResultBody.Error).message}",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                }
-
-                null -> { /* Default or empty state */
-                }
-            }
-
-
-
-
-            when (currentSpaceState) {
-                is ResultBody.Loading -> {
-//                    LaunchedEffect(key1 = currentSpaceState) {
-//                        stateLoading = true
-//                    }
-                }
-
-                is ResultBody.Success -> {
-                    LaunchedEffect(key1 = currentSpaceState) {
-//                        stateLoading = false
-                        spaceName =
-                            (currentSpaceState as ResultBody.Success<Space>).data.name.toString()
-                        (currentSpaceState as ResultBody.Success<Space>).data.members.let {
-                            if (it != null) {
-                                members = it
-                            }
-                        }
-                    }
-
-                }
-
-                is ResultBody.Error -> {
-                    LaunchedEffect(key1 = currentSpaceState) {
-//                        stateLoading = false
-                        Toast.makeText(
-                            mContext,
-                            "Error: ${(currentSpaceState as ResultBody.Error).message}",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                }
-
-                null -> { /* Default or empty state */
-                }
-            }
 //            if (stateLoading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             Spacer(modifier = Modifier.height(48.dp))
 

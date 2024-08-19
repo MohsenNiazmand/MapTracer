@@ -66,36 +66,70 @@ fun ConnectionSpaceScreen(
 
 
     val createSpaceState by spaceViewModel.createState.collectAsState()
-    val currentSpaceState by spaceViewModel.viewState.collectAsState()
-    val manageSpaceResponse by spaceViewModel.manageSpaceResponse.collectAsState()
+    val currentSpaceState by spaceViewModel.getSpaceInfoState.collectAsState()
+    val acceptMemberState by spaceViewModel.acceptMemberResponse.collectAsState()
+    val declineMemberState by spaceViewModel.declineMemberResponse.collectAsState()
     val joinSpaceState by spaceViewModel.joinState.collectAsState()
 
 
     LaunchedEffect(Unit) {
         if(spaceViewModel.spaceId.value!=null)
-        spaceViewModel.viewSpace()
+        spaceViewModel.getSpaceInfo()
+    }
+
+    when (currentSpaceState) {
+        is ResultBody.Loading -> {
+            LaunchedEffect(key1=currentSpaceState) {
+//                    profileLoading = true
+            }
+        }
+
+        is ResultBody.Success -> {
+            LaunchedEffect(key1=currentSpaceState) {
+                onJoinDone()
+            }
+
+        }
+
+        is ResultBody.Error -> {
+//                LaunchedEffect(Unit) {
+//                    Toast.makeText(
+//                        mContext,
+//                        "Error: ${(currentSpaceState as ResultBody.Error).message}",
+//                        Toast.LENGTH_LONG
+//                    ).show()
+//                }
+        }
+
+        null -> { /* Default or empty state */
+        }
     }
 
     // Show Toast when new data is received
-    LaunchedEffect(key1 = manageSpaceResponse) {
-        manageSpaceResponse?.let { response ->
-            if(response.message?.isNotBlank()==true)
+    LaunchedEffect(acceptMemberState) {
+        acceptMemberState?.let { response ->
             Toast.makeText(
                 mContext,
                 response.message,
                 Toast.LENGTH_SHORT
             ).show()
 
-            if(response.action=="accept"){
-                spaceViewModel.setSpaceId(response.spaceId?:0)
-                spaceViewModel.viewSpace()
-                onJoinDone()
-            }
+            spaceViewModel.setSpaceId(response.spaceId ?: 0)
+            spaceViewModel.getSpaceInfo()
 
+        }
 
+    }
 
+    LaunchedEffect(declineMemberState) {
+        declineMemberState?.let { response ->
+            Toast.makeText(
+                mContext,
+                response.message,
+                Toast.LENGTH_SHORT
+            ).show()
+        }
 
-            }
     }
 
 
@@ -130,9 +164,6 @@ fun ConnectionSpaceScreen(
 
                 }
 
-                //listen to socket acception
-//                spaceViewModel.viewSpace()
-
             }
 
             is ResultBody.Error -> {
@@ -149,33 +180,7 @@ fun ConnectionSpaceScreen(
             }
         }
 
-        when (currentSpaceState) {
-            is ResultBody.Loading -> {
-                LaunchedEffect(key1=currentSpaceState) {
-//                    profileLoading = true
-                }
-            }
 
-            is ResultBody.Success -> {
-                LaunchedEffect(key1=currentSpaceState) {
-                      onJoinDone()
-                }
-
-            }
-
-            is ResultBody.Error -> {
-//                LaunchedEffect(Unit) {
-//                    Toast.makeText(
-//                        mContext,
-//                        "Error: ${(currentSpaceState as ResultBody.Error).message}",
-//                        Toast.LENGTH_LONG
-//                    ).show()
-//                }
-            }
-
-            null -> { /* Default or empty state */
-            }
-        }
         when (createSpaceState) {
             is ResultBody.Loading -> {
                 LaunchedEffect(key1=createSpaceState) {
@@ -192,7 +197,7 @@ fun ConnectionSpaceScreen(
 //                        Toast.LENGTH_SHORT
 //                    ).show()
                     (createSpaceState as ResultBody.Success<Space>).data.id?.let { spaceViewModel.setSpaceId(id = it) }
-                    spaceViewModel.viewSpace()
+                    spaceViewModel.getSpaceInfo()
                 }
 
             }

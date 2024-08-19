@@ -124,7 +124,7 @@ fun MaterialPage(
 
                             }
                         } else {
-                            spaceViewModel.viewSpace()
+                            spaceViewModel.getSpaceInfo()
                             navController.navigate(ConnectedSpace.route) {
                                 popUpTo(navController.graph.findStartDestination().id) {
                                     saveState = true

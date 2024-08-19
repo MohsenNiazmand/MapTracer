@@ -34,11 +34,32 @@ class SocketManager @Inject constructor(
     private val _newJoinRequest = MutableStateFlow<NewJoinRequest?>(null)
     val newJoinRequest: StateFlow<NewJoinRequest?> = _newJoinRequest.asStateFlow()
 
-    private val _manageSpaceResponse = MutableStateFlow<ManageSpaceResponse?>(null)
-    val manageSpaceResponse: StateFlow<ManageSpaceResponse?> = _manageSpaceResponse.asStateFlow()
+    private val _leaveSpaceResponse = MutableStateFlow<LeaveSpaceResponse?>(null)
+    val leaveSpaceResponse: StateFlow<LeaveSpaceResponse?> = _leaveSpaceResponse.asStateFlow()
 
-    private val _userLeftResponse = MutableStateFlow<UserLeftResponse?>(null)
-    val userLeftResponse: StateFlow<UserLeftResponse?> = _userLeftResponse.asStateFlow()
+    private val _deleteSpaceResponse = MutableStateFlow<DeleteSpaceResponse?>(null)
+    val deleteSpaceResponse: StateFlow<DeleteSpaceResponse?> = _deleteSpaceResponse.asStateFlow()
+
+    private val _acceptMemberResponse = MutableStateFlow<ManageSpaceResponse?>(null)
+    val acceptMemberResponse: StateFlow<ManageSpaceResponse?> = _acceptMemberResponse.asStateFlow()
+
+    private val _declineMemberResponse = MutableStateFlow<ManageSpaceResponse?>(null)
+    val declineMemberResponse: StateFlow<ManageSpaceResponse?> = _declineMemberResponse.asStateFlow()
+
+    private val _removeMemberResponse = MutableStateFlow<ManageSpaceResponse?>(null)
+    val removeMemberResponse: StateFlow<ManageSpaceResponse?> = _removeMemberResponse.asStateFlow()
+
+
+
+    fun clearSocketData(){
+        _newJoinRequest.value=null
+        _leaveSpaceResponse.value=null
+        _deleteSpaceResponse.value=null
+        _acceptMemberResponse.value=null
+        _declineMemberResponse.value=null
+        _removeMemberResponse.value=null
+    }
+
 
     init {
         try {
@@ -88,35 +109,72 @@ class SocketManager @Inject constructor(
                 }
             }
 
-            socket.on("manageSpaceEvent") { args ->
+            socket.on("leaveSpaceEvent") { args ->
                 val response = args[0] as JSONObject
-                val action = response.getString("action")
+                val spaceId = response.getString("spaceId").toInt()
+                val userId = response.getString("userId").toInt()
+                val userName = response.getString("username")
+                val message=response.getString("message")
+                Log.d("SocketManager", "Leave space response: $response")
+
+                _leaveSpaceResponse.update {
+                    LeaveSpaceResponse(userId = userId, spaceId = spaceId, username = userName,message=message)
+                }
+            }
+
+            socket.on("deleteSpaceEvent") { args ->
+                val response = args[0] as JSONObject
+                val spaceId = response.getString("spaceId").toInt()
+                val message=response.getString("message")
+                Log.d("SocketManager", "Delete space response: $response")
+
+                _deleteSpaceResponse.update {
+                    DeleteSpaceResponse(spaceId = spaceId, message = message)
+                }
+            }
+
+            socket.on("acceptMemberEvent") { args ->
+                val response = args[0] as JSONObject
                 val spaceId = response.getString("spaceId").toInt()
                 val spaceName = response.getString("spaceName")
                 val userId = response.getString("userId").toInt()
                 val userName = response.getString("username")
                 val message=response.getString("message")
-                Log.d("SocketManager", "Join request response: $response")
+                Log.d("SocketManager", "Accept member response: $response")
 
-                _manageSpaceResponse.update {
-                    ManageSpaceResponse(spaceId = spaceId, userId=userId,spaceName=spaceName,userName=userName ,action = action, message = message)
+                _acceptMemberResponse.update {
+                    ManageSpaceResponse(spaceId = spaceId, userId=userId,spaceName=spaceName,userName=userName , message = message)
                 }
             }
 
-//
-//
-//            socket.on("userLeft") { args ->
-//                val response = args[0] as JSONObject
-//                val userId = response.getString("userId").toInt()
-//                val username = response.getString("username")
-//                val message = response.getString("message")
-//
-//                Log.d("SocketManager", "userLeft response: $response")
-//
-//                _userLeftResponse.update {
-//                    UserLeftResponse(userId=userId,username=username,message=message)
-//                }
-//            }
+            socket.on("declineMemberEvent") { args ->
+                val response = args[0] as JSONObject
+                val spaceId = response.getString("spaceId").toInt()
+                val spaceName = response.getString("spaceName")
+                val userId = response.getString("userId").toInt()
+                val userName = response.getString("username")
+                val message=response.getString("message")
+                Log.d("SocketManager", "Decline member response: $response")
+
+                _declineMemberResponse.update {
+                    ManageSpaceResponse(spaceId = spaceId, userId=userId,spaceName=spaceName,userName=userName , message = message)
+                }
+            }
+
+            socket.on("removeMemberEvent") { args ->
+                val response = args[0] as JSONObject
+                val spaceId = response.getString("spaceId").toInt()
+                val spaceName = response.getString("spaceName")
+                val userId = response.getString("userId").toInt()
+                val userName = response.getString("username")
+                val message=response.getString("message")
+                Log.d("SocketManager", "Remove member response: $response")
+
+                _removeMemberResponse.update {
+                    ManageSpaceResponse(spaceId = spaceId, userId=userId,spaceName=spaceName,userName=userName , message = message)
+                }
+            }
+
 
         } catch (e: URISyntaxException) {
             Log.e("SocketManager", "Socket initialization error: ${e.message}")
@@ -161,11 +219,18 @@ data class NewJoinRequest(
     val userId: Int?,
     val username: String?
 )
-data class UserLeftResponse(
+data class LeaveSpaceResponse(
     val userId: Int?,
+    val spaceId: Int?,
     val username: String?,
     val message: String?
 )
+
+data class DeleteSpaceResponse(
+    val spaceId: Int?,
+    val message: String?
+)
+
 
 data class ManageSpaceResponse(
     val spaceId: Int?,
@@ -173,7 +238,6 @@ data class ManageSpaceResponse(
     val spaceName: String?,
     val userName: String?,
     val message: String?,
-    val action: String?
 )
 
 enum class ConnectionStatus {

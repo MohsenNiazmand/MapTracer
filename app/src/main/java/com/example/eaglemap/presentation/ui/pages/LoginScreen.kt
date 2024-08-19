@@ -134,7 +134,7 @@ fun LoginScreen(
                         userViewModel.getUser()
                         onLoginClicked()
                         authViewModel.connectSocket()
-                        spaceViewModel.viewSpace()
+                        spaceViewModel.getSpaceInfo()
 
                     }
                 }

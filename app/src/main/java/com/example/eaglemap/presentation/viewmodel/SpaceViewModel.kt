@@ -6,10 +6,11 @@ import androidx.lifecycle.viewModelScope
 import com.example.eaglemap.data.model.CommonResponse
 import com.example.eaglemap.data.model.Space
 import com.example.eaglemap.data.remote.ConnectionStatus
+import com.example.eaglemap.data.remote.DeleteSpaceResponse
+import com.example.eaglemap.data.remote.LeaveSpaceResponse
 import com.example.eaglemap.data.remote.ManageSpaceResponse
 import com.example.eaglemap.data.remote.NewJoinRequest
 import com.example.eaglemap.data.remote.SocketManager
-import com.example.eaglemap.data.remote.UserLeftResponse
 import com.example.eaglemap.domain.usecase.CreateSpaceUseCase
 import com.example.eaglemap.domain.usecase.DeleteSpaceUseCase
 import com.example.eaglemap.domain.usecase.GetTokenUseCase
@@ -58,16 +59,20 @@ class SpaceViewModel @Inject constructor(
     private val _manageState = MutableStateFlow<ResultBody<CommonResponse>?>(null)
     val manageState: StateFlow<ResultBody<CommonResponse>?> get() = _manageState
 
-    private val _viewState = MutableStateFlow<ResultBody<Space>?>(null)
-    val viewState: StateFlow<ResultBody<Space>?> get() = _viewState
+    private val _getSpaceInfoState = MutableStateFlow<ResultBody<Space>?>(null)
+    val getSpaceInfoState: StateFlow<ResultBody<Space>?> get() = _getSpaceInfoState
 
     private val _spaceId = MutableStateFlow<Int?>(null)
     val spaceId: StateFlow<Int?> get() = _spaceId
 
     val connectionStatus: StateFlow<ConnectionStatus> = socketManager.connectionStatus
-    val manageSpaceResponse: StateFlow<ManageSpaceResponse?> = socketManager.manageSpaceResponse
+
     val newJoinRequest: StateFlow<NewJoinRequest?> = socketManager.newJoinRequest
-    val userLeftResponse: StateFlow<UserLeftResponse?> = socketManager.userLeftResponse
+    val leaveSpaceResponse: StateFlow<LeaveSpaceResponse?> = socketManager.leaveSpaceResponse
+    var deleteSpaceResponse: StateFlow<DeleteSpaceResponse?> = socketManager.deleteSpaceResponse
+    var acceptMemberResponse: StateFlow<ManageSpaceResponse?> = socketManager.acceptMemberResponse
+    var declineMemberResponse: StateFlow<ManageSpaceResponse?> = socketManager.declineMemberResponse
+    var removeMemberResponse: StateFlow<ManageSpaceResponse?> = socketManager.removeMemberResponse
 
     private val _token = MutableStateFlow<String?>(null)
     val token: StateFlow<String?> get() = _token
@@ -95,9 +100,24 @@ class SpaceViewModel @Inject constructor(
     }
 
 
+
     fun setSpaceId(id: Int?) {
         _spaceId.value = id
     }
+
+    fun clearConnectionStates(){
+        _createState.value=null
+        _joinState.value=null
+        _leaveState.value=null
+        _deleteState.value=null
+        _getSpaceInfoState.value=null
+        _createState.value=null
+    }
+
+    fun clearSocketData(){
+        socketManager.clearSocketData()
+    }
+
 
     fun createSpace(name: String, password: String) {
         viewModelScope.launch {
@@ -141,10 +161,10 @@ class SpaceViewModel @Inject constructor(
         }
     }
 
-    fun viewSpace() {
+    fun getSpaceInfo() {
         viewModelScope.launch {
-            _viewState.value = ResultBody.Loading
-            _viewState.value = spaceId.value?.let { viewSpaceUseCase.invoke(it) }
+            _getSpaceInfoState.value = ResultBody.Loading
+            _getSpaceInfoState.value = spaceId.value?.let { viewSpaceUseCase.invoke(it) }
 
         }
     }
