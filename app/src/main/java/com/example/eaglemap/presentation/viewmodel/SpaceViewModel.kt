@@ -87,12 +87,21 @@ class SpaceViewModel @Inject constructor(
         viewModelScope.launch {
             _token.value = getToken.invoke()
         }
-        if (token.value?.isNotBlank() == true)
+        if (token.value?.isNotBlank() == true && spaceId.value!=null){
             connectSocket()
+            listenLocationUpdates()
+            getLocationsFromSocket()
+        }
 
 
+
+
+    }
+    fun listenLocationUpdates(){
         socketManager.listenForLocationUpdates()
+    }
 
+    fun getLocationsFromSocket(){
         viewModelScope.launch {
             socketManager.locationUpdates.collect { newUpdate ->
                 newUpdate?.let {
@@ -101,7 +110,6 @@ class SpaceViewModel @Inject constructor(
             }
         }
     }
-
     private fun updateLocationList(newUpdate: ReceivedLocationResponse) {
         val currentList = _locationUpdates.value.toMutableList()
 
@@ -135,11 +143,16 @@ class SpaceViewModel @Inject constructor(
 
     override fun onCleared() {
         super.onCleared()
-        disconnectSocket()
-        socketManager.stopListening()
+//        stopListenLocation()
+//        disconnectSocket()
     }
 
 
+    fun stopListenLocation(){
+        socketManager.stopListenLocations()
+        _locationUpdates.value= emptyList()
+
+    }
 
     fun setSpaceId(id: Int?) {
         _spaceId.value = id
@@ -205,7 +218,7 @@ class SpaceViewModel @Inject constructor(
         viewModelScope.launch {
             _getSpaceInfoState.value = ResultBody.Loading
             _getSpaceInfoState.value = spaceId.value?.let { viewSpaceUseCase.invoke(it) }
-
+            socketManager.connectSocket()
         }
     }
 }

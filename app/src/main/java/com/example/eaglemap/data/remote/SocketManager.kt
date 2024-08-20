@@ -1,7 +1,7 @@
 package com.example.eaglemap.data.remote
 
 import android.util.Log
-import com.example.eaglemap.data.BASE_URL_EMU
+import com.example.eaglemap.data.BASE_URL_DEVICE
 import com.example.eaglemap.data.TAG
 import com.example.eaglemap.util.SecureStorage
 import io.socket.client.IO
@@ -18,8 +18,8 @@ import javax.inject.Singleton
 
 @Singleton
 class SocketManager @Inject constructor(
-    okHttpClient: OkHttpClient,
-    secureStorage: SecureStorage,
+    private val okHttpClient: OkHttpClient,
+    private val secureStorage: SecureStorage,
     ) {
 
     private lateinit var socket: Socket
@@ -53,13 +53,9 @@ class SocketManager @Inject constructor(
     val locationUpdates: StateFlow<ReceivedLocationResponse?> = _locationUpdates.asStateFlow()
 
 
-    // Call this function to start listening for updates
-    fun startListening() {
-        listenForLocationUpdates()
-    }
 
     // Call this function to stop listening (if needed)
-    fun stopListening() {
+    fun stopListenLocations() {
         socket.off("locationUpdate")
     }
 
@@ -71,145 +67,37 @@ class SocketManager @Inject constructor(
         _declineMemberResponse.value=null
         _removeMemberResponse.value=null
     }
-
-
-    init {
+    fun ensureSocketInitialized() {
+        if (!::socket.isInitialized) {
+            initializeSocket()
+        }
+    }
+    private fun initializeSocket() {
         try {
-
-            val opts = IO.Options()
-            opts.secure = true // Set to false if not using HTTPS
-            opts.reconnection = true
-            opts.callFactory=okHttpClient
-            opts.webSocketFactory=okHttpClient
             val bearerToken = secureStorage.getToken()
-            opts.extraHeaders = mapOf(
-                "authorization" to listOf("Bearer $bearerToken")
-            )
-            // Initialize the socket connection
-            socket = IO.socket(BASE_URL_EMU,opts) // Replace with your actual server URL
-
-            // Log the connection events
-            socket.on(Socket.EVENT_CONNECT) {
-                Log.d(TAG, "Socket connected")
-            }
-
-            socket.on(Socket.EVENT_DISCONNECT) {
-                Log.d(TAG, "Socket disconnected")
-            }
-
-            socket.on(Socket.EVENT_CONNECT_ERROR) { args ->
-                Log.e(TAG, "Socket connection error: ${args[0]}")
-            }
-
-
-            // Example of handling a custom event from the server
-            socket.on("customEvent") { args ->
-                val data = args[0] as JSONObject
-                Log.d(TAG, "Received custom event with data: $data")
-            }
-
-
-            socket.on("newJoinRequest") { args ->
-                val response = args[0] as JSONObject
-                val spaceId = response.getString("spaceId").toInt()
-                val userId = response.getString("userId").toInt()
-                val username = response.getString("username")
-                Log.d("SocketManager", "Join request : $response")
-
-                _newJoinRequest.update {
-                    NewJoinRequest(spaceId = spaceId, userId=userId, username = username)
+            if (bearerToken != null) {
+                val opts = IO.Options().apply {
+                    secure = true
+                    reconnection = true
+                    callFactory = okHttpClient
+                    webSocketFactory = okHttpClient
+                    extraHeaders = mapOf(
+                        "authorization" to listOf("Bearer $bearerToken")
+                    )
                 }
+                socket = IO.socket(BASE_URL_DEVICE, opts)
+
+
+
+            setSocketListeners()
             }
-
-            socket.on("leaveSpaceEvent") { args ->
-                val response = args[0] as JSONObject
-                val spaceId = response.getString("spaceId").toInt()
-                val userId = response.getString("userId").toInt()
-                val userName = response.getString("username")
-                val message=response.getString("message")
-                Log.d("SocketManager", "Leave space response: $response")
-
-                _leaveSpaceResponse.update {
-                    LeaveSpaceResponse(userId = userId, spaceId = spaceId, username = userName,message=message)
-                }
-            }
-
-            socket.on("deleteSpaceEvent") { args ->
-                val response = args[0] as JSONObject
-                val spaceId = response.getString("spaceId").toInt()
-                val message=response.getString("message")
-                Log.d("SocketManager", "Delete space response: $response")
-
-                _deleteSpaceResponse.update {
-                    DeleteSpaceResponse(spaceId = spaceId, message = message)
-                }
-            }
-
-            socket.on("acceptMemberEvent") { args ->
-                val response = args[0] as JSONObject
-                val spaceId = response.getString("spaceId").toInt()
-                val spaceName = response.getString("spaceName")
-                val userId = response.getString("userId").toInt()
-                val userName = response.getString("username")
-                val message=response.getString("message")
-                Log.d("SocketManager", "Accept member response: $response")
-
-                _acceptMemberResponse.update {
-                    ManageSpaceResponse(spaceId = spaceId, userId=userId,spaceName=spaceName,userName=userName , message = message)
-                }
-            }
-
-            socket.on("declineMemberEvent") { args ->
-                val response = args[0] as JSONObject
-                val spaceId = response.getString("spaceId").toInt()
-                val spaceName = response.getString("spaceName")
-                val userId = response.getString("userId").toInt()
-                val userName = response.getString("username")
-                val message=response.getString("message")
-                Log.d("SocketManager", "Decline member response: $response")
-
-                _declineMemberResponse.update {
-                    ManageSpaceResponse(spaceId = spaceId, userId=userId,spaceName=spaceName,userName=userName , message = message)
-                }
-            }
-
-            socket.on("removeMemberEvent") { args ->
-                val response = args[0] as JSONObject
-                val spaceId = response.getString("spaceId").toInt()
-                val spaceName = response.getString("spaceName")
-                val userId = response.getString("userId").toInt()
-                val userName = response.getString("username")
-                val message=response.getString("message")
-                Log.d("SocketManager", "Remove member response: $response")
-
-                _removeMemberResponse.update {
-                    ManageSpaceResponse(spaceId = spaceId, userId=userId,spaceName=spaceName,userName=userName , message = message)
-                }
-            }
-
-//            socket.on("locationUpdate") { args ->
-//                val data = args[0] as JSONObject
-//                val userId = data.getInt("userId")
-//                val username = data.getString("username")
-//                val profilePicture = data.getString("profilePicture")
-//
-//// Extract the nested location object
-//                val locationObject = data.getJSONObject("location")
-//                val latitude = locationObject.getDouble("latitude")
-//                val longitude = locationObject.getDouble("longitude")
-//
-//                Log.d(TAG, "Received location update: User $userId - Lat: $latitude, Lng: $longitude")
-//
-//                // Update the location map
-//                _locationUpdates.update { locations ->
-//                    ReceivedLocationResponse(userId = userId, userName = username, profilePicture = profilePicture, latitude = latitude, longitude = longitude)
-//                }
-//            }
-
-
         } catch (e: URISyntaxException) {
             Log.e("SocketManager", "Socket initialization error: ${e.message}")
         }
+    }
+
+    init {
+        initializeSocket()
     }
     fun listenForLocationUpdates() {
         socket.on("locationUpdate") { args ->
@@ -234,6 +122,8 @@ class SocketManager @Inject constructor(
         }
     }
 
+
+
     fun sendLocation(latitude: Double, longitude: Double) {
         val locationData = JSONObject().apply {
             put("latitude", latitude)
@@ -243,6 +133,7 @@ class SocketManager @Inject constructor(
     }
 
     fun connectSocket() {
+        ensureSocketInitialized()
         if (!socket.connected()) {
             socket.connect()
             _connectionStatus.update { ConnectionStatus.CONNECTING }
@@ -269,6 +160,112 @@ class SocketManager @Inject constructor(
             _connectionStatus.update { ConnectionStatus.DISCONNECTED }
         }
 
+
+        socket.on(Socket.EVENT_CONNECT_ERROR) { args ->
+            Log.e(TAG, "Socket connection error: ${args[0]}")
+        }
+
+
+        socket.on("newJoinRequest") { args ->
+            val response = args[0] as JSONObject
+            val spaceId = response.getString("spaceId").toInt()
+            val userId = response.getString("userId").toInt()
+            val username = response.getString("username")
+            Log.d("SocketManager", "Join request : $response")
+
+            _newJoinRequest.update {
+                NewJoinRequest(spaceId = spaceId, userId = userId, username = username)
+            }
+        }
+
+        socket.on("leaveSpaceEvent") { args ->
+            val response = args[0] as JSONObject
+            val spaceId = response.getString("spaceId").toInt()
+            val userId = response.getString("userId").toInt()
+            val userName = response.getString("username")
+            val message = response.getString("message")
+            Log.d("SocketManager", "Leave space response: $response")
+
+            _leaveSpaceResponse.update {
+                LeaveSpaceResponse(
+                    userId = userId,
+                    spaceId = spaceId,
+                    username = userName,
+                    message = message
+                )
+            }
+        }
+
+        socket.on("deleteSpaceEvent") { args ->
+            val response = args[0] as JSONObject
+            val spaceId = response.getString("spaceId").toInt()
+            val message = response.getString("message")
+            Log.d("SocketManager", "Delete space response: $response")
+
+            _deleteSpaceResponse.update {
+                DeleteSpaceResponse(spaceId = spaceId, message = message)
+            }
+        }
+
+        socket.on("acceptMemberEvent") { args ->
+            val response = args[0] as JSONObject
+            val spaceId = response.getString("spaceId").toInt()
+            val spaceName = response.getString("spaceName")
+            val userId = response.getString("userId").toInt()
+            val userName = response.getString("username")
+            val message = response.getString("message")
+            Log.d("SocketManager", "Accept member response: $response")
+
+            _acceptMemberResponse.update {
+                ManageSpaceResponse(
+                    spaceId = spaceId,
+                    userId = userId,
+                    spaceName = spaceName,
+                    userName = userName,
+                    message = message
+                )
+            }
+        }
+
+        socket.on("declineMemberEvent") { args ->
+            val response = args[0] as JSONObject
+            val spaceId = response.getString("spaceId").toInt()
+            val spaceName = response.getString("spaceName")
+            val userId = response.getString("userId").toInt()
+            val userName = response.getString("username")
+            val message = response.getString("message")
+            Log.d("SocketManager", "Decline member response: $response")
+
+            _declineMemberResponse.update {
+                ManageSpaceResponse(
+                    spaceId = spaceId,
+                    userId = userId,
+                    spaceName = spaceName,
+                    userName = userName,
+                    message = message
+                )
+            }
+        }
+
+        socket.on("removeMemberEvent") { args ->
+            val response = args[0] as JSONObject
+            val spaceId = response.getString("spaceId").toInt()
+            val spaceName = response.getString("spaceName")
+            val userId = response.getString("userId").toInt()
+            val userName = response.getString("username")
+            val message = response.getString("message")
+            Log.d("SocketManager", "Remove member response: $response")
+
+            _removeMemberResponse.update {
+                ManageSpaceResponse(
+                    spaceId = spaceId,
+                    userId = userId,
+                    spaceName = spaceName,
+                    userName = userName,
+                    message = message
+                )
+            }
+        }
 
 
         // Additional event listeners can be added here as needed

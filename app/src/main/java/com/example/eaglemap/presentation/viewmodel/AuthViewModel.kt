@@ -33,7 +33,6 @@ class AuthViewModel @Inject constructor(
     private val getToken:GetTokenUseCase,
     private val getRefreshTokenUseCase: GetRefreshTokenUseCase,
     private val removeTokensUseCase: RemoveTokensUseCase,
-    private val socketManager: SocketManager
 
 
 ) : ViewModel() {
@@ -64,9 +63,6 @@ class AuthViewModel @Inject constructor(
         }
     }
 
-    fun connectSocket() {
-        socketManager.connectSocket()
-    }
 
     fun login(identifier: String, password: String) {
         viewModelScope.launch {

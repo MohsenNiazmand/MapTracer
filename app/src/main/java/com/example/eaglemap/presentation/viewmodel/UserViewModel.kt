@@ -20,6 +20,7 @@ import com.example.eaglemap.domain.usecase.InsertUserUseCase
 import com.example.eaglemap.domain.usecase.UpdateUserUseCase
 import com.example.eaglemap.domain.usecase.UploadUserProfileUseCase
 import com.example.eaglemap.util.ResultBody
+import com.example.eaglemap.util.SecureStorage
 import com.yalantis.ucrop.UCrop
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,7 +45,9 @@ class UserViewModel @Inject constructor(
     private val fetchUserUseCase: FetchUserUseCase,
     private val uploadUserProfileUseCase: UploadUserProfileUseCase,
     private val deleteUserProfileUseCase: DeleteUserProfileUseCase,
-) : ViewModel() {
+   private  val secureStorage: SecureStorage,
+
+    ) : ViewModel() {
 
     private val _user = MutableStateFlow<ResultBody<User>?>(null)
     val user: StateFlow<ResultBody<User>?> get() = _user
@@ -64,6 +67,8 @@ class UserViewModel @Inject constructor(
     val deleteResult: StateFlow<ResultBody<CommonResponse>?> get() = _deleteResult
 
     var userId: Int? = null
+
+    val isLogin : Boolean get() =secureStorage.getToken()!=null
 
     private val _errorState = MutableStateFlow<Throwable?>(null)
     val errorState: StateFlow<Throwable?> get() = _errorState
@@ -174,9 +179,10 @@ class UserViewModel @Inject constructor(
                     if (user != null) {
                         userId = user.id
                         _user.value = ResultBody.Success(user)
-                    } else {
-                        _errorState.value = Throwable(message = "User not found in the database")
                     }
+//                    else {
+//                        _errorState.value = Throwable(message = "User not found in the database")
+//                    }
                 }
 
         }

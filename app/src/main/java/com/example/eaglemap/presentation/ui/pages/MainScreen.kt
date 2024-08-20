@@ -2,6 +2,7 @@ package com.example.eaglemap.presentation.ui.pages
 
 import android.Manifest
 import android.os.Build
+import android.widget.Toast
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Share
@@ -13,7 +14,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -21,6 +26,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.eaglemap.R
+import com.example.eaglemap.data.model.User
+import com.example.eaglemap.presentation.ui.modal.NewJoinRequestDialog
 import com.example.eaglemap.presentation.ui.navigation.ConnectedSpace
 import com.example.eaglemap.presentation.ui.navigation.ConnectionSpace
 import com.example.eaglemap.presentation.ui.navigation.HomeNavigationComposable
@@ -29,6 +36,7 @@ import com.example.eaglemap.presentation.ui.navigation.Profile
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
 import com.example.eaglemap.util.PermissionBox
+import com.example.eaglemap.util.ResultBody
 
 @Composable
 fun MainScreen(parentNav: NavHostController,spaceViewModel: SpaceViewModel,userViewModel: UserViewModel) {
@@ -67,28 +75,146 @@ fun MainScreen(parentNav: NavHostController,spaceViewModel: SpaceViewModel,userV
 }
 
 
-//@Composable
-//fun MainScreen(
-//    parentNav: NavHostController,
-//    spaceViewModel: SpaceViewModel,
-//    userViewModel: UserViewModel
-//) {
-//    MaterialPage(parentNav = parentNav, spaceViewModel, userViewModel)
-//}
-
-
 @Composable
 fun MaterialPage(
     parentNav: NavHostController,
     spaceViewModel: SpaceViewModel,
     userViewModel: UserViewModel
 ) {
+    val mContext = LocalContext.current
+
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
     LaunchedEffect(Unit) {
-        spaceViewModel.connectSocket()
+        if(userViewModel.isLogin){
+            spaceViewModel.connectSocket()
+        }
     }
+
+    val (ownerResponseDialog, setOwnerResponseDialogVisible) = remember { mutableStateOf(false) }
+
+
+    val newJoinRequest by spaceViewModel.newJoinRequest.collectAsState()
+    val userState by userViewModel.user.collectAsState()
+
+    val leaveSpaceStateSocket by spaceViewModel.leaveSpaceResponse.collectAsState()
+
+    val removeMemberSpaceStateSocket by spaceViewModel.removeMemberResponse.collectAsState()
+    val deleteSpaceStateSocket by spaceViewModel.deleteSpaceResponse.collectAsState()
+    val manageStateApi by spaceViewModel.manageState.collectAsState()
+
+    fun navigateToConnectionSpace(){
+        navController.navigate(ConnectionSpace.route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+
+        }
+        navController.navigate(ConnectionSpace.route) {
+            popUpTo(ConnectedSpace.route) {
+                inclusive = true
+            }
+        }
+    }
+
+
+
+    LaunchedEffect(key1 = newJoinRequest) {
+        newJoinRequest?.let {
+            if ((userState as ResultBody.Success<User>).data.role == "owner")
+                setOwnerResponseDialogVisible(true)
+
+        }
+    }
+
+
+    when (manageStateApi) {
+        is ResultBody.Loading -> {
+            LaunchedEffect(key1 =  manageStateApi) {
+//                        stateLoading = true
+            }
+        }
+
+        is ResultBody.Success -> {
+            LaunchedEffect(key1 =  manageStateApi) {
+//                        stateLoading = false
+                setOwnerResponseDialogVisible(false)
+                spaceViewModel.getSpaceInfo()
+                spaceViewModel.clearSocketData()
+
+
+            }
+
+        }
+
+        is ResultBody.Error -> {
+            LaunchedEffect(key1 = manageStateApi) {
+//                        stateLoading = false
+                setOwnerResponseDialogVisible(false)
+                Toast.makeText(
+                    mContext,
+                    "Error: ${(manageStateApi as ResultBody.Error).message}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+        null -> { /* Default or empty state */
+        }
+    }
+
+
+    LaunchedEffect(key1 =  removeMemberSpaceStateSocket) {
+        removeMemberSpaceStateSocket?.let {
+            Toast.makeText(
+                mContext,
+                "${removeMemberSpaceStateSocket?.message}",
+                Toast.LENGTH_SHORT
+            ).show()
+            if((removeMemberSpaceStateSocket?.userId != userViewModel.userId)){
+                spaceViewModel.getSpaceInfo()
+                spaceViewModel.clearSocketData()
+            }else{
+                spaceViewModel.setSpaceId(null)
+                spaceViewModel.clearSocketData()
+                spaceViewModel.clearConnectionStates()
+                spaceViewModel.stopListenLocation()
+                navigateToConnectionSpace()
+            }
+        }
+    }
+
+    LaunchedEffect(key1 =  deleteSpaceStateSocket) {
+        deleteSpaceStateSocket?.let {
+            Toast.makeText(
+                mContext,
+                "${deleteSpaceStateSocket?.message}",
+                Toast.LENGTH_SHORT
+            ).show()
+            spaceViewModel.setSpaceId(null)
+            spaceViewModel.clearSocketData()
+            spaceViewModel.clearConnectionStates()
+            spaceViewModel.stopListenLocation();
+            navigateToConnectionSpace()
+        }
+    }
+
+    LaunchedEffect(key1 =  leaveSpaceStateSocket) {
+        leaveSpaceStateSocket?.let {
+            Toast.makeText(
+                mContext,
+                "${leaveSpaceStateSocket?.message}",
+                Toast.LENGTH_SHORT
+            ).show()
+            spaceViewModel.clearSocketData()
+        }
+    }
+
+    val connectionStatus by spaceViewModel.connectionStatus.collectAsState()
+
     Scaffold(
         bottomBar = {
             NavigationBar {
@@ -160,6 +286,23 @@ fun MaterialPage(
         },
 
         ) { paddingValues ->
+
+        if (ownerResponseDialog && newJoinRequest?.username != null && newJoinRequest?.userId != null) NewJoinRequestDialog(
+            onDismiss = { setOwnerResponseDialogVisible(false) },
+            onDecline = {
+                spaceViewModel.manageSpace(
+                    action = "decline", userId = newJoinRequest?.userId ?: 0
+                )
+
+            },
+            onAccept = {
+                spaceViewModel.manageSpace(
+                    action = "accept",
+                    userId = newJoinRequest?.userId ?: 0,
+                )
+            },
+            userName = newJoinRequest?.username ?: ""
+        )
         HomeNavigationComposable(
             parentNav = parentNav,
             navController = navController,
@@ -167,6 +310,9 @@ fun MaterialPage(
             spaceViewModel = spaceViewModel,
             userViewModel = userViewModel
         )
+
+        Text(text = "Connection Status: $connectionStatus")
+
     }
 }
 

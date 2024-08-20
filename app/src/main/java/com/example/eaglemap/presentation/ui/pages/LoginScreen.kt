@@ -1,5 +1,6 @@
 package com.example.eaglemap.presentation.ui.pages
 
+import android.annotation.SuppressLint
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -49,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.eaglemap.R
+import com.example.eaglemap.data.model.User
 import com.example.eaglemap.presentation.ui.modal.PrivacyPolicyModal
 import com.example.eaglemap.presentation.ui.modal.TermsAndConditionsModal
 import com.example.eaglemap.presentation.ui.theme.blacky
@@ -60,6 +62,7 @@ import com.example.eaglemap.presentation.viewmodel.UserViewModel
 import com.example.eaglemap.util.ResultBody
 import com.example.eaglemap.util.supportWideScreen
 
+@SuppressLint("SuspiciousIndentation")
 @Composable
 fun LoginScreen(
     onLoginClicked: () -> Unit = {},
@@ -71,6 +74,7 @@ fun LoginScreen(
 
 ) {
     val loginState by authViewModel.loginState.collectAsState()
+    val userState by userViewModel.user.collectAsState()
     val scrollState = rememberScrollState()
     val mContext = LocalContext.current;
 
@@ -109,6 +113,35 @@ fun LoginScreen(
         }
     }
 
+    when (userState) {
+        is ResultBody.Loading -> {
+
+        }
+
+        is ResultBody.Success -> {
+            LaunchedEffect(Unit) {
+              val userSpaceId=(userState as ResultBody.Success<User>).data.spaceId
+                spaceViewModel.setSpaceId(userSpaceId)
+                spaceViewModel.getSpaceInfo()
+
+            }
+        }
+
+        is ResultBody.Error -> {
+            LaunchedEffect(Unit) {
+                Toast.makeText(
+                    mContext,
+                    (userState as ResultBody.Error).message,
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+
+        null -> {
+            // No state yet, do nothing or show default UI
+        }
+    }
+
     Surface(modifier = Modifier
         .supportWideScreen()
         .semantics { contentDescription = "Login Screen" }
@@ -133,8 +166,7 @@ fun LoginScreen(
                     LaunchedEffect(Unit) {
                         userViewModel.getUser()
                         onLoginClicked()
-                        authViewModel.connectSocket()
-                        spaceViewModel.getSpaceInfo()
+
 
                     }
                 }
