@@ -43,13 +43,12 @@ fun EagleWarningDialog(
 ) {
     AlertDialog(
         shape = RoundedCornerShape(16.dp),  // Set the corner radius here
-
         onDismissRequest = onDismiss,
         buttons = {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 16.dp),
+                    .padding(16.dp),
                 horizontalArrangement = Arrangement.Center
             ) {
                 OutlinedButton(

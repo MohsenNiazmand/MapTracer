@@ -41,8 +41,8 @@ import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.eaglemap.R
 import com.example.eaglemap.data.model.Space
-import com.example.eaglemap.presentation.ui.modal.CreateSpaceAsHostModal
-import com.example.eaglemap.presentation.ui.modal.JoinSpaceModal
+import com.example.eaglemap.presentation.ui.modal.CreateSpaceDialog
+import com.example.eaglemap.presentation.ui.modal.JoinSpaceDialog
 import com.example.eaglemap.presentation.ui.theme.blacky
 import com.example.eaglemap.presentation.ui.theme.whity
 import com.example.eaglemap.presentation.ui.theme.yellow
@@ -62,8 +62,8 @@ fun ConnectionSpaceScreen(
     ) {
     val mContext = LocalContext.current
 
-    var (createModalSheet, setCreateSheetVisible) = remember { mutableStateOf(false) }
-    var (joinModalSheet, setJoinSheetVisible) = remember { mutableStateOf(false) }
+    var (createDialog, setCreateDialogVisible) = remember { mutableStateOf(false) }
+    var (joinDialog, setJoinDialogVisible) = remember { mutableStateOf(false) }
 
 
     var stateLoading by remember { mutableStateOf(false) }
@@ -141,14 +141,14 @@ fun ConnectionSpaceScreen(
 
 
 
-    if (createModalSheet) {
-        CreateSpaceAsHostModal(spaceViewModel=spaceViewModel, onDismiss = {
-            setCreateSheetVisible(false)
+    if (createDialog) {
+        CreateSpaceDialog(spaceViewModel=spaceViewModel, onDismiss = {
+            setCreateDialogVisible(false)
         })
     }
-    if (joinModalSheet) {
-        JoinSpaceModal(spaceViewModel = spaceViewModel, onDismiss = {
-            setJoinSheetVisible(false)
+    if (joinDialog) {
+        JoinSpaceDialog(spaceViewModel = spaceViewModel, onDismiss = {
+            setJoinDialogVisible(false)
 
         })
     }
@@ -162,7 +162,7 @@ fun ConnectionSpaceScreen(
         }
 
         is ResultBody.Success -> {
-            setJoinSheetVisible(false)
+            setJoinDialogVisible(false)
             LaunchedEffect(key1 =  joinSpaceState) {
                 stateLoading = false
                 Toast.makeText(
@@ -199,7 +199,7 @@ fun ConnectionSpaceScreen(
         }
 
         is ResultBody.Success -> {
-            setCreateSheetVisible(false)
+            setCreateDialogVisible(false)
             stateLoading = false
 
             LaunchedEffect(key1=createSpaceState) {
@@ -264,7 +264,7 @@ fun ConnectionSpaceScreen(
         ) {
             Button(
                 onClick = {
-                    setJoinSheetVisible(true)
+                    setJoinDialogVisible(true)
                 },
                 colors = ButtonDefaults.buttonColors(blacky),
                 modifier = Modifier.fillMaxWidth()
@@ -276,7 +276,7 @@ fun ConnectionSpaceScreen(
 
             Button(
                 onClick = {
-                    setCreateSheetVisible(true)
+                    setCreateDialogVisible(true)
                 },
                 colors = ButtonDefaults.buttonColors(yellow),
                 modifier = Modifier.fillMaxWidth()
