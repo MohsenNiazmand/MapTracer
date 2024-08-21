@@ -37,7 +37,6 @@ import com.example.eaglemap.R
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
 import com.example.eaglemap.util.getCurrentLocation
-import com.example.eaglemap.util.supportWideScreen
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMapOptions
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
@@ -72,7 +71,7 @@ fun MapScreen(
     // Collect location updates from the SpaceViewModel
     val locationUpdates by spaceViewModel.locationUpdates.collectAsState()
 
-    suspend fun loadImageAsBitmap(imageUrl: String?,size:Int ,context: Context): Bitmap? {
+    suspend fun loadImageAsBitmap(imageUrl: String?, size: Int, context: Context): Bitmap? {
         if (imageUrl.isNullOrEmpty()) return null
 
         val loader = ImageLoader(context)
@@ -89,7 +88,9 @@ fun MapScreen(
     val context = LocalContext.current
 
 
-    Surface(modifier = Modifier.supportWideScreen()) {
+    Surface(
+        modifier = Modifier.fillMaxSize()
+    ) {
 
 
         GoogleMap(
@@ -97,7 +98,7 @@ fun MapScreen(
             cameraPositionState = cameraPositionState,
             googleMapOptionsFactory = { GoogleMapOptions() },
             onMapLoaded = {
-                if(spaceViewModel.spaceId.value!=null){
+                if (spaceViewModel.spaceId.value != null) {
                     spaceViewModel.connectSocket()
                     spaceViewModel.listenLocationUpdates()
                     spaceViewModel.getLocationsFromSocket()
@@ -105,7 +106,7 @@ fun MapScreen(
                 }
 
 
-                getCurrentLocation(context) {location ->
+                getCurrentLocation(context) { location ->
                     coroutineScope.launch {
 
                         cameraPositionState.animate(
@@ -142,15 +143,15 @@ fun MapScreen(
                 if (update.userId != userViewModel.userId) {
                     LaunchedEffect(update.profilePicture) {
 
-                        bitmap = loadImageAsBitmap(update.profilePicture, size = 80 ,context)
+                        bitmap = loadImageAsBitmap(update.profilePicture, size = 80, context)
                     }
-                    if (bitmap != null){
+                    if (bitmap != null) {
                         Marker(
                             state = MarkerState(position = position),
                             title = update.userName,
                             icon = BitmapDescriptorFactory.fromBitmap(bitmap!!)// Custom marker icon
                         )
-                    }else{
+                    } else {
                         Marker(
                             state = MarkerState(position = position),
                             title = update.userName, // Use the username as the marker title
@@ -179,15 +180,19 @@ fun MapScreen(
         ) {
 
 
-            FloatingActionButton(onClick = {
-                getCurrentLocation(context){
-                    coroutineScope.launch {
-                        cameraPositionState.animate(update = CameraUpdateFactory.newCameraPosition(
-                            CameraPosition(it,16f,0f,0f)
-                        ),1500)
+            FloatingActionButton(
+                modifier = Modifier.padding(bottom = 52.dp),
+                onClick = {
+                    getCurrentLocation(context) {
+                        coroutineScope.launch {
+                            cameraPositionState.animate(
+                                update = CameraUpdateFactory.newCameraPosition(
+                                    CameraPosition(it, 16f, 0f, 0f)
+                                ), 1500
+                            )
+                        }
                     }
                 }
-            }
 
             ) {
                 Icon(Icons.Rounded.LocationOn, contentDescription = "asdasd")
@@ -197,15 +202,12 @@ fun MapScreen(
     }
 
 
-
 }
-
-
 
 
 @Composable
 @Preview()
-fun MapScreenPreview(){
+fun MapScreenPreview() {
     val navController = rememberNavController()
 
 //    MainScreen(parentNav = navController )
