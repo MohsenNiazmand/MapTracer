@@ -1,6 +1,7 @@
 package com.example.eaglemap.presentation.viewmodel
 
 import android.annotation.SuppressLint
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.eaglemap.data.model.CommonResponse
@@ -20,6 +21,7 @@ import com.example.eaglemap.domain.usecase.LeaveSpaceUseCase
 import com.example.eaglemap.domain.usecase.ManageSpaceUseCase
 import com.example.eaglemap.domain.usecase.SearchSpaceUseCase
 import com.example.eaglemap.domain.usecase.ViewSpaceUseCase
+import com.example.eaglemap.service.LocationForegroundService
 import com.example.eaglemap.util.ResultBody
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -150,6 +152,13 @@ class SpaceViewModel @Inject constructor(
 //        disconnectSocket()
     }
 
+    fun startLocationService(context: Context) {
+        LocationForegroundService.startService(context)
+    }
+
+    fun stopLocationService(context: Context) {
+        LocationForegroundService.stopService(context)
+    }
 
     fun stopListenLocation(){
         socketManager.stopListenLocations()

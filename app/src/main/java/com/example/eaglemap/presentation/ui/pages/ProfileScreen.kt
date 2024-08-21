@@ -56,7 +56,7 @@ import coil.request.ImageRequest
 import coil.transform.CircleCropTransformation
 import com.example.eaglemap.R
 import com.example.eaglemap.data.model.User
-import com.example.eaglemap.presentation.ui.modal.EagleWarningDialog
+import com.example.eaglemap.presentation.ui.dialogs.EagleWarningDialog
 import com.example.eaglemap.presentation.ui.modal.ProfilePictureModal
 import com.example.eaglemap.presentation.ui.navigation.Login
 import com.example.eaglemap.presentation.ui.theme.blacky

@@ -41,8 +41,8 @@ import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.eaglemap.R
 import com.example.eaglemap.data.model.Space
-import com.example.eaglemap.presentation.ui.modal.CreateSpaceDialog
-import com.example.eaglemap.presentation.ui.modal.JoinSpaceDialog
+import com.example.eaglemap.presentation.ui.dialogs.CreateSpaceDialog
+import com.example.eaglemap.presentation.ui.dialogs.JoinSpaceDialog
 import com.example.eaglemap.presentation.ui.theme.blacky
 import com.example.eaglemap.presentation.ui.theme.whity
 import com.example.eaglemap.presentation.ui.theme.yellow
@@ -120,7 +120,7 @@ fun ConnectionSpaceScreen(
                 response.message,
                 Toast.LENGTH_SHORT
             ).show()
-
+            spaceViewModel.startLocationService(mContext.applicationContext)
             spaceViewModel.setSpaceId(response.spaceId ?: 0)
             spaceViewModel.getSpaceInfo()
 
@@ -210,6 +210,7 @@ fun ConnectionSpaceScreen(
 //                    ).show()
                 (createSpaceState as ResultBody.Success<Space>).data.id?.let { spaceViewModel.setSpaceId(id = it) }
                 spaceViewModel.getSpaceInfo()
+                spaceViewModel.startLocationService(mContext.applicationContext)
             }
 
         }
@@ -264,6 +265,7 @@ fun ConnectionSpaceScreen(
         ) {
             Button(
                 onClick = {
+                    spaceViewModel.clearConnectionStates()
                     setJoinDialogVisible(true)
                 },
                 colors = ButtonDefaults.buttonColors(blacky),
@@ -276,6 +278,7 @@ fun ConnectionSpaceScreen(
 
             Button(
                 onClick = {
+                    spaceViewModel.clearConnectionStates()
                     setCreateDialogVisible(true)
                 },
                 colors = ButtonDefaults.buttonColors(yellow),

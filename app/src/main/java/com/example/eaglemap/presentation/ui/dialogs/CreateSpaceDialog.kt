@@ -1,4 +1,4 @@
-package com.example.eaglemap.presentation.ui.modal
+package com.example.eaglemap.presentation.ui.dialogs
 
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -40,7 +40,6 @@ import com.example.eaglemap.presentation.ui.theme.blacky
 import com.example.eaglemap.presentation.ui.theme.yellow
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,) {
     var spaceNameText by remember { mutableStateOf(TextFieldValue("")) }
@@ -48,14 +47,6 @@ fun CreateSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,) {
     val mContext = LocalContext.current;
 
     val passwordFocusRequester = FocusRequester()
-//    val view = LocalView.current
-//    var imeHeight by remember { mutableStateOf(0) }
-//    LaunchedEffect(view) {
-//        ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
-//            imeHeight = insets.getInsets(Type.ime()).bottom
-//            insets
-//        }
-//    }
 
 
     Dialog(

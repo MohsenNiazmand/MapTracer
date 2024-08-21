@@ -1,4 +1,4 @@
-package com.example.eaglemap.presentation.ui.modal
+package com.example.eaglemap.presentation.ui.dialogs
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape

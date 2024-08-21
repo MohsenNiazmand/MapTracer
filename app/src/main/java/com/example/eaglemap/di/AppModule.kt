@@ -140,6 +140,7 @@ object AppModule {
     @InstallIn(SingletonComponent::class)
     object SocketModule {
         @Provides
+        @Singleton
         fun provideSocketManager(okHttpClient: OkHttpClient,secureStorage: SecureStorage,): SocketManager {
             return SocketManager(okHttpClient=okHttpClient, secureStorage = secureStorage)
         }

@@ -57,7 +57,7 @@ import coil.transform.CircleCropTransformation
 import com.example.eaglemap.R
 import com.example.eaglemap.data.model.Space
 import com.example.eaglemap.data.model.User
-import com.example.eaglemap.presentation.ui.modal.EagleWarningDialog
+import com.example.eaglemap.presentation.ui.dialogs.EagleWarningDialog
 import com.example.eaglemap.presentation.ui.theme.yellow
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
@@ -120,6 +120,7 @@ fun ConnectedSpaceScreen(
                 spaceViewModel.clearSocketData()
                 spaceViewModel.setSpaceId(null)
                 spaceViewModel.stopListenLocation();
+                spaceViewModel.stopLocationService(mContext.applicationContext)
                 stateLoading=false
             }
 
@@ -154,6 +155,7 @@ fun ConnectedSpaceScreen(
                 spaceViewModel.setSpaceId(null)
                 spaceViewModel.clearSocketData()
                 spaceViewModel.stopListenLocation()
+                spaceViewModel.startLocationService(mContext.applicationContext)
                 stateLoading=false
                 onLeaveSpace()
             }
@@ -236,6 +238,7 @@ fun ConnectedSpaceScreen(
         is ResultBody.Error -> {
             LaunchedEffect(key1 = currentSpaceState) {
                 stateLoading=false
+                spaceViewModel.startLocationService(mContext.applicationContext)
                 onLeaveSpace()
                 Toast.makeText(
                     mContext,

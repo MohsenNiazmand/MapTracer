@@ -27,7 +27,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.eaglemap.R
 import com.example.eaglemap.data.model.User
-import com.example.eaglemap.presentation.ui.modal.NewJoinRequestDialog
+import com.example.eaglemap.presentation.ui.dialogs.NewJoinRequestDialog
 import com.example.eaglemap.presentation.ui.navigation.ConnectedSpace
 import com.example.eaglemap.presentation.ui.navigation.ConnectionSpace
 import com.example.eaglemap.presentation.ui.navigation.HomeNavigationComposable
@@ -198,6 +198,7 @@ fun MaterialPage(
                 spaceViewModel.clearSocketData()
                 spaceViewModel.clearConnectionStates()
                 spaceViewModel.stopListenLocation()
+                spaceViewModel.stopLocationService(mContext)
                 navigateToConnectionSpace()
             }
         }
@@ -218,6 +219,7 @@ fun MaterialPage(
             spaceViewModel.clearSocketData()
             spaceViewModel.clearConnectionStates()
             spaceViewModel.stopListenLocation();
+            spaceViewModel.stopLocationService(mContext)
             navigateToConnectionSpace()
         }
 
@@ -320,7 +322,9 @@ fun MaterialPage(
         )
 
         if (ownerResponseDialog) NewJoinRequestDialog(
-            onDismiss = { setOwnerResponseDialogVisible(false) },
+            onDismiss = {
+                spaceViewModel.clearConnectionStates()
+                setOwnerResponseDialogVisible(false) },
             onDecline = {
                 spaceViewModel.manageSpace(
                     action = "decline", userId = newJoinRequest?.userId ?: 0

@@ -1,10 +1,7 @@
 package com.example.eaglemap.presentation.ui.pages
 
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import android.os.Looper
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,7 +13,6 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -31,9 +27,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
-import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import coil.ImageLoader
 import coil.request.ImageRequest
@@ -44,10 +38,6 @@ import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
 import com.example.eaglemap.util.getCurrentLocation
 import com.example.eaglemap.util.supportWideScreen
-import com.google.android.gms.location.LocationCallback
-import com.google.android.gms.location.LocationRequest
-import com.google.android.gms.location.LocationResult
-import com.google.android.gms.location.LocationServices
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMapOptions
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
@@ -63,18 +53,17 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun MapScreen(
-    navController: NavController,
-    modifier: Modifier?,
     spaceViewModel: SpaceViewModel,
     userViewModel: UserViewModel
 ) {
+    val mContext = LocalContext.current;
+
     val kerman = LatLng(30.2514, 57.0655)
 
     val cameraPositionState = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(kerman, 10f)
     }
-//    val coroutineScope = rememberCoroutineScope()
-//    val context = LocalContext.current
+
 
     val markers = remember {
         mutableStateListOf<MarkerState>()
@@ -99,50 +88,6 @@ fun MapScreen(
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
 
-    val fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
-
-    val locationRequest = LocationRequest.create().apply {
-        interval = 10000 // Update interval in milliseconds
-        fastestInterval = 5000 // Fastest update interval in milliseconds
-        priority = LocationRequest.PRIORITY_HIGH_ACCURACY // Use high accuracy
-    }
-
-    val locationCallback = object : LocationCallback() {
-        override fun onLocationResult(locationResult: LocationResult) {
-            locationResult ?: return
-            for (location in locationResult.locations) {
-                // Send the updated location to the ViewModel
-                coroutineScope.launch {
-                    spaceViewModel.sendLocation(location.latitude, location.longitude)
-                }
-            }
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        // Start location updates when the composable is first shown
-        if (ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.ACCESS_FINE_LOCATION
-            ) == PackageManager.PERMISSION_GRANTED
-        ) {
-            fusedLocationClient.requestLocationUpdates(
-                locationRequest,
-                locationCallback,
-                Looper.getMainLooper()
-            )
-        }
-    }
-
-    DisposableEffect(Unit) {
-        onDispose {
-            // Stop location updates when the composable is disposed
-            fusedLocationClient.removeLocationUpdates(locationCallback)
-        }
-    }
-
-
-
 
     Surface(modifier = Modifier.supportWideScreen()) {
 
@@ -156,25 +101,12 @@ fun MapScreen(
                     spaceViewModel.connectSocket()
                     spaceViewModel.listenLocationUpdates()
                     spaceViewModel.getLocationsFromSocket()
+                    spaceViewModel.startLocationService(mContext.applicationContext)
                 }
-//                if (ContextCompat.checkSelfPermission(
-//                        context,
-//                        Manifest.permission.POST_NOTIFICATIONS
-//                    ) == PackageManager.PERMISSION_GRANTED
-//                ) {
-//                    val uploadWorkRequest: WorkRequest =
-//                        OneTimeWorkRequestBuilder<BgLocationWorker>()
-//                            .setInitialDelay(10, TimeUnit.SECONDS)
-//                            .build()
-//                    WorkManager
-//                        .getInstance(context)
-//                        .enqueue(uploadWorkRequest)
-//
-//                }
+
 
                 getCurrentLocation(context) {location ->
                     coroutineScope.launch {
-//                        spaceViewModel.sendLocation(location.latitude, location.longitude)
 
                         cameraPositionState.animate(
                             update = CameraUpdateFactory.newCameraPosition(
