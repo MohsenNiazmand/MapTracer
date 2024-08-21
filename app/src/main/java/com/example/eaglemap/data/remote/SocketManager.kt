@@ -20,12 +20,13 @@ import javax.inject.Singleton
 class SocketManager @Inject constructor(
     private val okHttpClient: OkHttpClient,
     private val secureStorage: SecureStorage,
-    ) {
+) {
 
     private lateinit var socket: Socket
 
     // StateFlow to observe the connection status
-    private val _connectionStatus = MutableStateFlow<ConnectionStatus>(ConnectionStatus.DISCONNECTED)
+    private val _connectionStatus =
+        MutableStateFlow<ConnectionStatus>(ConnectionStatus.DISCONNECTED)
     val connectionStatus: StateFlow<ConnectionStatus> = _connectionStatus.asStateFlow()
 
     // StateFlow to observe join request results
@@ -44,7 +45,8 @@ class SocketManager @Inject constructor(
     val acceptMemberResponse: StateFlow<ManageSpaceResponse?> = _acceptMemberResponse.asStateFlow()
 
     private val _declineMemberResponse = MutableStateFlow<ManageSpaceResponse?>(null)
-    val declineMemberResponse: StateFlow<ManageSpaceResponse?> = _declineMemberResponse.asStateFlow()
+    val declineMemberResponse: StateFlow<ManageSpaceResponse?> =
+        _declineMemberResponse.asStateFlow()
 
     private val _removeMemberResponse = MutableStateFlow<ManageSpaceResponse?>(null)
     val removeMemberResponse: StateFlow<ManageSpaceResponse?> = _removeMemberResponse.asStateFlow()
@@ -53,25 +55,26 @@ class SocketManager @Inject constructor(
     val locationUpdates: StateFlow<ReceivedLocationResponse?> = _locationUpdates.asStateFlow()
 
 
-
     // Call this function to stop listening (if needed)
     fun stopListenLocations() {
         socket.off("locationUpdate")
     }
 
-    fun clearSocketData(){
-        _newJoinRequest.value=null
-        _leaveSpaceResponse.value=null
-        _deleteSpaceResponse.value=null
-        _acceptMemberResponse.value=null
-        _declineMemberResponse.value=null
-        _removeMemberResponse.value=null
+    fun clearSocketData() {
+        _newJoinRequest.value = null
+        _leaveSpaceResponse.value = null
+        _deleteSpaceResponse.value = null
+        _acceptMemberResponse.value = null
+        _declineMemberResponse.value = null
+        _removeMemberResponse.value = null
     }
+
     fun ensureSocketInitialized() {
         if (!::socket.isInitialized) {
             initializeSocket()
         }
     }
+
     private fun initializeSocket() {
         try {
             val bearerToken = secureStorage.getToken()
@@ -89,7 +92,7 @@ class SocketManager @Inject constructor(
 
 
 
-            setSocketListeners()
+                setSocketListeners()
             }
         } catch (e: URISyntaxException) {
             Log.e("SocketManager", "Socket initialization error: ${e.message}")
@@ -99,6 +102,7 @@ class SocketManager @Inject constructor(
     init {
         initializeSocket()
     }
+
     fun listenForLocationUpdates() {
         socket.on("locationUpdate") { args ->
             val data = args[0] as JSONObject
@@ -110,6 +114,7 @@ class SocketManager @Inject constructor(
             val location = data.getJSONObject("location")
             val latitude = location.getDouble("latitude")
             val longitude = location.getDouble("longitude")
+            val timestamp = data.getLong("timestamp")  // Get the timestamp from the response
 
             // Emit the data to ViewModel
             _locationUpdates.value = ReceivedLocationResponse(
@@ -117,11 +122,10 @@ class SocketManager @Inject constructor(
                 userName = username,
                 profilePicture = profilePicture,
                 latitude = latitude,
-                longitude = longitude
+                longitude = longitude, timestamp = timestamp
             )
         }
     }
-
 
 
     fun sendLocation(latitude: Double, longitude: Double) {
@@ -131,6 +135,7 @@ class SocketManager @Inject constructor(
         }
         socket.emit("locationUpdate", locationData)
     }
+
 
     fun connectSocket() {
         ensureSocketInitialized()
@@ -171,10 +176,17 @@ class SocketManager @Inject constructor(
             val spaceId = response.getString("spaceId").toInt()
             val userId = response.getString("userId").toInt()
             val username = response.getString("username")
+            val timestamp = response.getLong("timestamp")  // Get the timestamp from the response
+
             Log.d("SocketManager", "Join request : $response")
 
             _newJoinRequest.update {
-                NewJoinRequest(spaceId = spaceId, userId = userId, username = username)
+                NewJoinRequest(
+                    spaceId = spaceId,
+                    userId = userId,
+                    username = username,
+                    timestamp = timestamp
+                )
             }
         }
 
@@ -184,6 +196,8 @@ class SocketManager @Inject constructor(
             val userId = response.getString("userId").toInt()
             val userName = response.getString("username")
             val message = response.getString("message")
+            val timestamp = response.getLong("timestamp")  // Get the timestamp from the response
+
             Log.d("SocketManager", "Leave space response: $response")
 
             _leaveSpaceResponse.update {
@@ -191,7 +205,7 @@ class SocketManager @Inject constructor(
                     userId = userId,
                     spaceId = spaceId,
                     username = userName,
-                    message = message
+                    message = message, timestamp = timestamp
                 )
             }
         }
@@ -200,10 +214,12 @@ class SocketManager @Inject constructor(
             val response = args[0] as JSONObject
             val spaceId = response.getString("spaceId").toInt()
             val message = response.getString("message")
+            val timestamp = response.getLong("timestamp")  // Get the timestamp from the response
+
             Log.d("SocketManager", "Delete space response: $response")
 
             _deleteSpaceResponse.update {
-                DeleteSpaceResponse(spaceId = spaceId, message = message)
+                DeleteSpaceResponse(spaceId = spaceId, message = message, timestamp = timestamp)
             }
         }
 
@@ -214,6 +230,8 @@ class SocketManager @Inject constructor(
             val userId = response.getString("userId").toInt()
             val userName = response.getString("username")
             val message = response.getString("message")
+            val timestamp = response.getLong("timestamp")  // Get the timestamp from the response
+
             Log.d("SocketManager", "Accept member response: $response")
 
             _acceptMemberResponse.update {
@@ -222,7 +240,7 @@ class SocketManager @Inject constructor(
                     userId = userId,
                     spaceName = spaceName,
                     userName = userName,
-                    message = message
+                    message = message, timestamp = timestamp
                 )
             }
         }
@@ -234,6 +252,8 @@ class SocketManager @Inject constructor(
             val userId = response.getString("userId").toInt()
             val userName = response.getString("username")
             val message = response.getString("message")
+            val timestamp = response.getLong("timestamp")  // Get the timestamp from the response
+
             Log.d("SocketManager", "Decline member response: $response")
 
             _declineMemberResponse.update {
@@ -242,7 +262,7 @@ class SocketManager @Inject constructor(
                     userId = userId,
                     spaceName = spaceName,
                     userName = userName,
-                    message = message
+                    message = message, timestamp = timestamp
                 )
             }
         }
@@ -254,6 +274,8 @@ class SocketManager @Inject constructor(
             val userId = response.getString("userId").toInt()
             val userName = response.getString("username")
             val message = response.getString("message")
+            val timestamp = response.getLong("timestamp")  // Get the timestamp from the response
+
             Log.d("SocketManager", "Remove member response: $response")
 
             _removeMemberResponse.update {
@@ -262,7 +284,7 @@ class SocketManager @Inject constructor(
                     userId = userId,
                     spaceName = spaceName,
                     userName = userName,
-                    message = message
+                    message = message, timestamp = timestamp
                 )
             }
         }
@@ -275,18 +297,24 @@ class SocketManager @Inject constructor(
 data class NewJoinRequest(
     val spaceId: Int?,
     val userId: Int?,
-    val username: String?
+    val username: String?,
+    val timestamp: Long?
+
 )
+
 data class LeaveSpaceResponse(
     val userId: Int?,
     val spaceId: Int?,
     val username: String?,
-    val message: String?
+    val message: String?,
+    val timestamp: Long?
+
 )
 
 data class DeleteSpaceResponse(
     val spaceId: Int?,
-    val message: String?
+    val message: String?,
+    val timestamp: Long?
 )
 
 
@@ -296,6 +324,8 @@ data class ManageSpaceResponse(
     val spaceName: String?,
     val userName: String?,
     val message: String?,
+    val timestamp: Long?
+
 )
 
 data class ReceivedLocationResponse(
@@ -304,6 +334,8 @@ data class ReceivedLocationResponse(
     val profilePicture: String?,
     val latitude: Double?,
     val longitude: Double?,
+    val timestamp: Long?
+
 )
 
 enum class ConnectionStatus {

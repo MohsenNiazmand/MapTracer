@@ -39,7 +39,11 @@ import com.example.eaglemap.util.PermissionBox
 import com.example.eaglemap.util.ResultBody
 
 @Composable
-fun MainScreen(parentNav: NavHostController,spaceViewModel: SpaceViewModel,userViewModel: UserViewModel) {
+fun MainScreen(
+    parentNav: NavHostController,
+    spaceViewModel: SpaceViewModel,
+    userViewModel: UserViewModel
+) {
     val highApiPermission = listOf<String>(
         Manifest.permission.POST_NOTIFICATIONS,
         Manifest.permission.FOREGROUND_SERVICE,
@@ -51,21 +55,33 @@ fun MainScreen(parentNav: NavHostController,spaceViewModel: SpaceViewModel,userV
         listOf(
             Manifest.permission.ACCESS_COARSE_LOCATION,
             Manifest.permission.ACCESS_FINE_LOCATION,
-        ) +
+            Manifest.permission.CAMERA,
+
+            ) +
                 (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
         requiredPermissions = listOf(
             Manifest.permission.ACCESS_COARSE_LOCATION,
-            Manifest.permission.ACCESS_FINE_LOCATION
-        ) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.CAMERA,
+
+            ) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
         onGranted = {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                PermissionBox(permissions = listOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION) ) {
-                    MaterialPage(parentNav=parentNav,spaceViewModel=spaceViewModel, userViewModel = userViewModel)
+                PermissionBox(permissions = listOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION)) {
+                    MaterialPage(
+                        parentNav = parentNav,
+                        spaceViewModel = spaceViewModel,
+                        userViewModel = userViewModel
+                    )
 
                 }
             } else {
 
-                MaterialPage(parentNav=parentNav,spaceViewModel=spaceViewModel, userViewModel = userViewModel)
+                MaterialPage(
+                    parentNav = parentNav,
+                    spaceViewModel = spaceViewModel,
+                    userViewModel = userViewModel
+                )
 
             }
         },
@@ -87,7 +103,7 @@ fun MaterialPage(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
     LaunchedEffect(Unit) {
-        if(userViewModel.isLogin){
+        if (userViewModel.isLogin) {
             spaceViewModel.connectSocket()
         }
     }
@@ -95,16 +111,15 @@ fun MaterialPage(
     val (ownerResponseDialog, setOwnerResponseDialogVisible) = remember { mutableStateOf(false) }
 
 
-    val newJoinRequest by spaceViewModel.newJoinRequest.collectAsState()
     val userState by userViewModel.user.collectAsState()
 
     val leaveSpaceStateSocket by spaceViewModel.leaveSpaceResponse.collectAsState()
-
+    val newJoinRequest by spaceViewModel.newJoinRequest.collectAsState()
     val removeMemberSpaceStateSocket by spaceViewModel.removeMemberResponse.collectAsState()
     val deleteSpaceStateSocket by spaceViewModel.deleteSpaceResponse.collectAsState()
     val manageStateApi by spaceViewModel.manageState.collectAsState()
 
-    fun navigateToConnectionSpace(){
+    fun navigateToConnectionSpace() {
         navController.navigate(ConnectionSpace.route) {
             popUpTo(navController.graph.findStartDestination().id) {
                 saveState = true
@@ -122,7 +137,7 @@ fun MaterialPage(
 
 
 
-    LaunchedEffect(key1 = newJoinRequest) {
+    LaunchedEffect(key1 = newJoinRequest?.timestamp) {
         newJoinRequest?.let {
             if ((userState as ResultBody.Success<User>).data.role == "owner")
                 setOwnerResponseDialogVisible(true)
@@ -133,13 +148,13 @@ fun MaterialPage(
 
     when (manageStateApi) {
         is ResultBody.Loading -> {
-            LaunchedEffect(key1 =  manageStateApi) {
+            LaunchedEffect(key1 = manageStateApi) {
 //                        stateLoading = true
             }
         }
 
         is ResultBody.Success -> {
-            LaunchedEffect(key1 =  manageStateApi) {
+            LaunchedEffect(key1 = manageStateApi) {
 //                        stateLoading = false
                 setOwnerResponseDialogVisible(false)
                 spaceViewModel.getSpaceInfo()
@@ -167,17 +182,18 @@ fun MaterialPage(
     }
 
 
-    LaunchedEffect(key1 =  removeMemberSpaceStateSocket) {
+    LaunchedEffect(key1 = removeMemberSpaceStateSocket?.timestamp) {
         removeMemberSpaceStateSocket?.let {
             Toast.makeText(
                 mContext,
-                "${removeMemberSpaceStateSocket?.message}",
+                if (userViewModel.userId != removeMemberSpaceStateSocket?.userId)
+                    "${removeMemberSpaceStateSocket?.message}" else "The owner of ${removeMemberSpaceStateSocket?.spaceName} removed you from the space",
                 Toast.LENGTH_SHORT
             ).show()
-            if((removeMemberSpaceStateSocket?.userId != userViewModel.userId)){
+            if ((removeMemberSpaceStateSocket?.userId != userViewModel.userId)) {
                 spaceViewModel.getSpaceInfo()
                 spaceViewModel.clearSocketData()
-            }else{
+            } else {
                 spaceViewModel.setSpaceId(null)
                 spaceViewModel.clearSocketData()
                 spaceViewModel.clearConnectionStates()
@@ -187,28 +203,35 @@ fun MaterialPage(
         }
     }
 
-    LaunchedEffect(key1 =  deleteSpaceStateSocket) {
+    LaunchedEffect(key1 = deleteSpaceStateSocket?.timestamp) {
         deleteSpaceStateSocket?.let {
-            Toast.makeText(
-                mContext,
-                "${deleteSpaceStateSocket?.message}",
-                Toast.LENGTH_SHORT
-            ).show()
+            if (userViewModel.userId != spaceViewModel.ownerId) {
+
+                Toast.makeText(
+                    mContext,
+                    "${deleteSpaceStateSocket?.message}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+
             spaceViewModel.setSpaceId(null)
             spaceViewModel.clearSocketData()
             spaceViewModel.clearConnectionStates()
             spaceViewModel.stopListenLocation();
             navigateToConnectionSpace()
         }
+
     }
 
-    LaunchedEffect(key1 =  leaveSpaceStateSocket) {
+    LaunchedEffect(key1 = leaveSpaceStateSocket?.timestamp) {
         leaveSpaceStateSocket?.let {
-            Toast.makeText(
-                mContext,
-                "${leaveSpaceStateSocket?.message}",
-                Toast.LENGTH_SHORT
-            ).show()
+            if (userViewModel.userId != leaveSpaceStateSocket?.userId) {
+                Toast.makeText(
+                    mContext,
+                    "${leaveSpaceStateSocket?.message}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
             spaceViewModel.clearSocketData()
         }
     }
@@ -287,7 +310,16 @@ fun MaterialPage(
 
         ) { paddingValues ->
 
-        if (ownerResponseDialog && newJoinRequest?.username != null && newJoinRequest?.userId != null) NewJoinRequestDialog(
+
+        HomeNavigationComposable(
+            parentNav = parentNav,
+            navController = navController,
+            paddingValues = paddingValues,
+            spaceViewModel = spaceViewModel,
+            userViewModel = userViewModel
+        )
+
+        if (ownerResponseDialog) NewJoinRequestDialog(
             onDismiss = { setOwnerResponseDialogVisible(false) },
             onDecline = {
                 spaceViewModel.manageSpace(
@@ -302,13 +334,6 @@ fun MaterialPage(
                 )
             },
             userName = newJoinRequest?.username ?: ""
-        )
-        HomeNavigationComposable(
-            parentNav = parentNav,
-            navController = navController,
-            paddingValues = paddingValues,
-            spaceViewModel = spaceViewModel,
-            userViewModel = userViewModel
         )
 
         Text(text = "Connection Status: $connectionStatus")

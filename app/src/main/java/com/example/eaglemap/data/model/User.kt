@@ -2,6 +2,7 @@ package com.example.eaglemap.data.model
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import java.io.Serializable
 
 @Entity(tableName = "user")
 data class User(
@@ -12,4 +13,4 @@ data class User(
     val email: String?,
     val profilePicture: String?,
     val role: String?,
-)
+) : Serializable

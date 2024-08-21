@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.LinearProgressIndicator
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
@@ -29,6 +30,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -64,9 +66,10 @@ fun ConnectionSpaceScreen(
     var (joinModalSheet, setJoinSheetVisible) = remember { mutableStateOf(false) }
 
 
+    var stateLoading by remember { mutableStateOf(false) }
 
     val createSpaceState by spaceViewModel.createState.collectAsState()
-    val currentSpaceState by spaceViewModel.getSpaceInfoState.collectAsState()
+    val currentSpaceState by spaceViewModel.spaceInfoState.collectAsState()
     val acceptMemberState by spaceViewModel.acceptMemberResponse.collectAsState()
     val declineMemberState by spaceViewModel.declineMemberResponse.collectAsState()
     val joinSpaceState by spaceViewModel.joinState.collectAsState()
@@ -80,18 +83,22 @@ fun ConnectionSpaceScreen(
     when (currentSpaceState) {
         is ResultBody.Loading -> {
             LaunchedEffect(key1=currentSpaceState) {
-//                    profileLoading = true
+                    stateLoading = true
             }
         }
 
         is ResultBody.Success -> {
             LaunchedEffect(key1=currentSpaceState) {
                 onJoinDone()
+                stateLoading=false
             }
 
         }
 
         is ResultBody.Error -> {
+            LaunchedEffect(key1=currentSpaceState) {
+                stateLoading=false
+            }
 //                LaunchedEffect(Unit) {
 //                    Toast.makeText(
 //                        mContext,
@@ -106,7 +113,7 @@ fun ConnectionSpaceScreen(
     }
 
     // Show Toast when new data is received
-    LaunchedEffect(acceptMemberState) {
+    LaunchedEffect(acceptMemberState?.timestamp) {
         acceptMemberState?.let { response ->
             Toast.makeText(
                 mContext,
@@ -121,7 +128,7 @@ fun ConnectionSpaceScreen(
 
     }
 
-    LaunchedEffect(declineMemberState) {
+    LaunchedEffect(declineMemberState?.timestamp) {
         declineMemberState?.let { response ->
             Toast.makeText(
                 mContext,
@@ -145,76 +152,88 @@ fun ConnectionSpaceScreen(
 
         })
     }
-    Surface(modifier = Modifier.supportWideScreen()) {
-        when (joinSpaceState) {
-            is ResultBody.Loading -> {
-                LaunchedEffect(key1 =  joinSpaceState) {
-//                    profileLoading = true
-                }
-            }
 
-            is ResultBody.Success -> {
-                joinModalSheet=false
-                LaunchedEffect(key1 =  joinSpaceState) {
-                    Toast.makeText(
-                        mContext,
-                        "Request Sent Successfully",
-                        Toast.LENGTH_SHORT
-                    ).show()
 
-                }
-
-            }
-
-            is ResultBody.Error -> {
-                LaunchedEffect(key1 =  joinSpaceState) {
-                    Toast.makeText(
-                        mContext,
-                        "Error: ${(joinSpaceState as ResultBody.Error).message}",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-            }
-
-            null -> { /* Default or empty state */
+    when (joinSpaceState) {
+        is ResultBody.Loading -> {
+            LaunchedEffect(key1 =  joinSpaceState) {
+                    stateLoading = true
             }
         }
 
+        is ResultBody.Success -> {
+            setJoinSheetVisible(false)
+            LaunchedEffect(key1 =  joinSpaceState) {
+                stateLoading = false
+                Toast.makeText(
+                    mContext,
+                    "Request Sent Successfully",
+                    Toast.LENGTH_SHORT
+                ).show()
 
-        when (createSpaceState) {
-            is ResultBody.Loading -> {
-                LaunchedEffect(key1=createSpaceState) {
-//                    profileLoading = true
-                }
             }
 
-            is ResultBody.Success -> {
-                createModalSheet=false
-                LaunchedEffect(key1=createSpaceState) {
+        }
+
+        is ResultBody.Error -> {
+            LaunchedEffect(key1 =  joinSpaceState) {
+                stateLoading = false
+                Toast.makeText(
+                    mContext,
+                    "Error: ${(joinSpaceState as ResultBody.Error).message}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+        null -> { /* Default or empty state */
+        }
+    }
+
+
+    when (createSpaceState) {
+        is ResultBody.Loading -> {
+            LaunchedEffect(key1=createSpaceState) {
+                    stateLoading = true
+            }
+        }
+
+        is ResultBody.Success -> {
+            setCreateSheetVisible(false)
+            stateLoading = false
+
+            LaunchedEffect(key1=createSpaceState) {
 //                    Toast.makeText(
 //                        mContext,
 //                        "Successfully",
 //                        Toast.LENGTH_SHORT
 //                    ).show()
-                    (createSpaceState as ResultBody.Success<Space>).data.id?.let { spaceViewModel.setSpaceId(id = it) }
-                    spaceViewModel.getSpaceInfo()
-                }
-
+                (createSpaceState as ResultBody.Success<Space>).data.id?.let { spaceViewModel.setSpaceId(id = it) }
+                spaceViewModel.getSpaceInfo()
             }
 
-            is ResultBody.Error -> {
-                LaunchedEffect(key1=createSpaceState) {
-                    Toast.makeText(
-                        mContext,
-                        "Error: ${(createSpaceState as ResultBody.Error).message}",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-            }
+        }
 
-            null -> { /* Default or empty state */
+        is ResultBody.Error -> {
+            LaunchedEffect(key1=createSpaceState) {
+                stateLoading = false
+                Toast.makeText(
+                    mContext,
+                    "Error: ${(createSpaceState as ResultBody.Error).message}",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
+
+        null -> { /* Default or empty state */
+        }
+    }
+
+
+
+
+    Surface(modifier = Modifier.supportWideScreen()) {
+
 
 
         Box(modifier = Modifier.fillMaxSize()) {
@@ -222,11 +241,12 @@ fun ConnectionSpaceScreen(
                 Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
 
             ) {
+                if (stateLoading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
 
+                Spacer(modifier = Modifier.height(120.dp))
                 Icon(
                     Icons.Rounded.Search,
                     contentDescription = "asdasd",

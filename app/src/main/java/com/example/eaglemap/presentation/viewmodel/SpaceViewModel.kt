@@ -60,14 +60,16 @@ class SpaceViewModel @Inject constructor(
     private val _manageState = MutableStateFlow<ResultBody<CommonResponse>?>(null)
     val manageState: StateFlow<ResultBody<CommonResponse>?> get() = _manageState
 
-    private val _getSpaceInfoState = MutableStateFlow<ResultBody<Space>?>(null)
-    val getSpaceInfoState: StateFlow<ResultBody<Space>?> get() = _getSpaceInfoState
+    private val _spaceInfoState = MutableStateFlow<ResultBody<Space>?>(null)
+    val spaceInfoState: StateFlow<ResultBody<Space>?> get() = _spaceInfoState
 
     private val _spaceId = MutableStateFlow<Int?>(null)
     val spaceId: StateFlow<Int?> get() = _spaceId
 
-    val connectionStatus: StateFlow<ConnectionStatus> = socketManager.connectionStatus
 
+    val ownerId: Int? get() = (spaceInfoState.value as? ResultBody.Success<Space>)?.data?.ownerId
+
+    val connectionStatus: StateFlow<ConnectionStatus> = socketManager.connectionStatus
     val newJoinRequest: StateFlow<NewJoinRequest?> = socketManager.newJoinRequest
     val leaveSpaceResponse: StateFlow<LeaveSpaceResponse?> = socketManager.leaveSpaceResponse
     var deleteSpaceResponse: StateFlow<DeleteSpaceResponse?> = socketManager.deleteSpaceResponse
@@ -141,6 +143,7 @@ class SpaceViewModel @Inject constructor(
         socketManager.sendLocation(latitude, longitude)
     }
 
+
     override fun onCleared() {
         super.onCleared()
 //        stopListenLocation()
@@ -163,7 +166,7 @@ class SpaceViewModel @Inject constructor(
         _joinState.value=null
         _leaveState.value=null
         _deleteState.value=null
-        _getSpaceInfoState.value=null
+        _spaceInfoState.value=null
         _createState.value=null
     }
 
@@ -216,8 +219,8 @@ class SpaceViewModel @Inject constructor(
 
     fun getSpaceInfo() {
         viewModelScope.launch {
-            _getSpaceInfoState.value = ResultBody.Loading
-            _getSpaceInfoState.value = spaceId.value?.let { viewSpaceUseCase.invoke(it) }
+            _spaceInfoState.value = ResultBody.Loading
+            _spaceInfoState.value = spaceId.value?.let { viewSpaceUseCase.invoke(it) }
             socketManager.connectSocket()
         }
     }
