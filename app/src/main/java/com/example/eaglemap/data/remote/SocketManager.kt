@@ -116,6 +116,8 @@ class SocketManager @Inject constructor(
             val longitude = location.getDouble("longitude")
             val timestamp = data.getLong("timestamp")  // Get the timestamp from the response
 
+            Log.d("SocketManager", "Received Location : ${username} : ${location}")
+
             // Emit the data to ViewModel
             _locationUpdates.value = ReceivedLocationResponse(
                 userId = userId,

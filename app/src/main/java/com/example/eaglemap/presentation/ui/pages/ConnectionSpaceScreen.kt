@@ -106,7 +106,7 @@ fun ConnectionSpaceScreen(
                 // Show loading indicator
             }
 
-            null -> TODO()
+            null ->{}
         }
     }
 
