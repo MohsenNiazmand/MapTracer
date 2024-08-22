@@ -43,7 +43,7 @@ import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun JoinSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit) {
+fun JoinSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,joinSpaceName:String?) {
     val modalBottomSheetState = rememberModalBottomSheetState()
     var spaceNameText by remember { mutableStateOf(TextFieldValue("")) }
     var spacePasswordText by remember { mutableStateOf(TextFieldValue("")) }
@@ -51,6 +51,12 @@ fun JoinSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit) {
     val passwordFocusRequester = FocusRequester()
     LaunchedEffect(Unit) {
         modalBottomSheetState.show()
+    }
+
+    LaunchedEffect(joinSpaceName) {
+        if(joinSpaceName!=null){
+            spaceNameText=TextFieldValue(joinSpaceName)
+        }
     }
 
     Dialog(

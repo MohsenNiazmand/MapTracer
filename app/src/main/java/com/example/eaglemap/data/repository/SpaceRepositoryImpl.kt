@@ -2,6 +2,7 @@ package com.example.eaglemap.data.repository
 
 import com.example.eaglemap.data.model.CommonResponse
 import com.example.eaglemap.data.model.ManageMembersBody
+import com.example.eaglemap.data.model.PaginatedResponse
 import com.example.eaglemap.data.model.Space
 import com.example.eaglemap.data.model.SpaceRequest
 import com.example.eaglemap.data.remote.ApiService
@@ -74,6 +75,24 @@ class SpaceRepositoryImpl @Inject constructor(
     override suspend fun viewSpace(spaceId: Int): ResultBody<Space> {
         return try {
             val response = apiService.viewSpace(spaceId)
+            if (response.isSuccessful && response.body() != null) {
+                ResultBody.Success(response.body()!!)
+            } else {
+                ErrorHandler.handle(response)
+            }
+        } catch (e: Throwable) {
+            ErrorHandler.handle(e)
+        }
+    }
+
+    override suspend fun listSpaces(
+        page: Int,
+        perPage: Int,
+        sortBy: String,
+        order: String
+    ): ResultBody<PaginatedResponse<Space>> {
+        return try {
+            val response = apiService.getSpaces(page,perPage,sortBy,order)
             if (response.isSuccessful && response.body() != null) {
                 ResultBody.Success(response.body()!!)
             } else {

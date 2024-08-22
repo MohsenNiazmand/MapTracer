@@ -9,6 +9,7 @@ import com.example.eaglemap.data.model.ForgotPasswordResponse
 import com.example.eaglemap.data.model.LoginRequest
 import com.example.eaglemap.data.model.LoginResponse
 import com.example.eaglemap.data.model.ManageMembersBody
+import com.example.eaglemap.data.model.PaginatedResponse
 import com.example.eaglemap.data.model.RefreshTokenResponse
 import com.example.eaglemap.data.model.ResetPasswordRequest
 import com.example.eaglemap.data.model.ResetPasswordResponse
@@ -29,6 +30,7 @@ import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.Part
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface ApiService {
 
@@ -85,7 +87,7 @@ interface ApiService {
     ): Response<CommonResponse>
 
     @GET("spaces/search")
-    suspend fun searchSpace(@retrofit2.http.Query("name") spaceName: String): Response<List<Space>?>
+    suspend fun searchSpace(@Query("name") spaceName: String): Response<List<Space>?>
 
     @POST("spaces/{id}/manage")
     suspend fun manageSpace(@Path("id") spaceId: Int,@Body body: ManageMembersBody) : Response<CommonResponse>
@@ -93,4 +95,13 @@ interface ApiService {
 
     @GET("spaces/{id}")
     suspend fun viewSpace(@Path("id") spaceId: Int) : Response<Space>
+
+
+    @GET("spaces")
+    suspend fun getSpaces(
+        @Query("page") page: Int,
+        @Query("perPage") perPage: Int,
+        @Query("sortBy") sortBy: String,
+        @Query("order") order: String
+    ): Response<PaginatedResponse<Space>>
 }

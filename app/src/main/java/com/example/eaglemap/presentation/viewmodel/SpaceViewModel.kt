@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.eaglemap.data.model.CommonResponse
+import com.example.eaglemap.data.model.PaginatedResponse
 import com.example.eaglemap.data.model.Space
 import com.example.eaglemap.data.remote.ConnectionStatus
 import com.example.eaglemap.data.remote.DeleteSpaceResponse
@@ -18,6 +19,7 @@ import com.example.eaglemap.domain.usecase.DeleteSpaceUseCase
 import com.example.eaglemap.domain.usecase.GetTokenUseCase
 import com.example.eaglemap.domain.usecase.JoinSpaceUseCase
 import com.example.eaglemap.domain.usecase.LeaveSpaceUseCase
+import com.example.eaglemap.domain.usecase.ListSpacesUseCase
 import com.example.eaglemap.domain.usecase.ManageSpaceUseCase
 import com.example.eaglemap.domain.usecase.SearchSpaceUseCase
 import com.example.eaglemap.domain.usecase.ViewSpaceUseCase
@@ -39,6 +41,7 @@ class SpaceViewModel @Inject constructor(
     private val searchSpaceUseCase: SearchSpaceUseCase,
     private val manageSpaceUseCase: ManageSpaceUseCase,
     private val viewSpaceUseCase: ViewSpaceUseCase,
+    private val listSpacesUseCase: ListSpacesUseCase, // write codes for implement this, suitable codes for paginate and show spaces in ui
     private val getToken: GetTokenUseCase,
     private val socketManager: SocketManager
 
@@ -69,6 +72,12 @@ class SpaceViewModel @Inject constructor(
     val spaceId: StateFlow<Int?> get() = _spaceId
 
 
+    private val _spacesListState = MutableStateFlow<ResultBody<PaginatedResponse<Space>>?>(null)
+    val spacesListState: StateFlow<ResultBody<PaginatedResponse<Space>>?> get() = _spacesListState
+    var currentPage: Int = 1
+
+
+
     val ownerId: Int? get() = (spaceInfoState.value as? ResultBody.Success<Space>)?.data?.ownerId
 
     val connectionStatus: StateFlow<ConnectionStatus> = socketManager.connectionStatus
@@ -95,6 +104,10 @@ class SpaceViewModel @Inject constructor(
             connectSocket()
             listenLocationUpdates()
             getLocationsFromSocket()
+        }
+
+        if(spaceId.value==null){
+            fetchSpaces()
         }
 
 
@@ -231,6 +244,28 @@ class SpaceViewModel @Inject constructor(
             _spaceInfoState.value = ResultBody.Loading
             _spaceInfoState.value = spaceId.value?.let { viewSpaceUseCase.invoke(it) }
             socketManager.connectSocket()
+        }
+    }
+
+    private fun fetchSpaces(sortBy: String="createdAt", order: String="ASC") {
+        viewModelScope.launch {
+            _spacesListState.value = ResultBody.Loading
+            _spacesListState.value = listSpacesUseCase.invoke(1, 10, sortBy =sortBy, order= order)
+            currentPage = 1
+
+        }
+    }
+
+    fun fetchMoreSpaces(perPage: Int = 10, sortBy: String = "createdAt", order: String = "ASC") {
+        viewModelScope.launch {
+            if(currentPage < ((_spacesListState.value as? ResultBody.Success)?.data?.totalPages
+                    ?: 0)
+            ){
+                _spacesListState.value = ResultBody.Loading
+                _spacesListState.value = listSpacesUseCase.invoke(currentPage+1, perPage, sortBy, order)
+            }
+
+
         }
     }
 }

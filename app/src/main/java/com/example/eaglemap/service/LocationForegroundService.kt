@@ -62,6 +62,7 @@ class LocationForegroundService : Service() {
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
         setupLocationUpdates()
         startForeground(NOTIFICATION_ID, createNotification("Waiting for location..."))
+        socketManager.listenForLocationUpdates()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

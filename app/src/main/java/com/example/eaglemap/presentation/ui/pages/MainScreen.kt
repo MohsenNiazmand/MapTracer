@@ -340,7 +340,6 @@ fun MaterialPage(
             userName = newJoinRequest?.username ?: ""
         )
 
-        Text(text = "Connection Status: $connectionStatus")
 
     }
 }

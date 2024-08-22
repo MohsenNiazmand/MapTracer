@@ -308,8 +308,19 @@ fun ConnectedSpaceScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp),
-                horizontalArrangement = Arrangement.End
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
+                Row(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = stringResource(id = R.string.space_name) + " : ",
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                    Text(text = spaceName, style = MaterialTheme.typography.titleLarge)
+                }
+
+
+
+
                 IconButton(onClick = {
                     setLeaveDialogVisible(true)
                 }) {
@@ -335,27 +346,13 @@ fun ConnectedSpaceScreen(
 //            }
 
 
-            Spacer(modifier = Modifier.height(32.dp))
 
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                horizontalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    text = stringResource(id = R.string.space_name) + " : ",
-                    style = MaterialTheme.typography.titleLarge
-                )
-                Text(text = spaceName, style = MaterialTheme.typography.titleLarge)
-            }
-
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
 
             LazyColumn(
-                modifier = Modifier.padding(16.dp, 80.dp, 16.dp, 16.dp)
+                modifier = Modifier.padding(16.dp, 16.dp, 16.dp, 16.dp)
             ) {
                 items(members) { member ->
                     MemberRow(member, onClick = {}, onLongClick = {
@@ -383,7 +380,7 @@ fun MemberRow(
     Card(
         shape = RoundedCornerShape(16.dp), // 16dp corner radius
         colors = CardDefaults.cardColors(containerColor = Color.White), // White background
-        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp), // Add elevation
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp), // Add elevation
 
         modifier = Modifier
             .fillMaxWidth()
