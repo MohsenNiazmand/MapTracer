@@ -155,7 +155,7 @@ fun ConnectedSpaceScreen(
                 spaceViewModel.setSpaceId(null)
                 spaceViewModel.clearSocketData()
                 spaceViewModel.stopListenLocation()
-                spaceViewModel.startLocationService(mContext.applicationContext)
+                spaceViewModel.stopLocationService(mContext.applicationContext)
                 stateLoading=false
                 onLeaveSpace()
             }
