@@ -106,7 +106,7 @@ class SpaceViewModel @Inject constructor(
             getLocationsFromSocket()
         }
 
-        if(spaceId.value==null){
+        if(token.value?.isNotBlank() == true && spaceId.value==null){
             fetchSpaces()
         }
 
