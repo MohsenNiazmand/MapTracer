@@ -11,4 +11,5 @@ const val BASE_URL_DEVICE = "https://192.168.144.198:3000/"
 //android emulator
 //const val BASE_URL_EMU = "https://10.0.2.2:3000/"
 //genymotion
-const val BASE_URL_EMU = "https://10.0.3.2:3000/"
+//const val BASE_URL_EMU = "https://10.0.3.2:3000/"
+const val BASE_URL = "https://eaglemap-test.liara.run/"

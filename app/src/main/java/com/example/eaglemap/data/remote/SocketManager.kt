@@ -1,7 +1,7 @@
 package com.example.eaglemap.data.remote
 
 import android.util.Log
-import com.example.eaglemap.data.BASE_URL_DEVICE
+import com.example.eaglemap.data.BASE_URL
 import com.example.eaglemap.data.TAG
 import com.example.eaglemap.util.SecureStorage
 import io.socket.client.IO
@@ -88,7 +88,7 @@ class SocketManager @Inject constructor(
                         "authorization" to listOf("Bearer $bearerToken")
                     )
                 }
-                socket = IO.socket(BASE_URL_DEVICE, opts)
+                socket = IO.socket(BASE_URL, opts)
 
 
 

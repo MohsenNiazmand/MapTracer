@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
-import com.example.eaglemap.data.BASE_URL_DEVICE
+import com.example.eaglemap.data.BASE_URL
 import com.example.eaglemap.data.remote.ApiService
 import com.example.eaglemap.data.remote.SocketManager
 import com.example.eaglemap.util.ErrorHandler
@@ -23,9 +23,6 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 import javax.inject.Provider
 import javax.inject.Singleton
-import javax.net.ssl.SSLContext
-import javax.net.ssl.TrustManager
-import javax.net.ssl.X509TrustManager
 
 
 @Module
@@ -37,45 +34,53 @@ object AppModule {
     fun provideOkHttpClient(
         tokenInterceptor: TokenInterceptor
     ): OkHttpClient {
-        val trustAllCerts = arrayOf<TrustManager>(object : X509TrustManager {
-            override fun checkClientTrusted(
-                chain: Array<java.security.cert.X509Certificate>,
-                authType: String
-            ) {
-            }
-
-            override fun checkServerTrusted(
-                chain: Array<java.security.cert.X509Certificate>,
-                authType: String
-            ) {
-            }
-
-            override fun getAcceptedIssuers(): Array<java.security.cert.X509Certificate> = arrayOf()
-        })
-
-        val sslContext = SSLContext.getInstance("SSL")
-        sslContext.init(null, trustAllCerts, java.security.SecureRandom())
-        val sslSocketFactory = sslContext.socketFactory
-
+//        val trustAllCerts = arrayOf<TrustManager>(object : X509TrustManager {
+//            override fun checkClientTrusted(
+//                chain: Array<java.security.cert.X509Certificate>,
+//                authType: String
+//            ) {
+//            }
+//
+//            override fun checkServerTrusted(
+//                chain: Array<java.security.cert.X509Certificate>,
+//                authType: String
+//            ) {
+//            }
+//
+//            override fun getAcceptedIssuers(): Array<java.security.cert.X509Certificate> = arrayOf()
+//        })
+//
+//        val sslContext = SSLContext.getInstance("SSL")
+//        sslContext.init(null, trustAllCerts, java.security.SecureRandom())
+//        val sslSocketFactory = sslContext.socketFactory
+//
+//        return OkHttpClient.Builder()
+//            .sslSocketFactory(sslSocketFactory, trustAllCerts[0] as X509TrustManager)
+//            .hostnameVerifier { _, _ -> true }
+//            .addInterceptor(HttpLoggingInterceptor().apply {
+//                setLevel(HttpLoggingInterceptor.Level.BODY)
+//            })
+//            .addInterceptor(
+//                tokenInterceptor
+//            ) // Add the TokenInterceptor
+//
+//            .connectTimeout(30, TimeUnit.SECONDS)  // Increase the timeout
+//            .readTimeout(30, TimeUnit.SECONDS)     // Increase the timeout
+//            .writeTimeout(30, TimeUnit.SECONDS)    // Increase the timeout
+//            .build()
         return OkHttpClient.Builder()
-            .sslSocketFactory(sslSocketFactory, trustAllCerts[0] as X509TrustManager)
-            .hostnameVerifier { _, _ -> true }
             .addInterceptor(HttpLoggingInterceptor().apply {
                 setLevel(HttpLoggingInterceptor.Level.BODY)
             })
+
             .addInterceptor(
                 tokenInterceptor
             ) // Add the TokenInterceptor
 
             .connectTimeout(30, TimeUnit.SECONDS)  // Increase the timeout
             .readTimeout(30, TimeUnit.SECONDS)     // Increase the timeout
-            .writeTimeout(30, TimeUnit.SECONDS)    // Increase the timeout
+            .writeTimeout(30, TimeUnit.SECONDS)
             .build()
-//        val okHttpClient = OkHttpClient.Builder()
-//            .addInterceptor(HttpLoggingInterceptor().apply {
-//                setLevel(HttpLoggingInterceptor.Level.BODY)
-//            })
-//            .build()
     }
 
     @Provides
@@ -96,7 +101,7 @@ object AppModule {
     fun provideRetrofit(okHttpClient: OkHttpClient): Retrofit {
 
         return Retrofit.Builder()
-            .baseUrl(BASE_URL_DEVICE)
+            .baseUrl(BASE_URL)
             .addConverterFactory(GsonConverterFactory.create())
             .client(okHttpClient)
             .build()
@@ -133,7 +138,7 @@ object AppModule {
         errorHandler: ErrorHandler,
         @ApplicationContext context: Context
     ): TokenInterceptor {
-        return TokenInterceptor(secureStorage, apiServiceProvider, errorHandler,context)
+        return TokenInterceptor(secureStorage, apiServiceProvider, errorHandler, context)
     }
 
     @Module
@@ -141,8 +146,11 @@ object AppModule {
     object SocketModule {
         @Provides
         @Singleton
-        fun provideSocketManager(okHttpClient: OkHttpClient,secureStorage: SecureStorage,): SocketManager {
-            return SocketManager(okHttpClient=okHttpClient, secureStorage = secureStorage)
+        fun provideSocketManager(
+            okHttpClient: OkHttpClient,
+            secureStorage: SecureStorage,
+        ): SocketManager {
+            return SocketManager(okHttpClient = okHttpClient, secureStorage = secureStorage)
         }
     }
 }
