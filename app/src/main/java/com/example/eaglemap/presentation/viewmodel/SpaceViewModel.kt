@@ -190,6 +190,7 @@ class SpaceViewModel @Inject constructor(
         _deleteState.value=null
         _spaceInfoState.value=null
         _createState.value=null
+        _spacesListState.value=null
     }
 
     fun clearSocketData(){
