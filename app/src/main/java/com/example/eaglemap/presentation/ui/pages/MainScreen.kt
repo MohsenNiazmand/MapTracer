@@ -339,6 +339,8 @@ fun MaterialPage(
                     action = "accept",
                     userId = newJoinRequest?.userId ?: 0,
                 )
+                spaceViewModel.getLocationsFromSocket()
+
             },
             userName = newJoinRequest?.username ?: ""
         )

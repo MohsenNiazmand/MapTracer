@@ -174,6 +174,8 @@ fun ConnectionSpaceScreen(
             spaceViewModel.setSpaceId(response.spaceId ?: 0)
             spaceViewModel.getSpaceInfo()
             spaceViewModel.clearConnectionStates()
+            spaceViewModel.getLocationsFromSocket()
+
 
 
         }
