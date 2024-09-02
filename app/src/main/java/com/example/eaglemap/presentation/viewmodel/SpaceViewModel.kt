@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.eaglemap.data.model.CommonResponse
+import com.example.eaglemap.data.model.ManageUserSpaceResponse
 import com.example.eaglemap.data.model.PaginatedResponse
 import com.example.eaglemap.data.model.Space
 import com.example.eaglemap.data.remote.ConnectionStatus
@@ -62,8 +63,8 @@ class SpaceViewModel @Inject constructor(
     private val _searchState = MutableStateFlow<ResultBody<List<Space>?>?>(null)
     val searchState: StateFlow<ResultBody<List<Space>?>?> get() = _searchState
 
-    private val _manageState = MutableStateFlow<ResultBody<CommonResponse>?>(null)
-    val manageState: StateFlow<ResultBody<CommonResponse>?> get() = _manageState
+    private val _manageState = MutableStateFlow<ResultBody<ManageUserSpaceResponse>?>(null)
+    val manageState: StateFlow<ResultBody<ManageUserSpaceResponse>?> get() = _manageState
 
     private val _spaceInfoState = MutableStateFlow<ResultBody<Space>?>(null)
     val spaceInfoState: StateFlow<ResultBody<Space>?> get() = _spaceInfoState
@@ -145,7 +146,16 @@ class SpaceViewModel @Inject constructor(
         _locationUpdates.value = currentList
     }
 
+    fun removeLocationUpdateByUserId(userId: Int) {
+        // Get the current list
+        val currentList = _locationUpdates.value
 
+        // Filter out the item with the specified userId
+        val updatedList = currentList.filterNot { it.userId == userId }
+
+        // Update the StateFlow with the new list
+        _locationUpdates.value = updatedList
+    }
      fun connectSocket() {
         socketManager.connectSocket()
     }
@@ -205,10 +215,10 @@ class SpaceViewModel @Inject constructor(
         }
     }
 
-    fun joinSpace(nameOrId: String, password: String) {
+    fun joinSpace(spaceName: String, password: String) {
         viewModelScope.launch {
             _joinState.value = ResultBody.Loading
-            _joinState.value = joinSpaceUseCase.invoke(nameOrId, password)
+            _joinState.value = joinSpaceUseCase.invoke(spaceName, password)
         }
     }
 

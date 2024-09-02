@@ -47,7 +47,7 @@ class TokenInterceptor @Inject constructor(private val secureStorage: SecureStor
                 if (accessToken == newAccessToken) {
                     val refreshToken = secureStorage.getRefreshToken()
                     val tokenResponse = runBlocking {
-                        apiServiceProvider.get().refreshToken((refreshToken!!))
+                        apiServiceProvider.get().refreshToken((refreshToken?:""))
                     }
                     return when (val result = errorHandler.handle(tokenResponse)) {
                         is ResultBody.Success -> {

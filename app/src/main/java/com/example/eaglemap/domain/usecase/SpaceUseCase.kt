@@ -1,6 +1,7 @@
 package com.example.eaglemap.domain.usecase
 
 import com.example.eaglemap.data.model.CommonResponse
+import com.example.eaglemap.data.model.ManageUserSpaceResponse
 import com.example.eaglemap.data.model.PaginatedResponse
 import com.example.eaglemap.data.model.Space
 import com.example.eaglemap.domain.repository.SpaceRepository
@@ -19,10 +20,10 @@ class CreateSpaceUseCase @Inject constructor(private val repository: SpaceReposi
 
 class JoinSpaceUseCase @Inject constructor(private val repository: SpaceRepository) {
     suspend operator fun invoke(
-        spaceNameOrId: String,
+        spaceName: String,
         password: String
     ): ResultBody<CommonResponse> {
-        return repository.joinSpace(spaceNameOrId, password)
+        return repository.joinSpace(spaceName, password)
     }
 }
 
@@ -51,7 +52,7 @@ class ManageSpaceUseCase @Inject constructor(private val repository: SpaceReposi
         action: String,
         userId: Int,
         spaceId: Int
-    ): ResultBody<CommonResponse> {
+    ): ResultBody<ManageUserSpaceResponse> {
         return repository.manageSpace(action, userId, spaceId)
     }
 }

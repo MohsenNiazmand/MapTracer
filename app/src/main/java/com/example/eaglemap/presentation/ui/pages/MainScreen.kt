@@ -137,7 +137,7 @@ fun MaterialPage(
 
 
 
-    LaunchedEffect(key1 = newJoinRequest?.timestamp) {
+    LaunchedEffect(key1 = newJoinRequest) {
         newJoinRequest?.let {
             if ((userState as ResultBody.Success<User>).data.role == "owner")
                 setOwnerResponseDialogVisible(true)
@@ -193,6 +193,8 @@ fun MaterialPage(
             if ((removeMemberSpaceStateSocket?.userId != userViewModel.userId)) {
                 spaceViewModel.getSpaceInfo()
                 spaceViewModel.clearSocketData()
+                spaceViewModel.removeLocationUpdateByUserId(removeMemberSpaceStateSocket!!.userId?:0)
+
             } else {
                 spaceViewModel.setSpaceId(null)
                 spaceViewModel.clearSocketData()
@@ -324,29 +326,31 @@ fun MaterialPage(
             userViewModel = userViewModel
         )
 
-        if (ownerResponseDialog) NewJoinRequestDialog(
-            onDismiss = {
-                spaceViewModel.clearConnectionStates()
-                setOwnerResponseDialogVisible(false) },
-            onDecline = {
-                spaceViewModel.manageSpace(
-                    action = "decline", userId = newJoinRequest?.userId ?: 0
-                )
 
-            },
-            onAccept = {
-                spaceViewModel.manageSpace(
-                    action = "accept",
-                    userId = newJoinRequest?.userId ?: 0,
-                )
-                spaceViewModel.getLocationsFromSocket()
-
-            },
-            userName = newJoinRequest?.username ?: ""
-        )
 
 
     }
+
+    if (ownerResponseDialog) NewJoinRequestDialog(
+        onDismiss = {
+            spaceViewModel.clearConnectionStates()
+            setOwnerResponseDialogVisible(false) },
+        onDecline = {
+            spaceViewModel.manageSpace(
+                action = "decline", userId = newJoinRequest?.userId ?: 0
+            )
+
+        },
+        onAccept = {
+            spaceViewModel.manageSpace(
+                action = "accept",
+                userId = newJoinRequest?.userId ?: 0,
+            )
+            spaceViewModel.getLocationsFromSocket()
+
+        },
+        userName = newJoinRequest?.username ?: ""
+    )
 }
 
 

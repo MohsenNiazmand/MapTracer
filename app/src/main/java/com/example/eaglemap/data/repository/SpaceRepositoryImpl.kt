@@ -1,10 +1,12 @@
 package com.example.eaglemap.data.repository
 
 import com.example.eaglemap.data.model.CommonResponse
+import com.example.eaglemap.data.model.CreateSpaceRequest
+import com.example.eaglemap.data.model.JoinSpaceRequest
 import com.example.eaglemap.data.model.ManageMembersBody
+import com.example.eaglemap.data.model.ManageUserSpaceResponse
 import com.example.eaglemap.data.model.PaginatedResponse
 import com.example.eaglemap.data.model.Space
-import com.example.eaglemap.data.model.SpaceRequest
 import com.example.eaglemap.data.remote.ApiService
 import com.example.eaglemap.domain.repository.SpaceRepository
 import com.example.eaglemap.util.ErrorHandler
@@ -16,16 +18,16 @@ class SpaceRepositoryImpl @Inject constructor(
     ) : SpaceRepository{
     override suspend fun createSpace(name: String, password:String): ResultBody<Space> {
         return try {
-            val response = apiService.createSpace(SpaceRequest(name,password))
+            val response = apiService.createSpace(CreateSpaceRequest(name,password))
             ErrorHandler.handle(response)
         } catch (e: Throwable) {
             ErrorHandler.handle(e)
         }
     }
 
-    override suspend fun joinSpace(spaceNameOrId:String,password: String): ResultBody<CommonResponse> {
+    override suspend fun joinSpace(spaceName:String, password: String): ResultBody<CommonResponse> {
         return try {
-            val response = apiService.joinSpace(SpaceRequest(spaceNameOrId,password))
+            val response = apiService.joinSpace(JoinSpaceRequest(spaceName,password))
             ErrorHandler.handle(response)
         } catch (e: Throwable) {
             ErrorHandler.handle(e)
@@ -63,7 +65,7 @@ class SpaceRepositoryImpl @Inject constructor(
         action: String,
         userId: Int,
         spaceId: Int
-    ): ResultBody<CommonResponse> {
+    ): ResultBody<ManageUserSpaceResponse> {
         return try {
             val response = apiService.manageSpace(spaceId = spaceId, body = ManageMembersBody(userId=userId,action=action))
             ErrorHandler.handle(response)

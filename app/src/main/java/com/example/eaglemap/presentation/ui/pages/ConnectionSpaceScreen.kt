@@ -170,6 +170,8 @@ fun ConnectionSpaceScreen(
                 response.message,
                 Toast.LENGTH_SHORT
             ).show()
+            spaceViewModel.disconnectSocket()
+            spaceViewModel.connectSocket()
             spaceViewModel.startLocationService(mContext.applicationContext)
             spaceViewModel.setSpaceId(response.spaceId ?: 0)
             spaceViewModel.getSpaceInfo()

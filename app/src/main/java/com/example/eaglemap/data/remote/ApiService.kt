@@ -4,11 +4,14 @@ package com.example.eaglemap.data.remote
 import com.example.eaglemap.data.model.CommonResponse
 import com.example.eaglemap.data.model.ConfirmationCodeRequest
 import com.example.eaglemap.data.model.ConfirmationCodeResponse
+import com.example.eaglemap.data.model.CreateSpaceRequest
 import com.example.eaglemap.data.model.ForgotPasswordRequest
 import com.example.eaglemap.data.model.ForgotPasswordResponse
+import com.example.eaglemap.data.model.JoinSpaceRequest
 import com.example.eaglemap.data.model.LoginRequest
 import com.example.eaglemap.data.model.LoginResponse
 import com.example.eaglemap.data.model.ManageMembersBody
+import com.example.eaglemap.data.model.ManageUserSpaceResponse
 import com.example.eaglemap.data.model.PaginatedResponse
 import com.example.eaglemap.data.model.RefreshTokenResponse
 import com.example.eaglemap.data.model.ResetPasswordRequest
@@ -16,7 +19,6 @@ import com.example.eaglemap.data.model.ResetPasswordResponse
 import com.example.eaglemap.data.model.SignUpRequest
 import com.example.eaglemap.data.model.SignUpResponse
 import com.example.eaglemap.data.model.Space
-import com.example.eaglemap.data.model.SpaceRequest
 import com.example.eaglemap.data.model.UploadProfileResponse
 import com.example.eaglemap.data.model.User
 import okhttp3.MultipartBody
@@ -72,10 +74,10 @@ interface ApiService {
 
 
     @POST("spaces/create")
-    suspend fun createSpace(@Body request: SpaceRequest): Response<Space>
+    suspend fun createSpace(@Body request: CreateSpaceRequest): Response<Space>
 
     @POST("spaces/join")
-    suspend fun joinSpace(@Body request: SpaceRequest): Response<CommonResponse>
+    suspend fun joinSpace(@Body request: JoinSpaceRequest): Response<CommonResponse>
 
     @FormUrlEncoded
     @POST("spaces/leave")
@@ -90,7 +92,7 @@ interface ApiService {
     suspend fun searchSpace(@Query("name") spaceName: String): Response<List<Space>?>
 
     @POST("spaces/{id}/manage")
-    suspend fun manageSpace(@Path("id") spaceId: Int,@Body body: ManageMembersBody) : Response<CommonResponse>
+    suspend fun manageSpace(@Path("id") spaceId: Int,@Body body: ManageMembersBody) : Response<ManageUserSpaceResponse>
 
 
     @GET("spaces/{id}")

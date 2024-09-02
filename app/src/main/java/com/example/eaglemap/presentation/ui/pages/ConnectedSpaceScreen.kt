@@ -55,6 +55,7 @@ import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
 import coil.transform.CircleCropTransformation
 import com.example.eaglemap.R
+import com.example.eaglemap.data.model.ManageUserSpaceResponse
 import com.example.eaglemap.data.model.Space
 import com.example.eaglemap.data.model.User
 import com.example.eaglemap.presentation.ui.dialogs.EagleWarningDialog
@@ -92,15 +93,15 @@ fun ConnectedSpaceScreen(
 
 
 
-    LaunchedEffect(key1 =  leaveSpaceStateSocket?.timestamp) {
+    LaunchedEffect(key1 = leaveSpaceStateSocket?.timestamp) {
         leaveSpaceStateSocket?.let {
-            if((leaveSpaceStateSocket?.userId != userViewModel.userId))
+            if ((leaveSpaceStateSocket?.userId != userViewModel.userId))
                 spaceViewModel.getSpaceInfo()
         }
     }
-    LaunchedEffect(key1 =  removeMemberSpaceStateSocket?.timestamp) {
+    LaunchedEffect(key1 = removeMemberSpaceStateSocket?.timestamp) {
         removeMemberSpaceStateSocket?.let {
-            if((removeMemberSpaceStateSocket?.userId != userViewModel.userId)){
+            if ((removeMemberSpaceStateSocket?.userId != userViewModel.userId)) {
                 spaceViewModel.getSpaceInfo()
                 spaceViewModel.clearSocketData()
             }
@@ -110,7 +111,7 @@ fun ConnectedSpaceScreen(
     when (deleteSpaceStateApi) {
         is ResultBody.Loading -> {
             LaunchedEffect(Unit) {
-                stateLoading=true
+                stateLoading = true
             }
         }
 
@@ -121,14 +122,14 @@ fun ConnectedSpaceScreen(
                 spaceViewModel.setSpaceId(null)
                 spaceViewModel.stopListenLocation();
                 spaceViewModel.stopLocationService(mContext.applicationContext)
-                stateLoading=false
+                stateLoading = false
             }
 
         }
 
         is ResultBody.Error -> {
             LaunchedEffect(key1 = deleteSpaceStateApi) {
-                stateLoading=false
+                stateLoading = false
                 Toast.makeText(
                     mContext,
                     "Error: ${(deleteSpaceStateApi as ResultBody.Error).message}",
@@ -145,7 +146,7 @@ fun ConnectedSpaceScreen(
     when (leaveSpaceStateApi) {
         is ResultBody.Loading -> {
             LaunchedEffect(Unit) {
-                stateLoading=true
+                stateLoading = true
             }
         }
 
@@ -156,7 +157,7 @@ fun ConnectedSpaceScreen(
                 spaceViewModel.clearSocketData()
                 spaceViewModel.stopListenLocation()
                 spaceViewModel.stopLocationService(mContext.applicationContext)
-                stateLoading=false
+                stateLoading = false
                 onLeaveSpace()
             }
 
@@ -164,7 +165,7 @@ fun ConnectedSpaceScreen(
 
         is ResultBody.Error -> {
             LaunchedEffect(key1 = leaveSpaceStateApi) {
-                stateLoading=false
+                stateLoading = false
                 Toast.makeText(
                     mContext,
                     "Error: ${(leaveSpaceStateApi as ResultBody.Error).message}",
@@ -180,16 +181,22 @@ fun ConnectedSpaceScreen(
     when (manageStateApi) {
         is ResultBody.Loading -> {
             LaunchedEffect(Unit) {
-                stateLoading=true
+                stateLoading = true
             }
         }
 
         is ResultBody.Success -> {
-            LaunchedEffect(key1 =  manageStateApi) {
+            LaunchedEffect(key1 = manageStateApi) {
                 setRemoveDialogVisible(false)
                 spaceViewModel.getSpaceInfo()
                 spaceViewModel.clearSocketData()
-                stateLoading=false
+                stateLoading = false
+                if ((manageStateApi as ResultBody.Success<ManageUserSpaceResponse>).data.action == "remove") {
+                    spaceViewModel.removeLocationUpdateByUserId(
+                        (manageStateApi as ResultBody.Success<ManageUserSpaceResponse>).data.userId
+                            ?: 0
+                    )
+                }
 
             }
 
@@ -197,7 +204,7 @@ fun ConnectedSpaceScreen(
 
         is ResultBody.Error -> {
             LaunchedEffect(key1 = manageStateApi) {
-                stateLoading=false
+                stateLoading = false
                 setRemoveDialogVisible(false)
                 Toast.makeText(
                     mContext,
@@ -217,13 +224,13 @@ fun ConnectedSpaceScreen(
     when (currentSpaceState) {
         is ResultBody.Loading -> {
             LaunchedEffect(Unit) {
-                stateLoading=true
+                stateLoading = true
             }
         }
 
         is ResultBody.Success -> {
             LaunchedEffect(key1 = currentSpaceState) {
-                stateLoading=false
+                stateLoading = false
                 spaceName =
                     (currentSpaceState as ResultBody.Success<Space>).data.name.toString()
                 (currentSpaceState as ResultBody.Success<Space>).data.members.let {
@@ -237,8 +244,8 @@ fun ConnectedSpaceScreen(
 
         is ResultBody.Error -> {
             LaunchedEffect(key1 = currentSpaceState) {
-                stateLoading=false
-                spaceViewModel.startLocationService(mContext.applicationContext)
+                stateLoading = false
+                spaceViewModel.stopLocationService(mContext.applicationContext)
                 onLeaveSpace()
                 Toast.makeText(
                     mContext,
@@ -332,7 +339,6 @@ fun ConnectedSpaceScreen(
             }
 
 
-
 //            Button(onClick = {
 //                spaceViewModel.connectSocket()
 //            }) {
@@ -344,8 +350,6 @@ fun ConnectedSpaceScreen(
 //            }) {
 //                Text(text = "DisConnect")
 //            }
-
-
 
 
             Spacer(modifier = Modifier.height(8.dp))

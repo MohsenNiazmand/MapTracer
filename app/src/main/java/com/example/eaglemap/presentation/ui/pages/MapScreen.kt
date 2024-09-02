@@ -2,6 +2,7 @@ package com.example.eaglemap.presentation.ui.pages
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -70,6 +71,8 @@ fun MapScreen(
 
     // Collect location updates from the SpaceViewModel
     val locationUpdates by spaceViewModel.locationUpdates.collectAsState()
+    val leaveSpaceStateSocket by spaceViewModel.leaveSpaceResponse.collectAsState()
+//    val removeMemberStateSocket by spaceViewModel.removeMemberResponse.collectAsState()
 
     suspend fun loadImageAsBitmap(imageUrl: String?, size: Int, context: Context): Bitmap? {
         if (imageUrl.isNullOrEmpty()) return null
@@ -86,6 +89,19 @@ fun MapScreen(
 
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
+
+
+    LaunchedEffect(key1 = leaveSpaceStateSocket?.timestamp) {
+        leaveSpaceStateSocket?.let {
+           spaceViewModel.removeLocationUpdateByUserId(leaveSpaceStateSocket!!.userId?:0)
+        }
+    }
+
+//    LaunchedEffect(key1 = removeMemberStateSocket?.timestamp) {
+//        removeMemberStateSocket?.let {
+//            spaceViewModel.removeLocationUpdateByUserId(removeMemberStateSocket!!.userId?:0)
+//        }
+//    }
 
 
     Surface(
