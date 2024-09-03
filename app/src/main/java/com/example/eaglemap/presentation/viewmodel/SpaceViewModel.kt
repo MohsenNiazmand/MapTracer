@@ -106,9 +106,8 @@ class SpaceViewModel @Inject constructor(
             getLocationsFromSocket()
         }
 
-        if(token.value?.isNotBlank() == true && spaceId.value==null){
-            fetchSpaces()
-        }
+
+
 
 
 
@@ -240,19 +239,25 @@ class SpaceViewModel @Inject constructor(
     }
 
     fun getSpaceInfo() {
-        viewModelScope.launch {
-            _spaceInfoState.value = ResultBody.Loading
-            _spaceInfoState.value = spaceId.value?.let { viewSpaceUseCase.invoke(it) }
-            socketManager.connectSocket()
+        if(token.value?.isNotBlank() == true && spaceId.value!=null){
+            viewModelScope.launch {
+                _spaceInfoState.value = ResultBody.Loading
+                _spaceInfoState.value = spaceId.value?.let { viewSpaceUseCase.invoke(it) }
+                socketManager.connectSocket()
+            }
         }
+
     }
 
-    private fun fetchSpaces(sortBy: String="createdAt", order: String="ASC") {
-        viewModelScope.launch {
-            _spacesListState.value = ResultBody.Loading
-            _spacesListState.value = listSpacesUseCase.invoke(1, 10, sortBy =sortBy, order= order)
-            currentPage = 1
+    fun fetchSpaces(sortBy: String="createdAt", order: String="ASC") {
+        if(token.value?.isNotBlank() == true && spaceId.value==null) {
+            viewModelScope.launch {
+                _spacesListState.value = ResultBody.Loading
+                _spacesListState.value =
+                    listSpacesUseCase.invoke(1, 10, sortBy = sortBy, order = order)
+                currentPage = 1
 
+            }
         }
     }
 

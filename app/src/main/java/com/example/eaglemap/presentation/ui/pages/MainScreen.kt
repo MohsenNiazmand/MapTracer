@@ -106,9 +106,9 @@ fun MaterialPage(
     // Read stored data
     val storedUserId = sharedPref.getInt("newJoinRequestUserId", -1)
     val storedUsername = sharedPref.getString("newJoinRequestUsername", "") ?: ""
-     fun cancelNewJoinRequestNotification() {
-         val notificationManager = getSystemService(mContext,NotificationManager::class.java)
-         notificationManager?.cancel(NOTIFICATION_ID_NEW_JOIN_REQUEST) // Use the same ID you used to create the notification
+    fun cancelNewJoinRequestNotification() {
+        val notificationManager = getSystemService(mContext, NotificationManager::class.java)
+        notificationManager?.cancel(NOTIFICATION_ID_NEW_JOIN_REQUEST) // Use the same ID you used to create the notification
     }
 
     val navController = rememberNavController()
@@ -131,7 +131,7 @@ fun MaterialPage(
     val deleteSpaceStateSocket by spaceViewModel.deleteSpaceResponse.collectAsState()
     val manageStateApi by spaceViewModel.manageState.collectAsState()
 
-    fun clearStoredData(){
+    fun clearStoredData() {
         with(sharedPref.edit()) {
             remove("newJoinRequestUserId")
             remove("newJoinRequestUsername")
@@ -169,11 +169,9 @@ fun MaterialPage(
 
     LaunchedEffect(key1 = newJoinRequest) {
         newJoinRequest?.let {
-            if ((userState as ResultBody.Success<User>).data.role == "owner"){
+            if ((userState as ResultBody.Success<User>).data.role == "owner") {
                 setOwnerResponseDialogVisible(true)
             }
-            spaceViewModel.clearSocketData()
-
         }
     }
 
@@ -225,7 +223,9 @@ fun MaterialPage(
             if ((removeMemberSpaceStateSocket?.userId != userViewModel.userId)) {
                 spaceViewModel.getSpaceInfo()
                 spaceViewModel.clearSocketData()
-                spaceViewModel.removeLocationUpdateByUserId(removeMemberSpaceStateSocket!!.userId?:0)
+                spaceViewModel.removeLocationUpdateByUserId(
+                    removeMemberSpaceStateSocket!!.userId ?: 0
+                )
 
             } else {
                 spaceViewModel.setSpaceId(null)
@@ -305,6 +305,8 @@ fun MaterialPage(
                     label = { Text(stringResource(R.string.connections)) },
                     selected = currentDestination?.hierarchy?.any { it.route == ConnectionSpace.route } == true,
                     onClick = {
+                        spaceViewModel.fetchSpaces()
+                        spaceViewModel.getSpaceInfo()
                         if (spaceViewModel.spaceId.value == null) {
                             navController.navigate(ConnectionSpace.route) {
                                 popUpTo(navController.graph.findStartDestination().id) {
@@ -315,7 +317,7 @@ fun MaterialPage(
 
                             }
                         } else {
-                            spaceViewModel.getSpaceInfo()
+
                             navController.navigate(ConnectedSpace.route) {
                                 popUpTo(navController.graph.findStartDestination().id) {
                                     saveState = true
@@ -359,28 +361,34 @@ fun MaterialPage(
         )
 
 
-
-
     }
 
     if (ownerResponseDialog) NewJoinRequestDialog(
         onDismiss = {
+            setOwnerResponseDialogVisible(false)
             clearStoredData()
             spaceViewModel.clearConnectionStates()
-            setOwnerResponseDialogVisible(false) },
+            spaceViewModel.clearSocketData()
+
+
+        },
         onDecline = {
+            setOwnerResponseDialogVisible(false)
             spaceViewModel.manageSpace(
                 action = "decline", userId = newJoinRequest?.userId ?: storedUserId
             )
             clearStoredData()
+            spaceViewModel.clearSocketData()
 
 
         },
         onAccept = {
+            setOwnerResponseDialogVisible(false)
             spaceViewModel.manageSpace(
                 action = "accept",
                 userId = newJoinRequest?.userId ?: storedUserId
             )
+            spaceViewModel.clearSocketData()
             spaceViewModel.getLocationsFromSocket()
             clearStoredData()
 
