@@ -172,25 +172,7 @@ class SocketManager @Inject constructor(
             Log.e(TAG, "Socket connection error: ${args[0]}")
         }
 
-
-        socket.on("newJoinRequest") { args ->
-            val response = args[0] as JSONObject
-            val spaceId = response.getString("spaceId").toInt()
-            val userId = response.getString("userId").toInt()
-            val username = response.getString("username")
-            val timestamp = response.getLong("timestamp")  // Get the timestamp from the response
-
-            Log.d("SocketManager", "Join request : $response")
-
-            _newJoinRequest.update {
-                NewJoinRequest(
-                    spaceId = spaceId,
-                    userId = userId,
-                    username = username,
-                    timestamp = timestamp
-                )
-            }
-        }
+        listenNewJoinRequest()
 
         socket.on("leaveSpaceEvent") { args ->
             val response = args[0] as JSONObject
@@ -293,6 +275,29 @@ class SocketManager @Inject constructor(
 
 
         // Additional event listeners can be added here as needed
+    }
+
+    fun listenNewJoinRequest() {
+
+        socket.on("newJoinRequest") { args ->
+            val response = args[0] as JSONObject
+            val spaceId = response.getString("spaceId").toInt()
+            val userId = response.getString("userId").toInt()
+            val username = response.getString("username")
+            val timestamp = response.getLong("timestamp")  // Get the timestamp from the response
+
+            Log.d("SocketManager", "Join request : $response")
+
+            _newJoinRequest.update {
+                NewJoinRequest(
+                    spaceId = spaceId,
+                    userId = userId,
+                    username = username,
+                    timestamp = timestamp
+                )
+            }
+
+        }
     }
 }
 

@@ -1,6 +1,8 @@
 package com.example.eaglemap.presentation.ui.pages
 
 import android.Manifest
+import android.app.NotificationManager
+import android.content.Context
 import android.os.Build
 import android.widget.Toast
 import androidx.compose.material.icons.Icons
@@ -20,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.core.content.ContextCompat.getSystemService
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -35,6 +38,7 @@ import com.example.eaglemap.presentation.ui.navigation.MapPage
 import com.example.eaglemap.presentation.ui.navigation.Profile
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
+import com.example.eaglemap.service.ForegroundService.Companion.NOTIFICATION_ID_NEW_JOIN_REQUEST
 import com.example.eaglemap.util.PermissionBox
 import com.example.eaglemap.util.ResultBody
 
@@ -98,6 +102,14 @@ fun MaterialPage(
     userViewModel: UserViewModel
 ) {
     val mContext = LocalContext.current
+    val sharedPref = mContext.getSharedPreferences("NotificationPreferences", Context.MODE_PRIVATE)
+    // Read stored data
+    val storedUserId = sharedPref.getInt("newJoinRequestUserId", -1)
+    val storedUsername = sharedPref.getString("newJoinRequestUsername", "") ?: ""
+     fun cancelNewJoinRequestNotification() {
+         val notificationManager = getSystemService(mContext,NotificationManager::class.java)
+         notificationManager?.cancel(NOTIFICATION_ID_NEW_JOIN_REQUEST) // Use the same ID you used to create the notification
+    }
 
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -119,6 +131,14 @@ fun MaterialPage(
     val deleteSpaceStateSocket by spaceViewModel.deleteSpaceResponse.collectAsState()
     val manageStateApi by spaceViewModel.manageState.collectAsState()
 
+    fun clearStoredData(){
+        with(sharedPref.edit()) {
+            remove("newJoinRequestUserId")
+            remove("newJoinRequestUsername")
+            apply()
+        }
+    }
+
     fun navigateToConnectionSpace() {
         navController.navigate(ConnectionSpace.route) {
             popUpTo(navController.graph.findStartDestination().id) {
@@ -135,12 +155,24 @@ fun MaterialPage(
         }
     }
 
+    LaunchedEffect(storedUserId, storedUsername) {
+        if (storedUserId != -1 && storedUsername.isNotBlank()) {
+            if ((userState as? ResultBody.Success<User>)?.data?.role == "owner") {
+                setOwnerResponseDialogVisible(true)
+                cancelNewJoinRequestNotification()
+            }
+            // Clear stored data
+            spaceViewModel.clearSocketData()
+        }
+    }
 
 
     LaunchedEffect(key1 = newJoinRequest) {
         newJoinRequest?.let {
-            if ((userState as ResultBody.Success<User>).data.role == "owner")
+            if ((userState as ResultBody.Success<User>).data.role == "owner"){
                 setOwnerResponseDialogVisible(true)
+            }
+            spaceViewModel.clearSocketData()
 
         }
     }
@@ -333,23 +365,28 @@ fun MaterialPage(
 
     if (ownerResponseDialog) NewJoinRequestDialog(
         onDismiss = {
+            clearStoredData()
             spaceViewModel.clearConnectionStates()
             setOwnerResponseDialogVisible(false) },
         onDecline = {
             spaceViewModel.manageSpace(
-                action = "decline", userId = newJoinRequest?.userId ?: 0
+                action = "decline", userId = newJoinRequest?.userId ?: storedUserId
             )
+            clearStoredData()
+
 
         },
         onAccept = {
             spaceViewModel.manageSpace(
                 action = "accept",
-                userId = newJoinRequest?.userId ?: 0,
+                userId = newJoinRequest?.userId ?: storedUserId
             )
             spaceViewModel.getLocationsFromSocket()
+            clearStoredData()
+
 
         },
-        userName = newJoinRequest?.username ?: ""
+        userName = newJoinRequest?.username ?: storedUsername
     )
 }
 

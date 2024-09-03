@@ -24,7 +24,7 @@ import com.example.eaglemap.domain.usecase.ListSpacesUseCase
 import com.example.eaglemap.domain.usecase.ManageSpaceUseCase
 import com.example.eaglemap.domain.usecase.SearchSpaceUseCase
 import com.example.eaglemap.domain.usecase.ViewSpaceUseCase
-import com.example.eaglemap.service.LocationForegroundService
+import com.example.eaglemap.service.ForegroundService
 import com.example.eaglemap.util.ResultBody
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -103,7 +103,6 @@ class SpaceViewModel @Inject constructor(
         }
         if (token.value?.isNotBlank() == true && spaceId.value!=null){
             connectSocket()
-            listenLocationUpdates()
             getLocationsFromSocket()
         }
 
@@ -114,9 +113,6 @@ class SpaceViewModel @Inject constructor(
 
 
 
-    }
-    fun listenLocationUpdates(){
-        socketManager.listenForLocationUpdates()
     }
 
     fun getLocationsFromSocket(){
@@ -164,23 +160,16 @@ class SpaceViewModel @Inject constructor(
         socketManager.disconnectSocket()
     }
 
-    fun sendLocation(latitude: Double, longitude: Double) {
-        socketManager.sendLocation(latitude, longitude)
-    }
 
 
-    override fun onCleared() {
-        super.onCleared()
-//        stopListenLocation()
-//        disconnectSocket()
-    }
+
 
     fun startLocationService(context: Context) {
-        LocationForegroundService.startService(context)
+        ForegroundService.startService(context)
     }
 
     fun stopLocationService(context: Context) {
-        LocationForegroundService.stopService(context)
+        ForegroundService.stopService(context)
     }
 
     fun stopListenLocation(){

@@ -2,7 +2,6 @@ package com.example.eaglemap.presentation.ui.pages
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -69,10 +68,8 @@ fun MapScreen(
         mutableStateListOf<MarkerState>()
     }
 
-    // Collect location updates from the SpaceViewModel
     val locationUpdates by spaceViewModel.locationUpdates.collectAsState()
     val leaveSpaceStateSocket by spaceViewModel.leaveSpaceResponse.collectAsState()
-//    val removeMemberStateSocket by spaceViewModel.removeMemberResponse.collectAsState()
 
     suspend fun loadImageAsBitmap(imageUrl: String?, size: Int, context: Context): Bitmap? {
         if (imageUrl.isNullOrEmpty()) return null
@@ -97,11 +94,13 @@ fun MapScreen(
         }
     }
 
-//    LaunchedEffect(key1 = removeMemberStateSocket?.timestamp) {
-//        removeMemberStateSocket?.let {
-//            spaceViewModel.removeLocationUpdateByUserId(removeMemberStateSocket!!.userId?:0)
-//        }
-//    }
+    LaunchedEffect(Unit) {
+        if (spaceViewModel.spaceId.value != null) {
+            spaceViewModel.connectSocket()
+            spaceViewModel.getLocationsFromSocket()
+            spaceViewModel.startLocationService(mContext.applicationContext)
+        }
+    }
 
 
     Surface(
@@ -114,12 +113,7 @@ fun MapScreen(
             cameraPositionState = cameraPositionState,
             googleMapOptionsFactory = { GoogleMapOptions() },
             onMapLoaded = {
-                if (spaceViewModel.spaceId.value != null) {
-                    spaceViewModel.connectSocket()
-                    spaceViewModel.listenLocationUpdates()
-                    spaceViewModel.getLocationsFromSocket()
-                    spaceViewModel.startLocationService(mContext.applicationContext)
-                }
+
 
 
                 getCurrentLocation(context) { location ->
