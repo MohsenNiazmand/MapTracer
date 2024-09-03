@@ -42,8 +42,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.eaglemap.R
 import com.example.eaglemap.data.model.Space
 import com.example.eaglemap.presentation.ui.dialogs.CreateSpaceDialog
 import com.example.eaglemap.presentation.ui.dialogs.JoinSpaceDialog
@@ -310,6 +312,9 @@ fun ConnectionSpaceScreen(
 
 
             if (spacesList.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(32.dp))
+
+                Text(text = stringResource(id = R.string.recently_created), style = MaterialTheme.typography.titleLarge)
                 LazyColumn(state = lazyListState) {
                     item {
                         Spacer(modifier = Modifier.height(32.dp))
@@ -409,15 +414,17 @@ fun SpaceItem(space: Space,onSpaceClick: () -> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxSize(),
-            horizontalArrangement = Arrangement.Center,
+                .fillMaxSize().padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.Start,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = space.name ?: "Unnamed Space",
+                text = "Space Name : ${space.name}",
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.padding(vertical = 0.dp)
             )
+
+
         }
     }
 }
