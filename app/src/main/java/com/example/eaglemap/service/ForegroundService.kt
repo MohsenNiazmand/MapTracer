@@ -1,7 +1,6 @@
 package com.example.eaglemap.service
 
 import android.app.Notification
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
@@ -41,7 +40,6 @@ class ForegroundService : Service() {
     private val serviceScope = CoroutineScope(Dispatchers.IO + serviceJob)
 
     companion object {
-        const val CHANNEL_ID = "LocationServiceChannel"
         const val NOTIFICATION_ID = 1
         const val NOTIFICATION_ID_NEW_JOIN_REQUEST = 2
 
@@ -64,28 +62,22 @@ class ForegroundService : Service() {
         super.onCreate()
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
         setupLocationUpdates()
-        startForeground(NOTIFICATION_ID, createNotification("Waiting for location..."))
+        startForeground(NOTIFICATION_ID, createLocationServiceNotification("Waiting for location..."))
         socketManager.listenForLocationUpdates()
         MyApp.appVisibility.observeForever { state ->
             handleAppStateChange(state)
         }
-
-
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        // Restart if the service is killed by the system
-
         return START_STICKY
     }
-
 
     override fun onDestroy() {
         super.onDestroy()
         fusedLocationClient.removeLocationUpdates(locationCallback)
         serviceJob.cancel()
         MyApp.appVisibility.removeObserver { handleAppStateChange(it) }
-
     }
 
     override fun onBind(intent: Intent?): IBinder? {
@@ -104,9 +96,8 @@ class ForegroundService : Service() {
                 p0 ?: return
                 for (location in p0.locations) {
                     serviceScope.launch {
-                        // Send location updates to ViewModel or directly through Socket.IO
                         sendLocationToServer(location.latitude, location.longitude)
-                        updateNotification("Location: ${location.latitude}, ${location.longitude}")
+//                        updateLocationServiceNotification("Location: ${location.latitude}, ${location.longitude}")
                     }
                 }
             }
@@ -120,53 +111,38 @@ class ForegroundService : Service() {
     }
 
     private fun sendLocationToServer(lat: Double, lng: Double) {
-        CoroutineScope(Dispatchers.IO).launch{
+        CoroutineScope(Dispatchers.IO).launch {
             socketManager.sendLocation(latitude = lat, longitude = lng)
         }
     }
 
-    private fun createNotification(contentText: String): Notification {
+    private fun createLocationServiceNotification(contentText: String): Notification {
         val notificationIntent = Intent(this, MainActivity::class.java)
         val pendingIntent: PendingIntent = PendingIntent.getActivity(
             this, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE
         )
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val serviceChannel = NotificationChannel(
-                CHANNEL_ID,
-                "Location Service Channel",
-                NotificationManager.IMPORTANCE_LOW
-            )
-            val manager = getSystemService(NotificationManager::class.java)
-            manager.createNotificationChannel(serviceChannel)
-        }
-
-        return NotificationCompat.Builder(this, CHANNEL_ID)
+        return NotificationCompat.Builder(this, MyApp.CHANNEL_ID_LOCATION_SERVICE)
             .setContentTitle("Location Service")
-//            .setContentText(contentText)
-            .setSmallIcon(R.drawable.eagle_ic) // Replace with your app's icon
+            .setSmallIcon(R.drawable.eagle_ic)
             .setContentIntent(pendingIntent)
+//            .setContentText(contentText)
             .build()
     }
 
-    private fun updateNotification(contentText: String) {
-        val notification = createNotification(contentText)
-        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        notificationManager.notify(NOTIFICATION_ID, notification)
-    }
+//    private fun updateLocationServiceNotification(contentText: String) {
+//        val notification = createLocationServiceNotification(contentText)
+//        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+//        notificationManager.notify(NOTIFICATION_ID, notification)
+//    }
 
     private fun handleAppStateChange(visible: Boolean) {
-        when (visible) {
-            true -> {
-                // Stop listening to socket events when the app is in the foreground
-//                socketManager.stopListeningToEvents()
-            }
-            false -> {
-
-                socketManager.listenNewJoinRequest()
-                observeNewJoinRequest()
-
-            }
+        if (visible) {
+            // Stop listening to socket events when the app is in the foreground
+            // socketManager.stopListeningToEvents()
+        } else {
+            socketManager.listenNewJoinRequest()
+            observeNewJoinRequest()
         }
     }
 
@@ -174,7 +150,7 @@ class ForegroundService : Service() {
         serviceScope.launch {
             socketManager.newJoinRequest.collect { newJoinRequest ->
                 newJoinRequest?.let {
-                    notifyNewJoinRequest(it.username?:"null", it.userId?:0)
+                    notifyNewJoinRequest(it.username ?: "null", it.userId ?: 0)
                 }
             }
         }
@@ -187,6 +163,7 @@ class ForegroundService : Service() {
             putString("newJoinRequestUsername", username)
             apply()
         }
+
         val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         // Create an Intent to open the MainActivity when the notification is tapped
@@ -206,15 +183,14 @@ class ForegroundService : Service() {
         // Get the default notification sound
         val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
 
-
-        val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("New Join Request from $username")
-            .setSmallIcon(R.drawable.eagle_ic) // Your app's icon
+        val notification = NotificationCompat.Builder(this, MyApp.CHANNEL_ID_JOIN_REQUEST)
+            .setContentTitle("$username wants to join")
+            .setSmallIcon(R.drawable.eagle_ic)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setContentIntent(pendingIntent)  // Set the PendingIntent
+            .setContentIntent(pendingIntent)
             .setAutoCancel(true)
-            .setVibrate(vibrationPattern)  // Add vibration
-            .setSound(soundUri)  // Add sound
+            .setVibrate(vibrationPattern)
+            .setSound(soundUri)
             .build()
 
         notificationManager.notify(NOTIFICATION_ID_NEW_JOIN_REQUEST, notification)

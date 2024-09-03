@@ -159,6 +159,7 @@ fun ConnectedSpaceScreen(
                 spaceViewModel.stopLocationService(mContext.applicationContext)
                 stateLoading = false
                 onLeaveSpace()
+                spaceViewModel.fetchSpaces()
             }
 
         }

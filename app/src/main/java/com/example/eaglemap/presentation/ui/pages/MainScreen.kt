@@ -234,7 +234,7 @@ fun MaterialPage(
                 spaceViewModel.stopListenLocation()
                 spaceViewModel.stopLocationService(mContext)
                 navigateToConnectionSpace()
-                spaceViewModel.getSpaceInfo()
+                spaceViewModel.fetchSpaces()
 
             }
         }
@@ -257,7 +257,7 @@ fun MaterialPage(
             spaceViewModel.stopListenLocation();
             spaceViewModel.stopLocationService(mContext)
             navigateToConnectionSpace()
-            spaceViewModel.getSpaceInfo()
+            spaceViewModel.fetchSpaces()
         }
 
     }
