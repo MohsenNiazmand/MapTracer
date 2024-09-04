@@ -10,9 +10,9 @@ android {
     signingConfigs {
         create("release") {
             storeFile = file("/mnt/D/projects/mine/EagleMap/key/releasekey.jks")
-            storePassword = "moh1995SEN!"
-            keyPassword = "moh1995SEN!"
-            keyAlias = "eagle-key"
+            storePassword = "3020350980Mn!"
+            keyPassword = "moh1995SEN"
+            keyAlias = "eagleKey"
         }
     }
     namespace = "com.example.eaglemap"

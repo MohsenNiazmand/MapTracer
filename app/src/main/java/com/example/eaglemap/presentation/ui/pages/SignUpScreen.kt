@@ -1,6 +1,7 @@
 package com.example.eaglemap.presentation.ui.pages
 
 
+import android.annotation.SuppressLint
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -49,6 +50,7 @@ import com.example.eaglemap.presentation.viewmodel.AuthViewModel
 import com.example.eaglemap.util.ResultBody
 import com.example.eaglemap.util.supportWideScreen
 
+@SuppressLint("ResourceType")
 @Composable
 fun SignUpScreen(
     onSignInConfirmClicked: () -> Unit = {},
@@ -98,7 +100,7 @@ fun SignUpScreen(
                     LaunchedEffect(Unit) {
                         Toast.makeText(
                             mContext,
-                            "SignUp Failed: ${(confirmationCodeState as ResultBody.Error).exception.message}",
+                            "${(confirmationCodeState as ResultBody.Error).exception.message}",
                             Toast.LENGTH_SHORT
                         ).show()
                     }
@@ -119,7 +121,7 @@ fun SignUpScreen(
                     LaunchedEffect(Unit) {
                         Toast.makeText(
                             mContext,
-                            "Successfully Registered",
+                            mContext.getString(R.id.successfully_registered),
                             Toast.LENGTH_SHORT
                         ).show()
                         authViewModel.login(identifier = usernameText.text,passwordText.text)
@@ -131,7 +133,7 @@ fun SignUpScreen(
                     LaunchedEffect(Unit) {
                         Toast.makeText(
                             mContext,
-                            "SignUp Failed: ${(signUpState as ResultBody.Error).exception.message}",
+                            "${(signUpState as ResultBody.Error).exception.message}",
                             Toast.LENGTH_SHORT
                         ).show()
                     }
@@ -158,7 +160,7 @@ fun SignUpScreen(
                     LaunchedEffect(Unit) {
                         Toast.makeText(
                             mContext,
-                            "login Failed: ${(loginState as ResultBody.Error).exception.message}",
+                            "${(loginState as ResultBody.Error).exception.message}",
                             Toast.LENGTH_SHORT
                         ).show()
                     }
@@ -253,7 +255,7 @@ fun SignUpScreen(
                                     if (passwordText.text != confirmPasswordText.text) {
                                         Toast.makeText(
                                             mContext,
-                                            "Passwords not equal",
+                                            mContext.getString(R.string.passwords_are_not_equal),
                                             Toast.LENGTH_SHORT
                                         ).show()
                                         return@KeyboardActions
@@ -313,7 +315,7 @@ fun SignUpScreen(
                             if (passwordText.text != confirmPasswordText.text) {
                                 Toast.makeText(
                                     mContext,
-                                    "Passwords not equal",
+                                    mContext.getString(R.string.passwords_are_not_equal),
                                     Toast.LENGTH_SHORT
                                 ).show()
                                 return@Button

@@ -107,4 +107,10 @@
     <string name="join_request_accepted">Join Request Accepted!</string>
     <string name="join_request_declined">Join Request Declined!</string>
     <string name="requested_to_join_your_space">requested to join your space</string>
+    <string name="recently_created">Recently created</string>
+    <string name="space">Space</string>
+    <string name="members_count">Members count</string>
+    <string name="request_sent_successfully">Request Sent Successfully</string>
+    <string name="passwords_are_not_equal">Passwords are not equal</string>
+
 </resources>

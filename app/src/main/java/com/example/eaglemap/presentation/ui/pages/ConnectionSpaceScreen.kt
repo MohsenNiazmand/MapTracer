@@ -228,7 +228,7 @@ fun ConnectionSpaceScreen(
                 stateLoading = false
                 Toast.makeText(
                     mContext,
-                    "Request Sent Successfully",
+                    mContext.getString(R.string.request_sent_successfully),
                     Toast.LENGTH_SHORT
                 ).show()
 
@@ -414,12 +414,19 @@ fun SpaceItem(space: Space,onSpaceClick: () -> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxSize().padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.Start,
+                .fillMaxSize()
+                .padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Space Name : ${space.name}",
+                text = stringResource(id = R.string.space)+" : ${space.name}",
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.padding(vertical = 0.dp)
+            )
+
+            Text(
+                text =stringResource(id = R.string.members_count)+ "Members count : ${space.membersCount}",
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.padding(vertical = 0.dp)
             )

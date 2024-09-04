@@ -76,7 +76,6 @@ fun SplashPage(
                 is ResultBody.Success -> {
 //                    Text()
                     LaunchedEffect(Unit) {
-                        println("Login Successful: ${(userState as ResultBody.Success<User>).data}")
                         (userState as ResultBody.Success<User>).data.spaceId?.let {
                             spaceViewModel.setSpaceId(
                                 it
@@ -88,7 +87,6 @@ fun SplashPage(
 
                 is ResultBody.Error -> {
                     LaunchedEffect(Unit) {
-                        println("Login Failed: ${(userState as ResultBody.Error).exception.message}")
 //                        Toast.makeText(
 //                            mContext,
 //                            (loginState as ResultBody.Error).message,
