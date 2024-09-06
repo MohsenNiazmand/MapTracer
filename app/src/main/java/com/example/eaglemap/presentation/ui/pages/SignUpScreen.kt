@@ -329,7 +329,7 @@ fun SignUpScreen(
                             } else {
                                 Toast.makeText(
                                     mContext,
-                                    "Please enter correct info",
+                                    mContext.getString(R.string.please_enter_correct_info),
                                     Toast.LENGTH_SHORT
                                 ).show()
                             }

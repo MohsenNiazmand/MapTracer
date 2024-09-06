@@ -169,7 +169,7 @@ fun ProfileScreen(
                 onDecline = {
                     setLogoutDialogVisible(false)
                 },
-                text = "Are you sure to exit?"
+                text = stringResource(R.string.are_you_sure_to_exit)
             )
 
         Spacer(modifier = Modifier.height(16.dp))

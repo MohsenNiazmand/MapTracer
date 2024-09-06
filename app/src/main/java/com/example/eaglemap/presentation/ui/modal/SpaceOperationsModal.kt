@@ -54,7 +54,7 @@ fun SpaceOperationsModal(
         ) {
 
             Text(
-                text = "You can create a new space or join existing spaces",
+                text = stringResource(R.string.you_can_create_a_new_space_or_join_existing_spaces),
                 style = MaterialTheme.typography.titleMedium
             )
             Spacer(modifier = Modifier.height(32.dp))

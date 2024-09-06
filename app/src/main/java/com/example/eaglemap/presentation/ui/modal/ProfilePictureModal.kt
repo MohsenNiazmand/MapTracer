@@ -67,7 +67,7 @@ fun ProfilePictureModal(userViewModel: UserViewModel,hasProfile: Boolean, onDism
                             contentDescription = "delete"
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(text ="Update profile picture", color = blacky)
+                        Text(text = stringResource(R.string.update_profile_picture), color = blacky)
                     }
                 }
                 Spacer(modifier = Modifier.height(8.dp))
@@ -84,7 +84,7 @@ fun ProfilePictureModal(userViewModel: UserViewModel,hasProfile: Boolean, onDism
                             contentDescription = "delete"
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(text = "Remove profile", color = blacky)
+                        Text(text = stringResource(R.string.remove_profile), color = blacky)
                     }
                 }
             }
@@ -98,7 +98,8 @@ fun ProfilePictureModal(userViewModel: UserViewModel,hasProfile: Boolean, onDism
             ) {
                 OutlinedButton(modifier = Modifier
                     .weight(1f)
-                    .padding(vertical = 16.dp).height(104.dp),onClick = {
+                    .padding(vertical = 16.dp)
+                    .height(104.dp),onClick = {
                     onDismiss()
                     userViewModel.onPickImage()
                 }, shape = RoundedCornerShape(8.dp)) {
@@ -117,7 +118,8 @@ fun ProfilePictureModal(userViewModel: UserViewModel,hasProfile: Boolean, onDism
                 Spacer(modifier = Modifier.width(16.dp))
                 OutlinedButton(modifier = Modifier
                     .weight(1f)
-                    .padding(vertical = 16.dp).height(104.dp), onClick = {
+                    .padding(vertical = 16.dp)
+                    .height(104.dp), onClick = {
                         onDismiss()
                     val photoUri = userViewModel.createImageUri(mContext)
                     userViewModel._pickedImageUri.value = photoUri

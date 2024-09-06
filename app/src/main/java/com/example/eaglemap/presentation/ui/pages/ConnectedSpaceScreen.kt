@@ -285,8 +285,8 @@ fun ConnectedSpaceScreen(
                 },
                 onDecline = { setLeaveDialogVisible(false) },
                 text = if (userViewModel.userId == spaceViewModel.ownerId)
-                    "Are you sure to remove the space and leave?"
-                else "Are you sure to leave this space?"
+                    stringResource(R.string.are_you_sure_to_remove_the_space_and_leave)
+                else stringResource(R.string.are_you_sure_to_leave_this_space)
             )
 
             if (removeDialog) EagleWarningDialog(
@@ -295,7 +295,7 @@ fun ConnectedSpaceScreen(
                     spaceViewModel.manageSpace("remove", selectedMember?.id ?: 0)
                 },
                 onDecline = { setRemoveDialogVisible(false) },
-                text = "Are you sure to Remove this user?",
+                text = stringResource(R.string.are_you_sure_to_remove_this_user),
                 icon = {
                     Image(
                         modifier = Modifier.size(90.dp),

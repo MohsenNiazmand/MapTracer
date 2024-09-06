@@ -217,7 +217,7 @@ fun MaterialPage(
             Toast.makeText(
                 mContext,
                 if (userViewModel.userId != removeMemberSpaceStateSocket?.userId)
-                    "${removeMemberSpaceStateSocket?.message}" else "The owner of ${removeMemberSpaceStateSocket?.spaceName} removed you from the space",
+                    "${removeMemberSpaceStateSocket?.message}" else  mContext.getString( R.string.the_owner_of)+" ${removeMemberSpaceStateSocket?.spaceName} "+mContext.getString(R.string.removed_you_from_the_space),
                 Toast.LENGTH_SHORT
             ).show()
             if ((removeMemberSpaceStateSocket?.userId != userViewModel.userId)) {

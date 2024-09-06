@@ -111,7 +111,7 @@ fun CreateSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,) {
                             } else {
                                 Toast.makeText(
                                     mContext,
-                                    "Both name and password are required to create a Space!",
+                                    mContext.getString(R.string.both_name_and_password_are_required_to_create_a_space),
                                     Toast.LENGTH_SHORT
                                 ).show()
                             }
@@ -142,7 +142,7 @@ fun CreateSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,) {
                             } else {
                                 Toast.makeText(
                                     mContext,
-                                    "Both name and password are required to create a Space!",
+                                    mContext.getString(R.string.both_name_and_password_are_required_to_create_a_space),
                                     Toast.LENGTH_SHORT
                                 ).show()
                             }

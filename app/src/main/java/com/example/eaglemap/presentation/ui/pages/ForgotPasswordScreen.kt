@@ -85,7 +85,7 @@ fun ForgotPasswordScreen(
                     LaunchedEffect(Unit) {
                         Toast.makeText(
                             mContext,
-                            "Reset password Email sent to you",
+                            mContext.getString(R.string.a_password_reset_link_has_been_sent_to_your_email),
                             Toast.LENGTH_SHORT
                         ).show()
                         onSendClicked()

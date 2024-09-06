@@ -141,7 +141,9 @@ fun ResetPasswordScreen(
             )
             Spacer(modifier = Modifier.height(8.dp))
 
-            Row (modifier = Modifier.fillMaxWidth().padding(start = 32.dp)){
+            Row (modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 32.dp)){
                 Text(
                     text = stringResource(R.string.confirm_password),
                     style = MaterialTheme.typography.bodyLarge,
@@ -167,7 +169,7 @@ fun ResetPasswordScreen(
                         if(passwordText.text != confirmPasswordText.text){
                             Toast.makeText(
                                 mContext,
-                                "Passwords not the same",
+                                mContext.getString(R.string.passwords_are_not_the_same),
                                 Toast.LENGTH_SHORT
                             ).show()
                             return@KeyboardActions
@@ -189,7 +191,7 @@ fun ResetPasswordScreen(
                     if(passwordText.text != confirmPasswordText.text){
                         Toast.makeText(
                             mContext,
-                            "Passwords not the same",
+                            mContext.getString(R.string.passwords_are_not_the_same),
                             Toast.LENGTH_SHORT
                         ).show()
                         return@Button
@@ -201,7 +203,7 @@ fun ResetPasswordScreen(
                     }else{
                         Toast.makeText(
                             mContext,
-                            "Please enter your email",
+                            mContext.getString(R.string.please_enter_your_email),
                             Toast.LENGTH_SHORT
                         ).show()
                     }

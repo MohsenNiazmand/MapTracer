@@ -212,7 +212,7 @@ fun LoginScreen(
                 singleLine = true,
                 value = passwordText,
                 onValueChange = { it -> passwordText = it },
-                label = ({ Text(text = "Password") }),
+                label = ({ Text(text = stringResource(id = R.string.password)) }),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 10.dp)
@@ -239,7 +239,7 @@ fun LoginScreen(
                     } else {
                         Toast.makeText(
                             mContext,
-                            "Registration unsuccessful. Please enter all data",
+                            mContext.getString(R.string.registration_unsuccessful_please_fill_all_fields),
                             Toast.LENGTH_SHORT
                         ).show()
                     }
@@ -265,14 +265,14 @@ fun LoginScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 32.dp)
             ) {
-                Text(text = "SignUp", color = whity)
+                Text(text = stringResource(R.string.signup), color = whity)
             }
             Spacer(modifier = Modifier.height(16.dp))
             TextButton(onClick = {
                 onForgotClicked()
             }) {
                 Text(
-                    text = "Need help?",
+                    text = stringResource(R.string.need_help),
                     style = MaterialTheme.typography.bodyMedium, color = Color.Blue
                 )
             }
