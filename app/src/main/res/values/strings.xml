@@ -112,5 +112,6 @@
     <string name="members_count">Members count</string>
     <string name="request_sent_successfully">Request Sent Successfully</string>
     <string name="passwords_are_not_equal">Passwords are not equal</string>
+    <string name="successfully_registered">Successfully Registered</string>
 
 </resources>

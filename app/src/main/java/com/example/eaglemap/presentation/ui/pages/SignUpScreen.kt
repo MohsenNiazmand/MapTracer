@@ -50,7 +50,6 @@ import com.example.eaglemap.presentation.viewmodel.AuthViewModel
 import com.example.eaglemap.util.ResultBody
 import com.example.eaglemap.util.supportWideScreen
 
-@SuppressLint("ResourceType")
 @Composable
 fun SignUpScreen(
     onSignInConfirmClicked: () -> Unit = {},
@@ -121,7 +120,7 @@ fun SignUpScreen(
                     LaunchedEffect(Unit) {
                         Toast.makeText(
                             mContext,
-                            mContext.getString(R.id.successfully_registered),
+                            mContext.getString(R.string.successfully_registered),
                             Toast.LENGTH_SHORT
                         ).show()
                         authViewModel.login(identifier = usernameText.text,passwordText.text)
@@ -353,9 +352,9 @@ fun SignUpScreen(
     }
 }
 
-
-@Composable
-@Preview(showBackground = true, device = "id:pixel_5", heightDp = 700)
-fun SingInScreenPreview() {
-    SignUpScreen()
-}
+//
+//@Composable
+//@Preview(showBackground = true, device = "id:pixel_5", heightDp = 700)
+//fun SingInScreenPreview() {
+//    SignUpScreen()
+//}
