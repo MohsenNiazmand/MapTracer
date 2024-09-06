@@ -12,6 +12,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.eaglemap.data.model.CommonResponse
 import com.example.eaglemap.data.model.UploadProfileResponse
 import com.example.eaglemap.data.model.User
+import com.example.eaglemap.domain.repository.SettingsRepository
 import com.example.eaglemap.domain.usecase.DeleteUserProfileUseCase
 import com.example.eaglemap.domain.usecase.DeleteUserUseCase
 import com.example.eaglemap.domain.usecase.FetchUserUseCase
@@ -45,9 +46,18 @@ class UserViewModel @Inject constructor(
     private val fetchUserUseCase: FetchUserUseCase,
     private val uploadUserProfileUseCase: UploadUserProfileUseCase,
     private val deleteUserProfileUseCase: DeleteUserProfileUseCase,
-   private  val secureStorage: SecureStorage,
+    private  val secureStorage: SecureStorage,
+    private val settingsRepository: SettingsRepository,
 
     ) : ViewModel() {
+
+    val currentLanguage: StateFlow<String> = settingsRepository.currentLanguage
+
+    fun changeLanguage(language: String) {
+        viewModelScope.launch {
+            settingsRepository.setLanguage(language)
+        }
+    }
 
     private val _user = MutableStateFlow<ResultBody<User>?>(null)
     val user: StateFlow<ResultBody<User>?> get() = _user

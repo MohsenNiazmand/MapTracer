@@ -1,0 +1,26 @@
+package com.example.eaglemap.domain.repository
+
+import android.content.Context
+import android.content.SharedPreferences
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+class SettingsRepository(context: Context) {
+
+    private val sharedPreferences: SharedPreferences =
+        context.getSharedPreferences("app_preferences", Context.MODE_PRIVATE)
+
+    private val _currentLanguage = MutableStateFlow(getSavedLanguage())
+    val currentLanguage = _currentLanguage.asStateFlow()
+
+    // Retrieve the saved language or default to "en"
+    private fun getSavedLanguage(): String {
+        return sharedPreferences.getString("selected_language", "en") ?: "en"
+    }
+
+    // Save the selected language in SharedPreferences
+    fun setLanguage(language: String) {
+        sharedPreferences.edit().putString("selected_language", language).apply()
+        _currentLanguage.value = language
+    }
+}

@@ -275,7 +275,6 @@ fun MaterialPage(
         }
     }
 
-    val connectionStatus by spaceViewModel.connectionStatus.collectAsState()
 
     Scaffold(
         bottomBar = {

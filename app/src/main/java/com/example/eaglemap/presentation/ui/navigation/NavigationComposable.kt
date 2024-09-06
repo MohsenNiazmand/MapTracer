@@ -27,10 +27,11 @@ import com.example.eaglemap.presentation.viewmodel.UserViewModel
 
 @Composable
 fun MainNavigationComposable(
-    navController: NavHostController
+    navController: NavHostController,
+    userViewModel: UserViewModel
 ) {
     val spaceViewModel: SpaceViewModel = hiltViewModel()
-    val userViewModel: UserViewModel = hiltViewModel()
+
 
     NavHost(navController = navController, startDestination = Splash.route) {
         composable(Splash.route) {

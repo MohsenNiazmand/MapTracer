@@ -44,9 +44,12 @@ class SpaceViewModel @Inject constructor(
     private val viewSpaceUseCase: ViewSpaceUseCase,
     private val listSpacesUseCase: ListSpacesUseCase, // write codes for implement this, suitable codes for paginate and show spaces in ui
     private val getToken: GetTokenUseCase,
-    private val socketManager: SocketManager
+    private val socketManager: SocketManager,
+
 
 ) : ViewModel() {
+
+
 
     private val _createState = MutableStateFlow<ResultBody<Space>?>(null)
     val createState: StateFlow<ResultBody<Space>?> get() = _createState

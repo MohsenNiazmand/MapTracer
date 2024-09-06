@@ -69,16 +69,18 @@ import com.example.eaglemap.util.PreferencesManager
 import com.example.eaglemap.util.ResultBody
 import com.example.eaglemap.util.supportWideScreen
 import com.yalantis.ucrop.UCrop
+import androidx.compose.foundation.layout.Row
 
 @Composable
 fun ProfileScreen(
     parentNav: NavController,
     authViewModel: AuthViewModel = hiltViewModel(),
     userViewModel: UserViewModel,
-    spaceViewModel: SpaceViewModel
+    spaceViewModel: SpaceViewModel,
 ) {
     val mContext = LocalContext.current
     remember { PreferencesManager(mContext) }
+    val currentLanguage by userViewModel.currentLanguage.collectAsState()
 
     val userState by userViewModel.user.collectAsState()
     val errorState by userViewModel.errorState.collectAsState()
@@ -289,6 +291,7 @@ fun ProfileScreen(
         }
 
 
+
         Box() {
             ProfilePicture(
                 loading = profileLoading,
@@ -320,6 +323,28 @@ fun ProfileScreen(
                 .fillMaxWidth()
                 .padding(vertical = 16.dp)
         )
+
+        Text(text = if (currentLanguage == "fa") "زبان فعلی: فارسی" else "Current Language: English")
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Row {
+            Button(onClick = { userViewModel.changeLanguage("en")
+
+
+            }) {
+                Text(text = "English")
+            }
+
+            Spacer(modifier = Modifier.width(16.dp))
+            Button(onClick = { userViewModel.changeLanguage("fa")
+
+
+            }) {
+                Text(text = "فارسی")
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
 
         Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) {
             Button(
