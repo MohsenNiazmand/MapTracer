@@ -28,8 +28,8 @@ object SignUp : Destinations {
     override val route= "SignUp"
 }
 
-object Profile : Destinations {
-    override val route= "Profile"
+object Setting : Destinations {
+    override val route= "Setting"
 }
 
 object ConnectionSpace : Destinations {

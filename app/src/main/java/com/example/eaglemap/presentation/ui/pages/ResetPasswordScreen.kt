@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -128,6 +129,7 @@ fun ResetPasswordScreen(
             OutlinedTextField(
                 singleLine = true,
                 value = passwordText,
+                shape = RoundedCornerShape(50.dp),
                 onValueChange = { it -> passwordText = it },
                 placeholder =({ Text(text = stringResource(R.string.at_least_8_digits)) }),
                 modifier = Modifier
@@ -155,6 +157,7 @@ fun ResetPasswordScreen(
             OutlinedTextField(
                 singleLine = true,
                 value = confirmPasswordText,
+                shape = RoundedCornerShape(50.dp),
                 onValueChange = { it -> confirmPasswordText = it },
                 placeholder =({ Text(text = "********") }),
                 modifier = Modifier

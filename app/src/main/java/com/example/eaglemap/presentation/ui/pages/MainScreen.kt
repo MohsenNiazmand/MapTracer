@@ -35,7 +35,7 @@ import com.example.eaglemap.presentation.ui.navigation.ConnectedSpace
 import com.example.eaglemap.presentation.ui.navigation.ConnectionSpace
 import com.example.eaglemap.presentation.ui.navigation.HomeNavigationComposable
 import com.example.eaglemap.presentation.ui.navigation.MapPage
-import com.example.eaglemap.presentation.ui.navigation.Profile
+import com.example.eaglemap.presentation.ui.navigation.Setting
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
 import com.example.eaglemap.service.ForegroundService.Companion.NOTIFICATION_ID_NEW_JOIN_REQUEST
@@ -331,9 +331,9 @@ fun MaterialPage(
                 NavigationBarItem(
                     icon = { Icon(Icons.Rounded.Settings, contentDescription = "item") },
                     label = { Text(stringResource(R.string.settings)) },
-                    selected = currentDestination?.hierarchy?.any { it.route == Profile.route } == true,
+                    selected = currentDestination?.hierarchy?.any { it.route == Setting.route } == true,
                     onClick = {
-                        navController.navigate(Profile.route) {
+                        navController.navigate(Setting.route) {
                             popUpTo(navController.graph.findStartDestination().id) {
                                 saveState = true
                             }

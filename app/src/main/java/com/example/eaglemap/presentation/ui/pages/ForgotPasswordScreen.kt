@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -126,6 +127,7 @@ fun ForgotPasswordScreen(
             OutlinedTextField(
                 singleLine = true,
                 value = emailText,
+                shape = RoundedCornerShape(50.dp),
                 onValueChange = { newText ->
                     emailText = newText
                     isError = !emailRegex.matches(newText.text) && newText.text.isNotEmpty()

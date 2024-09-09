@@ -79,7 +79,7 @@ val languages = listOf(
 )
 
 @Composable
-fun ProfileScreen(
+fun SettingsScreen(
     parentNav: NavController,
     authViewModel: AuthViewModel = hiltViewModel(),
     userViewModel: UserViewModel,
@@ -337,6 +337,8 @@ fun ProfileScreen(
                     parentNav.navigate(Splash.route) {
                         popUpTo(0)
                     }
+                    activity.recreate()
+
                 }
 
             })

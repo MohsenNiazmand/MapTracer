@@ -1,5 +1,6 @@
 package com.example.eaglemap.presentation.ui.pages
 
+import android.app.Activity
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -23,6 +24,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,6 +53,8 @@ fun SelectLanguageScreen(
     userViewModel: UserViewModel,
 ) {
     val mContext = LocalContext.current
+    val activity = LocalContext.current as Activity
+    val currentLanguage by userViewModel.currentLanguage.collectAsState()
 
     var selectedLanguage by remember { mutableStateOf<Language?>(null) }
 
@@ -153,10 +157,13 @@ fun SelectLanguageScreen(
                 }
             }
 
+
+
             Button(
                 onClick = {
                     if(selectedLanguage!=null){
                         onSelectLanguageToSignIn()
+                        activity.recreate()
                     }else{
                         Toast.makeText(
                             mContext,
@@ -173,7 +180,7 @@ fun SelectLanguageScreen(
                     .padding(horizontal = 32.dp)
             ) {
                 Text(
-                    text = stringResource(id = R.string.ctinue),
+                    text = if(currentLanguage=="en") "Continue" else "ادامه",
                     style = MaterialTheme.typography.body2
                 )
             }

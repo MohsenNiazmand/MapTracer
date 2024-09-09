@@ -17,9 +17,9 @@ import com.example.eaglemap.presentation.ui.pages.ConnectionSpaceScreen
 import com.example.eaglemap.presentation.ui.pages.ForgotPasswordScreen
 import com.example.eaglemap.presentation.ui.pages.MainScreen
 import com.example.eaglemap.presentation.ui.pages.MapScreen
-import com.example.eaglemap.presentation.ui.pages.ProfileScreen
 import com.example.eaglemap.presentation.ui.pages.ResetPasswordScreen
 import com.example.eaglemap.presentation.ui.pages.SelectLanguageScreen
+import com.example.eaglemap.presentation.ui.pages.SettingsScreen
 import com.example.eaglemap.presentation.ui.pages.SignInScreen
 import com.example.eaglemap.presentation.ui.pages.SignUpScreen
 import com.example.eaglemap.presentation.ui.pages.SplashPage
@@ -141,8 +141,8 @@ fun HomeNavigationComposable(
             ConnectionSpaceNavGraph(spaceViewModel = spaceViewModel, userViewModel = userViewModel)
         }
 
-        composable(Profile.route) {
-            ProfileScreen(parentNav = parentNav, userViewModel = userViewModel, spaceViewModel = spaceViewModel)
+        composable(Setting.route) {
+            SettingsScreen(parentNav = parentNav, userViewModel = userViewModel, spaceViewModel = spaceViewModel)
         }
         composable(ConnectedSpace.route) {
             ConnectedSpaceScreen(
