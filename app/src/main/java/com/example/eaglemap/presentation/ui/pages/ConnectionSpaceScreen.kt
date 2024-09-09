@@ -471,7 +471,7 @@ fun SpaceItem(space: Space,onSpaceClick: () -> Unit) {
             )
 
             Text(
-                text =stringResource(id = R.string.members_count)+ "Members count : ${space.membersCount}",
+                text =stringResource(id = R.string.members_count)+ " : ${space.membersCount}",
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.padding(vertical = 0.dp)
             )

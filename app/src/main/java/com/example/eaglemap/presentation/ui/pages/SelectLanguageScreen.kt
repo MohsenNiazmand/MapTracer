@@ -84,7 +84,6 @@ fun SelectLanguageScreen(
                                 ) else BorderStroke(0.dp, Color.Transparent),
                                 shape = RoundedCornerShape(16.dp)
                             )
-                            .padding(4.dp) // Add padding inside the border for better appearance
                             .clickable {
                                 selectedLanguage = Language.ENGLISH
                                 userViewModel.changeLanguage("en")
@@ -126,7 +125,6 @@ fun SelectLanguageScreen(
                                 ) else BorderStroke(0.dp, Color.Transparent),
                                 shape = RoundedCornerShape(16.dp)
                             )
-                            .padding(4.dp) // Add padding inside the border for better appearance
                             .clickable {
                                 selectedLanguage = Language.PERSIAN
                                 userViewModel.changeLanguage("fa")

@@ -20,8 +20,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ExitToApp
 import androidx.compose.material.ripple.rememberRipple
@@ -165,6 +167,7 @@ fun SettingsScreen(
                 .fillMaxHeight()
                 .padding(16.dp)
                 .supportWideScreen()
+                .verticalScroll(rememberScrollState())
         ) {
             if (userState is ResultBody.Loading)
                 LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -297,7 +300,7 @@ fun SettingsScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(320.dp)
+                    .height(300.dp)
                     .clip(shape = RoundedCornerShape(50.dp))
                     .background(yellow),
 

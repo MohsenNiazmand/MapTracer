@@ -430,13 +430,12 @@ fun MemberRow(
         Row(modifier = Modifier.padding(16.dp)) {
             Column(
                 modifier = Modifier
-                    .weight(1f)
-                    .padding(8.dp),
+                    .weight(1f),
                 verticalArrangement = Arrangement.Center
             ) {
-                Text(text = "Name: ${member.username}")
+                Text(text = "${stringResource(R.string.name)} : ${member.username}",)
                 Spacer(modifier = Modifier.height(16.dp))
-                Text(text = "Role: ${member.role}")
+                Text(text = "${stringResource(R.string.role)} : ${member.role}", )
             }
             UserPicture(imageUrl = member.profilePicture)
         }

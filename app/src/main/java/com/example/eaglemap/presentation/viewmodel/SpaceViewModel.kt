@@ -47,8 +47,7 @@ class SpaceViewModel @Inject constructor(
     private val socketManager: SocketManager,
 
 
-) : ViewModel() {
-
+    ) : ViewModel() {
 
 
     private val _createState = MutableStateFlow<ResultBody<Space>?>(null)
@@ -81,7 +80,6 @@ class SpaceViewModel @Inject constructor(
     var currentPage: Int = 1
 
 
-
     val ownerId: Int? get() = (spaceInfoState.value as? ResultBody.Success<Space>)?.data?.ownerId
 
     val connectionStatus: StateFlow<ConnectionStatus> = socketManager.connectionStatus
@@ -96,7 +94,7 @@ class SpaceViewModel @Inject constructor(
     val locationUpdates: StateFlow<List<ReceivedLocationResponse>> get() = _locationUpdates
 
 
-
+    //
     private val _token = MutableStateFlow<String?>(null)
     val token: StateFlow<String?> get() = _token
 
@@ -104,20 +102,15 @@ class SpaceViewModel @Inject constructor(
         viewModelScope.launch {
             _token.value = getToken.invoke()
         }
-        if (token.value?.isNotBlank() == true && spaceId.value!=null){
+        if (token.value?.isNotBlank() == true && spaceId.value != null) {
             connectSocket()
             getLocationsFromSocket()
         }
 
 
-
-
-
-
-
     }
 
-    fun getLocationsFromSocket(){
+    fun getLocationsFromSocket() {
         viewModelScope.launch {
             socketManager.locationUpdates.collect { newUpdate ->
                 newUpdate?.let {
@@ -126,6 +119,7 @@ class SpaceViewModel @Inject constructor(
             }
         }
     }
+
     private fun updateLocationList(newUpdate: ReceivedLocationResponse) {
         val currentList = _locationUpdates.value.toMutableList()
 
@@ -154,16 +148,14 @@ class SpaceViewModel @Inject constructor(
         // Update the StateFlow with the new list
         _locationUpdates.value = updatedList
     }
-     fun connectSocket() {
+
+    fun connectSocket() {
         socketManager.connectSocket()
     }
 
     fun disconnectSocket() {
         socketManager.disconnectSocket()
     }
-
-
-
 
 
     fun startLocationService(context: Context) {
@@ -174,9 +166,9 @@ class SpaceViewModel @Inject constructor(
         ForegroundService.stopService(context)
     }
 
-    fun stopListenLocation(){
+    fun stopListenLocation() {
         socketManager.stopListenLocations()
-        _locationUpdates.value= emptyList()
+        _locationUpdates.value = emptyList()
 
     }
 
@@ -184,17 +176,17 @@ class SpaceViewModel @Inject constructor(
         _spaceId.value = id
     }
 
-    fun clearConnectionStates(){
-        _createState.value=null
-        _joinState.value=null
-        _leaveState.value=null
-        _deleteState.value=null
-        _spaceInfoState.value=null
-        _createState.value=null
-        _spacesListState.value=null
+    fun clearConnectionStates() {
+        _createState.value = null
+        _joinState.value = null
+        _leaveState.value = null
+        _deleteState.value = null
+        _spaceInfoState.value = null
+        _createState.value = null
+        _spacesListState.value = null
     }
 
-    fun clearSocketData(){
+    fun clearSocketData() {
         socketManager.clearSocketData()
     }
 
@@ -242,7 +234,12 @@ class SpaceViewModel @Inject constructor(
     }
 
     fun getSpaceInfo() {
-        if(token.value?.isNotBlank() == true && spaceId.value!=null){
+        if (_token.value == null) {
+            viewModelScope.launch {
+                _token.value = getToken.invoke()
+            }
+        }
+        if (token.value?.isNotBlank() == true && spaceId.value != null) {
             viewModelScope.launch {
                 _spaceInfoState.value = ResultBody.Loading
                 _spaceInfoState.value = spaceId.value?.let { viewSpaceUseCase.invoke(it) }
@@ -252,8 +249,14 @@ class SpaceViewModel @Inject constructor(
 
     }
 
-    fun fetchSpaces(sortBy: String="createdAt", order: String="ASC") {
-        if(token.value?.isNotBlank() == true && spaceId.value==null) {
+    fun fetchSpaces(sortBy: String = "createdAt", order: String = "ASC") {
+        if (_token.value == null) {
+            viewModelScope.launch {
+
+                _token.value = getToken.invoke()
+            }
+        }
+        if (token.value?.isNotBlank() == true && spaceId.value == null) {
             viewModelScope.launch {
                 _spacesListState.value = ResultBody.Loading
                 _spacesListState.value =
@@ -266,11 +269,12 @@ class SpaceViewModel @Inject constructor(
 
     fun fetchMoreSpaces(perPage: Int = 10, sortBy: String = "createdAt", order: String = "ASC") {
         viewModelScope.launch {
-            if(currentPage < ((_spacesListState.value as? ResultBody.Success)?.data?.totalPages
+            if (currentPage < ((_spacesListState.value as? ResultBody.Success)?.data?.totalPages
                     ?: 0)
-            ){
+            ) {
                 _spacesListState.value = ResultBody.Loading
-                _spacesListState.value = listSpacesUseCase.invoke(currentPage+1, perPage, sortBy, order)
+                _spacesListState.value =
+                    listSpacesUseCase.invoke(currentPage + 1, perPage, sortBy, order)
             }
 
 
