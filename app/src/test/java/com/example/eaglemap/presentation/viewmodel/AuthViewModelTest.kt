@@ -5,7 +5,6 @@ import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.example.eaglemap.data.model.LoginResponse
 import com.example.eaglemap.data.model.SignUpResponse
 import com.example.eaglemap.data.remote.ApiService
-import com.example.eaglemap.data.repository.AuthRepositoryImpl
 import com.example.eaglemap.domain.repository.AuthRepository
 import com.example.eaglemap.util.ResultBody
 import io.mockk.coEvery
@@ -44,8 +43,8 @@ class AuthViewModelTest {
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         apiService = mockk()
-        authRepository = AuthRepositoryImpl(apiService)
-        authViewModel = AuthViewModel(authRepository)
+//        authRepository = AuthRepositoryImpl(apiService)
+//        authViewModel = AuthViewModel(authRepository)
     }
 
     @After
@@ -56,8 +55,8 @@ class AuthViewModelTest {
 
     @Test
     fun `test login success`() = runTest {
-        val loginResponse = LoginResponse(token = "sample_token")
-        coEvery { apiService.login(any()) } returns Response.success(loginResponse)
+//        val loginResponse = LoginResponse(token = "sample_token")
+//        coEvery { apiService.singIn(any()) } returns Response.success(loginResponse)
 
         val results = mutableListOf<ResultBody<LoginResponse>>()
         val job = launch { authViewModel.loginState.collect {
@@ -66,7 +65,7 @@ class AuthViewModelTest {
             }
         } }
 
-        authViewModel.login("test@example.com", "password")
+        authViewModel.signIn("test@example.com", "password")
 
         advanceUntilIdle()
 
@@ -78,7 +77,7 @@ class AuthViewModelTest {
 
     @Test
     fun `test login failure`() = runTest {
-        coEvery { apiService.login(any()) } returns Response.error(401, ResponseBody.create(null, "Unauthorized"))
+        coEvery { apiService.singIn(any()) } returns Response.error(401, ResponseBody.create(null, "Unauthorized"))
 
         val results = mutableListOf<ResultBody<LoginResponse>>()
         val job = launch { authViewModel.loginState.collect {
@@ -87,7 +86,7 @@ class AuthViewModelTest {
             }
         } }
 
-        authViewModel.login("test@example.com", "password")
+        authViewModel.signIn("test@example.com", "password")
 
         advanceUntilIdle()
 

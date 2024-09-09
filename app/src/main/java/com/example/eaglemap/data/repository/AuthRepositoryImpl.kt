@@ -1,14 +1,13 @@
 package com.example.eaglemap.data.repository
 
 import com.example.eaglemap.data.model.ConfirmationCodeRequest
-
 import com.example.eaglemap.data.model.ConfirmationCodeResponse
 import com.example.eaglemap.data.model.ForgotPasswordRequest
 import com.example.eaglemap.data.model.ForgotPasswordResponse
-import com.example.eaglemap.data.model.LoginRequest
 import com.example.eaglemap.data.model.LoginResponse
 import com.example.eaglemap.data.model.ResetPasswordRequest
 import com.example.eaglemap.data.model.ResetPasswordResponse
+import com.example.eaglemap.data.model.SignInRequest
 import com.example.eaglemap.data.model.SignUpRequest
 import com.example.eaglemap.data.model.SignUpResponse
 import com.example.eaglemap.data.remote.ApiService
@@ -50,9 +49,9 @@ class AuthRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun login(identifier: String, password: String): ResultBody<LoginResponse> {
+    override suspend fun singIn(identifier: String, password: String): ResultBody<LoginResponse> {
         return try {
-            val response = apiService.login(LoginRequest(identifier, password))
+            val response = apiService.singIn(SignInRequest(identifier, password))
             response.body()?.let { saveToken(it.accessToken, response.body()!!.refreshToken) }
             ErrorHandler.handle(response)
         } catch (e: Throwable) {

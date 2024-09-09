@@ -73,7 +73,7 @@
     <string name="username_or_email">Username/Email</string>
     <string name="password">Password</string>
     <string name="login">Login</string>
-    <string name="sign_up">Signup</string>
+    <string name="sign_up">Sign Up</string>
     <string name="item">item</string>
     <string name="map">Map</string>
     <string name="connections">Connections</string>
@@ -123,11 +123,14 @@
     <string name="a_password_reset_link_has_been_sent_to_your_email">A password reset link has been sent to your email</string>
     <string name="registration_unsuccessful_please_fill_all_fields">Registration unsuccessful. Please fill all fields</string>
     <string name="signup">Sign Up</string>
-    <string name="need_help">Need help?</string>
+<!--    <string name="forgot_password">Forgot Password?</string>-->
     <string name="the_owner_of">The owner of</string>
     <string name="removed_you_from_the_space">removed you from the space</string>
     <string name="are_you_sure_to_exit">Are you sure to exit?</string>
     <string name="passwords_are_not_the_same">Passwords are not the same</string>
     <string name="please_enter_your_email">Please enter your email</string>
     <string name="please_enter_correct_info">Please enter correct information</string>
+    <string name="sign_in_to_your_account">Sign In To Your Account</string>
+    <string name="sing_in">Sing In</string>
+    <string name="settings">Settings</string>
 </resources>

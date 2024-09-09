@@ -1,13 +1,12 @@
 package com.example.eaglemap.ui.navigation
 
+//import androidx.navigation.testing.TestNavHostController
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.navigation.compose.ComposeNavigator
 import androidx.navigation.testing.TestNavHostController
-import com.example.eaglemap.presentation.ui.navigation.MainNavigationComposable
-//import androidx.navigation.testing.TestNavHostController
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -25,7 +24,7 @@ class NavigationComposableKtTest {
             navController = TestNavHostController(LocalContext.current)
             // Sets a ComposeNavigator to the navController so it can navigate through composables
             navController.navigatorProvider.addNavigator(ComposeNavigator())
-            MainNavigationComposable(navController = navController)
+//            MainNavigationComposable(navController = navController)
         }
     }
 

@@ -20,12 +20,12 @@ object ForgotPassword : Destinations {
     override val route= "ForgotPassword"
 }
 
-object Login : Destinations {
-    override val route= "Login"
+object SignIn : Destinations {
+    override val route= "SingIn"
 }
 
-object SignIn : Destinations {
-    override val route= "SignIn"
+object SignUp : Destinations {
+    override val route= "SignUp"
 }
 
 object Profile : Destinations {

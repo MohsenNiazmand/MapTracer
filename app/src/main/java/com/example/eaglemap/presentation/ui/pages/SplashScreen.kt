@@ -33,7 +33,7 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun SplashPage(
-    onSplashToLogin: () -> Unit = {},
+    onSplashToSingIn: () -> Unit = {},
     onSplashToMainScreen: () -> Unit = {},
     authViewModel: AuthViewModel = hiltViewModel(),
     userViewModel: UserViewModel,
@@ -49,7 +49,7 @@ fun SplashPage(
         if (tokenState?.isNotBlank() == true) {
             userViewModel.fetchUserFromServer()
         } else {
-            onSplashToLogin()
+            onSplashToSingIn()
 
         }
     }

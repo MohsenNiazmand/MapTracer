@@ -15,11 +15,11 @@ import androidx.navigation.navDeepLink
 import com.example.eaglemap.presentation.ui.pages.ConnectedSpaceScreen
 import com.example.eaglemap.presentation.ui.pages.ConnectionSpaceScreen
 import com.example.eaglemap.presentation.ui.pages.ForgotPasswordScreen
-import com.example.eaglemap.presentation.ui.pages.LoginScreen
 import com.example.eaglemap.presentation.ui.pages.MainScreen
 import com.example.eaglemap.presentation.ui.pages.MapScreen
 import com.example.eaglemap.presentation.ui.pages.ProfileScreen
 import com.example.eaglemap.presentation.ui.pages.ResetPasswordScreen
+import com.example.eaglemap.presentation.ui.pages.SignInScreen
 import com.example.eaglemap.presentation.ui.pages.SignUpScreen
 import com.example.eaglemap.presentation.ui.pages.SplashPage
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
@@ -37,8 +37,8 @@ fun MainNavigationComposable(
         composable(Splash.route) {
             SplashPage(spaceViewModel = spaceViewModel,
                 userViewModel = userViewModel,
-                onSplashToLogin = {
-                    navController.navigate(Login.route) {
+                onSplashToSingIn = {
+                    navController.navigate(SignIn.route) {
                         popUpTo(0)
                     }
                 },
@@ -56,16 +56,16 @@ fun MainNavigationComposable(
                 userViewModel = userViewModel
             )
         }
-        composable(Login.route) {
-            LoginScreen(spaceViewModel = spaceViewModel,
+        composable(SignIn.route) {
+            SignInScreen(spaceViewModel = spaceViewModel,
                 userViewModel = userViewModel,
-                onLoginClicked = {
+                onSingInClicked = {
                     navController.navigate(MainScreen.route) {
                         popUpTo(0)
                     }
                 },
-                onSignInClicked = {
-                    navController.navigate(SignIn.route)
+                onSignUpClicked = {
+                    navController.navigate(SignUp.route)
                 },
                 onForgotClicked = {
                     navController.navigate(ForgotPassword.route)
@@ -73,12 +73,14 @@ fun MainNavigationComposable(
                 }
             )
         }
-        composable(SignIn.route) {
+        composable(SignUp.route) {
             SignUpScreen(onSignInConfirmClicked = {
                 navController.navigate(MainScreen.route) {
                     popUpTo(0)
                 }
-            })
+            },
+                onBackClick = {navController.popBackStack()}
+                )
         }
         composable(ForgotPassword.route) {
             ForgotPasswordScreen(
@@ -100,7 +102,7 @@ fun MainNavigationComposable(
         ) { backStackEntry ->
             val token = backStackEntry.arguments?.getString("token")
             ResetPasswordScreen(token, onConfirmClicked = {
-                navController.navigate(Login.route) {
+                navController.navigate(SignIn.route) {
                     popUpTo(0)
                 }
             })

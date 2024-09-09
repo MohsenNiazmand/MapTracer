@@ -2,20 +2,31 @@ package com.example.eaglemap.presentation.ui.pages
 
 import android.annotation.SuppressLint
 import android.widget.Toast
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.ClickableText
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.LinearProgressIndicator
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -35,6 +46,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -45,7 +57,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -54,7 +65,6 @@ import com.example.eaglemap.data.model.User
 import com.example.eaglemap.presentation.ui.modal.PrivacyPolicyModal
 import com.example.eaglemap.presentation.ui.modal.TermsAndConditionsModal
 import com.example.eaglemap.presentation.ui.theme.blacky
-import com.example.eaglemap.presentation.ui.theme.whity
 import com.example.eaglemap.presentation.ui.theme.yellow
 import com.example.eaglemap.presentation.viewmodel.AuthViewModel
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
@@ -64,9 +74,9 @@ import com.example.eaglemap.util.supportWideScreen
 
 @SuppressLint("SuspiciousIndentation")
 @Composable
-fun LoginScreen(
-    onLoginClicked: () -> Unit = {},
-    onSignInClicked: () -> Unit = {},
+fun SignInScreen(
+    onSingInClicked: () -> Unit = {},
+    onSignUpClicked: () -> Unit = {},
     onForgotClicked: () -> Unit = {},
     authViewModel: AuthViewModel = hiltViewModel(),
     userViewModel: UserViewModel,
@@ -120,7 +130,7 @@ fun LoginScreen(
 
         is ResultBody.Success -> {
             LaunchedEffect(Unit) {
-              val userSpaceId=(userState as ResultBody.Success<User>).data.spaceId
+                val userSpaceId = (userState as ResultBody.Success<User>).data.spaceId
                 spaceViewModel.setSpaceId(userSpaceId)
                 spaceViewModel.getSpaceInfo()
 
@@ -165,7 +175,7 @@ fun LoginScreen(
                 is ResultBody.Success -> {
                     LaunchedEffect(Unit) {
                         userViewModel.getUser()
-                        onLoginClicked()
+                        onSingInClicked()
 
 
                     }
@@ -187,11 +197,29 @@ fun LoginScreen(
             }
             Spacer(modifier = Modifier.height(80.dp))
 
-            Text(text = stringResource(id = R.string.welcome_to), style = MaterialTheme.typography.headlineMedium)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.eagle_ic),
+                    modifier = Modifier.size(24.dp),
+                    contentDescription = null
+                )
+
+                Spacer(modifier = Modifier.width(16.dp))
+                Text(
+                    text = stringResource(id = R.string.eagle_map),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+
             Text(
-                text = stringResource(id = R.string.eagle_map),
+                text = stringResource(R.string.sign_in_to_your_account),
                 style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.height(48.dp))
 
@@ -200,19 +228,39 @@ fun LoginScreen(
                 value = usernameText,
                 onValueChange = { it -> usernameText = it },
                 label = ({ Text(text = stringResource(id = R.string.username_or_email)) }),
+                leadingIcon = {
+                    Box(Modifier.padding(start = 8.dp)) {
+                        Icon(
+                            imageVector = Icons.Outlined.Email,
+                            contentDescription = "Email Icon"
+                        )
+                    }
+
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 10.dp),
                 keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
                 keyboardActions = KeyboardActions(
                     onNext = { passwordFocusRequester.requestFocus() }
-                )
+                ),
+                shape = RoundedCornerShape(50.dp)
+
             )
             OutlinedTextField(
                 singleLine = true,
                 value = passwordText,
                 onValueChange = { it -> passwordText = it },
                 label = ({ Text(text = stringResource(id = R.string.password)) }),
+                leadingIcon = {
+                    Box(Modifier.padding(start = 8.dp)) {
+                        Icon(
+                            imageVector = Icons.Outlined.Lock,
+                            contentDescription = "Lock Icon"
+                        )
+                    }
+                },
+
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 10.dp)
@@ -222,11 +270,13 @@ fun LoginScreen(
                 keyboardActions = KeyboardActions(
                     onDone = {
                         if (usernameText.text.isNotBlank() && passwordText.text.isNotBlank()) {
-                            authViewModel.login(usernameText.text, passwordText.text)
+                            authViewModel.signIn(usernameText.text, passwordText.text)
                         }
                         focusManager.clearFocus()
                     }
-                )
+                ),
+                shape = RoundedCornerShape(50.dp)
+
             )
             Spacer(modifier = Modifier.height(30.dp))
 
@@ -235,7 +285,7 @@ fun LoginScreen(
                 onClick = {
 
                     if (usernameText.text.isNotBlank() && passwordText.text.isNotBlank()) {
-                        authViewModel.login(usernameText.text, passwordText.text)
+                        authViewModel.signIn(usernameText.text, passwordText.text)
                     } else {
                         Toast.makeText(
                             mContext,
@@ -251,28 +301,29 @@ fun LoginScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 32.dp)
             ) {
-                Text(text = "Login", color = blacky)
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            Button(
-                onClick = {
-                    onSignInClicked()
-
-
-                },
-                colors = ButtonDefaults.buttonColors(blacky),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 32.dp)
-            ) {
-                Text(text = stringResource(R.string.signup), color = whity)
+                Text(text = stringResource(R.string.sing_in), color = blacky)
             }
             Spacer(modifier = Modifier.height(16.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(text = "Don't have an account?", style = MaterialTheme.typography.bodyMedium)
+                TextButton(onClick = {
+                    onSignUpClicked()
+                }) {
+                    Text(
+                        text = stringResource(R.string.sign_up),
+                        style = MaterialTheme.typography.bodyMedium, color = Color.Blue
+                    )
+                }
+            }
             TextButton(onClick = {
                 onForgotClicked()
             }) {
                 Text(
-                    text = stringResource(R.string.need_help),
+                    text = stringResource(R.string.forgot_password),
                     style = MaterialTheme.typography.bodyMedium, color = Color.Blue
                 )
             }
@@ -302,8 +353,8 @@ fun LoginScreen(
 }
 
 
-@Composable
-@Preview(showBackground = true, device = "id:pixel_5", heightDp = 700)
-fun LoginScreenPreview() {
-//    LoginScreen()
-}
+//@Composable
+//@Preview(showBackground = true, device = "id:pixel_5", heightDp = 700)
+//fun LoginScreenPreview() {
+////    LoginScreen()
+//}

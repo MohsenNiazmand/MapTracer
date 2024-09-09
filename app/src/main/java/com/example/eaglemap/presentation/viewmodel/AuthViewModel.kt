@@ -7,14 +7,13 @@ import com.example.eaglemap.data.model.ForgotPasswordResponse
 import com.example.eaglemap.data.model.LoginResponse
 import com.example.eaglemap.data.model.ResetPasswordResponse
 import com.example.eaglemap.data.model.SignUpResponse
-import com.example.eaglemap.data.remote.SocketManager
 import com.example.eaglemap.domain.usecase.ForgotPasswordUseCase
 import com.example.eaglemap.domain.usecase.GetRefreshTokenUseCase
 import com.example.eaglemap.domain.usecase.GetTokenUseCase
-import com.example.eaglemap.domain.usecase.LoginUseCase
 import com.example.eaglemap.domain.usecase.RemoveTokensUseCase
 import com.example.eaglemap.domain.usecase.ResetPasswordUseCase
 import com.example.eaglemap.domain.usecase.SendConfirmationCodeUseCase
+import com.example.eaglemap.domain.usecase.SignInUseCase
 import com.example.eaglemap.domain.usecase.SignUpUseCase
 import com.example.eaglemap.util.ResultBody
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -25,7 +24,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AuthViewModel @Inject constructor(
-    private val loginUseCase: LoginUseCase,
+    private val signInUseCase: SignInUseCase,
     private val sendConfirmationCodeUseCase: SendConfirmationCodeUseCase,
     private val signUpUseCase: SignUpUseCase,
     private val resetPasswordUseCase: ResetPasswordUseCase,
@@ -35,7 +34,7 @@ class AuthViewModel @Inject constructor(
     private val removeTokensUseCase: RemoveTokensUseCase,
 
 
-) : ViewModel() {
+    ) : ViewModel() {
 
     private val _loginState = MutableStateFlow<ResultBody<LoginResponse>?>(null)
     val loginState: StateFlow<ResultBody<LoginResponse>?> get() = _loginState
@@ -64,10 +63,10 @@ class AuthViewModel @Inject constructor(
     }
 
 
-    fun login(identifier: String, password: String) {
+    fun signIn(identifier: String, password: String) {
         viewModelScope.launch {
             _loginState.value=ResultBody.Loading
-            _loginState.value = loginUseCase(identifier, password)
+            _loginState.value = signInUseCase(identifier, password)
         }
     }
 

@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.IconButton
 import androidx.compose.material.LinearProgressIndicator
+import androidx.compose.material.TopAppBar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material3.Card
@@ -28,6 +29,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,6 +61,7 @@ import com.example.eaglemap.data.model.ManageUserSpaceResponse
 import com.example.eaglemap.data.model.Space
 import com.example.eaglemap.data.model.User
 import com.example.eaglemap.presentation.ui.dialogs.EagleWarningDialog
+import com.example.eaglemap.presentation.ui.theme.whity
 import com.example.eaglemap.presentation.ui.theme.yellow
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
@@ -260,84 +263,109 @@ fun ConnectedSpaceScreen(
         }
     }
 
+    Scaffold(
+        topBar = {
+                TopAppBar(
+                    modifier = Modifier.height(72.dp),
 
-    Surface(modifier = Modifier.supportWideScreen()) {
-        Column(
+                    title = {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .height(90.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
 
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(bottom = 40.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            if (stateLoading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                            ) {
+                                Row(modifier = Modifier.padding(16.dp)) {
+                                    Text(
+                                        text = stringResource(id = R.string.space_name) + " : ",
+                                        style = MaterialTheme.typography.titleLarge
+                                    )
+                                    Text(text = spaceName, style = MaterialTheme.typography.titleLarge)
+                                }
+
+                            }
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.CenterStart
+                                ) {
+                                    IconButton(onClick = {
+                                        setLeaveDialogVisible(true)
+                                    }) {
+                                        Icon(
+                                            Icons.AutoMirrored.Filled.ExitToApp,
+                                            contentDescription = stringResource(R.string.item)
+                                        )
+                                    }
+                                }
 
 
-            if (leaveDialog) EagleWarningDialog(
-                onDismiss = { setLeaveDialogVisible(false) },
-                onAccept = {
-                    if (userViewModel.userId == spaceViewModel.ownerId) {
-                        setRemoveDialogVisible(false)
-                        spaceViewModel.deleteSpace()
-                    } else {
-                        setLeaveDialogVisible(false)
-                        spaceViewModel.leaveSpace()
-                    }
-                },
-                onDecline = { setLeaveDialogVisible(false) },
-                text = if (userViewModel.userId == spaceViewModel.ownerId)
-                    stringResource(R.string.are_you_sure_to_remove_the_space_and_leave)
-                else stringResource(R.string.are_you_sure_to_leave_this_space)
-            )
+                        }
 
-            if (removeDialog) EagleWarningDialog(
-                onDismiss = { setRemoveDialogVisible(false) },
-                onAccept = {
-                    spaceViewModel.manageSpace("remove", selectedMember?.id ?: 0)
-                },
-                onDecline = { setRemoveDialogVisible(false) },
-                text = stringResource(R.string.are_you_sure_to_remove_this_user),
-                icon = {
-                    Image(
-                        modifier = Modifier.size(90.dp),
-                        imageVector = ImageVector.vectorResource(id = R.drawable.trash),
-                        colorFilter = ColorFilter.tint(
-                            color = Color.Red,
-                            blendMode = BlendMode.SrcIn
-                        ),
-                        contentDescription = "delete"
+
+                    },
+                    backgroundColor = whity,
+                    elevation = 1.dp
+                )
+        },
+        content = { paddingValues ->
+            Surface(modifier = Modifier
+                .supportWideScreen()
+                .padding(paddingValues)) {
+                Column(
+
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(bottom = 40.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    if (stateLoading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+
+
+                    if (leaveDialog) EagleWarningDialog(
+                        onDismiss = { setLeaveDialogVisible(false) },
+                        onAccept = {
+                            if (userViewModel.userId == spaceViewModel.ownerId) {
+                                setRemoveDialogVisible(false)
+                                spaceViewModel.deleteSpace()
+                            } else {
+                                setLeaveDialogVisible(false)
+                                spaceViewModel.leaveSpace()
+                            }
+                        },
+                        onDecline = { setLeaveDialogVisible(false) },
+                        text = if (userViewModel.userId == spaceViewModel.ownerId)
+                            stringResource(R.string.are_you_sure_to_remove_the_space_and_leave)
+                        else stringResource(R.string.are_you_sure_to_leave_this_space)
                     )
-                }
-            )
 
-
-
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = stringResource(id = R.string.space_name) + " : ",
-                        style = MaterialTheme.typography.titleLarge
+                    if (removeDialog) EagleWarningDialog(
+                        onDismiss = { setRemoveDialogVisible(false) },
+                        onAccept = {
+                            spaceViewModel.manageSpace("remove", selectedMember?.id ?: 0)
+                        },
+                        onDecline = { setRemoveDialogVisible(false) },
+                        text = stringResource(R.string.are_you_sure_to_remove_this_user),
+                        icon = {
+                            Image(
+                                modifier = Modifier.size(90.dp),
+                                imageVector = ImageVector.vectorResource(id = R.drawable.trash),
+                                colorFilter = ColorFilter.tint(
+                                    color = Color.Red,
+                                    blendMode = BlendMode.SrcIn
+                                ),
+                                contentDescription = "delete"
+                            )
+                        }
                     )
-                    Text(text = spaceName, style = MaterialTheme.typography.titleLarge)
-                }
 
 
 
 
-                IconButton(onClick = {
-                    setLeaveDialogVisible(true)
-                }) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.ExitToApp,
-                        contentDescription = stringResource(R.string.item)
-                    )
-                }
-            }
+
 
 
 //            Button(onClick = {
@@ -353,28 +381,32 @@ fun ConnectedSpaceScreen(
 //            }
 
 
-            Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
 
-            LazyColumn(
-                modifier = Modifier.padding(16.dp, 16.dp, 16.dp, 16.dp)
-            ) {
-                items(members) { member ->
-                    MemberRow(member, onClick = {}, onLongClick = {
-                        if ((userViewModel.userId == spaceViewModel.ownerId) && member.role != "owner") {
-                            selectedMember = member
-                            setRemoveDialogVisible(true)
-                        } else
-                            null
+                    LazyColumn(
+                        modifier = Modifier.padding(16.dp, 16.dp, 16.dp, 16.dp)
+                    ) {
+                        items(members) { member ->
+                            MemberRow(member, onClick = {}, onLongClick = {
+                                if ((userViewModel.userId == spaceViewModel.ownerId) && member.role != "owner") {
+                                    selectedMember = member
+                                    setRemoveDialogVisible(true)
+                                } else
+                                    null
 
-                    })
+                            })
+                        }
+                    }
+
                 }
+
+
             }
 
         }
+    )
 
-
-    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)

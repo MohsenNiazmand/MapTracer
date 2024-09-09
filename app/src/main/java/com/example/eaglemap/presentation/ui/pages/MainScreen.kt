@@ -8,7 +8,7 @@ import android.widget.Toast
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -275,7 +275,6 @@ fun MaterialPage(
         }
     }
 
-
     Scaffold(
         bottomBar = {
             NavigationBar {
@@ -330,8 +329,8 @@ fun MaterialPage(
                     }
                 )
                 NavigationBarItem(
-                    icon = { Icon(Icons.Rounded.Person, contentDescription = "item") },
-                    label = { Text(stringResource(R.string.profile)) },
+                    icon = { Icon(Icons.Rounded.Settings, contentDescription = "item") },
+                    label = { Text(stringResource(R.string.settings)) },
                     selected = currentDestination?.hierarchy?.any { it.route == Profile.route } == true,
                     onClick = {
                         navController.navigate(Profile.route) {

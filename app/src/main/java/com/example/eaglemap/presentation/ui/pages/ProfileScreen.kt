@@ -6,11 +6,13 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,7 +32,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -45,7 +46,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -56,9 +56,10 @@ import coil.request.ImageRequest
 import coil.transform.CircleCropTransformation
 import com.example.eaglemap.R
 import com.example.eaglemap.data.model.User
+import com.example.eaglemap.presentation.ui.AppPage
 import com.example.eaglemap.presentation.ui.dialogs.EagleWarningDialog
 import com.example.eaglemap.presentation.ui.modal.ProfilePictureModal
-import com.example.eaglemap.presentation.ui.navigation.Login
+import com.example.eaglemap.presentation.ui.navigation.SignIn
 import com.example.eaglemap.presentation.ui.theme.blacky
 import com.example.eaglemap.presentation.ui.theme.whity
 import com.example.eaglemap.presentation.ui.theme.yellow
@@ -69,7 +70,6 @@ import com.example.eaglemap.util.PreferencesManager
 import com.example.eaglemap.util.ResultBody
 import com.example.eaglemap.util.supportWideScreen
 import com.yalantis.ucrop.UCrop
-import androidx.compose.foundation.layout.Row
 
 @Composable
 fun ProfileScreen(
@@ -146,228 +146,222 @@ fun ProfileScreen(
     val uploadResult by userViewModel.uploadResult.collectAsState()
     val deleteResult by userViewModel.deleteResult.collectAsState()
 
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .fillMaxWidth()
-            .fillMaxHeight()
-            .supportWideScreen()
-            .padding(32.dp)
-    ) {
-        if (userState is ResultBody.Loading)
-            LinearProgressIndicator(Modifier.fillMaxWidth())
 
-        if(logoutDialog)
-            EagleWarningDialog(
-                onDismiss = { setLogoutDialogVisible(false) },
-                onAccept = {
-                    authViewModel.logout()
-                    spaceViewModel.disconnectSocket()
-                    user?.let { userViewModel.deleteUserFromDb(it) }
-                    parentNav.navigate(Login.route) {
-                        popUpTo(0)
+    AppPage(appBarTitle = stringResource(id = R.string.settings), content = {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight()
+                .padding(16.dp)
+                .supportWideScreen()
+        ) {
+            if (userState is ResultBody.Loading)
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+
+            if(logoutDialog)
+                EagleWarningDialog(
+                    onDismiss = { setLogoutDialogVisible(false) },
+                    onAccept = {
+                        authViewModel.logout()
+                        spaceViewModel.disconnectSocket()
+                        user?.let { userViewModel.deleteUserFromDb(it) }
+                        parentNav.navigate(SignIn.route) {
+                            popUpTo(0)
+                        }
+                    },
+                    onDecline = {
+                        setLogoutDialogVisible(false)
+                    },
+                    text = stringResource(R.string.are_you_sure_to_exit)
+                )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+
+            when (uploadResult) {
+                is ResultBody.Loading -> {
+                    LaunchedEffect(Unit) {
+                        profileLoading = true
                     }
-                },
-                onDecline = {
-                    setLogoutDialogVisible(false)
-                },
-                text = stringResource(R.string.are_you_sure_to_exit)
-            )
+                }
 
-        Spacer(modifier = Modifier.height(16.dp))
+                is ResultBody.Success -> {
 
-        Text(
-            text = stringResource(id = R.string.profile),
-            style = MaterialTheme.typography.headlineMedium,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
+                    LaunchedEffect(Unit) {
+                        profilePictureUrl = (uploadResult as ResultBody.Success).data.profilePicture
+                        profileLoading = false
+
+                    }
+                }
+
+                is ResultBody.Error -> {
+                    LaunchedEffect(Unit) {
+                        profileLoading = false
+                        Toast.makeText(
+                            mContext,
+                            "Error: ${(uploadResult as ResultBody.Error).exception.message}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+
+                null -> { /* Default or empty state */
+                }
+            }
+            when (deleteResult) {
+                is ResultBody.Loading -> {
+                    LaunchedEffect(Unit) {
+                        profileLoading = true
+                    }
+                }
+
+                is ResultBody.Success -> {
+
+                    LaunchedEffect(Unit) {
+                        profilePictureUrl = null
+                        profileLoading = false
+
+                    }
+                }
+
+                is ResultBody.Error -> {
+                    LaunchedEffect(Unit) {
+                        profileLoading = false
+                        Toast.makeText(
+                            mContext,
+                            "Error: ${(deleteResult as ResultBody.Error).exception.message}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+
+                null -> { /* Default or empty state */
+                }
+            }
+
+            when (userState) {
+                is ResultBody.Loading -> {
+                    LaunchedEffect(Unit) {
+                        profileLoading = true
+                    }
+                }
+
+                is ResultBody.Success -> {
+
+                    LaunchedEffect(Unit) {
+                        user = (userState as ResultBody.Success<User>).data
+                        usernameText = user?.username.toString()
+                        emailText = user?.email.toString()
+                        profilePictureUrl = user?.profilePicture
+                        profileLoading = false
+
+                    }
+                }
+
+                is ResultBody.Error -> {
+                    LaunchedEffect(Unit) {
+                        profileLoading = false
+                    }
+                }
+
+                null -> { /* Default or empty state */
+                }
+            }
+
+            when (errorState) {
+                is Throwable -> {
+                    LaunchedEffect(Unit) {
+                        Toast.makeText(
+                            mContext,
+                            "Error: ${errorState?.message}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+
+                null -> { /* Default or empty state */
+                }
+            }
+
+            Box(modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 64.dp)
-        )
+                .height(320.dp)
+                .clip(shape = RoundedCornerShape(50.dp))
+                .background(yellow)
+                ,
 
-        when (uploadResult) {
-            is ResultBody.Loading -> {
-                LaunchedEffect(Unit) {
-                    profileLoading = true
+                ){
+                Column(modifier = Modifier
+                    .fillMaxSize()
+                    .fillMaxWidth(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box() {
+                        ProfilePicture(
+                            loading = profileLoading,
+                            imageUrl = profilePictureUrl,
+                            onClick = { showProfilePictureModalSheet = true }
+                        )
+                    }
+
+
+
+                    Spacer(modifier = Modifier.height(32.dp))
+                    Text(text = usernameText, style = MaterialTheme.typography.bodyLarge)
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(text = emailText, style = MaterialTheme.typography.bodyLarge)
                 }
             }
 
-            is ResultBody.Success -> {
 
-                LaunchedEffect(Unit) {
-                    profilePictureUrl = (uploadResult as ResultBody.Success).data.profilePicture
-                    profileLoading = false
+            Spacer(modifier = Modifier.height(48.dp))
 
+            Text(text = if (currentLanguage == "fa") "زبان فعلی: فارسی" else "Current Language: English")
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Row {
+                Button(onClick = { userViewModel.changeLanguage("en")
+
+
+
+                }) {
+                    Text(text = "English")
                 }
-            }
 
-            is ResultBody.Error -> {
-                LaunchedEffect(Unit) {
-                    profileLoading = false
-                    Toast.makeText(
-                        mContext,
-                        "Error: ${(uploadResult as ResultBody.Error).exception.message}",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-            }
-
-            null -> { /* Default or empty state */
-            }
-        }
-        when (deleteResult) {
-            is ResultBody.Loading -> {
-                LaunchedEffect(Unit) {
-                    profileLoading = true
-                }
-            }
-
-            is ResultBody.Success -> {
-
-                LaunchedEffect(Unit) {
-                    profilePictureUrl = null
-                    profileLoading = false
-
-                }
-            }
-
-            is ResultBody.Error -> {
-                LaunchedEffect(Unit) {
-                    profileLoading = false
-                    Toast.makeText(
-                        mContext,
-                        "Error: ${(deleteResult as ResultBody.Error).exception.message}",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-            }
-
-            null -> { /* Default or empty state */
-            }
-        }
-
-        when (userState) {
-            is ResultBody.Loading -> {
-                LaunchedEffect(Unit) {
-                    profileLoading = true
-                }
-            }
-
-            is ResultBody.Success -> {
-
-                LaunchedEffect(Unit) {
-                    user = (userState as ResultBody.Success<User>).data
-                    usernameText = user?.username.toString()
-                    emailText = user?.email.toString()
-                    profilePictureUrl = user?.profilePicture
-                    profileLoading = false
-
-                }
-            }
-
-            is ResultBody.Error -> {
-                LaunchedEffect(Unit) {
-                    profileLoading = false
-                }
-            }
-
-            null -> { /* Default or empty state */
-            }
-        }
-
-        when (errorState) {
-            is Throwable -> {
-                LaunchedEffect(Unit) {
-                    Toast.makeText(
-                        mContext,
-                        "Error: ${errorState?.message}",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-            }
-
-            null -> { /* Default or empty state */
-            }
-        }
-
-
-
-        Box() {
-            ProfilePicture(
-                loading = profileLoading,
-                imageUrl = profilePictureUrl,
-                onClick = { showProfilePictureModalSheet = true }
-            )
-        }
-
-
-
-        Spacer(modifier = Modifier.height(32.dp))
-
-
-
-        OutlinedTextField(
-            readOnly = true,
-            value = usernameText,
-            onValueChange = { usernameText = it },
-            label = { Text(text = stringResource(id = R.string.username)) },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        OutlinedTextField(
-            readOnly = true,
-            value = emailText,
-            onValueChange = { emailText = it },
-            label = { Text(text = stringResource(R.string.email)) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 16.dp)
-        )
-
-        Text(text = if (currentLanguage == "fa") "زبان فعلی: فارسی" else "Current Language: English")
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Row {
-            Button(onClick = { userViewModel.changeLanguage("en")
-
-
-            }) {
-                Text(text = "English")
-            }
-
-            Spacer(modifier = Modifier.width(16.dp))
-            Button(onClick = { userViewModel.changeLanguage("fa")
-
-
-            }) {
-                Text(text = "فارسی")
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) {
-            Button(
-                onClick = {
-                    setLogoutDialogVisible(true)
-                },
-                colors = ButtonDefaults.buttonColors(blacky),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-                    .padding(top = 10.dp),
-                shape = RoundedCornerShape(20),
-            ) {
-                Text(text = stringResource(R.string.log_out), color = whity)
                 Spacer(modifier = Modifier.width(16.dp))
-                Icon(Icons.Rounded.ExitToApp, contentDescription = "Exit Icon")
+                Button(onClick = { userViewModel.changeLanguage("fa")
+
+
+                }) {
+                    Text(text = "فارسی")
+                }
             }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) {
+                Button(
+                    onClick = {
+                        setLogoutDialogVisible(true)
+                    },
+                    colors = ButtonDefaults.buttonColors(blacky),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                        .padding(top = 10.dp),
+                    shape = RoundedCornerShape(20),
+                ) {
+                    Text(text = stringResource(R.string.log_out), color = whity)
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Icon(Icons.Rounded.ExitToApp, contentDescription = "Exit Icon")
+                }
+            }
+
+
+
+
         }
-
-
-
-
-    }
+    })
 }
 
 @Composable
@@ -405,7 +399,7 @@ fun ProfilePicture(imageUrl: String?, onClick: () -> Unit,loading: Boolean,size:
                 modifier = Modifier
                     .align(Alignment.Center)
                     .size(140.dp),
-                color = yellow
+                color = MaterialTheme.colorScheme.background
             )
     }
 }

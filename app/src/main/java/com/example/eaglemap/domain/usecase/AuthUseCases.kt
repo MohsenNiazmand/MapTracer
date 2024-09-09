@@ -9,9 +9,9 @@ import com.example.eaglemap.domain.repository.AuthRepository
 import com.example.eaglemap.util.ResultBody
 import javax.inject.Inject
 
-class LoginUseCase @Inject constructor(private val repository: AuthRepository) {
+class SignInUseCase @Inject constructor(private val repository: AuthRepository) {
     suspend operator fun invoke(email: String, password: String): ResultBody<LoginResponse> {
-        return repository.login(email, password)
+        return repository.singIn(email, password)
     }
 }
 

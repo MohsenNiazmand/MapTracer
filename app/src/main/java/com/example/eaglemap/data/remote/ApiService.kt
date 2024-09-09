@@ -8,7 +8,6 @@ import com.example.eaglemap.data.model.CreateSpaceRequest
 import com.example.eaglemap.data.model.ForgotPasswordRequest
 import com.example.eaglemap.data.model.ForgotPasswordResponse
 import com.example.eaglemap.data.model.JoinSpaceRequest
-import com.example.eaglemap.data.model.LoginRequest
 import com.example.eaglemap.data.model.LoginResponse
 import com.example.eaglemap.data.model.ManageMembersBody
 import com.example.eaglemap.data.model.ManageUserSpaceResponse
@@ -16,6 +15,7 @@ import com.example.eaglemap.data.model.PaginatedResponse
 import com.example.eaglemap.data.model.RefreshTokenResponse
 import com.example.eaglemap.data.model.ResetPasswordRequest
 import com.example.eaglemap.data.model.ResetPasswordResponse
+import com.example.eaglemap.data.model.SignInRequest
 import com.example.eaglemap.data.model.SignUpRequest
 import com.example.eaglemap.data.model.SignUpResponse
 import com.example.eaglemap.data.model.Space
@@ -37,7 +37,7 @@ import retrofit2.http.Query
 interface ApiService {
 
     @POST("auth/login")
-    suspend fun login(@Body loginRequest: LoginRequest): Response<LoginResponse>
+    suspend fun singIn(@Body signInRequest: SignInRequest): Response<LoginResponse>
 
     @POST("auth/send-confirmation-code")
     suspend fun sendConfirmationCode(@Body confirmationCodeRequest: ConfirmationCodeRequest): Response<ConfirmationCodeResponse>

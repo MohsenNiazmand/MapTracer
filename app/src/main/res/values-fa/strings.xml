@@ -124,11 +124,14 @@
     <string name="a_password_reset_link_has_been_sent_to_your_email">یک لینک بازنشانی رمز عبور به ایمیل شما ارسال شده است</string>
     <string name="registration_unsuccessful_please_fill_all_fields">ثبت‌نام ناموفق بود. لطفاً همه فیلدها را پر کنید</string>
     <string name="signup">ثبت‌نام</string>
-    <string name="need_help">نیاز به کمک دارید؟</string>
+<!--    <string name="forgot_password">فراموشی رمز</string>-->
     <string name="the_owner_of">مالک</string>
     <string name="removed_you_from_the_space">شما را از فضا حذف کرد</string>
     <string name="are_you_sure_to_exit">آیا مطمئن هستید که می‌خواهید خارج شوید؟</string>
     <string name="passwords_are_not_the_same">رمزهای عبور یکسان نیستند</string>
     <string name="please_enter_your_email">لطفاً ایمیل خود را وارد کنید</string>
     <string name="please_enter_correct_info">لطفاً اطلاعات صحیح را وارد کنید</string>
+    <string name="sign_in_to_your_account">ورود به حساب کاربری</string>
+    <string name="sing_in">نام نویسی</string>
+    <string name="settings">تنظیمات</string>
 </resources>
