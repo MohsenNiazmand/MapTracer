@@ -6,11 +6,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -23,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.eaglemap.R
+import com.example.eaglemap.data.APP_VERSION
 import com.example.eaglemap.data.model.User
 import com.example.eaglemap.presentation.viewmodel.AuthViewModel
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
@@ -100,11 +104,20 @@ fun SplashPage(
                 }
             }
 
-            Image(painter = painterResource(id = R.drawable.eagle_ic), contentDescription = null)
-            Spacer(modifier = Modifier.height(100.dp))
-            Box(Modifier.size(18.dp)) {
-                CircularProgressIndicator(strokeWidth = 2.dp)
+            Column(modifier = Modifier.weight(1f).fillMaxWidth().fillMaxHeight(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                Image(painter = painterResource(id = R.drawable.eagle_ic), contentDescription = null)
+                Spacer(modifier = Modifier.height(100.dp))
+                Box(Modifier.size(18.dp)) {
+                    CircularProgressIndicator(strokeWidth = 2.dp)
+                }
+
             }
+
+
+            Text(text= APP_VERSION, style = MaterialTheme.typography.bodyMedium)
+            Spacer(modifier = Modifier.height(32.dp))
+
+
         }
 
     }
