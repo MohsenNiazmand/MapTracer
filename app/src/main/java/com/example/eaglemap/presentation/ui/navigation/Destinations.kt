@@ -39,3 +39,7 @@ object ConnectionSpace : Destinations {
 object ConnectedSpace : Destinations {
     override val route= "ConnectedSpace"
 }
+
+object SelectLanguage : Destinations {
+    override val route= "SelectLanguage"
+}

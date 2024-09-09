@@ -134,4 +134,12 @@
     <string name="sign_in_to_your_account">ورود به حساب کاربری</string>
     <string name="sing_in">نام نویسی</string>
     <string name="settings">تنظیمات</string>
+    <string name="language">زبان</string>
+    <string name="selectLanguage">زبان را انتخاب کنید</string>
+    <string name="english">انگلیسی</string>
+    <string name="persian">فارسی</string>
+    <string name="ctinue">ادامه</string>
+    <string name="please_choose_your_language">لطفا زبان خود را انتخاب کنید</string>
+    <string name="don_t_have_an_account">حساب کاربری ندارید؟</string>
+
 </resources>

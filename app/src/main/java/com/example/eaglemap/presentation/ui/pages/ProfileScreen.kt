@@ -12,7 +12,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -55,14 +54,17 @@ import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
 import coil.transform.CircleCropTransformation
 import com.example.eaglemap.R
+import com.example.eaglemap.data.model.Language
 import com.example.eaglemap.data.model.User
 import com.example.eaglemap.presentation.ui.AppPage
 import com.example.eaglemap.presentation.ui.dialogs.EagleWarningDialog
 import com.example.eaglemap.presentation.ui.modal.ProfilePictureModal
 import com.example.eaglemap.presentation.ui.navigation.SignIn
+import com.example.eaglemap.presentation.ui.navigation.Splash
 import com.example.eaglemap.presentation.ui.theme.blacky
 import com.example.eaglemap.presentation.ui.theme.whity
 import com.example.eaglemap.presentation.ui.theme.yellow
+import com.example.eaglemap.presentation.ui.widgets.LanguageDropdown
 import com.example.eaglemap.presentation.viewmodel.AuthViewModel
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
@@ -70,6 +72,11 @@ import com.example.eaglemap.util.PreferencesManager
 import com.example.eaglemap.util.ResultBody
 import com.example.eaglemap.util.supportWideScreen
 import com.yalantis.ucrop.UCrop
+
+val languages = listOf(
+    Language(name = "English", code = "en", flagRes = R.drawable.england_flag),
+    Language(name = "فارسی", code = "fa", flagRes = R.drawable.iran_flag)
+)
 
 @Composable
 fun ProfileScreen(
@@ -92,11 +99,14 @@ fun ProfileScreen(
     var profileLoading by remember { mutableStateOf<Boolean>(false) }
     var user by remember { mutableStateOf<User?>(null) }
 
-    val (logoutDialog,setLogoutDialogVisible) = remember { mutableStateOf(false) }
+    val (logoutDialog, setLogoutDialogVisible) = remember { mutableStateOf(false) }
 
     var showProfilePictureModalSheet by remember { mutableStateOf(false) }
     if (showProfilePictureModalSheet) {
-        ProfilePictureModal(userViewModel = userViewModel, hasProfile = (profilePictureUrl!=null)) {
+        ProfilePictureModal(
+            userViewModel = userViewModel,
+            hasProfile = (profilePictureUrl != null)
+        ) {
             showProfilePictureModalSheet = false
         }
     }
@@ -159,7 +169,7 @@ fun ProfileScreen(
             if (userState is ResultBody.Loading)
                 LinearProgressIndicator(Modifier.fillMaxWidth())
 
-            if(logoutDialog)
+            if (logoutDialog)
                 EagleWarningDialog(
                     onDismiss = { setLogoutDialogVisible(false) },
                     onAccept = {
@@ -284,17 +294,21 @@ fun ProfileScreen(
                 }
             }
 
-            Box(modifier = Modifier
-                .fillMaxWidth()
-                .height(320.dp)
-                .clip(shape = RoundedCornerShape(50.dp))
-                .background(yellow)
-                ,
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(320.dp)
+                    .clip(shape = RoundedCornerShape(50.dp))
+                    .background(yellow),
 
-                ){
-                Column(modifier = Modifier
-                    .fillMaxSize()
-                    .fillMaxWidth(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .fillMaxWidth(),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
                     Box() {
                         ProfilePicture(
                             loading = profileLoading,
@@ -316,26 +330,39 @@ fun ProfileScreen(
 
             Spacer(modifier = Modifier.height(48.dp))
 
-            Text(text = if (currentLanguage == "fa") "زبان فعلی: فارسی" else "Current Language: English")
-            Spacer(modifier = Modifier.height(16.dp))
 
-            Row {
-                Button(onClick = { userViewModel.changeLanguage("en")
-
-
-
-                }) {
-                    Text(text = "English")
+            LanguageDropdown(languages = languages, currentLanguageCode = currentLanguage, onLanguageSelected = { LNG ->
+                if(currentLanguage!=LNG){
+                    userViewModel.changeLanguage(LNG)
+                    parentNav.navigate(Splash.route) {
+                        popUpTo(0)
+                    }
                 }
 
-                Spacer(modifier = Modifier.width(16.dp))
-                Button(onClick = { userViewModel.changeLanguage("fa")
+            })
 
-
-                }) {
-                    Text(text = "فارسی")
-                }
-            }
+//            Row {
+//                Button(onClick = {
+//                    userViewModel.changeLanguage("en")
+//                    parentNav.navigate(Splash.route) {
+//                        popUpTo(0)
+//                    }
+//
+//
+//                }) {
+//                    Text(text = "English")
+//                }
+//
+//                Spacer(modifier = Modifier.width(16.dp))
+//                Button(onClick = {
+//                    userViewModel.changeLanguage("fa")
+//                    parentNav.navigate(Splash.route) {
+//                        popUpTo(0)
+//                    }
+//                }) {
+//                    Text(text = "فارسی")
+//                }
+//            }
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -358,20 +385,19 @@ fun ProfileScreen(
             }
 
 
-
-
         }
     })
 }
 
 @Composable
-fun ProfilePicture(imageUrl: String?, onClick: () -> Unit,loading: Boolean,size:Double?=null) {
+fun ProfilePicture(imageUrl: String?, onClick: () -> Unit, loading: Boolean, size: Double? = null) {
     val painter = rememberAsyncImagePainter(
-        ImageRequest.Builder(LocalContext.current).data(data = imageUrl).apply(block = fun ImageRequest.Builder.() {
-            transformations(CircleCropTransformation())
-            placeholder(R.drawable.profile_place_holder)
-            error(R.drawable.profile_place_holder)
-        }).build()
+        ImageRequest.Builder(LocalContext.current).data(data = imageUrl)
+            .apply(block = fun ImageRequest.Builder.() {
+                transformations(CircleCropTransformation())
+                placeholder(R.drawable.profile_place_holder)
+                error(R.drawable.profile_place_holder)
+            }).build()
     )
 
     val painterState = painter.state

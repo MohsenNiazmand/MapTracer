@@ -19,6 +19,7 @@ import com.example.eaglemap.presentation.ui.pages.MainScreen
 import com.example.eaglemap.presentation.ui.pages.MapScreen
 import com.example.eaglemap.presentation.ui.pages.ProfileScreen
 import com.example.eaglemap.presentation.ui.pages.ResetPasswordScreen
+import com.example.eaglemap.presentation.ui.pages.SelectLanguageScreen
 import com.example.eaglemap.presentation.ui.pages.SignInScreen
 import com.example.eaglemap.presentation.ui.pages.SignUpScreen
 import com.example.eaglemap.presentation.ui.pages.SplashPage
@@ -37,8 +38,8 @@ fun MainNavigationComposable(
         composable(Splash.route) {
             SplashPage(spaceViewModel = spaceViewModel,
                 userViewModel = userViewModel,
-                onSplashToSingIn = {
-                    navController.navigate(SignIn.route) {
+                onSplashToSelectLanguage = {
+                    navController.navigate(SelectLanguage.route) {
                         popUpTo(0)
                     }
                 },
@@ -102,6 +103,16 @@ fun MainNavigationComposable(
         ) { backStackEntry ->
             val token = backStackEntry.arguments?.getString("token")
             ResetPasswordScreen(token, onConfirmClicked = {
+                navController.navigate(SignIn.route) {
+                    popUpTo(0)
+                }
+            })
+        }
+
+        composable(SelectLanguage.route) {
+            SelectLanguageScreen(
+                userViewModel = userViewModel,
+                onSelectLanguageToSignIn = {
                 navController.navigate(SignIn.route) {
                     popUpTo(0)
                 }

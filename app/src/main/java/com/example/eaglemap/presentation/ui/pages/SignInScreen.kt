@@ -309,7 +309,7 @@ fun SignInScreen(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = "Don't have an account?", style = MaterialTheme.typography.bodyMedium)
+                Text(text = stringResource(R.string.don_t_have_an_account), style = MaterialTheme.typography.bodyMedium)
                 TextButton(onClick = {
                     onSignUpClicked()
                 }) {
@@ -352,9 +352,3 @@ fun SignInScreen(
     }
 }
 
-
-//@Composable
-//@Preview(showBackground = true, device = "id:pixel_5", heightDp = 700)
-//fun LoginScreenPreview() {
-////    LoginScreen()
-//}
