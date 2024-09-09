@@ -2,20 +2,27 @@ package com.example.eaglemap.presentation.ui.pages
 
 
 import android.widget.Toast
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.LinearProgressIndicator
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -42,6 +49,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.eaglemap.R
+import com.example.eaglemap.presentation.ui.AppPage
 import com.example.eaglemap.presentation.ui.theme.blacky
 import com.example.eaglemap.presentation.ui.theme.yellow
 import com.example.eaglemap.presentation.viewmodel.AuthViewModel
@@ -65,9 +73,7 @@ fun ForgotPasswordScreen(
 
     val focusManager = LocalFocusManager.current
 
-
-
-    Surface(modifier = Modifier.supportWideScreen()) {
+    AppPage(appBarTitle = stringResource(R.string.forgot_password)) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -108,15 +114,15 @@ fun ForgotPasswordScreen(
                     // No state yet, do nothing or show default UI
                 }
             }
-            Spacer(modifier = Modifier.height(32.dp))
 
+            Spacer(modifier = Modifier.height(80.dp))
 
-            Text(
-                text = stringResource(R.string.forgot_password),
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center
+            Icon(
+                modifier = Modifier.size(120.dp),
+                imageVector = Icons.Outlined.Info,
+                contentDescription = "Email Icon"
             )
-            Spacer(modifier = Modifier.height(172.dp))
+            Spacer(modifier = Modifier.height(80.dp))
 
             Text(
                 text = stringResource(R.string.enter_email_address),
@@ -131,6 +137,15 @@ fun ForgotPasswordScreen(
                 onValueChange = { newText ->
                     emailText = newText
                     isError = !emailRegex.matches(newText.text) && newText.text.isNotEmpty()
+
+                },
+                leadingIcon = {
+                    Box(Modifier.padding(start = 8.dp)) {
+                        Icon(
+                            imageVector = Icons.Outlined.Email,
+                            contentDescription = "Email Icon"
+                        )
+                    }
 
                 },
                 isError=isError,
@@ -200,8 +215,12 @@ fun ForgotPasswordScreen(
 
 
             }
+            Spacer(modifier = Modifier.height(48.dp))
+
         }
     }
+
+
 }
 
 

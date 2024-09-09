@@ -20,7 +20,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,11 +43,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.eaglemap.R
+import com.example.eaglemap.presentation.ui.AppPage
 import com.example.eaglemap.presentation.ui.theme.blacky
 import com.example.eaglemap.presentation.ui.theme.yellow
 import com.example.eaglemap.presentation.viewmodel.AuthViewModel
 import com.example.eaglemap.util.ResultBody
-import com.example.eaglemap.util.supportWideScreen
 
 
 @Composable
@@ -68,7 +67,8 @@ fun ResetPasswordScreen(
     val focusManager = LocalFocusManager.current
     val sPasswordFocusRequester = FocusRequester()
 
-    Surface(modifier = Modifier.supportWideScreen()) {
+
+    AppPage(appBarTitle = stringResource(R.string.new_password) ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -108,11 +108,11 @@ fun ResetPasswordScreen(
             Spacer(modifier = Modifier.height(32.dp))
 
 
-            Text(
-                text = stringResource(R.string.new_password),
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Start
-            )
+//            Text(
+//                text = stringResource(R.string.new_password),
+//                style = MaterialTheme.typography.bodyMedium,
+//                textAlign = TextAlign.Start
+//            )
             Spacer(modifier = Modifier.height(172.dp))
 
             Row (modifier = Modifier
@@ -222,6 +222,8 @@ fun ResetPasswordScreen(
             }
         }
     }
+
+
 
 
 }

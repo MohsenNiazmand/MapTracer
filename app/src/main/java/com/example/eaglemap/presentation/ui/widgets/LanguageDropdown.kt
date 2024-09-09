@@ -98,8 +98,8 @@ fun LanguageDropdown(
                         }
                     },
                     onClick = {
-                        selectedLanguage = language
                         expanded = false
+                        selectedLanguage = language
                         onLanguageSelected(language.code)
                     }
                 )

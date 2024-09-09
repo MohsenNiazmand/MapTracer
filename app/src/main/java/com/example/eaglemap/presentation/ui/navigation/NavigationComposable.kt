@@ -80,8 +80,8 @@ fun MainNavigationComposable(
                     popUpTo(0)
                 }
             },
-                onBackClick = {navController.popBackStack()}
-                )
+                onBackClick = { navController.popBackStack() }
+            )
         }
         composable(ForgotPassword.route) {
             ForgotPasswordScreen(
@@ -113,10 +113,14 @@ fun MainNavigationComposable(
             SelectLanguageScreen(
                 userViewModel = userViewModel,
                 onSelectLanguageToSignIn = {
-                navController.navigate(SignIn.route) {
-                    popUpTo(0)
-                }
-            })
+                    navController.navigate(SignIn.route) {
+                        popUpTo(0)
+                    }
+                })
+        }
+
+        composable(ResetPassword.route) {
+            ResetPasswordScreen(token = "asdasd")
         }
     }
 }
@@ -135,14 +139,18 @@ fun HomeNavigationComposable(
         modifier = Modifier.padding(paddingValues = paddingValues)
     ) {
         composable(MapPage.route) {
-            MapScreen( spaceViewModel = spaceViewModel, userViewModel = userViewModel)
+            MapScreen(spaceViewModel = spaceViewModel, userViewModel = userViewModel)
         }
         composable(ConnectionSpace.route) {
             ConnectionSpaceNavGraph(spaceViewModel = spaceViewModel, userViewModel = userViewModel)
         }
 
         composable(Setting.route) {
-            SettingsScreen(parentNav = parentNav, userViewModel = userViewModel, spaceViewModel = spaceViewModel)
+            SettingsScreen(
+                parentNav = parentNav,
+                userViewModel = userViewModel,
+                spaceViewModel = spaceViewModel
+            )
         }
         composable(ConnectedSpace.route) {
             ConnectedSpaceScreen(
