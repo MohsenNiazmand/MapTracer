@@ -178,6 +178,7 @@ fun SettingsScreen(
                     onAccept = {
                         authViewModel.logout()
                         spaceViewModel.disconnectSocket()
+                        spaceViewModel.stopLocationService(mContext)
                         user?.let { userViewModel.deleteUserFromDb(it) }
                         parentNav.navigate(SignIn.route) {
                             popUpTo(0)

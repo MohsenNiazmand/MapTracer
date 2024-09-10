@@ -142,7 +142,10 @@ class ForegroundService : Service() {
             // socketManager.stopListeningToEvents()
         } else {
             socketManager.listenNewJoinRequest()
+//            socketManager.listenRemoveMemberEvent()
+            socketManager.listenDeleteSpaceEvent()
             observeNewJoinRequest()
+            observeDeleteSpaceEvent()
         }
     }
 
@@ -151,6 +154,15 @@ class ForegroundService : Service() {
             socketManager.newJoinRequest.collect { newJoinRequest ->
                 newJoinRequest?.let {
                     notifyNewJoinRequest(it.username ?: "null", it.userId ?: 0)
+                }
+            }
+        }
+    }
+    private fun observeDeleteSpaceEvent() {
+        serviceScope.launch {
+            socketManager.deleteSpaceResponse.collect { deleteSpace ->
+                deleteSpace?.let {
+                    stopSelf()
                 }
             }
         }

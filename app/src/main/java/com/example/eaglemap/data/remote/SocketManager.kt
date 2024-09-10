@@ -173,6 +173,9 @@ class SocketManager @Inject constructor(
         }
 
         listenNewJoinRequest()
+        listenRemoveMemberEvent()
+        listenDeleteSpaceEvent()
+
 
         socket.on("leaveSpaceEvent") { args ->
             val response = args[0] as JSONObject
@@ -194,18 +197,7 @@ class SocketManager @Inject constructor(
             }
         }
 
-        socket.on("deleteSpaceEvent") { args ->
-            val response = args[0] as JSONObject
-            val spaceId = response.getString("spaceId").toInt()
-            val message = response.getString("message")
-            val timestamp = response.getLong("timestamp")  // Get the timestamp from the response
 
-            Log.d("SocketManager", "Delete space response: $response")
-
-            _deleteSpaceResponse.update {
-                DeleteSpaceResponse(spaceId = spaceId, message = message, timestamp = timestamp)
-            }
-        }
 
         socket.on("acceptMemberEvent") { args ->
             val response = args[0] as JSONObject
@@ -251,27 +243,7 @@ class SocketManager @Inject constructor(
             }
         }
 
-        socket.on("removeMemberEvent") { args ->
-            val response = args[0] as JSONObject
-            val spaceId = response.getString("spaceId").toInt()
-            val spaceName = response.getString("spaceName")
-            val userId = response.getString("userId").toInt()
-            val userName = response.getString("username")
-            val message = response.getString("message")
-            val timestamp = response.getLong("timestamp")  // Get the timestamp from the response
 
-            Log.d("SocketManager", "Remove member response: $response")
-
-            _removeMemberResponse.update {
-                ManageSpaceResponse(
-                    spaceId = spaceId,
-                    userId = userId,
-                    spaceName = spaceName,
-                    userName = userName,
-                    message = message, timestamp = timestamp
-                )
-            }
-        }
 
 
         // Additional event listeners can be added here as needed
@@ -297,6 +269,44 @@ class SocketManager @Inject constructor(
                 )
             }
 
+        }
+    }
+     fun listenRemoveMemberEvent(){
+         socket.on("removeMemberEvent") { args ->
+             val response = args[0] as JSONObject
+             val spaceId = response.getString("spaceId").toInt()
+             val spaceName = response.getString("spaceName")
+             val userId = response.getString("userId").toInt()
+             val userName = response.getString("username")
+             val message = response.getString("message")
+             val timestamp = response.getLong("timestamp")  // Get the timestamp from the response
+
+             Log.d("SocketManager", "Remove member response: $response")
+
+             _removeMemberResponse.update {
+                 ManageSpaceResponse(
+                     spaceId = spaceId,
+                     userId = userId,
+                     spaceName = spaceName,
+                     userName = userName,
+                     message = message, timestamp = timestamp
+                 )
+             }
+         }
+     }
+
+    fun listenDeleteSpaceEvent(){
+        socket.on("deleteSpaceEvent") { args ->
+            val response = args[0] as JSONObject
+            val spaceId = response.getString("spaceId").toInt()
+            val message = response.getString("message")
+            val timestamp = response.getLong("timestamp")  // Get the timestamp from the response
+
+            Log.d("SocketManager", "Delete space response: $response")
+
+            _deleteSpaceResponse.update {
+                DeleteSpaceResponse(spaceId = spaceId, message = message, timestamp = timestamp)
+            }
         }
     }
 }
