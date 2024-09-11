@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import com.example.eaglemap.data.remote.ApiService
 import com.example.eaglemap.presentation.MainActivity
+import com.example.eaglemap.service.ForegroundService
 import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
 import okhttp3.Response
@@ -66,6 +67,7 @@ class TokenInterceptor @Inject constructor(private val secureStorage: SecureStor
                             val intent = Intent(applicationContext, MainActivity::class.java)
                             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                             applicationContext.startActivity(intent)
+                            ForegroundService.stopService(applicationContext)
 //                            }
                             response
                             // Navigate to Splash Screen

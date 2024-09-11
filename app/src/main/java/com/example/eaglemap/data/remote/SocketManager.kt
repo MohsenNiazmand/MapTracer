@@ -54,6 +54,9 @@ class SocketManager @Inject constructor(
     private val _locationUpdates = MutableStateFlow<ReceivedLocationResponse?>(null)
     val locationUpdates: StateFlow<ReceivedLocationResponse?> = _locationUpdates.asStateFlow()
 
+    private val _activeUsers = MutableStateFlow<List<Int>>(emptyList())
+    val activeUsers: StateFlow<List<Int>> = _activeUsers.asStateFlow()
+
 
     // Call this function to stop listening (if needed)
     fun stopListenLocations() {
@@ -115,8 +118,15 @@ class SocketManager @Inject constructor(
             val latitude = location.getDouble("latitude")
             val longitude = location.getDouble("longitude")
             val timestamp = data.getLong("timestamp")  // Get the timestamp from the response
+            val activeUsersJsonArray = data.getJSONArray("activeUsers")
+            val activeUsersList = mutableListOf<Int>()
+            for (i in 0 until activeUsersJsonArray.length()) {
+                activeUsersList.add(activeUsersJsonArray.getInt(i))
+            }
 
-            Log.d("SocketManager", "Received Location : ${username} : ${location}")
+            _activeUsers.value = activeUsersList
+
+            Log.d("locationUpdate", "${username} : ${location}")
 
             // Emit the data to ViewModel
             _locationUpdates.value = ReceivedLocationResponse(

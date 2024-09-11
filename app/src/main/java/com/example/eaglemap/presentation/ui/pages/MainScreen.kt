@@ -304,20 +304,24 @@ fun MaterialPage(
                     label = { Text(stringResource(R.string.map)) },
                     selected = currentDestination?.hierarchy?.any { it.route == MapPage.route } == true,
                     onClick = {
-                        navController.navigate(MapPage.route) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = false
+                        if(currentDestination?.hierarchy?.any { it.route == MapPage.route } != true){
+                            navController.navigate(MapPage.route) {
+                                popUpTo(navController.graph.findStartDestination().id) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = false
 
+                            }
                         }
+
+
                     }
                 )
                 NavigationBarItem(
                     icon = { Icon(Icons.Filled.Share, contentDescription = "item") },
                     label = { Text(stringResource(R.string.connections)) },
-                    selected = currentDestination?.hierarchy?.any { it.route == ConnectionSpace.route } == true,
+                    selected = currentDestination?.hierarchy?.any { it.route == ConnectionSpace.route || it.route== ConnectedSpace.route } == true,
                     onClick = {
                         spaceViewModel.fetchSpaces()
                         spaceViewModel.getSpaceInfo()

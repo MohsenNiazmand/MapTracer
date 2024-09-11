@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
@@ -93,6 +94,7 @@ fun ConnectedSpaceScreen(
     val leaveSpaceStateApi by spaceViewModel.leaveState.collectAsState()
     val deleteSpaceStateApi by spaceViewModel.deleteState.collectAsState()
     val manageStateApi by spaceViewModel.manageState.collectAsState()
+    val activeUsersList by spaceViewModel.activeUsers.collectAsState(initial = emptyList())
 
 
 
@@ -388,7 +390,7 @@ fun ConnectedSpaceScreen(
                         modifier = Modifier.padding(16.dp, 16.dp, 16.dp, 16.dp)
                     ) {
                         items(members) { member ->
-                            MemberRow(member, onClick = {}, onLongClick = {
+                            MemberRow(member, onClick = {}, isOnline = activeUsersList?.contains(member.id) ?: false, onLongClick = {
                                 if ((userViewModel.userId == spaceViewModel.ownerId) && member.role != "owner") {
                                     selectedMember = member
                                     setRemoveDialogVisible(true)
@@ -412,7 +414,7 @@ fun ConnectedSpaceScreen(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun MemberRow(
-    member: User, onClick: () -> Unit = {}, onLongClick: () -> Unit = {}
+    member: User, onClick: () -> Unit = {}, onLongClick: () -> Unit = {} , isOnline : Boolean
 ) {
     Card(
         shape = RoundedCornerShape(16.dp), // 16dp corner radius
@@ -436,8 +438,18 @@ fun MemberRow(
                 Text(text = "${stringResource(R.string.name)} : ${member.username}",)
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(text = "${stringResource(R.string.role)} : ${member.role}", )
+
             }
-            UserPicture(imageUrl = member.profilePicture)
+            Box {
+                UserPicture(imageUrl = member.profilePicture)
+                if(!isOnline)
+                Image(
+                    painter = painterResource(id = R.drawable.no_wifi),
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp).align(Alignment.BottomEnd),
+                    contentScale = ContentScale.Crop
+                )
+            }
         }
     }
 }

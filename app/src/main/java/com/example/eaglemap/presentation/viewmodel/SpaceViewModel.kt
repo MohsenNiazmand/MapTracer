@@ -89,6 +89,7 @@ class SpaceViewModel @Inject constructor(
     var acceptMemberResponse: StateFlow<ManageSpaceResponse?> = socketManager.acceptMemberResponse
     var declineMemberResponse: StateFlow<ManageSpaceResponse?> = socketManager.declineMemberResponse
     var removeMemberResponse: StateFlow<ManageSpaceResponse?> = socketManager.removeMemberResponse
+    var activeUsers: StateFlow<List<Int>?> = socketManager.activeUsers
 
     private val _locationUpdates = MutableStateFlow<List<ReceivedLocationResponse>>(emptyList())
     val locationUpdates: StateFlow<List<ReceivedLocationResponse>> get() = _locationUpdates
