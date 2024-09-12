@@ -1,7 +1,7 @@
 package com.example.eaglemap.data
 
 const val TAG = "ForegroundWorker"
-const val APP_VERSION = "0.0.2"
+const val APP_VERSION = "0.0.4"
 const val IS_LOCAL_SERVER = false
 //company
 //const val BASE_URL_DEVICE = "https://192.168.144.229:3000/"

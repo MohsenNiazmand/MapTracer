@@ -1,5 +1,6 @@
 package com.example.eaglemap.service
 
+import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -8,9 +9,14 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.RingtoneManager
+import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
+import android.os.SystemClock
 import androidx.core.app.NotificationCompat
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
 import com.example.eaglemap.MyApp
 import com.example.eaglemap.R
 import com.example.eaglemap.data.remote.SocketManager
@@ -25,6 +31,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -35,6 +42,8 @@ class ForegroundService : Service() {
 
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private lateinit var locationCallback: LocationCallback
+    private lateinit var wakeLock: PowerManager.WakeLock
+    private lateinit var wifiLock: WifiManager.WifiLock
 
     private val serviceJob = Job()
     private val serviceScope = CoroutineScope(Dispatchers.IO + serviceJob)
@@ -57,9 +66,21 @@ class ForegroundService : Service() {
             context.stopService(stopIntent)
         }
     }
-
     override fun onCreate() {
         super.onCreate()
+
+        // Acquire wake lock to prevent CPU from sleeping
+        val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
+        wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "MyApp::WakelockTag")
+        if (!wakeLock.isHeld) {
+            wakeLock.acquire(10*60*1000L /*10 minutes*/)
+        }
+
+        // Acquire Wi-Fi lock to maintain network connectivity
+        val wifiManager = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+        wifiLock = wifiManager.createWifiLock(WifiManager.WIFI_MODE_FULL, "MyApp::WifiLockTag")
+        wifiLock.acquire()
+
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
         setupLocationUpdates()
         startForeground(NOTIFICATION_ID, createLocationServiceNotification("Waiting for location..."))
@@ -69,16 +90,47 @@ class ForegroundService : Service() {
         }
     }
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        return START_STICKY
-    }
 
     override fun onDestroy() {
         super.onDestroy()
         fusedLocationClient.removeLocationUpdates(locationCallback)
         serviceJob.cancel()
         MyApp.appVisibility.removeObserver { handleAppStateChange(it) }
+
+        if (wakeLock.isHeld) {
+            wakeLock.release()
+        }
+        wifiLock.release()
     }
+
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        return START_STICKY
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+
+        // Use WorkManager to reschedule the service
+        val workRequest = OneTimeWorkRequestBuilder<RestartServiceWorker>()
+            .setInitialDelay(1, TimeUnit.MINUTES)  // Adjust the delay as needed
+            .addTag("ForegroundServiceRestart")
+            .build()
+
+        WorkManager.getInstance(applicationContext).enqueue(workRequest)
+//        val restartServiceIntent = Intent(applicationContext, this.javaClass)
+//        val restartServicePendingIntent = PendingIntent.getService(
+//            this, 1, restartServiceIntent, PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE
+//        )
+//        val alarmService = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+//        alarmService.set(
+//            AlarmManager.ELAPSED_REALTIME,
+//            SystemClock.elapsedRealtime() + 1000*60,
+//            restartServicePendingIntent
+//        )
+        super.onTaskRemoved(rootIntent)
+    }
+
+
 
     override fun onBind(intent: Intent?): IBinder? {
         return null
@@ -103,7 +155,7 @@ class ForegroundService : Service() {
             }
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+        if (
             checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
         ) {
             fusedLocationClient.requestLocationUpdates(locationRequest, locationCallback, null)
@@ -206,5 +258,13 @@ class ForegroundService : Service() {
             .build()
 
         notificationManager.notify(NOTIFICATION_ID_NEW_JOIN_REQUEST, notification)
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level == TRIM_MEMORY_RUNNING_CRITICAL || level == TRIM_MEMORY_RUNNING_LOW) {
+            // Ensure socket stays connected during memory pressure
+            socketManager.ensureSocketInitialized()
+        }
     }
 }

@@ -49,6 +49,9 @@ import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun MapScreen(
@@ -87,6 +90,17 @@ fun MapScreen(
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
 
+
+    fun convertTimestampToString(timestamp: Long): String {
+        // Convert timestamp to Date
+        val date = Date(timestamp)
+
+        // Define the format
+        val format = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+
+        // Return formatted date string
+        return format.format(date)
+    }
 
     LaunchedEffect(key1 = leaveSpaceStateSocket?.timestamp) {
         leaveSpaceStateSocket?.let {
@@ -155,15 +169,18 @@ fun MapScreen(
 
                         bitmap = loadImageAsBitmap(update.profilePicture, size = 80, context)
                     }
+                    var time= convertTimestampToString(update.timestamp?:0)
                     if (bitmap != null) {
                         Marker(
                             state = MarkerState(position = position),
+                            snippet = time,
                             title = update.userName,
                             icon = BitmapDescriptorFactory.fromBitmap(bitmap!!)// Custom marker icon
                         )
                     } else {
                         Marker(
                             state = MarkerState(position = position),
+                            snippet = time,
                             title = update.userName, // Use the username as the marker title
                             icon = BitmapDescriptorFactory.fromResource(R.drawable.gps) // Custom marker icon
                         )
