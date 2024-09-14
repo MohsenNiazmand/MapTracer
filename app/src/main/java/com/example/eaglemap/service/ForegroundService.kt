@@ -1,6 +1,5 @@
 package com.example.eaglemap.service
 
-import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -13,8 +12,8 @@ import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
-import android.os.SystemClock
 import androidx.core.app.NotificationCompat
+import androidx.work.BackoffPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.example.eaglemap.MyApp
@@ -113,6 +112,7 @@ class ForegroundService : Service() {
         // Use WorkManager to reschedule the service
         val workRequest = OneTimeWorkRequestBuilder<RestartServiceWorker>()
             .setInitialDelay(1, TimeUnit.MINUTES)  // Adjust the delay as needed
+            .setBackoffCriteria(BackoffPolicy.LINEAR, 10, TimeUnit.MINUTES)
             .addTag("ForegroundServiceRestart")
             .build()
 
