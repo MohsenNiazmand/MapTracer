@@ -80,7 +80,7 @@ fun MainNavigationComposable(
                     popUpTo(0)
                 }
             },
-                onBackClick = { navController.popBackStack() }
+                onBackClick = { navController.popBackStack() }, userViewModel = userViewModel
             )
         }
         composable(ForgotPassword.route) {

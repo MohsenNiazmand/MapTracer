@@ -95,7 +95,7 @@ interface ApiService {
     suspend fun manageSpace(@Path("id") spaceId: Int,@Body body: ManageMembersBody) : Response<ManageUserSpaceResponse>
 
 
-    @GET("spaces/{id}")
+    @GET("spaces/view-space/{id}")
     suspend fun viewSpace(@Path("id") spaceId: Int) : Response<Space>
 
 

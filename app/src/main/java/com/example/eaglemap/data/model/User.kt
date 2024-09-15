@@ -13,4 +13,5 @@ data class User(
     val email: String?,
     val profilePicture: String?,
     val role: String?,
+    val lastLocation: LastLocation?,
 ) : Serializable

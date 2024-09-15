@@ -4,7 +4,9 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
 import com.example.eaglemap.data.dao.UserDao
+import com.example.eaglemap.data.model.Converters
 import com.example.eaglemap.data.model.User
 import dagger.Module
 import dagger.Provides
@@ -14,6 +16,7 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 @Database(entities = [User::class], version = 1)
+@TypeConverters(Converters::class)  // Register the converters here
 abstract class AppDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
 

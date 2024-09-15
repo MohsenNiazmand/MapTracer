@@ -50,13 +50,16 @@ import com.example.eaglemap.presentation.ui.AppPage
 import com.example.eaglemap.presentation.ui.theme.blacky
 import com.example.eaglemap.presentation.ui.theme.yellow
 import com.example.eaglemap.presentation.viewmodel.AuthViewModel
+import com.example.eaglemap.presentation.viewmodel.UserViewModel
 import com.example.eaglemap.util.ResultBody
 
 @Composable
 fun SignUpScreen(
     onBackClick: () -> Unit = {},
     onSignInConfirmClicked: () -> Unit = {},
-    authViewModel: AuthViewModel = hiltViewModel()
+    authViewModel: AuthViewModel = hiltViewModel(),
+    userViewModel: UserViewModel,
+
 
 ) {
     val signUpState by authViewModel.signUpState.collectAsState()
@@ -157,6 +160,7 @@ fun SignUpScreen(
 
                     is ResultBody.Success -> {
                         LaunchedEffect(Unit) {
+                            userViewModel.fetchUserFromServer()
                             onSignInConfirmClicked()
 
                         }

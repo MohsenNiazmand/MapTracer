@@ -1,5 +1,6 @@
 package com.example.eaglemap.presentation.ui.pages
 
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +21,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -47,6 +49,7 @@ fun SplashPage(
 
     val tokenState by authViewModel.token.collectAsState()
     val userState by userViewModel.user.collectAsState()
+    val mContext = LocalContext.current;
 
     LaunchedEffect(Unit) {
         delay(1000)
@@ -80,22 +83,24 @@ fun SplashPage(
                 is ResultBody.Success -> {
 //                    Text()
                     LaunchedEffect(Unit) {
-                        (userState as ResultBody.Success<User>).data.spaceId?.let {
-                            spaceViewModel.setSpaceId(
-                                it
-                            )
+                        val spaceId=(userState as ResultBody.Success<User>).data.spaceId
+                        if(spaceId!=null){
+                            spaceViewModel.setSpaceId(spaceId)
+                        }else{
+                        spaceViewModel.stopLocationService(mContext)
                         }
+
                         onSplashToMainScreen()
                     }
                 }
 
                 is ResultBody.Error -> {
                     LaunchedEffect(Unit) {
-//                        Toast.makeText(
-//                            mContext,
-//                            (loginState as ResultBody.Error).message,
-//                            Toast.LENGTH_LONG
-//                        ).show()
+                        Toast.makeText(
+                            mContext,
+                            (userState as ResultBody.Error).message,
+                            Toast.LENGTH_LONG
+                        ).show()
                     }
                 }
 

@@ -1,5 +1,7 @@
 package com.example.eaglemap.service
 
+import android.annotation.SuppressLint
+import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -12,6 +14,7 @@ import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.work.BackoffPolicy
 import androidx.work.OneTimeWorkRequestBuilder
@@ -20,6 +23,7 @@ import com.example.eaglemap.MyApp
 import com.example.eaglemap.R
 import com.example.eaglemap.data.remote.SocketManager
 import com.example.eaglemap.presentation.MainActivity
+import com.example.eaglemap.util.SecureStorage
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -38,12 +42,13 @@ class ForegroundService : Service() {
 
     @Inject
     lateinit var socketManager: SocketManager
+    @Inject
+    lateinit var secureStorage: SecureStorage
 
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private lateinit var locationCallback: LocationCallback
     private lateinit var wakeLock: PowerManager.WakeLock
     private lateinit var wifiLock: WifiManager.WifiLock
-
     private val serviceJob = Job()
     private val serviceScope = CoroutineScope(Dispatchers.IO + serviceJob)
 
@@ -84,6 +89,7 @@ class ForegroundService : Service() {
         setupLocationUpdates()
         startForeground(NOTIFICATION_ID, createLocationServiceNotification("Waiting for location..."))
         socketManager.listenForLocationUpdates()
+
         MyApp.appVisibility.observeForever { state ->
             handleAppStateChange(state)
         }
@@ -107,6 +113,7 @@ class ForegroundService : Service() {
         return START_STICKY
     }
 
+    @SuppressLint("ScheduleExactAlarm")
     override fun onTaskRemoved(rootIntent: Intent?) {
 
         // Use WorkManager to reschedule the service
@@ -117,16 +124,16 @@ class ForegroundService : Service() {
             .build()
 
         WorkManager.getInstance(applicationContext).enqueue(workRequest)
-//        val restartServiceIntent = Intent(applicationContext, this.javaClass)
-//        val restartServicePendingIntent = PendingIntent.getService(
-//            this, 1, restartServiceIntent, PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE
-//        )
-//        val alarmService = getSystemService(Context.ALARM_SERVICE) as AlarmManager
-//        alarmService.set(
-//            AlarmManager.ELAPSED_REALTIME,
-//            SystemClock.elapsedRealtime() + 1000*60,
-//            restartServicePendingIntent
-//        )
+        val restartServiceIntent = Intent(applicationContext, ForegroundService::class.java)
+        val restartServicePendingIntent = PendingIntent.getService(
+            this, 1, restartServiceIntent, PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val alarmService = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        alarmService.setExactAndAllowWhileIdle(
+            AlarmManager.ELAPSED_REALTIME_WAKEUP,
+            SystemClock.elapsedRealtime() + 60 * 1000, // 1 minute delay
+            restartServicePendingIntent
+        )
         super.onTaskRemoved(rootIntent)
     }
 
@@ -194,10 +201,11 @@ class ForegroundService : Service() {
             // socketManager.stopListeningToEvents()
         } else {
             socketManager.listenNewJoinRequest()
-//            socketManager.listenRemoveMemberEvent()
+            socketManager.listenRemoveMemberEvent()
             socketManager.listenDeleteSpaceEvent()
             observeNewJoinRequest()
             observeDeleteSpaceEvent()
+            observeRemoveMemberEvent()
         }
     }
 
@@ -214,6 +222,15 @@ class ForegroundService : Service() {
         serviceScope.launch {
             socketManager.deleteSpaceResponse.collect { deleteSpace ->
                 deleteSpace?.let {
+                    stopSelf()
+                }
+            }
+        }
+    }
+    private fun observeRemoveMemberEvent() {
+        serviceScope.launch {
+            socketManager.removeMemberResponse.collect { removeMember ->
+                if(removeMember?.userId==secureStorage.getUserId()){
                     stopSelf()
                 }
             }

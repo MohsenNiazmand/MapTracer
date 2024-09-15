@@ -12,6 +12,8 @@ class SecureStorage @Inject constructor(
     companion object {
         private const val TOKEN_KEY = "token_key"
         private const val REFRESH_TOKEN_KEY = "refresh_token_key"
+        private const val USER_ID_KEY = "user_id_key"
+
     }
 
     fun saveToken(token: String) {
@@ -23,7 +25,6 @@ class SecureStorage @Inject constructor(
     }
 
     fun getToken(): String? {
-        println(" ACCESS_TOKEN : "+encryptedSharedPreferences.getString(TOKEN_KEY, null))
         return encryptedSharedPreferences.getString(TOKEN_KEY, null)
     }
 
@@ -42,6 +43,14 @@ class SecureStorage @Inject constructor(
     fun logoutUser() {
         removeTokens()
         _authState.value = AuthState.LoggedOut
+    }
+
+    fun saveUserId(userId: Int) {
+        encryptedSharedPreferences.edit().putInt(USER_ID_KEY, userId).apply()
+    }
+
+    fun getUserId(): Int {
+        return encryptedSharedPreferences.getInt(USER_ID_KEY, 0)
     }
 }
 
