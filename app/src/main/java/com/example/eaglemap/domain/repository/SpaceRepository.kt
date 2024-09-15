@@ -4,6 +4,7 @@ import com.example.eaglemap.data.model.CommonResponse
 import com.example.eaglemap.data.model.ManageUserSpaceResponse
 import com.example.eaglemap.data.model.PaginatedResponse
 import com.example.eaglemap.data.model.Space
+import com.example.eaglemap.data.model.User
 import com.example.eaglemap.util.ResultBody
 
 interface SpaceRepository {
@@ -15,4 +16,5 @@ interface SpaceRepository {
     suspend fun manageSpace(action:String,userId:Int,spaceId:Int): ResultBody<ManageUserSpaceResponse>
     suspend fun viewSpace(spaceId:Int): ResultBody<Space>
     suspend fun listSpaces(page:Int,perPage:Int,sortBy:String,order:String): ResultBody<PaginatedResponse<Space>>
+    suspend fun getLastLocations(spaceId: Int): ResultBody<List<User>?>
 }

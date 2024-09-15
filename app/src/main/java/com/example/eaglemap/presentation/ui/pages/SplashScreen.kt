@@ -86,6 +86,7 @@ fun SplashPage(
                         val spaceId=(userState as ResultBody.Success<User>).data.spaceId
                         if(spaceId!=null){
                             spaceViewModel.setSpaceId(spaceId)
+                            spaceViewModel.getLastLocations()
                         }else{
                         spaceViewModel.stopLocationService(mContext)
                         }

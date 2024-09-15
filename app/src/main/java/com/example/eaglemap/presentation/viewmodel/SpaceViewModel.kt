@@ -8,6 +8,7 @@ import com.example.eaglemap.data.model.CommonResponse
 import com.example.eaglemap.data.model.ManageUserSpaceResponse
 import com.example.eaglemap.data.model.PaginatedResponse
 import com.example.eaglemap.data.model.Space
+import com.example.eaglemap.data.model.User
 import com.example.eaglemap.data.remote.ConnectionStatus
 import com.example.eaglemap.data.remote.DeleteSpaceResponse
 import com.example.eaglemap.data.remote.LeaveSpaceResponse
@@ -17,6 +18,7 @@ import com.example.eaglemap.data.remote.ReceivedLocationResponse
 import com.example.eaglemap.data.remote.SocketManager
 import com.example.eaglemap.domain.usecase.CreateSpaceUseCase
 import com.example.eaglemap.domain.usecase.DeleteSpaceUseCase
+import com.example.eaglemap.domain.usecase.GetLastLocationsUseCase
 import com.example.eaglemap.domain.usecase.GetTokenUseCase
 import com.example.eaglemap.domain.usecase.JoinSpaceUseCase
 import com.example.eaglemap.domain.usecase.LeaveSpaceUseCase
@@ -43,6 +45,7 @@ class SpaceViewModel @Inject constructor(
     private val manageSpaceUseCase: ManageSpaceUseCase,
     private val viewSpaceUseCase: ViewSpaceUseCase,
     private val listSpacesUseCase: ListSpacesUseCase, // write codes for implement this, suitable codes for paginate and show spaces in ui
+    private val getLastLocationsUseCase: GetLastLocationsUseCase,
     private val getToken: GetTokenUseCase,
     private val socketManager: SocketManager,
 
@@ -95,6 +98,10 @@ class SpaceViewModel @Inject constructor(
     val locationUpdates: StateFlow<List<ReceivedLocationResponse>> get() = _locationUpdates
 
 
+    private val _lastLocationsState = MutableStateFlow<ResultBody<List<User>?>?>(null)
+    val lastLocationsState: StateFlow<ResultBody<List<User>?>?> get() = _lastLocationsState
+
+
     //
     private val _token = MutableStateFlow<String?>(null)
     val token: StateFlow<String?> get() = _token
@@ -137,6 +144,13 @@ class SpaceViewModel @Inject constructor(
 
         // Emit the updated list
         _locationUpdates.value = currentList
+    }
+
+    fun getLastLocations(){
+        viewModelScope.launch {
+            _lastLocationsState.value = ResultBody.Loading
+            _lastLocationsState.value = getLastLocationsUseCase.invoke(spaceId.value?:0)
+        }
     }
 
     fun removeLocationUpdateByUserId(userId: Int) {

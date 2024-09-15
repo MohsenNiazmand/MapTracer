@@ -4,6 +4,7 @@ import com.example.eaglemap.data.model.CommonResponse
 import com.example.eaglemap.data.model.ManageUserSpaceResponse
 import com.example.eaglemap.data.model.PaginatedResponse
 import com.example.eaglemap.data.model.Space
+import com.example.eaglemap.data.model.User
 import com.example.eaglemap.domain.repository.SpaceRepository
 import com.example.eaglemap.util.ResultBody
 import javax.inject.Inject
@@ -67,5 +68,11 @@ class ViewSpaceUseCase @Inject constructor(private val repository: SpaceReposito
 class  ListSpacesUseCase @Inject constructor(private val repository: SpaceRepository){
     suspend operator fun invoke(page:Int,perPage:Int,sortBy:String,order:String):ResultBody<PaginatedResponse<Space>>{
         return  repository.listSpaces(page,perPage,sortBy,order)
+    }
+}
+
+class  GetLastLocationsUseCase @Inject constructor(private val repository: SpaceRepository){
+    suspend operator fun invoke(spaceId: Int):ResultBody<List<User>?>{
+        return  repository.getLastLocations(spaceId)
     }
 }

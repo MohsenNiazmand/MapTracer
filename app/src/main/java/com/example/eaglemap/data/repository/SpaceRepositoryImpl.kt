@@ -7,6 +7,7 @@ import com.example.eaglemap.data.model.ManageMembersBody
 import com.example.eaglemap.data.model.ManageUserSpaceResponse
 import com.example.eaglemap.data.model.PaginatedResponse
 import com.example.eaglemap.data.model.Space
+import com.example.eaglemap.data.model.User
 import com.example.eaglemap.data.remote.ApiService
 import com.example.eaglemap.domain.repository.SpaceRepository
 import com.example.eaglemap.util.ErrorHandler
@@ -95,6 +96,19 @@ class SpaceRepositoryImpl @Inject constructor(
     ): ResultBody<PaginatedResponse<Space>> {
         return try {
             val response = apiService.getSpaces(page,perPage,sortBy,order)
+            if (response.isSuccessful && response.body() != null) {
+                ResultBody.Success(response.body()!!)
+            } else {
+                ErrorHandler.handle(response)
+            }
+        } catch (e: Throwable) {
+            ErrorHandler.handle(e)
+        }
+    }
+
+    override suspend fun getLastLocations(spaceId: Int): ResultBody<List<User>?> {
+        return try {
+            val response = apiService.getLastLocations(spaceId)
             if (response.isSuccessful && response.body() != null) {
                 ResultBody.Success(response.body()!!)
             } else {
