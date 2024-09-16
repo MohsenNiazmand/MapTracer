@@ -31,6 +31,7 @@ import com.example.eaglemap.util.ResultBody
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -222,13 +223,46 @@ class SpaceViewModel @Inject constructor(
         socketManager.clearSocketData()
     }
 
-
     fun createSpace(name: String, password: String) {
         viewModelScope.launch {
             _createState.value = ResultBody.Loading
-            _createState.value = createSpaceUseCase.invoke(name, password)
+
+            // Observe the connection status
+            socketManager.connectionStatus.collectLatest { status ->
+                when (status) {
+                    ConnectionStatus.CONNECTED -> {
+                        // If connected, invoke the createSpace use case
+                        _createState.value = createSpaceUseCase.invoke(name, password)
+                    }
+                    ConnectionStatus.DISCONNECTED -> {
+                        // If disconnected, try to reconnect
+                        socketManager.connectSocket()
+
+                        // After attempting to reconnect, wait for the connection to succeed
+                        socketManager.connectionStatus.collectLatest { reconnectStatus ->
+                            if (reconnectStatus == ConnectionStatus.CONNECTED) {
+                                // Once connected, invoke the createSpace use case
+                                _createState.value = createSpaceUseCase.invoke(name, password)
+                            }
+                        }
+                    }
+                    ConnectionStatus.CONNECTING -> {
+                        // Optionally, handle the connecting state
+                        // You can wait for it to change to CONNECTED or DISCONNECTED
+                    }
+                }
+            }
         }
     }
+
+//    fun createSpace(name: String, password: String) {
+//            viewModelScope.launch {
+//                _createState.value = ResultBody.Loading
+//                //i want to observe connectionStatus here and if socket is connected do below code, if not try recconnect socket
+//                _createState.value = createSpaceUseCase.invoke(name, password)
+//        }
+//
+//    }
 
     fun joinSpace(spaceName: String, password: String) {
         viewModelScope.launch {

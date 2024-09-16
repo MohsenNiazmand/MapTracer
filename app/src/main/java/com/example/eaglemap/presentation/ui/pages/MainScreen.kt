@@ -142,22 +142,7 @@ fun MaterialPage(
     val deleteSpaceStateSocket by spaceViewModel.deleteSpaceResponse.collectAsState()
     val manageStateApi by spaceViewModel.manageState.collectAsState()
 
-    // Only trigger the intent if a specific condition is met
-    LaunchedEffect(Unit) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            val packageName = mContext.packageName
-            val intent = Intent().apply {
-                action = android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
-                data = Uri.parse("package:$packageName")
-            }
 
-            // Check if battery optimization permission is not already granted
-            val powerManager = mContext.getSystemService(Context.POWER_SERVICE) as PowerManager
-            if (!powerManager.isIgnoringBatteryOptimizations(mContext.packageName)) {
-                mContext.startActivity(intent)
-            }
-        }
-    }
 
     fun clearStoredData() {
         with(sharedPref.edit()) {
@@ -300,6 +285,22 @@ fun MaterialPage(
                 ).show()
             }
             spaceViewModel.clearSocketData()
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val packageName = mContext.packageName
+            val intent = Intent().apply {
+                action = android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
+                data = Uri.parse("package:$packageName")
+            }
+
+            // Check if battery optimization permission is not already granted
+            val powerManager = mContext.getSystemService(Context.POWER_SERVICE) as PowerManager
+            if (!powerManager.isIgnoringBatteryOptimizations(mContext.packageName)) {
+                mContext.startActivity(intent)
+            }
         }
     }
 

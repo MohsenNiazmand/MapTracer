@@ -35,7 +35,7 @@ class TokenInterceptor @Inject constructor(private val secureStorage: SecureStor
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         val accessToken = secureStorage.getToken()
-
+        println("TOKEN : $accessToken")
         val newRequest = request.newBuilder()
             .addHeader("Authorization", "Bearer $accessToken")
             .build()

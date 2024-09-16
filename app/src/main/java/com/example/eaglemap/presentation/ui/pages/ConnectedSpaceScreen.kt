@@ -331,7 +331,7 @@ fun ConnectedSpaceScreen(
                         onDismiss = { setLeaveDialogVisible(false) },
                         onAccept = {
                             if (userViewModel.userId == spaceViewModel.ownerId) {
-                                setRemoveDialogVisible(false)
+                                setLeaveDialogVisible(false)
                                 spaceViewModel.deleteSpace()
                             } else {
                                 setLeaveDialogVisible(false)
