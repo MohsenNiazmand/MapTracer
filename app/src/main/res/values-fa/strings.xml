@@ -83,7 +83,7 @@
     <string name="email">ایمیل</string>
     <string name="log_out">خروج</string>
     <string name="create_account">ایجاد حساب</string>
-    <string name="please_enter_valid_information_to_access_your_dashboard">لطفاً اطلاعات معتبر را وارد کنید تا به داشبورد خود دسترسی داشته باشید</string>
+    <string name="please_enter_valid_information_to_access_your_dashboard">لطفاً اطلاعات دقیقی برای ایجاد حساب کاربری خود و دسترسی به داشبورد ارائه دهید.</string>
     <string name="email_confirmation_code">کد تأیید ایمیل</string>
     <string name="confirm_password">تأیید رمز عبور</string>
     <string name="confirm">تأیید</string>
@@ -132,8 +132,6 @@
     <string name="please_enter_your_email">لطفاً ایمیل خود را وارد کنید</string>
     <string name="please_enter_correct_info">لطفاً اطلاعات صحیح را وارد کنید</string>
     <string name="sign_in_to_your_account">ورود به حساب کاربری</string>
-    <string name="sing_in">نام نویسی</string>
-    <string name="settings">تنظیمات</string>
     <string name="language">زبان</string>
     <string name="selectLanguage">زبان را انتخاب کنید</string>
     <string name="english">انگلیسی</string>
@@ -143,5 +141,13 @@
     <string name="don_t_have_an_account">حساب کاربری ندارید؟</string>
     <string name="name">نام</string>
     <string name="role">نقش</string>
+    <string name="permission_box_title">برای اطمینان از عملکرد بهینه برنامه Eagle Map، ما به مجوزهای زیر نیاز داریم</string>
+    <string name="grant_permissions">صدور دسترسی ها</string>
+    <string name="dismiss">رد کردن</string>
+    <string name="essential_permissions">دسترسی های ضروری</string>
+    <string name="following_permissions_are_necessary_for_the_operation_of_the_application">مجوزهای زیر برای عملکرد برنامه ضروری است</string>
+    <string name="location_permissions_description">• مجوزهای مکان برای دسترسی به موقعیت مکانی شما برای ردیابی</string>
+    <string name="notification_permission_description">• مجوز اعلان برای نمایش سرویس نقشه Eagle و اجرای صحیح عملکرد برنامه</string>
+    <string name="camera_permission_description">• اجازه دوربین برای دسترسی به دوربین شما زمانی که می خواهید عکس نمایه خود را آپلود کنید</string>
 
 </resources>

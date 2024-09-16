@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.widget.Toast
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
@@ -37,7 +38,7 @@ import com.example.eaglemap.presentation.ui.navigation.ConnectedSpace
 import com.example.eaglemap.presentation.ui.navigation.ConnectionSpace
 import com.example.eaglemap.presentation.ui.navigation.HomeNavigationComposable
 import com.example.eaglemap.presentation.ui.navigation.MapPage
-import com.example.eaglemap.presentation.ui.navigation.Setting
+import com.example.eaglemap.presentation.ui.navigation.Profile
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
 import com.example.eaglemap.service.ForegroundService.Companion.NOTIFICATION_ID_NEW_JOIN_REQUEST
@@ -60,12 +61,13 @@ fun MainScreen(
         Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
 
     )
+
     PermissionBox(
         permissions =
         listOf(
             Manifest.permission.ACCESS_COARSE_LOCATION,
             Manifest.permission.ACCESS_FINE_LOCATION,
-            Manifest.permission.CAMERA,
+//            Manifest.permission.CAMERA,
             Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
 
             ) +
@@ -73,7 +75,7 @@ fun MainScreen(
         requiredPermissions = listOf(
             Manifest.permission.ACCESS_COARSE_LOCATION,
             Manifest.permission.ACCESS_FINE_LOCATION,
-            Manifest.permission.CAMERA,
+//            Manifest.permission.CAMERA,
             Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
 
             ) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
@@ -96,14 +98,7 @@ fun MainScreen(
                 )
 
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                val packageName =mContext.packageName
-                val intent = Intent().apply {
-                    action = android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
-                    data = Uri.parse("package:$packageName")
-                }
-                mContext.startActivity(intent)
-            }
+
         },
     )
 
@@ -146,6 +141,23 @@ fun MaterialPage(
     val removeMemberSpaceStateSocket by spaceViewModel.removeMemberResponse.collectAsState()
     val deleteSpaceStateSocket by spaceViewModel.deleteSpaceResponse.collectAsState()
     val manageStateApi by spaceViewModel.manageState.collectAsState()
+
+    // Only trigger the intent if a specific condition is met
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val packageName = mContext.packageName
+            val intent = Intent().apply {
+                action = android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
+                data = Uri.parse("package:$packageName")
+            }
+
+            // Check if battery optimization permission is not already granted
+            val powerManager = mContext.getSystemService(Context.POWER_SERVICE) as PowerManager
+            if (!powerManager.isIgnoringBatteryOptimizations(mContext.packageName)) {
+                mContext.startActivity(intent)
+            }
+        }
+    }
 
     fun clearStoredData() {
         with(sharedPref.edit()) {
@@ -350,10 +362,10 @@ fun MaterialPage(
                 )
                 NavigationBarItem(
                     icon = { Icon(Icons.Rounded.Settings, contentDescription = "item") },
-                    label = { Text(stringResource(R.string.settings)) },
-                    selected = currentDestination?.hierarchy?.any { it.route == Setting.route } == true,
+                    label = { Text(stringResource(R.string.profile)) },
+                    selected = currentDestination?.hierarchy?.any { it.route == Profile.route } == true,
                     onClick = {
-                        navController.navigate(Setting.route) {
+                        navController.navigate(Profile.route) {
                             popUpTo(navController.graph.findStartDestination().id) {
                                 saveState = true
                             }
@@ -414,6 +426,7 @@ fun MaterialPage(
         },
         userName = newJoinRequest?.username ?: storedUsername
     )
+
 }
 
 

@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Settings
@@ -30,7 +32,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.eaglemap.R
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.MultiplePermissionsState
 import com.google.accompanist.permissions.isGranted
@@ -137,12 +141,14 @@ private fun PermissionScreen(
     var showRationale by remember(state) {
         mutableStateOf(false)
     }
+    val mContext = LocalContext.current;
 
     val permissions = remember(state.revokedPermissions) {
         state.revokedPermissions.joinToString("\n") {
             " - " + it.permission.removePrefix("android.permission.")
         }
     }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -151,32 +157,35 @@ private fun PermissionScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = "Sample requires permission/s:",
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(16.dp),
+            text = stringResource(R.string.permission_box_title),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(32.dp),
         )
         Text(
             text = permissions,
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(16.dp),
         )
-        if (description != null) {
+//        if (description != null) {
             Text(
-                text = description,
+                text = "${stringResource(id = R.string.location_permissions_description)}\n${stringResource(
+                    id = R.string.notification_permission_description
+                )}\n${stringResource(id = R.string.camera_permission_description)}",
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(16.dp),
+                modifier = Modifier.padding(24.dp),
             )
-        }
+//        }
         Button(
+            modifier = Modifier.padding(top = 64.dp),
             onClick = {
-                if (state.shouldShowRationale) {
+             if (state.shouldShowRationale) {
                     showRationale = true
                 } else {
                     state.launchMultiplePermissionRequest()
                 }
             },
         ) {
-            Text(text = "Grant permissions")
+            Text(text = stringResource(R.string.grant_permissions))
         }
         if (errorText.isNotBlank()) {
             Text(
@@ -192,10 +201,17 @@ private fun PermissionScreen(
                 showRationale = false
             },
             title = {
-                Text(text = "Permissions required by the sample")
+                Text(text = stringResource(R.string.essential_permissions), style = MaterialTheme.typography.bodyLarge)
+                Spacer(modifier = Modifier.height(8.dp))
+
             },
+
             text = {
-                Text(text = "The sample requires the following permissions to work:\n $permissions")
+                Column {
+                    Text(text = stringResource(R.string.following_permissions_are_necessary_for_the_operation_of_the_application), style = MaterialTheme.typography.bodyMedium)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(text = "\n$permissions",style = MaterialTheme.typography.bodySmall)
+                }
             },
             confirmButton = {
                 TextButton(
@@ -204,7 +220,7 @@ private fun PermissionScreen(
                         state.launchMultiplePermissionRequest()
                     },
                 ) {
-                    Text("Continue")
+                    Text(stringResource(id = R.string.ctinue), style = MaterialTheme.typography.bodyMedium)
                 }
             },
             dismissButton = {
@@ -213,7 +229,7 @@ private fun PermissionScreen(
                         showRationale = false
                     },
                 ) {
-                    Text("Dismiss")
+                    Text(stringResource(id = R.string.dismiss), style = MaterialTheme.typography.bodyMedium)
                 }
             },
         )

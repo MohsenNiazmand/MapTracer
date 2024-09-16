@@ -74,7 +74,7 @@ import com.example.eaglemap.util.supportWideScreen
 
 @SuppressLint("SuspiciousIndentation")
 @Composable
-fun SignInScreen(
+fun LoginScreen(
     onSingInClicked: () -> Unit = {},
     onSignUpClicked: () -> Unit = {},
     onForgotClicked: () -> Unit = {},
@@ -301,7 +301,7 @@ fun SignInScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 32.dp)
             ) {
-                Text(text = stringResource(R.string.sing_in), color = blacky)
+                Text(text = stringResource(R.string.login), color = blacky)
             }
             Spacer(modifier = Modifier.height(16.dp))
             Row(

@@ -61,7 +61,7 @@ import com.example.eaglemap.data.model.User
 import com.example.eaglemap.presentation.ui.AppPage
 import com.example.eaglemap.presentation.ui.dialogs.EagleWarningDialog
 import com.example.eaglemap.presentation.ui.modal.ProfilePictureModal
-import com.example.eaglemap.presentation.ui.navigation.SignIn
+import com.example.eaglemap.presentation.ui.navigation.Login
 import com.example.eaglemap.presentation.ui.navigation.Splash
 import com.example.eaglemap.presentation.ui.theme.blacky
 import com.example.eaglemap.presentation.ui.theme.whity
@@ -81,7 +81,7 @@ val languages = listOf(
 )
 
 @Composable
-fun SettingsScreen(
+fun ProfileScreen(
     parentNav: NavController,
     authViewModel: AuthViewModel = hiltViewModel(),
     userViewModel: UserViewModel,
@@ -159,7 +159,7 @@ fun SettingsScreen(
     val deleteResult by userViewModel.deleteResult.collectAsState()
 
 
-    AppPage(appBarTitle = stringResource(id = R.string.settings), content = {
+    AppPage(appBarTitle = stringResource(id = R.string.profile), content = {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
@@ -180,7 +180,7 @@ fun SettingsScreen(
                         spaceViewModel.disconnectSocket()
                         spaceViewModel.stopLocationService(mContext)
                         user?.let { userViewModel.deleteUserFromDb(it) }
-                        parentNav.navigate(SignIn.route) {
+                        parentNav.navigate(Login.route) {
                             popUpTo(0)
                         }
                     },

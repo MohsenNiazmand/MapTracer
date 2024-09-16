@@ -39,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.eaglemap.R
 import com.example.eaglemap.presentation.ui.AppPage
+import com.example.eaglemap.presentation.ui.theme.blacky
 import com.example.eaglemap.presentation.ui.theme.yellow
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
 
@@ -179,7 +180,7 @@ fun SelectLanguageScreen(
             ) {
                 Text(
                     text = if(currentLanguage=="en") "Continue" else "ادامه",
-                    style = MaterialTheme.typography.body2
+                    style = MaterialTheme.typography.body2.copy(color = blacky)
                 )
             }
 

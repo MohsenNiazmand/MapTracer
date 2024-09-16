@@ -15,12 +15,12 @@ import androidx.navigation.navDeepLink
 import com.example.eaglemap.presentation.ui.pages.ConnectedSpaceScreen
 import com.example.eaglemap.presentation.ui.pages.ConnectionSpaceScreen
 import com.example.eaglemap.presentation.ui.pages.ForgotPasswordScreen
+import com.example.eaglemap.presentation.ui.pages.LoginScreen
 import com.example.eaglemap.presentation.ui.pages.MainScreen
 import com.example.eaglemap.presentation.ui.pages.MapScreen
+import com.example.eaglemap.presentation.ui.pages.ProfileScreen
 import com.example.eaglemap.presentation.ui.pages.ResetPasswordScreen
 import com.example.eaglemap.presentation.ui.pages.SelectLanguageScreen
-import com.example.eaglemap.presentation.ui.pages.SettingsScreen
-import com.example.eaglemap.presentation.ui.pages.SignInScreen
 import com.example.eaglemap.presentation.ui.pages.SignUpScreen
 import com.example.eaglemap.presentation.ui.pages.SplashPage
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
@@ -57,8 +57,8 @@ fun MainNavigationComposable(
                 userViewModel = userViewModel
             )
         }
-        composable(SignIn.route) {
-            SignInScreen(spaceViewModel = spaceViewModel,
+        composable(Login.route) {
+            LoginScreen(spaceViewModel = spaceViewModel,
                 userViewModel = userViewModel,
                 onSingInClicked = {
                     navController.navigate(MainScreen.route) {
@@ -103,7 +103,7 @@ fun MainNavigationComposable(
         ) { backStackEntry ->
             val token = backStackEntry.arguments?.getString("token")
             ResetPasswordScreen(token, onConfirmClicked = {
-                navController.navigate(SignIn.route) {
+                navController.navigate(Login.route) {
                     popUpTo(0)
                 }
             })
@@ -113,7 +113,7 @@ fun MainNavigationComposable(
             SelectLanguageScreen(
                 userViewModel = userViewModel,
                 onSelectLanguageToSignIn = {
-                    navController.navigate(SignIn.route) {
+                    navController.navigate(Login.route) {
                         popUpTo(0)
                     }
                 })
@@ -145,8 +145,8 @@ fun HomeNavigationComposable(
             ConnectionSpaceNavGraph(spaceViewModel = spaceViewModel, userViewModel = userViewModel)
         }
 
-        composable(Setting.route) {
-            SettingsScreen(
+        composable(Profile.route) {
+            ProfileScreen(
                 parentNav = parentNav,
                 userViewModel = userViewModel,
                 spaceViewModel = spaceViewModel

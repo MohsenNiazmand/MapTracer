@@ -82,7 +82,7 @@
     <string name="email">Email</string>
     <string name="log_out">Log out</string>
     <string name="create_account">Create Account</string>
-    <string name="please_enter_valid_information_to_access_your_dashboard">Please enter valid information to access your dashboard</string>
+    <string name="please_enter_valid_information_to_access_your_dashboard">Please provide accurate information to create your account and access the dashboard.</string>
     <string name="email_confirmation_code">Email Confirmation Code</string>
     <string name="confirm_password">Confirm Password</string>
     <string name="confirm">Confirm</string>
@@ -131,8 +131,6 @@
     <string name="please_enter_your_email">Please enter your email</string>
     <string name="please_enter_correct_info">Please enter correct information</string>
     <string name="sign_in_to_your_account">Sign In To Your Account</string>
-    <string name="sing_in">Sing In</string>
-    <string name="settings">Settings</string>
     <string name="language">Language</string>
     <string name="selectLanguage">Select Language</string>
     <string name="english">English</string>
@@ -142,4 +140,12 @@
     <string name="don_t_have_an_account">Don\'t have an account?</string>
     <string name="name">Name</string>
     <string name="role">Role</string>
+    <string name="permission_box_title">To ensure optimal functionality of the Eagle Map app, we require the following permissions</string>
+    <string name="grant_permissions">Grant permissions</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="essential_permissions">Essential Permissions</string>
+    <string name="following_permissions_are_necessary_for_the_operation_of_the_application">Following permissions are necessary for the operation of the application</string>
+    <string name="location_permissions_description">• Location permissions to access you location for tracking</string>
+    <string name="notification_permission_description">• Notification permission to show Eagle map service and perform app action correctly</string>
+    <string name="camera_permission_description">• Camera permission to access your camera when you want to upload your profile picture</string>
 </resources>

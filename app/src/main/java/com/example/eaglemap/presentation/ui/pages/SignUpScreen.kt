@@ -193,6 +193,7 @@ fun SignUpScreen(
                 ) {
 
                     Text(
+                        modifier = Modifier.padding(horizontal = 32.dp),
                         text = stringResource(R.string.please_enter_valid_information_to_access_your_dashboard),
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center
@@ -308,7 +309,7 @@ fun SignUpScreen(
                             label = ({ Text(text = stringResource(id = R.string.email)) }),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 20.dp, vertical = 10.dp),
+                                .padding(horizontal = 32.dp, vertical = 10.dp),
                             keyboardOptions = KeyboardOptions.Default.copy(
                                 keyboardType = KeyboardType.Email,
                                 imeAction = ImeAction.Done
