@@ -149,7 +149,24 @@ class SpaceViewModel @Inject constructor(
     fun getLastLocations(){
         viewModelScope.launch {
             _lastLocationsState.value = ResultBody.Loading
-            _lastLocationsState.value = getLastLocationsUseCase.invoke(spaceId.value?:0)
+            val result = getLastLocationsUseCase.invoke(spaceId.value?:0)
+            _lastLocationsState.value=result
+            if(result is ResultBody.Success){
+                result.data?.forEach { user ->
+                    // Map User object to ReceivedLocationResponse
+                    val receivedLocation = ReceivedLocationResponse(
+                        userId = user.id,
+                        userName = user.username,
+                        profilePicture = user.profilePicture,
+                        latitude = user.lastLocation?.latitude,
+                        longitude = user.lastLocation?.longitude,
+                        timestamp = user.lastLocation?.timestamp
+                    )
+
+                    // Update the location list with the new location data
+                    updateLocationList(receivedLocation)
+                }
+            }
         }
     }
 

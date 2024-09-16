@@ -107,6 +107,6 @@ interface ApiService {
         @Query("order") order: String
     ): Response<PaginatedResponse<Space>>
 
-    @GET("get-last-locations")
+    @GET("spaces/get-last-locations")
     suspend fun getLastLocations(@Query("spaceId") spaceId: Int) : Response<List<User>?>
 }
