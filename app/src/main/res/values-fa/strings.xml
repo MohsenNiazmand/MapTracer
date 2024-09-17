@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ایگل مپ</string>
+    <string name="app_name">نقشه ردیاب</string>
     <string name="enter_the_desired_information">اطلاعات مورد نظر را وارد کنید</string>
     <string name="space_name">نام فضا</string>
     <string name="space_password">رمز عبور فضا</string>
@@ -69,7 +69,6 @@
     <string name="by_joining_you_agree_to_the">"با پیوستن، شما موافقت می‌کنید با "</string>
     <string name="and">" و "</string>
     <string name="welcome_to">خوش آمدید به</string>
-    <string name="eagle_map">نقشه ایگل</string>
     <string name="username">نام کاربری</string>
     <string name="username_or_email">نام کاربری/ایمیل</string>
     <string name="password">رمز عبور</string>

@@ -2,7 +2,6 @@ package com.example.eaglemap.presentation.ui.pages
 
 
 import android.widget.Toast
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -25,7 +24,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -50,11 +48,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.eaglemap.R
 import com.example.eaglemap.presentation.ui.AppPage
-import com.example.eaglemap.presentation.ui.theme.blacky
-import com.example.eaglemap.presentation.ui.theme.yellow
+import com.example.eaglemap.presentation.ui.theme.primaryBlue
 import com.example.eaglemap.presentation.viewmodel.AuthViewModel
 import com.example.eaglemap.util.ResultBody
-import com.example.eaglemap.util.supportWideScreen
 
 @Composable
 fun ForgotPasswordScreen(
@@ -206,12 +202,12 @@ fun ForgotPasswordScreen(
 
 
                 },
-                colors = ButtonDefaults.buttonColors(yellow),
+                colors = ButtonDefaults.buttonColors(primaryBlue),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 32.dp)
             ) {
-                Text(text = stringResource(R.string.send), color = blacky)
+                Text(text = stringResource(R.string.send), color = Color.White)
 
 
             }

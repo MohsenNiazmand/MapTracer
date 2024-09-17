@@ -62,8 +62,8 @@ import com.example.eaglemap.data.model.ManageUserSpaceResponse
 import com.example.eaglemap.data.model.Space
 import com.example.eaglemap.data.model.User
 import com.example.eaglemap.presentation.ui.dialogs.EagleWarningDialog
-import com.example.eaglemap.presentation.ui.theme.whity
-import com.example.eaglemap.presentation.ui.theme.yellow
+import com.example.eaglemap.presentation.ui.theme.cyanAccent
+import com.example.eaglemap.presentation.ui.theme.offWhite
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
 import com.example.eaglemap.util.ResultBody
@@ -309,7 +309,7 @@ fun ConnectedSpaceScreen(
 
 
                     },
-                    backgroundColor = whity,
+                    backgroundColor = offWhite,
                     elevation = 1.dp
                 )
         },
@@ -484,7 +484,7 @@ fun UserPicture(imageUrl: String?) {
         if ((painterState is AsyncImagePainter.State.Loading)) CircularProgressIndicator(
             modifier = Modifier
                 .align(Alignment.Center)
-                .size(140.dp), color = yellow
+                .size(140.dp), color = cyanAccent
         )
     }
 }

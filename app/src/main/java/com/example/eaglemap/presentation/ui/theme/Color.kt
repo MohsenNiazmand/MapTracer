@@ -2,17 +2,21 @@ package com.example.eaglemap.presentation.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+// Primary (Deep Sky Blue)
+val primaryBlue = Color(0xFF42A5F5)
 
+// Secondary (Dark Blue)
+val darkBlue = Color(0xFF1E3A8A)
 
-val yellow = Color(0xFFfed44a)
-val darkYellow = Color(0xFFedac3a)
-val yellow80 = Color(0xFFe9c247)
-val whity = Color(0xFFfdfef8)
-val blacky=Color(0xFF251f23)
+// Tertiary (Soft Blue)
+val softBlue = Color(0xFFBBDEFB)
+
+// Neutral (Off-White)
+val offWhite = Color(0xFFFAFAFA)
+
+// Accent (Cyan/Teal)
+val cyanAccent = Color(0xFF00BCD4)
+
+// Dark Accent (Charcoal/Navy Blue)
+val darkAccent = Color(0xFF263238)

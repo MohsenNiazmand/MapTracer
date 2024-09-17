@@ -14,7 +14,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -27,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -36,8 +36,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.example.eaglemap.R
-import com.example.eaglemap.presentation.ui.theme.blacky
-import com.example.eaglemap.presentation.ui.theme.yellow
+import com.example.eaglemap.presentation.ui.theme.darkAccent
+import com.example.eaglemap.presentation.ui.theme.primaryBlue
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 
 @Composable
@@ -124,7 +124,7 @@ fun CreateSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,) {
                         onClick = {
                             onDismiss()
                         },
-                        colors = ButtonDefaults.buttonColors(blacky),
+                        colors = ButtonDefaults.buttonColors(darkAccent),
                         modifier = Modifier
                             .weight(1f)
 
@@ -147,12 +147,12 @@ fun CreateSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,) {
                                 ).show()
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(yellow),
+                        colors = ButtonDefaults.buttonColors(primaryBlue),
                         modifier = Modifier
                             .weight(1f)
 
                     ) {
-                        Text(text = stringResource(R.string.create), color = blacky)
+                        Text(text = stringResource(R.string.create), color = Color.White)
                     }
                 }
 

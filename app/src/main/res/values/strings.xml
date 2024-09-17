@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">EagleMap</string>
+    <string name="app_name">MapTracer</string>
     <string name="enter_the_desired_information">Enter the desired information</string>
     <string name="space_name">Space Name</string>
     <string name="space_password">Space Password</string>
@@ -68,7 +68,6 @@
     <string name="by_joining_you_agree_to_the">"By joining, you agree to the "</string>
     <string name="and">" and "</string>
     <string name="welcome_to">Welcome To</string>
-    <string name="eagle_map">Eagle Map</string>
     <string name="username">Username</string>
     <string name="username_or_email">Username/Email</string>
     <string name="password">Password</string>

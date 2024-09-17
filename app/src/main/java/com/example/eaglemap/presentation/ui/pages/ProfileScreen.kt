@@ -63,9 +63,10 @@ import com.example.eaglemap.presentation.ui.dialogs.EagleWarningDialog
 import com.example.eaglemap.presentation.ui.modal.ProfilePictureModal
 import com.example.eaglemap.presentation.ui.navigation.Login
 import com.example.eaglemap.presentation.ui.navigation.Splash
-import com.example.eaglemap.presentation.ui.theme.blacky
-import com.example.eaglemap.presentation.ui.theme.whity
-import com.example.eaglemap.presentation.ui.theme.yellow
+import com.example.eaglemap.presentation.ui.theme.cyanAccent
+import com.example.eaglemap.presentation.ui.theme.darkAccent
+import com.example.eaglemap.presentation.ui.theme.offWhite
+import com.example.eaglemap.presentation.ui.theme.primaryBlue
 import com.example.eaglemap.presentation.ui.widgets.LanguageDropdown
 import com.example.eaglemap.presentation.viewmodel.AuthViewModel
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
@@ -303,7 +304,7 @@ fun ProfileScreen(
                     .fillMaxWidth()
                     .height(300.dp)
                     .clip(shape = RoundedCornerShape(50.dp))
-                    .background(yellow),
+                    .background(primaryBlue),
 
                 ) {
                 Column(
@@ -377,14 +378,14 @@ fun ProfileScreen(
                     onClick = {
                         setLogoutDialogVisible(true)
                     },
-                    colors = ButtonDefaults.buttonColors(blacky),
+                    colors = ButtonDefaults.buttonColors(darkAccent),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp)
                         .padding(top = 10.dp),
                     shape = RoundedCornerShape(20),
                 ) {
-                    Text(text = stringResource(R.string.log_out), color = whity)
+                    Text(text = stringResource(R.string.log_out), color = offWhite)
                     Spacer(modifier = Modifier.width(16.dp))
                     Icon(Icons.Rounded.ExitToApp, contentDescription = "Exit Icon")
                 }
@@ -431,7 +432,7 @@ fun ProfilePicture(imageUrl: String?, onClick: () -> Unit, loading: Boolean, siz
                 modifier = Modifier
                     .align(Alignment.Center)
                     .size(140.dp),
-                color = MaterialTheme.colorScheme.background
+                color = cyanAccent
             )
     }
 }

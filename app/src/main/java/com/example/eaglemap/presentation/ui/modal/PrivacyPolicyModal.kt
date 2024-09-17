@@ -25,8 +25,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.eaglemap.R
-import com.example.eaglemap.presentation.ui.theme.blacky
-import com.example.eaglemap.presentation.ui.theme.yellow
+import com.example.eaglemap.presentation.ui.theme.darkAccent
+import com.example.eaglemap.presentation.ui.theme.primaryBlue
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -154,13 +154,13 @@ fun PrivacyPolicyModal(onDismiss: () -> Unit) {
                 onClick = {
                     onDismiss()
                 },
-                colors = ButtonDefaults.buttonColors(yellow),
+                colors = ButtonDefaults.buttonColors(primaryBlue),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(all = 16.dp)
 
             ) {
-                Text(text = stringResource(R.string.close), color = blacky)
+                Text(text = stringResource(R.string.close), color = darkAccent)
             }
         }
 

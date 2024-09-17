@@ -52,8 +52,8 @@ import com.example.eaglemap.data.model.Space
 import com.example.eaglemap.presentation.ui.dialogs.CreateSpaceDialog
 import com.example.eaglemap.presentation.ui.dialogs.JoinSpaceDialog
 import com.example.eaglemap.presentation.ui.modal.SpaceOperationsModal
-import com.example.eaglemap.presentation.ui.theme.whity
-import com.example.eaglemap.presentation.ui.theme.yellow
+import com.example.eaglemap.presentation.ui.theme.offWhite
+import com.example.eaglemap.presentation.ui.theme.primaryBlue
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
 import com.example.eaglemap.util.ResultBody
@@ -326,7 +326,7 @@ fun ConnectionSpaceScreen(
 
 
                 },
-                backgroundColor = whity,
+                backgroundColor = offWhite,
                 elevation = 1.dp
             )
 
@@ -390,7 +390,7 @@ fun ConnectionSpaceScreen(
                             Icons.Rounded.Search,
                             contentDescription = "asdasd",
                             Modifier.size(100.dp),
-                            tint = yellow
+                            tint = primaryBlue
                         )
                     }
                 }

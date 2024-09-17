@@ -18,13 +18,14 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.eaglemap.R
-import com.example.eaglemap.presentation.ui.theme.blacky
-import com.example.eaglemap.presentation.ui.theme.whity
-import com.example.eaglemap.presentation.ui.theme.yellow
+import com.example.eaglemap.presentation.ui.theme.darkAccent
+import com.example.eaglemap.presentation.ui.theme.offWhite
+import com.example.eaglemap.presentation.ui.theme.primaryBlue
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -63,10 +64,10 @@ fun SpaceOperationsModal(
                     onJoinClick()
 
                 },
-                colors = ButtonDefaults.buttonColors(blacky),
+                colors = ButtonDefaults.buttonColors(darkAccent),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(text = stringResource(R.string.join_space), color = whity)
+                Text(text = stringResource(R.string.join_space), color = offWhite)
             }
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -76,10 +77,10 @@ fun SpaceOperationsModal(
                     onCreateClick()
 
                 },
-                colors = ButtonDefaults.buttonColors(yellow),
+                colors = ButtonDefaults.buttonColors(primaryBlue),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(text = stringResource(R.string.create_space_as_host), color = blacky)
+                Text(text = stringResource(R.string.create_space_as_host), color = Color.White)
             }
 
         }

@@ -24,7 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.eaglemap.R
-import com.example.eaglemap.presentation.ui.theme.whity
+import com.example.eaglemap.presentation.ui.theme.offWhite
 
 @Composable
 fun EagleWarningDialog(
@@ -70,7 +70,7 @@ fun EagleWarningDialog(
                     onClick = {
                         onAccept()
                     }) {
-                    Text(stringResource(id = R.string.accept), color = whity)
+                    Text(stringResource(id = R.string.accept), color = offWhite)
                 }
 
             }

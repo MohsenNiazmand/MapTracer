@@ -5,35 +5,52 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 
 private val DarkColorScheme = darkColorScheme(
 //    primary = Purple80,
 //    secondary = PurpleGrey80,
 //    tertiary = Pink80
-    primary = yellow,
-    secondary = darkYellow,
-    tertiary = yellow80,
-    surface = whity,
-    onBackground = blacky,
+//    primary = yellow,
+//    secondary = darkYellow,
+//    tertiary = yellow80,
+//    surface = offWhite,
+//    onBackground = charcoalGray,
 )
+
 
 private val LightColorScheme = lightColorScheme(
-    primary = yellow,
-    secondary = darkYellow,
-    tertiary = yellow80,
-    surface = whity,
-    onBackground = blacky,
+    primary = primaryBlue,
+    secondary = darkBlue,
+    tertiary = softBlue,
+    surface = offWhite,
+    onBackground = darkAccent,
 
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    /* Other default colors to override */
+    background = offWhite,
+    onPrimary = Color.White,          // Ensures good contrast on buttons and important elements
+    onSecondary = Color.White,        // High contrast for readability
+    onTertiary = Color.Black,         // Soft black for softer elements
+    onSurface = darkAccent            // Dark text for good contrast on light surfaces
 )
+
+//private val LightColorScheme = lightColorScheme(
+//    primary = yellow,
+//    secondary = darkYellow,
+//    tertiary = yellow80,
+//    surface = offWhite,
+//    onBackground = charcoalGray,
+//
+//    /* Other default colors to override
+//    background = Color(0xFFFFFBFE),
+//    surface = Color(0xFFFFFBFE),
+//    onPrimary = Color.White,
+//    onSecondary = Color.White,
+//    onTertiary = Color.White,
+//    onBackground = Color(0xFF1C1B1F),
+//    onSurface = Color(0xFF1C1B1F),
+//    */
+//)
 
 @Composable
 fun EagleMapTheme(

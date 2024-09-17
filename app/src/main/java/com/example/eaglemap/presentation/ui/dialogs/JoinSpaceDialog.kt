@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -37,8 +38,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.example.eaglemap.R
-import com.example.eaglemap.presentation.ui.theme.blacky
-import com.example.eaglemap.presentation.ui.theme.yellow
+import com.example.eaglemap.presentation.ui.theme.darkAccent
+import com.example.eaglemap.presentation.ui.theme.primaryBlue
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -132,7 +133,7 @@ fun JoinSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,joinSp
                       spacePasswordText = TextFieldValue("")
                       onDismiss()
                   },
-                  colors = ButtonDefaults.buttonColors(blacky),
+                  colors = ButtonDefaults.buttonColors(darkAccent),
                   modifier = Modifier
                       .weight(1f)
 
@@ -154,12 +155,12 @@ fun JoinSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,joinSp
                       }
 
                   },
-                  colors = ButtonDefaults.buttonColors(yellow),
+                  colors = ButtonDefaults.buttonColors(primaryBlue),
                   modifier = Modifier
                       .weight(1f)
 
               ) {
-                  Text(text = stringResource(R.string.join), color = blacky)
+                  Text(text = stringResource(R.string.join), color = Color.White)
               }
           }
             }

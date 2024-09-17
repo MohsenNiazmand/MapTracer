@@ -32,7 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import com.example.eaglemap.R
-import com.example.eaglemap.presentation.ui.theme.blacky
+import com.example.eaglemap.presentation.ui.theme.darkAccent
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -67,7 +67,7 @@ fun ProfilePictureModal(userViewModel: UserViewModel,hasProfile: Boolean, onDism
                             contentDescription = "delete"
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(text = stringResource(R.string.update_profile_picture), color = blacky)
+                        Text(text = stringResource(R.string.update_profile_picture), color = darkAccent)
                     }
                 }
                 Spacer(modifier = Modifier.height(8.dp))
@@ -84,7 +84,7 @@ fun ProfilePictureModal(userViewModel: UserViewModel,hasProfile: Boolean, onDism
                             contentDescription = "delete"
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(text = stringResource(R.string.remove_profile), color = blacky)
+                        Text(text = stringResource(R.string.remove_profile), color = darkAccent)
                     }
                 }
             }

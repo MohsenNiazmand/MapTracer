@@ -39,8 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.eaglemap.R
 import com.example.eaglemap.presentation.ui.AppPage
-import com.example.eaglemap.presentation.ui.theme.blacky
-import com.example.eaglemap.presentation.ui.theme.yellow
+import com.example.eaglemap.presentation.ui.theme.primaryBlue
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
 
 
@@ -81,7 +80,7 @@ fun SelectLanguageScreen(
                             .border(
                                 border = if (selectedLanguage == Language.ENGLISH) BorderStroke(
                                     3.dp,
-                                    yellow
+                                    primaryBlue
                                 ) else BorderStroke(0.dp, Color.Transparent),
                                 shape = RoundedCornerShape(16.dp)
                             )
@@ -122,7 +121,7 @@ fun SelectLanguageScreen(
                             .border(
                                 border = if (selectedLanguage == Language.PERSIAN) BorderStroke(
                                     3.dp,
-                                    yellow
+                                    primaryBlue
                                 ) else BorderStroke(0.dp, Color.Transparent),
                                 shape = RoundedCornerShape(16.dp)
                             )
@@ -172,7 +171,7 @@ fun SelectLanguageScreen(
                     }
                 },
 
-                colors = ButtonDefaults.buttonColors(yellow),
+                colors = ButtonDefaults.buttonColors(primaryBlue),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp)
@@ -180,7 +179,7 @@ fun SelectLanguageScreen(
             ) {
                 Text(
                     text = if(currentLanguage=="en") "Continue" else "ادامه",
-                    style = MaterialTheme.typography.body2.copy(color = blacky)
+                    style = MaterialTheme.typography.body2.copy(color = Color.White)
                 )
             }
 

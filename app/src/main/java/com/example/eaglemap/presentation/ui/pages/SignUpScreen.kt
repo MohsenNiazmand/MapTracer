@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -47,8 +48,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.eaglemap.R
 import com.example.eaglemap.presentation.ui.AppPage
-import com.example.eaglemap.presentation.ui.theme.blacky
-import com.example.eaglemap.presentation.ui.theme.yellow
+import com.example.eaglemap.presentation.ui.theme.darkAccent
+import com.example.eaglemap.presentation.ui.theme.primaryBlue
 import com.example.eaglemap.presentation.viewmodel.AuthViewModel
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
 import com.example.eaglemap.util.ResultBody
@@ -365,12 +366,12 @@ fun SignUpScreen(
 
 
                         },
-                        colors = ButtonDefaults.buttonColors(yellow),
+                        colors = ButtonDefaults.buttonColors(primaryBlue),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 32.dp)
                     ) {
-                        Text(text = stringResource(R.string.confirm), color = blacky)
+                        Text(text = stringResource(R.string.confirm), color = Color.White)
                     }
                 }
 

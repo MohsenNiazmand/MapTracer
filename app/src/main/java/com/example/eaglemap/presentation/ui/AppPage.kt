@@ -17,7 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.eaglemap.presentation.ui.theme.whity
+import com.example.eaglemap.presentation.ui.theme.offWhite
 
 @Composable
 fun AppPage(
@@ -68,7 +68,7 @@ fun AppPage(
 
 
                 },
-                backgroundColor = whity,
+                backgroundColor = offWhite,
                 elevation = 1.dp
             )
         },

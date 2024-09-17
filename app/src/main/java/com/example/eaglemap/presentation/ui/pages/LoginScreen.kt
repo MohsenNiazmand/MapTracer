@@ -2,7 +2,6 @@ package com.example.eaglemap.presentation.ui.pages
 
 import android.annotation.SuppressLint
 import android.widget.Toast
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,8 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.ClickableText
@@ -46,7 +43,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -64,8 +60,7 @@ import com.example.eaglemap.R
 import com.example.eaglemap.data.model.User
 import com.example.eaglemap.presentation.ui.modal.PrivacyPolicyModal
 import com.example.eaglemap.presentation.ui.modal.TermsAndConditionsModal
-import com.example.eaglemap.presentation.ui.theme.blacky
-import com.example.eaglemap.presentation.ui.theme.yellow
+import com.example.eaglemap.presentation.ui.theme.primaryBlue
 import com.example.eaglemap.presentation.viewmodel.AuthViewModel
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
@@ -202,15 +197,15 @@ fun LoginScreen(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.eagle_ic),
-                    modifier = Modifier.size(24.dp),
-                    contentDescription = null
-                )
-
-                Spacer(modifier = Modifier.width(16.dp))
+//                Image(
+//                    painter = painterResource(id = R.drawable.eagle_ic),
+//                    modifier = Modifier.size(24.dp),
+//                    contentDescription = null
+//                )
+//
+//                Spacer(modifier = Modifier.width(16.dp))
                 Text(
-                    text = stringResource(id = R.string.eagle_map),
+                    text = stringResource(id = R.string.app_name),
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -296,12 +291,12 @@ fun LoginScreen(
 
 
                 },
-                colors = ButtonDefaults.buttonColors(yellow),
+                colors = ButtonDefaults.buttonColors(primaryBlue),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 32.dp)
             ) {
-                Text(text = stringResource(R.string.login), color = blacky)
+                Text(text = stringResource(R.string.login), color = Color.White)
             }
             Spacer(modifier = Modifier.height(16.dp))
             Row(

@@ -111,7 +111,7 @@ fun SplashPage(
             }
 
             Column(modifier = Modifier.weight(1f).fillMaxWidth().fillMaxHeight(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                Image(painter = painterResource(id = R.drawable.eagle_ic), contentDescription = null)
+                Image(painter = painterResource(id = R.drawable.ic_new), contentDescription = null)
                 Spacer(modifier = Modifier.height(100.dp))
                 Box(Modifier.size(18.dp)) {
                     CircularProgressIndicator(strokeWidth = 2.dp)
