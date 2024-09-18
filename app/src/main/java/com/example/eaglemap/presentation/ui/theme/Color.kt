@@ -20,3 +20,10 @@ val cyanAccent = Color(0xFF00BCD4)
 
 // Dark Accent (Charcoal/Navy Blue)
 val darkAccent = Color(0xFF263238)
+
+
+val warningYellow = Color(0xFFFFEB3B)
+
+val errorRed = Color(0xFFF44336)
+
+

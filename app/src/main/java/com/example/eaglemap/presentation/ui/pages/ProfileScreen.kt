@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.ExitToApp
 import androidx.compose.material.ripple.rememberRipple
 import androidx.compose.material3.Button
@@ -65,6 +66,7 @@ import com.example.eaglemap.presentation.ui.navigation.Login
 import com.example.eaglemap.presentation.ui.navigation.Splash
 import com.example.eaglemap.presentation.ui.theme.cyanAccent
 import com.example.eaglemap.presentation.ui.theme.darkAccent
+import com.example.eaglemap.presentation.ui.theme.errorRed
 import com.example.eaglemap.presentation.ui.theme.offWhite
 import com.example.eaglemap.presentation.ui.theme.primaryBlue
 import com.example.eaglemap.presentation.ui.widgets.LanguageDropdown
@@ -103,6 +105,7 @@ fun ProfileScreen(
     var user by remember { mutableStateOf<User?>(null) }
 
     val (logoutDialog, setLogoutDialogVisible) = remember { mutableStateOf(false) }
+    val (deleteAccountDialog, setDeleteAccountDialog) = remember { mutableStateOf(false) }
 
     var showProfilePictureModalSheet by remember { mutableStateOf(false) }
     if (showProfilePictureModalSheet) {
@@ -189,6 +192,25 @@ fun ProfileScreen(
                         setLogoutDialogVisible(false)
                     },
                     text = stringResource(R.string.are_you_sure_to_exit)
+                )
+
+            if (deleteAccountDialog)
+                EagleWarningDialog(
+                    onDismiss = { setDeleteAccountDialog(false) },
+                    onAccept = {
+                        authViewModel.logout()
+                        spaceViewModel.disconnectSocket()
+                        spaceViewModel.stopLocationService(mContext)
+//                        spaceViewModel.deleteAccount
+                        user?.let { userViewModel.deleteUserFromDb(it) }
+                        parentNav.navigate(Login.route) {
+                            popUpTo(0)
+                        }
+                    },
+                    onDecline = {
+                        setDeleteAccountDialog(false)
+                    },
+                    text = stringResource(R.string.are_you_sure_to_delete_your_account)
                 )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -348,6 +370,22 @@ fun ProfileScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) {
+                Button(
+                    onClick = {
+                        setDeleteAccountDialog(true)
+                    },
+                    colors = ButtonDefaults.buttonColors(errorRed),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                        .padding(top = 10.dp),
+                    shape = RoundedCornerShape(20),
+                ) {
+                    Text(text = stringResource(R.string.delete_account), color = offWhite)
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Icon(Icons.Rounded.Delete, contentDescription = "Exit Icon")
+                }
+                Spacer(modifier = Modifier.height(8.dp))
                 Button(
                     onClick = {
                         setLogoutDialogVisible(true)

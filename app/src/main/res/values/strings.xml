@@ -78,6 +78,7 @@
     <string name="marker">Marker %1$s</string>
     <string name="email">Email</string>
     <string name="log_out">Log out</string>
+    <string name="delete_account">Delete Account</string>
     <string name="create_account">Create Account</string>
     <string name="please_enter_valid_information_to_access_your_dashboard">Please provide accurate information to create your account and access the dashboard.</string>
     <string name="email_confirmation_code">Email Confirmation Code</string>
@@ -124,6 +125,7 @@
     <string name="the_owner_of">The owner of</string>
     <string name="removed_you_from_the_space">removed you from the space</string>
     <string name="are_you_sure_to_exit">Are you sure to exit?</string>
+    <string name="are_you_sure_to_delete_your_account">Are you sure to delete your account?</string>
     <string name="passwords_are_not_the_same">Passwords are not the same</string>
     <string name="please_enter_your_email">Please enter your email</string>
     <string name="please_enter_correct_info">Please enter correct information</string>

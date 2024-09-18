@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.eaglemap.R
+import com.example.eaglemap.presentation.ui.theme.errorRed
 import com.example.eaglemap.presentation.ui.theme.offWhite
 
 @Composable
@@ -35,7 +36,7 @@ fun EagleWarningDialog(
     icon: @Composable () -> Unit = {
         Icon(
             Icons.Filled.Warning,
-            tint = Color.Red,
+            tint = errorRed,
             modifier = Modifier.size(120.dp),
             contentDescription = "Warning Icon"
         )
@@ -65,7 +66,7 @@ fun EagleWarningDialog(
                 Button(
                     modifier = Modifier.width(140.dp),
 
-                    colors = ButtonDefaults.buttonColors(Color.Red),
+                    colors = ButtonDefaults.buttonColors(errorRed),
 
                     onClick = {
                         onAccept()
