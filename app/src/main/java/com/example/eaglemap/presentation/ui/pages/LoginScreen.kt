@@ -18,6 +18,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.LinearProgressIndicator
+import androidx.compose.material.LocalTextStyle
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Lock
@@ -52,6 +53,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -223,6 +225,7 @@ fun LoginScreen(
                 value = usernameText,
                 onValueChange = { it -> usernameText = it },
                 label = ({ Text(text = stringResource(id = R.string.username_or_email)) }),
+
                 leadingIcon = {
                     Box(Modifier.padding(start = 8.dp)) {
                         Icon(
@@ -239,7 +242,9 @@ fun LoginScreen(
                 keyboardActions = KeyboardActions(
                     onNext = { passwordFocusRequester.requestFocus() }
                 ),
-                shape = RoundedCornerShape(50.dp)
+                shape = RoundedCornerShape(50.dp),
+                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr) // Force LTR direction
+
 
             )
             OutlinedTextField(
@@ -270,7 +275,9 @@ fun LoginScreen(
                         focusManager.clearFocus()
                     }
                 ),
-                shape = RoundedCornerShape(50.dp)
+                shape = RoundedCornerShape(50.dp),
+                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
+
 
             )
             Spacer(modifier = Modifier.height(30.dp))

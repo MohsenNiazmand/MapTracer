@@ -61,6 +61,41 @@ fun SplashPage(
         }
     }
 
+    when (userState) {
+        is ResultBody.Loading -> {
+//                    LinearProgressIndicator(Modifier.fillMaxWidth())
+
+        }
+
+        is ResultBody.Success -> {
+//                    Text()
+            LaunchedEffect(key1 = userState) {
+                val spaceId=(userState as ResultBody.Success<User>).data.spaceId
+                if(spaceId!=null){
+                    spaceViewModel.setSpaceId(spaceId)
+                    spaceViewModel.getLastLocations()
+                }else{
+                    spaceViewModel.stopLocationService(mContext)
+                }
+
+                onSplashToMainScreen()
+            }
+        }
+
+        is ResultBody.Error -> {
+            LaunchedEffect(Unit) {
+                Toast.makeText(
+                    mContext,
+                    (userState as ResultBody.Error).message,
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+
+        null -> {
+            // No state yet, do nothing or show default UI
+        }
+    }
 
     Surface(modifier = Modifier
         .semantics { contentDescription = "Splash Screen" }
@@ -74,41 +109,7 @@ fun SplashPage(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            when (userState) {
-                is ResultBody.Loading -> {
-//                    LinearProgressIndicator(Modifier.fillMaxWidth())
 
-                }
-
-                is ResultBody.Success -> {
-//                    Text()
-                    LaunchedEffect(Unit) {
-                        val spaceId=(userState as ResultBody.Success<User>).data.spaceId
-                        if(spaceId!=null){
-                            spaceViewModel.setSpaceId(spaceId)
-                            spaceViewModel.getLastLocations()
-                        }else{
-                        spaceViewModel.stopLocationService(mContext)
-                        }
-
-                        onSplashToMainScreen()
-                    }
-                }
-
-                is ResultBody.Error -> {
-                    LaunchedEffect(Unit) {
-                        Toast.makeText(
-                            mContext,
-                            (userState as ResultBody.Error).message,
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                }
-
-                null -> {
-                    // No state yet, do nothing or show default UI
-                }
-            }
 
             Column(modifier = Modifier.weight(1f).fillMaxWidth().fillMaxHeight(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 Image(painter = painterResource(id = R.drawable.ic_new), contentDescription = null)

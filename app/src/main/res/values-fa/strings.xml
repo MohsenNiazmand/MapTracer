@@ -10,7 +10,7 @@
     <string name="request_to_join">درخواست عضویت</string>
     <string name="join">پیوستن</string>
     <string name="privacy_policy">سیاست حفظ حریم خصوصی</string>
-    <string name="privacy_policy_information">از شما بابت استفاده از ایگل مپ تشکر می‌کنیم. این سیاست حفظ حریم خصوصی انواع اطلاعاتی را که جمع‌آوری می‌کنیم، نحوه استفاده و محافظت از آن‌ها، و انتخاب‌های شما در مورد داده‌های شخصی‌تان را شرح می‌دهد. با استفاده از اپلیکیشن، شما با شیوه‌های توصیف‌شده در این سیاست موافقت می‌کنید.</string>
+    <string name="privacy_policy_information">از شما بابت استفاده از نقشه ردیاب تشکر می‌کنیم. این سیاست حفظ حریم خصوصی انواع اطلاعاتی را که جمع‌آوری می‌کنیم، نحوه استفاده و محافظت از آن‌ها، و انتخاب‌های شما در مورد داده‌های شخصی‌تان را شرح می‌دهد. با استفاده از اپلیکیشن، شما با شیوه‌های توصیف‌شده در این سیاست موافقت می‌کنید.</string>
     <string name="information_we_collect">• اطلاعاتی که جمع‌آوری می‌کنیم:</string>
     <string name="p_location_information">1.1 اطلاعات مکان:</string>
     <string name="p_user_profile_information">1.2 اطلاعات پروفایل کاربر:</string>
@@ -45,7 +45,7 @@
     <string name="if_you_have_any_questions_or_concerns_about_this_privacy_policy_please_contact_us_at_your_contact_email">اگر سوالات یا نگرانی‌هایی در مورد این سیاست حفظ حریم خصوصی دارید، لطفاً با ما در [آدرس ایمیل تماس شما] تماس بگیرید.</string>
     <string name="close">بستن</string>
     <string name="terms_and_conditions">شرایط و ضوابط</string>
-    <string name="terms_and_conditions_info">به ایگل مپ خوش آمدید. با استفاده از این اپلیکیشن، شما موافقت می‌کنید که با شرایط و ضوابط زیر مطابقت داشته باشید. لطفاً قبل از استفاده از اپلیکیشن، این شرایط را با دقت بخوانید.</string>
+    <string name="terms_and_conditions_info">به نقشه ردیاب خوش آمدید. با استفاده از این اپلیکیشن، شما موافقت می‌کنید که با شرایط و ضوابط زیر مطابقت داشته باشید. لطفاً قبل از استفاده از اپلیکیشن، این شرایط را با دقت بخوانید.</string>
     <string name="_1_acceptance_of_terms">1. پذیرش شرایط</string>
     <string name="_2_user_registration">2. ثبت‌نام کاربر</string>
     <string name="_3_location_tracking">3. ردیابی مکان</string>
@@ -148,5 +148,8 @@
     <string name="location_permissions_description">• مجوزهای مکان برای دسترسی به موقعیت مکانی شما برای ردیابی</string>
     <string name="notification_permission_description">• مجوز اعلان برای نمایش سرویس نقشه Eagle و اجرای صحیح عملکرد برنامه</string>
     <string name="camera_permission_description">• اجازه دوربین برای دسترسی به دوربین شما زمانی که می خواهید عکس نمایه خود را آپلود کنید</string>
+    <string name="tracer_service">سرویس ردیاب</string>
+    <string name="wants_to_join_the_space">میخواهد به فضا اضافه شود</string>
+
 
 </resources>

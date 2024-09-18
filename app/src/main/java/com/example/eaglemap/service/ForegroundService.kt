@@ -29,6 +29,7 @@ import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -77,7 +78,7 @@ class ForegroundService : Service() {
         val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
         wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "MyApp::WakelockTag")
         if (!wakeLock.isHeld) {
-            wakeLock.acquire(10*60*1000L /*10 minutes*/)
+            wakeLock.acquire(2*60*1000L /*10 minutes*/)
         }
 
         // Acquire Wi-Fi lock to maintain network connectivity
@@ -118,8 +119,8 @@ class ForegroundService : Service() {
 
         // Use WorkManager to reschedule the service
         val workRequest = OneTimeWorkRequestBuilder<RestartServiceWorker>()
-            .setInitialDelay(1, TimeUnit.MINUTES)  // Adjust the delay as needed
-            .setBackoffCriteria(BackoffPolicy.LINEAR, 10, TimeUnit.MINUTES)
+            .setInitialDelay(5, TimeUnit.MINUTES)  // Adjust the delay as needed
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.MINUTES)
             .addTag("ForegroundServiceRestart")
             .build()
 
@@ -144,11 +145,13 @@ class ForegroundService : Service() {
     }
 
     private fun setupLocationUpdates() {
-        val locationRequest = LocationRequest.create().apply {
-            interval = 10000L // Update interval in milliseconds
-            fastestInterval = 5000L
-            priority = LocationRequest.PRIORITY_HIGH_ACCURACY
-        }
+        val locationRequest = LocationRequest.Builder(
+            Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+            30000L
+        ).apply {
+            setMinUpdateIntervalMillis(20000L)
+            setWaitForAccurateLocation(false)
+        }.build()
 
         locationCallback = object : LocationCallback() {
             override fun onLocationResult(p0: LocationResult) {
@@ -182,8 +185,8 @@ class ForegroundService : Service() {
         )
 
         return NotificationCompat.Builder(this, MyApp.CHANNEL_ID_LOCATION_SERVICE)
-            .setContentTitle("Location Service")
-            .setSmallIcon(R.drawable.eagle_ic)
+            .setContentTitle(getString(R.string.tracer_service))
+            .setSmallIcon(R.drawable.ic_new)
             .setContentIntent(pendingIntent)
 //            .setContentText(contentText)
             .build()
@@ -200,9 +203,6 @@ class ForegroundService : Service() {
             // Stop listening to socket events when the app is in the foreground
             // socketManager.stopListeningToEvents()
         } else {
-            socketManager.listenNewJoinRequest()
-            socketManager.listenRemoveMemberEvent()
-            socketManager.listenDeleteSpaceEvent()
             observeNewJoinRequest()
             observeDeleteSpaceEvent()
             observeRemoveMemberEvent()
@@ -265,8 +265,8 @@ class ForegroundService : Service() {
         val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
 
         val notification = NotificationCompat.Builder(this, MyApp.CHANNEL_ID_JOIN_REQUEST)
-            .setContentTitle("$username wants to join")
-            .setSmallIcon(R.drawable.eagle_ic)
+            .setContentTitle("$username "+getString(R.string.wants_to_join_the_space))
+            .setSmallIcon(R.drawable.ic_new)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)

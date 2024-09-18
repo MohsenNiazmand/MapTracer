@@ -72,11 +72,11 @@ fun SelectLanguageScreen(
                 modifier = Modifier
                     .weight(1f), contentAlignment = Alignment.Center
             ) {
-                Row(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     Card(
                         modifier = Modifier
-                            .weight(1f)
-                            .height(160.dp)
+                            .fillMaxWidth()
+                            .height(140.dp)
                             .border(
                                 border = if (selectedLanguage == Language.ENGLISH) BorderStroke(
                                     3.dp,
@@ -107,17 +107,17 @@ fun SelectLanguageScreen(
                             )
                             Spacer(modifier = Modifier.height(16.dp))
                             Text(
-                                text = stringResource(id = R.string.english),
+                                text = "English",
                                 style = MaterialTheme.typography.h5
                             )
                         }
                     }
-                    Spacer(modifier = Modifier.width(16.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
 
                     Card(
                         modifier = Modifier
-                            .weight(1f)
-                            .height(160.dp)
+                            .fillMaxWidth()
+                            .height(140.dp)
                             .border(
                                 border = if (selectedLanguage == Language.PERSIAN) BorderStroke(
                                     3.dp,
@@ -146,7 +146,7 @@ fun SelectLanguageScreen(
                             )
                             Spacer(modifier = Modifier.height(16.dp))
                             Text(
-                                text = stringResource(id = R.string.persian),
+                                text ="فارسی",
                                 style = MaterialTheme.typography.h5
                             )
                         }
@@ -161,7 +161,7 @@ fun SelectLanguageScreen(
                 onClick = {
                     if(selectedLanguage!=null){
                         onSelectLanguageToSignIn()
-                        activity.recreate()
+//                        activity.recreate()
                     }else{
                         Toast.makeText(
                             mContext,

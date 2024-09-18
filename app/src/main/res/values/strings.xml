@@ -9,7 +9,7 @@
     <string name="request_to_join">Request to join</string>
     <string name="join">Join</string>
     <string name="privacy_policy">Privacy Policy</string>
-    <string name="privacy_policy_information">Thank you for using Eagle Map. This Privacy Policy outlines the types of information we collect, how we use and protect that information, and your choices regarding your personal data. By using the App, you consent to the practices described in this Privacy Policy.</string>
+    <string name="privacy_policy_information">Thank you for using Map Tracer. This Privacy Policy outlines the types of information we collect, how we use and protect that information, and your choices regarding your personal data. By using the App, you consent to the practices described in this Privacy Policy.</string>
     <string name="information_we_collect">• Information We Collect:</string>
     <string name="p_location_information">1.1 Location Information:</string>
     <string name="p_user_profile_information">1.2 User Profile Information:</string>
@@ -44,7 +44,7 @@
     <string name="if_you_have_any_questions_or_concerns_about_this_privacy_policy_please_contact_us_at_your_contact_email">If you have any questions or concerns about this Privacy Policy, please contact us at [Your Contact Email].</string>
     <string name="close">Close</string>
     <string name="terms_and_conditions">Terms and Conditions</string>
-    <string name="terms_and_conditions_info">Welcome to Eagle Map. By using the App, you agree to comply with and be bound by the following terms and conditions. Please read these terms carefully before using the App.</string>
+    <string name="terms_and_conditions_info">Welcome to Map Tracer. By using the App, you agree to comply with and be bound by the following terms and conditions. Please read these terms carefully before using the App.</string>
     <string name="_1_acceptance_of_terms">1. Acceptance of Terms</string>
     <string name="_2_user_registration">2. User Registration</string>
     <string name="_3_location_tracking">3. Location Tracking</string>
@@ -139,7 +139,7 @@
     <string name="don_t_have_an_account">Don\'t have an account?</string>
     <string name="name">Name</string>
     <string name="role">Role</string>
-    <string name="permission_box_title">To ensure optimal functionality of the Eagle Map app, we require the following permissions</string>
+    <string name="permission_box_title">To ensure optimal functionality of the Map Tracer app, we require the following permissions</string>
     <string name="grant_permissions">Grant permissions</string>
     <string name="dismiss">Dismiss</string>
     <string name="essential_permissions">Essential Permissions</string>
@@ -147,4 +147,7 @@
     <string name="location_permissions_description">• Location permissions to access you location for tracking</string>
     <string name="notification_permission_description">• Notification permission to show Eagle map service and perform app action correctly</string>
     <string name="camera_permission_description">• Camera permission to access your camera when you want to upload your profile picture</string>
+    <string name="tracer_service">Tracer Service</string>
+    <string name="wants_to_join_the_space">Wants to join the space</string>
+
 </resources>

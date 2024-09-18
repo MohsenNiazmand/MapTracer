@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.LocalTextStyle
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material3.Button
@@ -44,6 +45,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.eaglemap.R
@@ -215,7 +217,8 @@ fun SignUpScreen(
                                 keyboardActions = KeyboardActions(
                                     onNext = { userNameFocusRequester.requestFocus() }
                                 ),
-                                shape = RoundedCornerShape(50.dp)
+                                shape = RoundedCornerShape(50.dp),
+                                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
 
 
                             )
@@ -232,7 +235,8 @@ fun SignUpScreen(
                                 keyboardActions = KeyboardActions(
                                     onNext = { fPasswordFocusRequester.requestFocus() }
                                 ),
-                                shape = RoundedCornerShape(50.dp)
+                                shape = RoundedCornerShape(50.dp),
+                                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
 
                             )
 
@@ -250,7 +254,8 @@ fun SignUpScreen(
                                 keyboardActions = KeyboardActions(
                                     onNext = { sPasswordFocusRequester.requestFocus() }
                                 ),
-                                shape = RoundedCornerShape(50.dp)
+                                shape = RoundedCornerShape(50.dp),
+                                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
 
                             )
                             OutlinedTextField(
@@ -285,7 +290,8 @@ fun SignUpScreen(
                                         }
                                     }
                                 ),
-                                shape = RoundedCornerShape(50.dp)
+                                shape = RoundedCornerShape(50.dp),
+                                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
 
 
                             )
@@ -325,7 +331,9 @@ fun SignUpScreen(
                                     }
                                 }
                             ),
-                            shape = RoundedCornerShape(50.dp)
+                            shape = RoundedCornerShape(50.dp),
+                            textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
+
 
                         )
 

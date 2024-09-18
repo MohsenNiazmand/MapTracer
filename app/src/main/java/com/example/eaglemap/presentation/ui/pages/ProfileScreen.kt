@@ -339,37 +339,11 @@ fun ProfileScreen(
             LanguageDropdown(languages = languages, currentLanguageCode = currentLanguage, onLanguageSelected = { LNG ->
                 if(currentLanguage!=LNG){
                     userViewModel.changeLanguage(LNG)
-                    parentNav.navigate(Splash.route) {
-                        popUpTo(0)
-                    }
-                    activity.recreate()
 
                 }
 
             })
 
-//            Row {
-//                Button(onClick = {
-//                    userViewModel.changeLanguage("en")
-//                    parentNav.navigate(Splash.route) {
-//                        popUpTo(0)
-//                    }
-//
-//
-//                }) {
-//                    Text(text = "English")
-//                }
-//
-//                Spacer(modifier = Modifier.width(16.dp))
-//                Button(onClick = {
-//                    userViewModel.changeLanguage("fa")
-//                    parentNav.navigate(Splash.route) {
-//                        popUpTo(0)
-//                    }
-//                }) {
-//                    Text(text = "فارسی")
-//                }
-//            }
 
             Spacer(modifier = Modifier.height(16.dp))
 
