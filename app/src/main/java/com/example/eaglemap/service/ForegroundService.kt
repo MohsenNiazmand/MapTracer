@@ -135,6 +135,8 @@ class ForegroundService : Service() {
             SystemClock.elapsedRealtime() + 60 * 1000, // 1 minute delay
             restartServicePendingIntent
         )
+        socketManager.connectSocket()
+
         super.onTaskRemoved(rootIntent)
     }
 

@@ -265,6 +265,9 @@ fun ConnectedSpaceScreen(
         }
     }
 
+    LaunchedEffect(Unit) {
+        spaceViewModel.connectSocket()
+    }
     Scaffold(
         topBar = {
                 TopAppBar(
@@ -446,7 +449,9 @@ fun MemberRow(
                 Image(
                     painter = painterResource(id = R.drawable.no_wifi),
                     contentDescription = null,
-                    modifier = Modifier.size(24.dp).align(Alignment.BottomEnd),
+                    modifier = Modifier
+                        .size(24.dp)
+                        .align(Alignment.BottomEnd),
                     contentScale = ContentScale.Crop
                 )
             }

@@ -180,6 +180,7 @@ fun ConnectionSpaceScreen(
             spaceViewModel.startLocationService(mContext.applicationContext)
             spaceViewModel.setSpaceId(response.spaceId ?: 0)
             spaceViewModel.getSpaceInfo()
+            spaceViewModel.getLastLocations()
             spaceViewModel.clearConnectionStates()
             spaceViewModel.getLocationsFromSocket()
 

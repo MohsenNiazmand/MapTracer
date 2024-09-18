@@ -1,5 +1,7 @@
 package com.example.eaglemap.presentation.ui.modal
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Box
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.ClickableText
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -21,11 +24,19 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.eaglemap.R
+import com.example.eaglemap.data.COMPANY_EMAIL
+import com.example.eaglemap.presentation.ui.theme.cyanAccent
 import com.example.eaglemap.presentation.ui.theme.darkAccent
+import com.example.eaglemap.presentation.ui.theme.offWhite
 import com.example.eaglemap.presentation.ui.theme.primaryBlue
 
 
@@ -71,15 +82,15 @@ fun PrivacyPolicyModal(onDismiss: () -> Unit) {
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(text = stringResource(R.string.information_we_collect), style = MaterialTheme.typography.titleMedium)
                         PrivacyPolicyItem(title = stringResource(R.string.p_location_information), description = stringResource(
-                            R.string.the_app_collects_and_processes_your_device_s_location_information_to_provide_location_based_services_such_as_tracking_people_on_the_map
+                            R.string.p_p_1
                         )
                         )
                         PrivacyPolicyItem(title = stringResource(R.string.p_user_profile_information), description = stringResource(
-                            R.string.the_app_may_require_you_to_create_a_user_profile_including_but_not_limited_to_your_username_email_address_and_profile_picture
+                            R.string.p_p_2
                         )
                         )
                         PrivacyPolicyItem(title = stringResource(R.string.p_device_information), description = stringResource(
-                            R.string.we_may_collect_information_about_your_device_including_its_unique_device_identifier_operating_system_and_hardware_information
+                            R.string.p_p_3
                         )
                         )
                         Text(
@@ -89,15 +100,15 @@ fun PrivacyPolicyModal(onDismiss: () -> Unit) {
                         )
 
                         PrivacyPolicyItem(title = stringResource(R.string._2_1_location_information), description = stringResource(
-                            R.string.we_use_your_location_information_to_provide_the_core_functionality_of_the_app_including_tracking_people_on_the_map_and_displaying_location_based_content
+                            R.string.p_p_4
                         )
                         )
                         PrivacyPolicyItem(title = stringResource(R.string._2_2_user_profile_information), description = stringResource(
-                            R.string.your_user_profile_information_is_used_to_personalize_your_experience_within_the_app_such_as_displaying_your_username_and_profile_picture
+                            R.string.p_p_5
                         )
                         )
                         PrivacyPolicyItem(title = stringResource(R.string._2_3_communication), description = stringResource(
-                            R.string.we_may_use_your_email_address_to_communicate_with_you_about_updates_new_features_and_important_notices_related_to_the_app
+                            R.string.p_p_6
                         )
                         )
                         Text(
@@ -106,41 +117,42 @@ fun PrivacyPolicyModal(onDismiss: () -> Unit) {
                             modifier = Modifier.padding(vertical = 8.dp)
                         )
                         PrivacyPolicyItem(title = stringResource(R.string._3_1_with_other_users), description = stringResource(
-                            R.string.the_app_allows_users_to_share_their_location_information_with_others_based_on_their_preferences_and_settings
+                            R.string.p_p_7
                         )
                         )
                         PrivacyPolicyItem(title = stringResource(R.string._3_2_service_providers), description = stringResource(
-                            R.string.we_may_share_your_information_with_third_party_service_providers_who_assist_us_in_providing_and_improving_the_app_but_they_are_obligated_not_to_disclose_or_use_the_information_for_any_other_purpose
+                            R.string.p_p_8
                         )
                         )
-                        PrivacyPolicyItem(title = stringResource(R.string._3_3_legal_requirements), description = stringResource(
-                            R.string.we_may_disclose_your_information_if_required_by_law_or_in_response_to_a_subpoena_or_court_order
-                        )
-                        )
+//                        PrivacyPolicyItem(title = stringResource(R.string._3_3_legal_requirements), description = stringResource(
+//                            R.string.p_p_9
+//                        )
+//                        )
                         Text(
                             text = stringResource(R.string.your_choices),
                             style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.padding(vertical = 8.dp)
                         )
                         PrivacyPolicyItem(title = stringResource(R.string._4_1_location_services), description = stringResource(
-                            R.string.you_can_control_the_app_s_access_to_your_device_s_location_services_through_your_device_settings
+                            R.string.p_p_10
                         )
                         )
                         PrivacyPolicyItem(title = stringResource(R.string._4_2_account_information), description = stringResource(
-                            R.string.you_may_update_or_delete_your_user_profile_information_within_the_app
+                            R.string.p_p_11
                         )
                         )
                         PrivacyPolicyItem(title = stringResource(R.string.security), description = stringResource(
-                            R.string.we_take_reasonable_measures_to_protect_your_information_from_unauthorized_access_or_disclosure_however_no_method_of_transmission_over_the_internet_or_electronic_storage_is_100_secure
+                            R.string.p_p_12
                         )
                         )
                         PrivacyPolicyItem(title = stringResource(R.string.changes_to_this_privacy_policy), description = stringResource(
-                            R.string.we_may_update_this_privacy_policy_from_time_to_time_we_will_notify_you_of_any_changes_by_posting_the_new_privacy_policy_on_this_page
+                            R.string.p_p_13
                         )
                         )
                         PrivacyPolicyItem(title = stringResource(R.string.contact_us), description = stringResource(
-                            R.string.if_you_have_any_questions_or_concerns_about_this_privacy_policy_please_contact_us_at_your_contact_email
-                        )
+                            R.string.p_p_14
+                        ),
+                            isEmail = true
                         )
 
 
@@ -160,7 +172,7 @@ fun PrivacyPolicyModal(onDismiss: () -> Unit) {
                     .padding(all = 16.dp)
 
             ) {
-                Text(text = stringResource(R.string.close), color = darkAccent)
+                Text(text = stringResource(R.string.close), color = offWhite)
             }
         }
 
@@ -168,7 +180,21 @@ fun PrivacyPolicyModal(onDismiss: () -> Unit) {
 }
 
 @Composable
-fun PrivacyPolicyItem(title: String, description: String) {
+fun PrivacyPolicyItem(title: String, description: String,isEmail : Boolean=false) {
+    val mContext = LocalContext.current
+
+    val emailUri = "mailto:$COMPANY_EMAIL"
+
+    val annotatedString = buildAnnotatedString {
+        withStyle(style = SpanStyle(fontSize = 16.sp)) {
+            append(stringResource(id = R.string.p_p_14)+"  ")
+        }
+        withStyle(style = SpanStyle(color = cyanAccent, fontSize = 16.sp)) {
+            pushStringAnnotation(tag = "EMAIL", annotation = emailUri)
+            append(COMPANY_EMAIL)
+            pop()
+        }
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -176,7 +202,21 @@ fun PrivacyPolicyItem(title: String, description: String) {
     ) {
         Text(text = title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
         Spacer(modifier = Modifier.height(8.dp))
+        if(!isEmail)
         Text(text = description, style = MaterialTheme.typography.bodyMedium)
-
+        else
+            ClickableText(
+                text = annotatedString,
+                style = MaterialTheme.typography.bodyMedium,
+                onClick = { offset ->
+                    annotatedString.getStringAnnotations(tag = "EMAIL", start = offset, end = offset)
+                        .firstOrNull()?.let { annotation ->
+                            val intent = Intent(Intent.ACTION_SENDTO).apply {
+                                data = Uri.parse(annotation.item)
+                            }
+                            mContext.startActivity(intent)
+                        }
+                }
+            )
     }
 }

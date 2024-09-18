@@ -74,6 +74,7 @@ fun SplashPage(
                 if(spaceId!=null){
                     spaceViewModel.setSpaceId(spaceId)
                     spaceViewModel.getLastLocations()
+                    spaceViewModel.connectSocket()
                 }else{
                     spaceViewModel.stopLocationService(mContext)
                 }
