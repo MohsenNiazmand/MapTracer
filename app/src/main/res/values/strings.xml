@@ -149,6 +149,4 @@
     <string name="camera_permission_description">• Camera permission to access your camera when you want to upload your profile picture</string>
     <string name="tracer_service">Tracer Service</string>
     <string name="wants_to_join_the_space">Wants to join the space</string>
-
-
 </resources>

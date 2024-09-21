@@ -44,7 +44,7 @@ import com.example.eaglemap.presentation.viewmodel.UserViewModel
 
 
 enum class Language {
-    ENGLISH, PERSIAN
+    ENGLISH, PERSIAN, ARABIC
 }
 
 @Composable
@@ -88,8 +88,7 @@ fun SelectLanguageScreen(
                                 selectedLanguage = Language.ENGLISH
                                 userViewModel.changeLanguage("en")
 
-                            }
-                        ,
+                            },
                         shape = RoundedCornerShape(16.dp),
                         elevation = 3.dp,
 
@@ -146,7 +145,48 @@ fun SelectLanguageScreen(
                             )
                             Spacer(modifier = Modifier.height(16.dp))
                             Text(
-                                text ="فارسی",
+                                text = "فارسی",
+                                style = MaterialTheme.typography.h5
+                            )
+                        }
+
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(140.dp)
+                            .border(
+                                border = if (selectedLanguage == Language.ARABIC) BorderStroke(
+                                    3.dp,
+                                    primaryBlue
+                                ) else BorderStroke(0.dp, Color.Transparent),
+                                shape = RoundedCornerShape(16.dp)
+                            )
+                            .clickable {
+                                selectedLanguage = Language.ARABIC
+                                userViewModel.changeLanguage("ar")
+
+                            },
+                        shape = RoundedCornerShape(16.dp),
+                        elevation = 3.dp,
+
+                        ) {
+                        Column(
+                            verticalArrangement = Arrangement.Center,
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Image(
+                                painter = painterResource(id = R.drawable.uae_flag),
+                                contentDescription = null,
+                                modifier = Modifier.size(48.dp),
+                                contentScale = ContentScale.Crop
+                            )
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Text(
+                                text = "العربیه",
                                 style = MaterialTheme.typography.h5
                             )
                         }
@@ -159,10 +199,10 @@ fun SelectLanguageScreen(
 
             Button(
                 onClick = {
-                    if(selectedLanguage!=null){
+                    if (selectedLanguage != null) {
                         onSelectLanguageToSignIn()
 //                        activity.recreate()
-                    }else{
+                    } else {
                         Toast.makeText(
                             mContext,
                             mContext.getString(R.string.please_choose_your_language),
@@ -178,7 +218,12 @@ fun SelectLanguageScreen(
                     .padding(horizontal = 32.dp)
             ) {
                 Text(
-                    text = if(currentLanguage=="en") "Continue" else "ادامه",
+                    text = when (currentLanguage) {
+                        "en" -> "Continue"
+                        "fa" -> "ادامه"
+                        "ar" -> "استمرار"
+                        else -> "Continue" // Fallback
+                    },
                     style = MaterialTheme.typography.body2.copy(color = Color.White)
                 )
             }
