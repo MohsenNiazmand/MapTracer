@@ -19,4 +19,5 @@ interface AuthRepository {
     suspend fun getToken(): String?
     suspend fun getRefreshToken(): String?
     suspend fun removeTokens()
+    suspend fun deleteAccount(): ResultBody<CommonResponse>
 }

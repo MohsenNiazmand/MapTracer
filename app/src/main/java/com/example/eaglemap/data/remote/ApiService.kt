@@ -74,6 +74,9 @@ interface ApiService {
     @GET("user/get-profile")
     suspend fun getProfile(): Response<User>
 
+    @DELETE("user/delete-user")
+    suspend fun deleteAccount(): Response<CommonResponse>
+
 
 
     @POST("spaces/create")

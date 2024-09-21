@@ -64,3 +64,8 @@ class RemoveTokensUseCase @Inject constructor(private val repository: AuthReposi
     }
 }
 
+class DeleteAccountUseCase @Inject constructor(private val repository: AuthRepository) {
+    suspend operator fun invoke(): ResultBody<CommonResponse> {
+        return repository.deleteAccount()
+    }
+}

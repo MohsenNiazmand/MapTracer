@@ -32,7 +32,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -63,7 +62,6 @@ import com.example.eaglemap.presentation.ui.AppPage
 import com.example.eaglemap.presentation.ui.dialogs.EagleWarningDialog
 import com.example.eaglemap.presentation.ui.modal.ProfilePictureModal
 import com.example.eaglemap.presentation.ui.navigation.Login
-import com.example.eaglemap.presentation.ui.navigation.Splash
 import com.example.eaglemap.presentation.ui.theme.cyanAccent
 import com.example.eaglemap.presentation.ui.theme.darkAccent
 import com.example.eaglemap.presentation.ui.theme.errorRed
@@ -94,10 +92,12 @@ fun ProfileScreen(
     remember { PreferencesManager(mContext) }
     val currentLanguage by userViewModel.currentLanguage.collectAsState()
 
-    val userState by userViewModel.user.collectAsState()
+    val userProfileState by userViewModel.user.collectAsState()
     val logoutState by authViewModel.logoutState.collectAsState()
+    val deleteAccountState by authViewModel.deleteAccountState.collectAsState()
     val errorState by userViewModel.errorState.collectAsState()
-
+    val leaveSpaceStateApi by spaceViewModel.leaveState.collectAsState()
+    val deleteSpaceStateApi by spaceViewModel.deleteState.collectAsState()
 
     var usernameText by remember { mutableStateOf("") }
     var emailText by remember { mutableStateOf("") }
@@ -161,7 +161,259 @@ fun ProfileScreen(
     }
 
     val uploadResult by userViewModel.uploadResult.collectAsState()
-    val deleteResult by userViewModel.deleteResult.collectAsState()
+    val deleteProfilePictureResult by userViewModel.deleteResult.collectAsState()
+
+
+    when (logoutState) {
+        is ResultBody.Loading -> {
+            LaunchedEffect(Unit) {
+                profileLoading = true
+            }
+        }
+
+        is ResultBody.Success -> {
+
+            LaunchedEffect(Unit) {
+                profileLoading = false
+                user?.let { userViewModel.deleteUserFromDb(it.id) }
+                userViewModel.clearUserState()
+                spaceViewModel.setSpaceId(null)
+                spaceViewModel.clearSocketData()
+                spaceViewModel.clearConnectionStates()
+                spaceViewModel.stopLocationService(mContext)
+                parentNav.navigate(Login.route) {
+                    popUpTo(0)
+                }
+
+
+            }
+        }
+
+        is ResultBody.Error -> {
+            LaunchedEffect(Unit) {
+                profileLoading = false
+                Toast.makeText(
+                    mContext,
+                    "Error: ${(logoutState as ResultBody.Error).exception.message}",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+
+        null -> { /* Default or empty state */
+        }
+    }
+
+    when (deleteAccountState) {
+        is ResultBody.Loading -> {
+            LaunchedEffect(Unit) {
+                profileLoading = true
+            }
+        }
+
+        is ResultBody.Success -> {
+
+            LaunchedEffect(Unit) {
+                profileLoading = false
+                user?.let { userViewModel.deleteUserFromDb(it.id) }
+                userViewModel.clearUserState()
+                spaceViewModel.setSpaceId(null)
+                spaceViewModel.clearSocketData()
+                spaceViewModel.clearConnectionStates()
+                spaceViewModel.stopLocationService(mContext)
+                parentNav.navigate(Login.route) {
+                    popUpTo(0)
+                }
+
+
+            }
+        }
+
+        is ResultBody.Error -> {
+            LaunchedEffect(Unit) {
+                profileLoading = false
+                Toast.makeText(
+                    mContext,
+                    "Error: ${(deleteAccountState as ResultBody.Error).exception.message}",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+
+        null -> { /* Default or empty state */
+        }
+    }
+
+    when (deleteSpaceStateApi) {
+        is ResultBody.Loading -> {
+            LaunchedEffect(Unit) {
+                profileLoading = true
+            }
+        }
+
+        is ResultBody.Success -> {
+            LaunchedEffect(key1 = deleteSpaceStateApi) {
+                profileLoading = false
+                authViewModel.deleteAccount()
+
+            }
+
+        }
+
+        is ResultBody.Error -> {
+            LaunchedEffect(key1 = deleteSpaceStateApi) {
+                profileLoading = false
+                Toast.makeText(
+                    mContext,
+                    "Error: ${(deleteSpaceStateApi as ResultBody.Error).message}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+        null -> { /* Default or empty state */
+        }
+    }
+
+
+    when (leaveSpaceStateApi) {
+        is ResultBody.Loading -> {
+            LaunchedEffect(Unit) {
+                profileLoading = true
+            }
+        }
+
+        is ResultBody.Success -> {
+            LaunchedEffect(key1 = leaveSpaceStateApi) {
+                profileLoading = false
+                authViewModel.deleteAccount()
+
+
+            }
+
+        }
+
+        is ResultBody.Error -> {
+            LaunchedEffect(key1 = leaveSpaceStateApi) {
+                profileLoading = false
+                Toast.makeText(
+                    mContext,
+                    "Error: ${(leaveSpaceStateApi as ResultBody.Error).message}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+        null -> { /* Default or empty state */
+        }
+    }
+
+
+
+    when (uploadResult) {
+        is ResultBody.Loading -> {
+            LaunchedEffect(Unit) {
+                profileLoading = true
+            }
+        }
+
+        is ResultBody.Success -> {
+
+            LaunchedEffect(Unit) {
+                profilePictureUrl = (uploadResult as ResultBody.Success).data.profilePicture
+                profileLoading = false
+
+            }
+        }
+
+        is ResultBody.Error -> {
+            LaunchedEffect(Unit) {
+                profileLoading = false
+                Toast.makeText(
+                    mContext,
+                    "Error: ${(uploadResult as ResultBody.Error).exception.message}",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+
+        null -> { /* Default or empty state */
+        }
+    }
+    when (deleteProfilePictureResult) {
+        is ResultBody.Loading -> {
+            LaunchedEffect(Unit) {
+                profileLoading = true
+            }
+        }
+
+        is ResultBody.Success -> {
+
+            LaunchedEffect(Unit) {
+                profilePictureUrl = null
+                profileLoading = false
+
+            }
+        }
+
+        is ResultBody.Error -> {
+            LaunchedEffect(Unit) {
+                profileLoading = false
+                Toast.makeText(
+                    mContext,
+                    "Error: ${(deleteProfilePictureResult as ResultBody.Error).exception.message}",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+
+        null -> { /* Default or empty state */
+        }
+    }
+
+    when (userProfileState) {
+        is ResultBody.Loading -> {
+            LaunchedEffect(Unit) {
+                profileLoading = true
+            }
+        }
+
+        is ResultBody.Success -> {
+
+            LaunchedEffect(Unit) {
+                user = (userProfileState as ResultBody.Success<User>).data
+                usernameText = user?.username.toString()
+                emailText = user?.email.toString()
+                profilePictureUrl = user?.profilePicture
+                profileLoading = false
+
+            }
+        }
+
+        is ResultBody.Error -> {
+            LaunchedEffect(Unit) {
+                profileLoading = false
+            }
+        }
+
+        null -> { /* Default or empty state */
+        }
+    }
+
+    when (errorState) {
+        is Throwable -> {
+            LaunchedEffect(Unit) {
+                Toast.makeText(
+                    mContext,
+                    "Error: ${errorState?.message}",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+
+        null -> { /* Default or empty state */
+        }
+    }
 
 
     AppPage(appBarTitle = stringResource(id = R.string.profile), loading = profileLoading, content = {
@@ -192,13 +444,15 @@ fun ProfileScreen(
                 EagleWarningDialog(
                     onDismiss = { setDeleteAccountDialog(false) },
                     onAccept = {
-                        authViewModel.logout()
-                        spaceViewModel.disconnectSocket()
-                        spaceViewModel.stopLocationService(mContext)
-//                        spaceViewModel.deleteAccount
-                        user?.let { userViewModel.deleteUserFromDb(it.id) }
-                        parentNav.navigate(Login.route) {
-                            popUpTo(0)
+                        setDeleteAccountDialog(false)
+                        if(spaceViewModel.spaceId.value!=null){
+                            if(user?.role=="member"){
+                                spaceViewModel.leaveSpace()
+                            }else{
+                                spaceViewModel.deleteSpace()
+                            }
+                        }else{
+                            authViewModel.deleteAccount()
                         }
                     },
                     onDecline = {
@@ -209,151 +463,6 @@ fun ProfileScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            when (logoutState) {
-                is ResultBody.Loading -> {
-                    LaunchedEffect(Unit) {
-                        profileLoading = true
-                    }
-                }
-
-                is ResultBody.Success -> {
-
-                    LaunchedEffect(Unit) {
-                        profileLoading = false
-                        user?.let { userViewModel.deleteUserFromDb(it.id) }
-                        userViewModel.clearUserState()
-                        spaceViewModel.setSpaceId(null)
-                        spaceViewModel.clearSocketData()
-                        spaceViewModel.clearConnectionStates()
-                        spaceViewModel.stopLocationService(mContext)
-                        parentNav.navigate(Login.route) {
-                            popUpTo(0)
-                        }
-
-
-                    }
-                }
-
-                is ResultBody.Error -> {
-                    LaunchedEffect(Unit) {
-                        profileLoading = false
-                        Toast.makeText(
-                            mContext,
-                            "Error: ${(logoutState as ResultBody.Error).exception.message}",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                }
-
-                null -> { /* Default or empty state */
-                }
-            }
-
-
-            when (uploadResult) {
-                is ResultBody.Loading -> {
-                    LaunchedEffect(Unit) {
-                        profileLoading = true
-                    }
-                }
-
-                is ResultBody.Success -> {
-
-                    LaunchedEffect(Unit) {
-                        profilePictureUrl = (uploadResult as ResultBody.Success).data.profilePicture
-                        profileLoading = false
-
-                    }
-                }
-
-                is ResultBody.Error -> {
-                    LaunchedEffect(Unit) {
-                        profileLoading = false
-                        Toast.makeText(
-                            mContext,
-                            "Error: ${(uploadResult as ResultBody.Error).exception.message}",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                }
-
-                null -> { /* Default or empty state */
-                }
-            }
-            when (deleteResult) {
-                is ResultBody.Loading -> {
-                    LaunchedEffect(Unit) {
-                        profileLoading = true
-                    }
-                }
-
-                is ResultBody.Success -> {
-
-                    LaunchedEffect(Unit) {
-                        profilePictureUrl = null
-                        profileLoading = false
-
-                    }
-                }
-
-                is ResultBody.Error -> {
-                    LaunchedEffect(Unit) {
-                        profileLoading = false
-                        Toast.makeText(
-                            mContext,
-                            "Error: ${(deleteResult as ResultBody.Error).exception.message}",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                }
-
-                null -> { /* Default or empty state */
-                }
-            }
-
-            when (userState) {
-                is ResultBody.Loading -> {
-                    LaunchedEffect(Unit) {
-                        profileLoading = true
-                    }
-                }
-
-                is ResultBody.Success -> {
-
-                    LaunchedEffect(Unit) {
-                        user = (userState as ResultBody.Success<User>).data
-                        usernameText = user?.username.toString()
-                        emailText = user?.email.toString()
-                        profilePictureUrl = user?.profilePicture
-                        profileLoading = false
-
-                    }
-                }
-
-                is ResultBody.Error -> {
-                    LaunchedEffect(Unit) {
-                        profileLoading = false
-                    }
-                }
-
-                null -> { /* Default or empty state */
-                }
-            }
-
-            when (errorState) {
-                is Throwable -> {
-                    LaunchedEffect(Unit) {
-                        Toast.makeText(
-                            mContext,
-                            "Error: ${errorState?.message}",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                }
-
-                null -> { /* Default or empty state */
-                }
-            }
 
             Box(
                 modifier = Modifier

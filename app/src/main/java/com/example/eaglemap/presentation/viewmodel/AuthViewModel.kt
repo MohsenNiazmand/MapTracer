@@ -8,6 +8,7 @@ import com.example.eaglemap.data.model.ForgotPasswordResponse
 import com.example.eaglemap.data.model.LoginResponse
 import com.example.eaglemap.data.model.ResetPasswordResponse
 import com.example.eaglemap.data.model.SignUpResponse
+import com.example.eaglemap.domain.usecase.DeleteAccountUseCase
 import com.example.eaglemap.domain.usecase.ForgotPasswordUseCase
 import com.example.eaglemap.domain.usecase.GetRefreshTokenUseCase
 import com.example.eaglemap.domain.usecase.GetTokenUseCase
@@ -34,7 +35,8 @@ class AuthViewModel @Inject constructor(
     private val getToken:GetTokenUseCase,
     private val getRefreshTokenUseCase: GetRefreshTokenUseCase,
     private val removeTokensUseCase: RemoveTokensUseCase,
-    private val logoutUseCase: LogoutUseCase
+    private val logoutUseCase: LogoutUseCase,
+    private val deleteAccountUseCase: DeleteAccountUseCase
 
 
     ) : ViewModel() {
@@ -44,6 +46,10 @@ class AuthViewModel @Inject constructor(
 
     private val _logoutState = MutableStateFlow<ResultBody<CommonResponse>?>(null)
     val logoutState: StateFlow<ResultBody<CommonResponse>?> get() = _logoutState
+
+    private val _deleteAccountState = MutableStateFlow<ResultBody<CommonResponse>?>(null)
+    val deleteAccountState: StateFlow<ResultBody<CommonResponse>?> get() = _deleteAccountState
+
 
     private val _confirmationCodeState = MutableStateFlow<ResultBody<ConfirmationCodeResponse>?>(null)
     val confirmationCodeState: StateFlow<ResultBody<ConfirmationCodeResponse>?> get() = _confirmationCodeState
@@ -110,6 +116,14 @@ class AuthViewModel @Inject constructor(
         viewModelScope.launch {
             _logoutState.value=ResultBody.Loading
             _logoutState.value = logoutUseCase()
+            removeTokensUseCase.invoke()
+        }
+    }
+
+    fun deleteAccount(){
+        viewModelScope.launch {
+            _deleteAccountState.value=ResultBody.Loading
+            _deleteAccountState.value = deleteAccountUseCase()
             removeTokensUseCase.invoke()
         }
     }

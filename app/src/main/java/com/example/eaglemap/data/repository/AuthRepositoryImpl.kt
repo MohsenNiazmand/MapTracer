@@ -29,11 +29,11 @@ class AuthRepositoryImpl @Inject constructor(
         secureStorage.saveRefreshToken(refreshToken)
     }
 
-    override suspend  fun getToken(): String? {
+    override suspend fun getToken(): String? {
         return secureStorage.getToken()
     }
 
-    override suspend  fun getRefreshToken(): String? {
+    override suspend fun getRefreshToken(): String? {
         return secureStorage.getRefreshToken()
     }
 
@@ -41,7 +41,21 @@ class AuthRepositoryImpl @Inject constructor(
         return secureStorage.removeTokens()
     }
 
-    override suspend fun signUp(email: String, password: String, username: String, code: String): ResultBody<SignUpResponse> {
+    override suspend fun deleteAccount(): ResultBody<CommonResponse> {
+        return try {
+            val response = apiService.deleteAccount()
+            ErrorHandler.handle(response)
+        } catch (e: Throwable) {
+            ErrorHandler.handle(e)
+        }
+    }
+
+    override suspend fun signUp(
+        email: String,
+        password: String,
+        username: String,
+        code: String
+    ): ResultBody<SignUpResponse> {
         return try {
             val response = apiService.signUp(SignUpRequest(email, password, username, code))
             ErrorHandler.handle(response)
@@ -78,7 +92,10 @@ class AuthRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun resetPassword(token: String, password: String): ResultBody<ResetPasswordResponse> {
+    override suspend fun resetPassword(
+        token: String,
+        password: String
+    ): ResultBody<ResetPasswordResponse> {
         return try {
             val response = apiService.resetPassword(token, ResetPasswordRequest(password))
             ErrorHandler.handle(response)
