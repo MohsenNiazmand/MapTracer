@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.widget.Toast
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Share
@@ -15,6 +16,7 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemColors
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,8 +25,13 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat.getSystemService
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -39,6 +46,8 @@ import com.example.eaglemap.presentation.ui.navigation.ConnectionSpace
 import com.example.eaglemap.presentation.ui.navigation.HomeNavigationComposable
 import com.example.eaglemap.presentation.ui.navigation.MapPage
 import com.example.eaglemap.presentation.ui.navigation.Profile
+import com.example.eaglemap.presentation.ui.theme.cyanAccent
+import com.example.eaglemap.presentation.ui.theme.neutral100
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
 import com.example.eaglemap.service.ForegroundService.Companion.NOTIFICATION_ID_NEW_JOIN_REQUEST
@@ -57,7 +66,6 @@ fun MainScreen(
         Manifest.permission.POST_NOTIFICATIONS,
         Manifest.permission.FOREGROUND_SERVICE,
         Manifest.permission.FOREGROUND_SERVICE_LOCATION,
-        Manifest.permission.CAMERA,
         Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
 
     )
@@ -67,7 +75,7 @@ fun MainScreen(
         listOf(
             Manifest.permission.ACCESS_COARSE_LOCATION,
             Manifest.permission.ACCESS_FINE_LOCATION,
-//            Manifest.permission.CAMERA,
+            Manifest.permission.CAMERA,
             Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
 
             ) +
@@ -75,7 +83,7 @@ fun MainScreen(
         requiredPermissions = listOf(
             Manifest.permission.ACCESS_COARSE_LOCATION,
             Manifest.permission.ACCESS_FINE_LOCATION,
-//            Manifest.permission.CAMERA,
+            Manifest.permission.CAMERA,
             Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
 
             ) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
@@ -304,42 +312,95 @@ fun MaterialPage(
         }
     }
 
+    val navItemColors=NavigationBarItemColors(
+        selectedIconColor = cyanAccent,             // Color for the selected icon
+        unselectedIconColor = Color.Black,           // Color for the unselected icon
+        selectedIndicatorColor = neutral100,        // Color for the indicator under the selected item
+        selectedTextColor = Color.Red,             // Color for the selected text label
+        unselectedTextColor = Color.Red,           // Color for the unselected text label
+        disabledIconColor = Color.Red,        // Color for the disabled icon (optional)
+        disabledTextColor = Color.Red         // Color for the disabled text label (optional)
+    )
+
     Scaffold(
         bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    icon = {
-                        Icon(
-                            Icons.Filled.Home,
-                            contentDescription = stringResource(R.string.item)
-                        )
-                    },
-                    label = { Text(stringResource(R.string.map)) },
-                    selected = currentDestination?.hierarchy?.any { it.route == MapPage.route } == true,
-                    onClick = {
-                        if(currentDestination?.hierarchy?.any { it.route == MapPage.route } != true){
-                            navController.navigate(MapPage.route) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState = true
+            Box(
+                modifier = Modifier
+                    .shadow(
+                        elevation = 20.dp, // Adjust the elevation for a stronger shadow
+                        shape = RectangleShape, // You can use different shapes if needed
+                        clip = false // Ensure the shadow extends beyond the component
+                    )
+            ) {
+                NavigationBar(
+                    containerColor = Color.White,
+                    contentColor = cyanAccent,
+                ) {
+
+                    NavigationBarItem(
+                        icon = {
+                            Icon(
+                                Icons.Filled.Home,
+                                contentDescription = stringResource(R.string.item)
+                            )
+                        },
+                        label = { Text(stringResource(R.string.map)) },
+                        selected = currentDestination?.hierarchy?.any { it.route == MapPage.route } == true,
+                        onClick = {
+                            if (currentDestination?.hierarchy?.any { it.route == MapPage.route } != true) {
+                                navController.navigate(MapPage.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = false
+
                                 }
-                                launchSingleTop = true
-                                restoreState = false
-
                             }
-                        }
 
 
-                    }
-                )
-                NavigationBarItem(
-                    icon = { Icon(Icons.Filled.Share, contentDescription = "item") },
-                    label = { Text(stringResource(R.string.connections)) },
-                    selected = currentDestination?.hierarchy?.any { it.route == ConnectionSpace.route || it.route== ConnectedSpace.route } == true,
-                    onClick = {
-                        spaceViewModel.fetchSpaces()
-                        spaceViewModel.getSpaceInfo()
-                        if (spaceViewModel.spaceId.value == null) {
-                            navController.navigate(ConnectionSpace.route) {
+                        },
+                        colors = navItemColors
+
+                    )
+                    NavigationBarItem(
+                        icon = { Icon(Icons.Filled.Share, contentDescription = "item") },
+                        label = { Text(stringResource(R.string.connections)) },
+                        selected = currentDestination?.hierarchy?.any { it.route == ConnectionSpace.route || it.route == ConnectedSpace.route } == true,
+                        onClick = {
+                            spaceViewModel.fetchSpaces()
+                            spaceViewModel.getSpaceInfo()
+                            if (spaceViewModel.spaceId.value == null) {
+                                navController.navigate(ConnectionSpace.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+
+                                }
+                            } else {
+
+                                navController.navigate(ConnectedSpace.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+
+                                }
+                            }
+
+                        },
+                        colors = navItemColors
+
+                    )
+                    NavigationBarItem(
+                        icon = { Icon(Icons.Rounded.Settings, contentDescription = "item") },
+                        label = { Text(stringResource(R.string.profile)) },
+                        selected = currentDestination?.hierarchy?.any { it.route == Profile.route } == true,
+                        onClick = {
+                            navController.navigate(Profile.route) {
                                 popUpTo(navController.graph.findStartDestination().id) {
                                     saveState = true
                                 }
@@ -347,36 +408,12 @@ fun MaterialPage(
                                 restoreState = true
 
                             }
-                        } else {
+                        },
+                        colors = navItemColors
 
-                            navController.navigate(ConnectedSpace.route) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState = true
-                                }
-                                launchSingleTop = true
-                                restoreState = true
+                    )
 
-                            }
-                        }
-
-                    }
-                )
-                NavigationBarItem(
-                    icon = { Icon(Icons.Rounded.Settings, contentDescription = "item") },
-                    label = { Text(stringResource(R.string.profile)) },
-                    selected = currentDestination?.hierarchy?.any { it.route == Profile.route } == true,
-                    onClick = {
-                        navController.navigate(Profile.route) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-
-                        }
-                    }
-                )
-
+                }
             }
         },
 

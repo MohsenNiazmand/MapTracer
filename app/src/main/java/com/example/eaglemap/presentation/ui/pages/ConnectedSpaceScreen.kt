@@ -390,7 +390,7 @@ fun ConnectedSpaceScreen(
 
 
                     LazyColumn(
-                        modifier = Modifier.padding(16.dp, 16.dp, 16.dp, 16.dp)
+                        modifier = Modifier.padding(16.dp, 16.dp, 16.dp, 16.dp).fillMaxSize()
                     ) {
                         items(members) { member ->
                             MemberRow(member, onClick = {}, isOnline = activeUsersList?.contains(member.id) ?: false, onLongClick = {

@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.eaglemap.R
 import com.example.eaglemap.data.model.Language
+import com.example.eaglemap.presentation.ui.theme.neutral100
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
 @Composable
@@ -54,7 +55,7 @@ fun LanguageDropdown(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(color = Color.White)
+                    .background(color = neutral100)
                     .clickable { expanded = true }
                     .padding(16.dp),
                 horizontalArrangement = Arrangement.SpaceBetween

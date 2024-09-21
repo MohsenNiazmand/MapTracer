@@ -44,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -64,6 +65,7 @@ import com.example.eaglemap.presentation.ui.modal.ProfilePictureModal
 import com.example.eaglemap.presentation.ui.navigation.Login
 import com.example.eaglemap.presentation.ui.theme.cyanAccent
 import com.example.eaglemap.presentation.ui.theme.darkAccent
+import com.example.eaglemap.presentation.ui.theme.darkBlue
 import com.example.eaglemap.presentation.ui.theme.errorRed
 import com.example.eaglemap.presentation.ui.theme.offWhite
 import com.example.eaglemap.presentation.ui.theme.primaryBlue
@@ -469,7 +471,9 @@ fun ProfileScreen(
                     .fillMaxWidth()
                     .height(300.dp)
                     .clip(shape = RoundedCornerShape(50.dp))
-                    .background(primaryBlue),
+                    .background( brush = Brush.verticalGradient(
+                        colors = listOf(darkBlue,primaryBlue, cyanAccent) // Adjust colors as needed
+                    )),
 
                 ) {
                 Column(
@@ -510,7 +514,7 @@ fun ProfileScreen(
             })
 
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.weight(1f))
 
             Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) {
                 Button(
