@@ -61,8 +61,12 @@ class UserRepositoryImpl @Inject constructor(
         userDao.update(user)
     }
 
-    override suspend fun deleteUser(user: User) {
-        userDao.delete(user)
+    override suspend fun deleteUser(userId: Int) {
+        try {
+            userDao.delete(userId)
+        }catch (e:Throwable){
+            println(e.message)
+        }
     }
 
     override suspend fun getUser(): Flow<User>? {

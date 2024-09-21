@@ -1,5 +1,6 @@
 package com.example.eaglemap.domain.usecase
 
+import com.example.eaglemap.data.model.CommonResponse
 import com.example.eaglemap.data.model.ConfirmationCodeResponse
 import com.example.eaglemap.data.model.ForgotPasswordResponse
 import com.example.eaglemap.data.model.LoginResponse
@@ -9,9 +10,15 @@ import com.example.eaglemap.domain.repository.AuthRepository
 import com.example.eaglemap.util.ResultBody
 import javax.inject.Inject
 
-class SignInUseCase @Inject constructor(private val repository: AuthRepository) {
+class LoginUseCase @Inject constructor(private val repository: AuthRepository) {
     suspend operator fun invoke(email: String, password: String): ResultBody<LoginResponse> {
-        return repository.singIn(email, password)
+        return repository.login(email, password)
+    }
+}
+
+class LogoutUseCase @Inject constructor(private val repository: AuthRepository) {
+    suspend operator fun invoke(): ResultBody<CommonResponse> {
+        return repository.logout()
     }
 }
 

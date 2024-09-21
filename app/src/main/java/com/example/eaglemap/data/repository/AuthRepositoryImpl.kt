@@ -1,5 +1,6 @@
 package com.example.eaglemap.data.repository
 
+import com.example.eaglemap.data.model.CommonResponse
 import com.example.eaglemap.data.model.ConfirmationCodeRequest
 import com.example.eaglemap.data.model.ConfirmationCodeResponse
 import com.example.eaglemap.data.model.ForgotPasswordRequest
@@ -49,10 +50,19 @@ class AuthRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun singIn(identifier: String, password: String): ResultBody<LoginResponse> {
+    override suspend fun login(identifier: String, password: String): ResultBody<LoginResponse> {
         return try {
-            val response = apiService.singIn(SignInRequest(identifier, password))
+            val response = apiService.login(SignInRequest(identifier, password))
             response.body()?.let { saveToken(it.accessToken, response.body()!!.refreshToken) }
+            ErrorHandler.handle(response)
+        } catch (e: Throwable) {
+            ErrorHandler.handle(e)
+        }
+    }
+
+    override suspend fun logout(): ResultBody<CommonResponse> {
+        return try {
+            val response = apiService.logout()
             ErrorHandler.handle(response)
         } catch (e: Throwable) {
             ErrorHandler.handle(e)

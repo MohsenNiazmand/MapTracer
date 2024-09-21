@@ -94,6 +94,10 @@ class UserViewModel @Inject constructor(
         }
     }
 
+    fun clearUserState(){
+        _user.value=null
+    }
+
     fun initLaunchers(
         pickImageLauncher: ActivityResultLauncher<String>,
         takePictureLauncher: ActivityResultLauncher<Uri>,
@@ -199,9 +203,9 @@ class UserViewModel @Inject constructor(
         }
     }
 
-    fun deleteUserFromDb(user: User){
+    fun deleteUserFromDb(userId: Int){
         viewModelScope.launch {
-            deleteUserUseCase.invoke(user);
+            deleteUserUseCase.invoke(userId);
         }
     }
 }

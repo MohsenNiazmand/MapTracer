@@ -37,7 +37,10 @@ import retrofit2.http.Query
 interface ApiService {
 
     @POST("auth/login")
-    suspend fun singIn(@Body signInRequest: SignInRequest): Response<LoginResponse>
+    suspend fun login(@Body signInRequest: SignInRequest): Response<LoginResponse>
+
+    @POST("auth/logout")
+    suspend fun logout(): Response<CommonResponse>
 
     @POST("auth/send-confirmation-code")
     suspend fun sendConfirmationCode(@Body confirmationCodeRequest: ConfirmationCodeRequest): Response<ConfirmationCodeResponse>

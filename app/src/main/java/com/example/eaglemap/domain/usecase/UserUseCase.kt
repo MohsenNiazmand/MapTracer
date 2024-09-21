@@ -50,7 +50,7 @@ class GetUserUseCase @Inject constructor(private val repository: UserRepository)
 }
 
 class DeleteUserUseCase @Inject constructor(private val repository: UserRepository) {
-    suspend operator fun invoke(user: User) {
-        return repository.deleteUser(user)
+    suspend operator fun invoke(userId: Int) {
+        return repository.deleteUser(userId)
     }
 }

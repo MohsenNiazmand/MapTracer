@@ -1,5 +1,6 @@
 package com.example.eaglemap.domain.repository
 
+import com.example.eaglemap.data.model.CommonResponse
 import com.example.eaglemap.data.model.ConfirmationCodeResponse
 import com.example.eaglemap.data.model.ForgotPasswordResponse
 import com.example.eaglemap.data.model.LoginResponse
@@ -9,7 +10,8 @@ import com.example.eaglemap.util.ResultBody
 
 
 interface AuthRepository {
-    suspend fun singIn(identifier: String, password: String): ResultBody<LoginResponse>
+    suspend fun login(identifier: String, password: String): ResultBody<LoginResponse>
+    suspend fun logout(): ResultBody<CommonResponse>
     suspend fun sendConfirmationCode(email: String): ResultBody<ConfirmationCodeResponse>
     suspend fun signUp(email: String, password: String, username: String, code: String): ResultBody<SignUpResponse>
     suspend fun resetPassword(token: String, password: String): ResultBody<ResetPasswordResponse>

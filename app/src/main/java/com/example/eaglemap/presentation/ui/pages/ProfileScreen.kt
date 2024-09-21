@@ -95,6 +95,7 @@ fun ProfileScreen(
     val currentLanguage by userViewModel.currentLanguage.collectAsState()
 
     val userState by userViewModel.user.collectAsState()
+    val logoutState by authViewModel.logoutState.collectAsState()
     val errorState by userViewModel.errorState.collectAsState()
 
 
@@ -163,7 +164,7 @@ fun ProfileScreen(
     val deleteResult by userViewModel.deleteResult.collectAsState()
 
 
-    AppPage(appBarTitle = stringResource(id = R.string.profile), content = {
+    AppPage(appBarTitle = stringResource(id = R.string.profile), loading = profileLoading, content = {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
@@ -173,20 +174,13 @@ fun ProfileScreen(
                 .supportWideScreen()
                 .verticalScroll(rememberScrollState())
         ) {
-            if (userState is ResultBody.Loading)
-                LinearProgressIndicator(Modifier.fillMaxWidth())
 
             if (logoutDialog)
                 EagleWarningDialog(
                     onDismiss = { setLogoutDialogVisible(false) },
                     onAccept = {
+                        setLogoutDialogVisible(false)
                         authViewModel.logout()
-                        spaceViewModel.disconnectSocket()
-                        spaceViewModel.stopLocationService(mContext)
-                        user?.let { userViewModel.deleteUserFromDb(it) }
-                        parentNav.navigate(Login.route) {
-                            popUpTo(0)
-                        }
                     },
                     onDecline = {
                         setLogoutDialogVisible(false)
@@ -202,7 +196,7 @@ fun ProfileScreen(
                         spaceViewModel.disconnectSocket()
                         spaceViewModel.stopLocationService(mContext)
 //                        spaceViewModel.deleteAccount
-                        user?.let { userViewModel.deleteUserFromDb(it) }
+                        user?.let { userViewModel.deleteUserFromDb(it.id) }
                         parentNav.navigate(Login.route) {
                             popUpTo(0)
                         }
@@ -214,6 +208,46 @@ fun ProfileScreen(
                 )
 
             Spacer(modifier = Modifier.height(16.dp))
+
+            when (logoutState) {
+                is ResultBody.Loading -> {
+                    LaunchedEffect(Unit) {
+                        profileLoading = true
+                    }
+                }
+
+                is ResultBody.Success -> {
+
+                    LaunchedEffect(Unit) {
+                        profileLoading = false
+                        user?.let { userViewModel.deleteUserFromDb(it.id) }
+                        userViewModel.clearUserState()
+                        spaceViewModel.setSpaceId(null)
+                        spaceViewModel.clearSocketData()
+                        spaceViewModel.clearConnectionStates()
+                        spaceViewModel.stopLocationService(mContext)
+                        parentNav.navigate(Login.route) {
+                            popUpTo(0)
+                        }
+
+
+                    }
+                }
+
+                is ResultBody.Error -> {
+                    LaunchedEffect(Unit) {
+                        profileLoading = false
+                        Toast.makeText(
+                            mContext,
+                            "Error: ${(logoutState as ResultBody.Error).exception.message}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+
+                null -> { /* Default or empty state */
+                }
+            }
 
 
             when (uploadResult) {

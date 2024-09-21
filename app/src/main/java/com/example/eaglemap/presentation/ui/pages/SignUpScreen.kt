@@ -50,7 +50,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.eaglemap.R
 import com.example.eaglemap.presentation.ui.AppPage
-import com.example.eaglemap.presentation.ui.theme.darkAccent
 import com.example.eaglemap.presentation.ui.theme.primaryBlue
 import com.example.eaglemap.presentation.viewmodel.AuthViewModel
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
@@ -136,7 +135,7 @@ fun SignUpScreen(
                                 mContext.getString(R.string.successfully_registered),
                                 Toast.LENGTH_SHORT
                             ).show()
-                            authViewModel.signIn(identifier = usernameText.text, passwordText.text)
+                            authViewModel.login(identifier = usernameText.text, passwordText.text)
 
                         }
                     }

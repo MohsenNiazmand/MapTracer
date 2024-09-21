@@ -20,6 +20,6 @@ interface UserDao {
     @Query("SELECT * FROM user")
     fun getUser(): Flow<User>?
 
-    @Delete
-    suspend fun delete(user: User)
+    @Query("DELETE FROM user WHERE id = :userId")
+    suspend fun delete(userId: Int)
 }

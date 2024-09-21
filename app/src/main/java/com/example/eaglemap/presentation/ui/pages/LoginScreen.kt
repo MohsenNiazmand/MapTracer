@@ -270,7 +270,7 @@ fun LoginScreen(
                 keyboardActions = KeyboardActions(
                     onDone = {
                         if (usernameText.text.isNotBlank() && passwordText.text.isNotBlank()) {
-                            authViewModel.signIn(usernameText.text, passwordText.text)
+                            authViewModel.login(usernameText.text, passwordText.text)
                         }
                         focusManager.clearFocus()
                     }
@@ -287,7 +287,7 @@ fun LoginScreen(
                 onClick = {
 
                     if (usernameText.text.isNotBlank() && passwordText.text.isNotBlank()) {
-                        authViewModel.signIn(usernameText.text, passwordText.text)
+                        authViewModel.login(usernameText.text, passwordText.text)
                     } else {
                         Toast.makeText(
                             mContext,

@@ -2,6 +2,7 @@ package com.example.eaglemap.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.eaglemap.data.model.CommonResponse
 import com.example.eaglemap.data.model.ConfirmationCodeResponse
 import com.example.eaglemap.data.model.ForgotPasswordResponse
 import com.example.eaglemap.data.model.LoginResponse
@@ -10,10 +11,11 @@ import com.example.eaglemap.data.model.SignUpResponse
 import com.example.eaglemap.domain.usecase.ForgotPasswordUseCase
 import com.example.eaglemap.domain.usecase.GetRefreshTokenUseCase
 import com.example.eaglemap.domain.usecase.GetTokenUseCase
+import com.example.eaglemap.domain.usecase.LoginUseCase
+import com.example.eaglemap.domain.usecase.LogoutUseCase
 import com.example.eaglemap.domain.usecase.RemoveTokensUseCase
 import com.example.eaglemap.domain.usecase.ResetPasswordUseCase
 import com.example.eaglemap.domain.usecase.SendConfirmationCodeUseCase
-import com.example.eaglemap.domain.usecase.SignInUseCase
 import com.example.eaglemap.domain.usecase.SignUpUseCase
 import com.example.eaglemap.util.ResultBody
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -24,7 +26,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AuthViewModel @Inject constructor(
-    private val signInUseCase: SignInUseCase,
+    private val loginUseCase: LoginUseCase,
     private val sendConfirmationCodeUseCase: SendConfirmationCodeUseCase,
     private val signUpUseCase: SignUpUseCase,
     private val resetPasswordUseCase: ResetPasswordUseCase,
@@ -32,12 +34,16 @@ class AuthViewModel @Inject constructor(
     private val getToken:GetTokenUseCase,
     private val getRefreshTokenUseCase: GetRefreshTokenUseCase,
     private val removeTokensUseCase: RemoveTokensUseCase,
+    private val logoutUseCase: LogoutUseCase
 
 
     ) : ViewModel() {
 
     private val _loginState = MutableStateFlow<ResultBody<LoginResponse>?>(null)
     val loginState: StateFlow<ResultBody<LoginResponse>?> get() = _loginState
+
+    private val _logoutState = MutableStateFlow<ResultBody<CommonResponse>?>(null)
+    val logoutState: StateFlow<ResultBody<CommonResponse>?> get() = _logoutState
 
     private val _confirmationCodeState = MutableStateFlow<ResultBody<ConfirmationCodeResponse>?>(null)
     val confirmationCodeState: StateFlow<ResultBody<ConfirmationCodeResponse>?> get() = _confirmationCodeState
@@ -63,12 +69,14 @@ class AuthViewModel @Inject constructor(
     }
 
 
-    fun signIn(identifier: String, password: String) {
+    fun login(identifier: String, password: String) {
         viewModelScope.launch {
             _loginState.value=ResultBody.Loading
-            _loginState.value = signInUseCase(identifier, password)
+            _loginState.value = loginUseCase(identifier, password)
         }
     }
+
+
 
     fun sendConfirmationCode(email: String) {
         viewModelScope.launch {
@@ -100,6 +108,8 @@ class AuthViewModel @Inject constructor(
 
     fun logout(){
         viewModelScope.launch {
+            _logoutState.value=ResultBody.Loading
+            _logoutState.value = logoutUseCase()
             removeTokensUseCase.invoke()
         }
     }
