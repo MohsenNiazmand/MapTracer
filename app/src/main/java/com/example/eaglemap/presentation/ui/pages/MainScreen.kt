@@ -47,7 +47,8 @@ import com.example.eaglemap.presentation.ui.navigation.HomeNavigationComposable
 import com.example.eaglemap.presentation.ui.navigation.MapPage
 import com.example.eaglemap.presentation.ui.navigation.Profile
 import com.example.eaglemap.presentation.ui.theme.cyanAccent
-import com.example.eaglemap.presentation.ui.theme.neutral100
+import com.example.eaglemap.presentation.ui.theme.darkBlue
+import com.example.eaglemap.presentation.ui.theme.softBlue
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
 import com.example.eaglemap.service.ForegroundService.Companion.NOTIFICATION_ID_NEW_JOIN_REQUEST
@@ -311,9 +312,9 @@ fun MaterialPage(
     }
 
     val navItemColors=NavigationBarItemColors(
-        selectedIconColor = cyanAccent,             // Color for the selected icon
+        selectedIconColor = darkBlue,             // Color for the selected icon
         unselectedIconColor = Color.Black,           // Color for the unselected icon
-        selectedIndicatorColor = neutral100,        // Color for the indicator under the selected item
+        selectedIndicatorColor = softBlue,        // Color for the indicator under the selected item
         selectedTextColor = Color.Red,             // Color for the selected text label
         unselectedTextColor = Color.Red,           // Color for the unselected text label
         disabledIconColor = Color.Red,        // Color for the disabled icon (optional)

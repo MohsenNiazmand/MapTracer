@@ -34,8 +34,10 @@ import coil.request.ImageRequest
 import coil.request.SuccessResult
 import coil.transform.CircleCropTransformation
 import com.example.eaglemap.R
+import com.example.eaglemap.data.model.User
 import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
+import com.example.eaglemap.util.ResultBody
 import com.example.eaglemap.util.getCurrentLocation
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMapOptions

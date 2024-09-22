@@ -98,7 +98,7 @@ fun MainNavigationComposable(
             "auth/reset/{token}",
             arguments = listOf(navArgument("token") { type = NavType.StringType }),
             deepLinks = listOf(navDeepLink {
-                uriPattern = "https://eaglemap:3000/auth/reset/{token}"
+                uriPattern = "https://maptracer/auth/reset/{token}"
             })
         ) { backStackEntry ->
             val token = backStackEntry.arguments?.getString("token")

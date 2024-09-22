@@ -85,7 +85,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <data android:scheme="https" android:host="eaglemap" android:port="3000" android:pathPrefix="/auth/reset" />
+                <data android:scheme="https" android:host="maptracer" android:pathPrefix="/auth/reset" />
             </intent-filter>
 
         </activity>

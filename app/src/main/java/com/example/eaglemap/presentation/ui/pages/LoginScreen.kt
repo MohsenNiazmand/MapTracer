@@ -129,7 +129,9 @@ fun LoginScreen(
             LaunchedEffect(Unit) {
                 val userSpaceId = (userState as ResultBody.Success<User>).data.spaceId
                 spaceViewModel.setSpaceId(userSpaceId)
-                spaceViewModel.getSpaceInfo()
+                if(userSpaceId!=null){
+                    spaceViewModel.getLastLocations()
+                }
 
             }
         }

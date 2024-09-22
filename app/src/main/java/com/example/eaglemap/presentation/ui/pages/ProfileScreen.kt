@@ -1,6 +1,7 @@
 package com.example.eaglemap.presentation.ui.pages
 
 import android.app.Activity
+import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -12,6 +13,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.ExitToApp
 import androidx.compose.material.ripple.rememberRipple
 import androidx.compose.material3.Button
@@ -58,6 +61,7 @@ import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
 import coil.transform.CircleCropTransformation
 import com.example.eaglemap.R
+import com.example.eaglemap.data.COMPANY_EMAIL
 import com.example.eaglemap.data.model.Language
 import com.example.eaglemap.data.model.User
 import com.example.eaglemap.presentation.ui.AppPage
@@ -68,6 +72,7 @@ import com.example.eaglemap.presentation.ui.theme.cyanAccent
 import com.example.eaglemap.presentation.ui.theme.darkAccent
 import com.example.eaglemap.presentation.ui.theme.darkBlue
 import com.example.eaglemap.presentation.ui.theme.errorRed
+import com.example.eaglemap.presentation.ui.theme.neutral100
 import com.example.eaglemap.presentation.ui.theme.offWhite
 import com.example.eaglemap.presentation.ui.theme.primaryBlue
 import com.example.eaglemap.presentation.ui.widgets.LanguageDropdown
@@ -474,9 +479,11 @@ fun ProfileScreen(
                     .fillMaxWidth()
                     .height(260.dp)
                     .clip(shape = RoundedCornerShape(16.dp))
-                    .background( brush = Brush.verticalGradient(
-                        colors = listOf(darkBlue,primaryBlue, cyanAccent) // Adjust colors as needed
-                    )),
+                    .background(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(primaryBlue, cyanAccent) // Adjust colors as needed
+                        )
+                    ),
 
                 ) {
                 Column(
@@ -509,19 +516,46 @@ fun ProfileScreen(
 
             val rootView = LocalView.current
 
-            LanguageDropdown(languages = languages, currentLanguageCode = currentLanguage, onLanguageSelected = { LNG ->
-                if(currentLanguage!=LNG){
-                    forceLayoutDirection(rootView, "en")
-                    userViewModel.changeLanguage(LNG)
 
-                }
-
-            })
 
 
             Spacer(modifier = Modifier.weight(1f))
 
             Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) {
+                LanguageDropdown(languages = languages, currentLanguageCode = currentLanguage, onLanguageSelected = { LNG ->
+                    if(currentLanguage!=LNG){
+                        forceLayoutDirection(rootView, "en")
+                        userViewModel.changeLanguage(LNG)
+
+                    }
+
+                })
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Button(
+                    onClick = {
+                        val emailUri = "mailto:$COMPANY_EMAIL"
+
+                        val intent = Intent(Intent.ACTION_SENDTO).apply {
+                            data = Uri.parse(emailUri)
+                        }
+                        mContext.startActivity(intent)                    },
+                    colors = ButtonDefaults.buttonColors(neutral100),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                        .padding(top = 10.dp),
+                    shape = RoundedCornerShape(16.dp),
+                ) {
+                    Row(modifier = Modifier
+                        .fillMaxWidth(),horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(text = stringResource(R.string.contact_us))
+                        Icon(Icons.Rounded.Email, tint = darkAccent, contentDescription = "Exit Icon")
+                    }
+
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+
                 Button(
                     onClick = {
                         setDeleteAccountDialog(true)
@@ -533,9 +567,12 @@ fun ProfileScreen(
                         .padding(top = 10.dp),
                     shape = RoundedCornerShape(16.dp),
                 ) {
-                    Text(text = stringResource(R.string.delete_account), color = offWhite)
-                    Spacer(modifier = Modifier.width(16.dp))
-                    Icon(Icons.Rounded.Delete, contentDescription = "Exit Icon")
+                    Row(modifier = Modifier
+                        .fillMaxWidth(),horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(text = stringResource(R.string.delete_account), color = offWhite)
+                        Icon(Icons.Rounded.Delete, contentDescription = "Exit Icon")
+                    }
+
                 }
                 Spacer(modifier = Modifier.height(8.dp))
                 Button(
@@ -549,9 +586,11 @@ fun ProfileScreen(
                         .padding(top = 10.dp),
                     shape = RoundedCornerShape(16.dp),
                 ) {
-                    Text(text = stringResource(R.string.log_out), color = offWhite)
-                    Spacer(modifier = Modifier.width(16.dp))
-                    Icon(Icons.Rounded.ExitToApp, contentDescription = "Exit Icon")
+                    Row(modifier = Modifier
+                        .fillMaxWidth(),horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(text = stringResource(R.string.log_out), color = offWhite)
+                        Icon(Icons.Rounded.ExitToApp, contentDescription = "Exit Icon")
+                    }
                 }
             }
 
