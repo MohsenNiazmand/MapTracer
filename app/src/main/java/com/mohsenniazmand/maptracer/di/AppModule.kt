@@ -1,0 +1,166 @@
+package com.mohsenniazmand.maptracer.di
+
+
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.security.crypto.EncryptedSharedPreferences
+import androidx.security.crypto.MasterKey
+import com.mohsenniazmand.maptracer.data.BASE_URL
+import com.mohsenniazmand.maptracer.data.IS_LOCAL_SERVER
+import com.mohsenniazmand.maptracer.data.remote.ApiService
+import com.mohsenniazmand.maptracer.data.remote.SocketManager
+import com.mohsenniazmand.maptracer.util.ErrorHandler
+import com.mohsenniazmand.maptracer.util.SecureStorage
+import com.mohsenniazmand.maptracer.util.TokenInterceptor
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import java.util.concurrent.TimeUnit
+import javax.inject.Provider
+import javax.inject.Singleton
+import javax.net.ssl.SSLContext
+import javax.net.ssl.TrustManager
+import javax.net.ssl.X509TrustManager
+
+
+@Module
+@InstallIn(SingletonComponent::class)
+object AppModule {
+
+    @Provides
+    @Singleton
+    fun provideOkHttpClient(
+        tokenInterceptor: TokenInterceptor
+    ): OkHttpClient {
+        if (IS_LOCAL_SERVER) {
+            val trustAllCerts = arrayOf<TrustManager>(object : X509TrustManager {
+                override fun checkClientTrusted(
+                    chain: Array<java.security.cert.X509Certificate>,
+                    authType: String
+                ) {
+                }
+
+                override fun checkServerTrusted(
+                    chain: Array<java.security.cert.X509Certificate>,
+                    authType: String
+                ) {
+                }
+
+                override fun getAcceptedIssuers(): Array<java.security.cert.X509Certificate> =
+                    arrayOf()
+            })
+
+            val sslContext = SSLContext.getInstance("SSL")
+            sslContext.init(null, trustAllCerts, java.security.SecureRandom())
+            val sslSocketFactory = sslContext.socketFactory
+
+            return OkHttpClient.Builder()
+                .sslSocketFactory(sslSocketFactory, trustAllCerts[0] as X509TrustManager)
+                .hostnameVerifier { _, _ -> true }
+                .addInterceptor(HttpLoggingInterceptor().apply {
+                    setLevel(HttpLoggingInterceptor.Level.BODY)
+                })
+                .addInterceptor(
+                    tokenInterceptor
+                ) // Add the TokenInterceptor
+
+                .connectTimeout(30, TimeUnit.SECONDS)  // Increase the timeout
+                .readTimeout(30, TimeUnit.SECONDS)     // Increase the timeout
+                .writeTimeout(30, TimeUnit.SECONDS)    // Increase the timeout
+                .build()
+        } else {
+            return OkHttpClient.Builder()
+                .addInterceptor(HttpLoggingInterceptor().apply {
+                    setLevel(HttpLoggingInterceptor.Level.BODY)
+                })
+
+                .addInterceptor(
+                    tokenInterceptor
+                ) // Add the TokenInterceptor
+
+                .connectTimeout(30, TimeUnit.SECONDS)  // Increase the timeout
+                .readTimeout(30, TimeUnit.SECONDS)     // Increase the timeout
+                .writeTimeout(30, TimeUnit.SECONDS)
+                .build()
+        }
+
+
+    }
+
+    @Provides
+    @Singleton
+    fun provideApiService(retrofit: Retrofit): ApiService {
+        return retrofit.create(ApiService::class.java)
+    }
+
+
+    @Provides
+    @Singleton
+    fun provideErrorHandler(): ErrorHandler {
+        return ErrorHandler
+    }
+
+    @Provides
+    @Singleton
+    fun provideRetrofit(okHttpClient: OkHttpClient): Retrofit {
+
+        return Retrofit.Builder()
+            .baseUrl(BASE_URL)
+            .addConverterFactory(GsonConverterFactory.create())
+            .client(okHttpClient)
+            .build()
+    }
+
+
+    @Provides
+    @Singleton
+    fun provideSecureStorage(encryptedSharedPreferences: SharedPreferences): SecureStorage {
+        return SecureStorage(encryptedSharedPreferences)
+    }
+
+    @Provides
+    @Singleton
+    fun provideEncryptedSharedPreferences(@ApplicationContext context: Context): SharedPreferences {
+        val masterKeyAlias = MasterKey.Builder(context)
+            .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+            .build()
+
+        return EncryptedSharedPreferences.create(
+            context,
+            "secure_prefs",
+            masterKeyAlias,
+            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+        )
+    }
+
+    @Provides
+    @Singleton
+    fun provideTokenInterceptor(
+        secureStorage: SecureStorage,
+        apiServiceProvider: Provider<ApiService>,
+        errorHandler: ErrorHandler,
+        @ApplicationContext context: Context
+    ): TokenInterceptor {
+        return TokenInterceptor(secureStorage, apiServiceProvider, errorHandler, context)
+    }
+
+    @Module
+    @InstallIn(SingletonComponent::class)
+    object SocketModule {
+        @Provides
+        @Singleton
+        fun provideSocketManager(
+            okHttpClient: OkHttpClient,
+            secureStorage: SecureStorage,
+        ): SocketManager {
+            return SocketManager(okHttpClient = okHttpClient, secureStorage = secureStorage)
+        }
+    }
+}

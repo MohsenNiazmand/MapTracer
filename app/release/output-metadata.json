@@ -4,7 +4,7 @@
     "type": "APK",
     "kind": "Directory"
   },
-  "applicationId": "com.example.eaglemap",
+  "applicationId": "com.mohsenniazmand.maptracer",
   "variantName": "release",
   "elements": [
     {

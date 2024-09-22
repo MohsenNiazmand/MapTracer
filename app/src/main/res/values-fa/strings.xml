@@ -148,7 +148,7 @@
     <string name="essential_permissions">دسترسی های ضروری</string>
     <string name="following_permissions_are_necessary_for_the_operation_of_the_application">مجوزهای زیر برای عملکرد برنامه ضروری است</string>
     <string name="location_permissions_description">• مجوزهای مکان برای دسترسی به موقعیت مکانی شما برای ردیابی</string>
-    <string name="notification_permission_description">• مجوز اعلان برای نمایش سرویس نقشه Eagle و اجرای صحیح عملکرد برنامه</string>
+    <string name="notification_permission_description">• مجوز اعلان برای نمایش سرویس نقشه ردیاب و اجرای صحیح عملکرد برنامه</string>
     <string name="camera_permission_description">• اجازه دوربین برای دسترسی به دوربین شما زمانی که می خواهید عکس نمایه خود را آپلود کنید</string>
     <string name="tracer_service">سرویس ردیاب</string>
     <string name="wants_to_join_the_space">میخواهد به فضا اضافه شود</string>

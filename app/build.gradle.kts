@@ -9,17 +9,17 @@ plugins {
 android {
     signingConfigs {
         create("release") {
-            storeFile = file("/mnt/D/projects/mine/EagleMap/key/releasekey.jks")
+            storeFile = file("/mnt/D/projects/mine/MapTracer/key/releasekey.jks")
             storePassword = "3020350980Mn!"
             keyPassword = "moh1995SEN"
             keyAlias = "eagleKey"
         }
     }
-    namespace = "com.example.eaglemap"
+    namespace = "com.mohsenniazmand.maptracer"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.example.eaglemap"
+        applicationId = "com.mohsenniazmand.maptracer"
         minSdk = 23
         targetSdk = 34
         versionCode = 1

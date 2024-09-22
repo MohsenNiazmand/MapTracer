@@ -1,0 +1,349 @@
+package com.mohsenniazmand.maptracer.presentation.viewmodel
+
+import android.annotation.SuppressLint
+import android.content.Context
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.mohsenniazmand.maptracer.data.model.CommonResponse
+import com.mohsenniazmand.maptracer.data.model.ManageUserSpaceResponse
+import com.mohsenniazmand.maptracer.data.model.PaginatedResponse
+import com.mohsenniazmand.maptracer.data.model.Space
+import com.mohsenniazmand.maptracer.data.model.User
+import com.mohsenniazmand.maptracer.data.remote.ConnectionStatus
+import com.mohsenniazmand.maptracer.data.remote.DeleteSpaceResponse
+import com.mohsenniazmand.maptracer.data.remote.LeaveSpaceResponse
+import com.mohsenniazmand.maptracer.data.remote.ManageSpaceResponse
+import com.mohsenniazmand.maptracer.data.remote.NewJoinRequest
+import com.mohsenniazmand.maptracer.data.remote.ReceivedLocationResponse
+import com.mohsenniazmand.maptracer.data.remote.SocketManager
+import com.mohsenniazmand.maptracer.domain.usecase.CreateSpaceUseCase
+import com.mohsenniazmand.maptracer.domain.usecase.DeleteSpaceUseCase
+import com.mohsenniazmand.maptracer.domain.usecase.GetLastLocationsUseCase
+import com.mohsenniazmand.maptracer.domain.usecase.GetTokenUseCase
+import com.mohsenniazmand.maptracer.domain.usecase.JoinSpaceUseCase
+import com.mohsenniazmand.maptracer.domain.usecase.LeaveSpaceUseCase
+import com.mohsenniazmand.maptracer.domain.usecase.ListSpacesUseCase
+import com.mohsenniazmand.maptracer.domain.usecase.ManageSpaceUseCase
+import com.mohsenniazmand.maptracer.domain.usecase.SearchSpaceUseCase
+import com.mohsenniazmand.maptracer.domain.usecase.ViewSpaceUseCase
+import com.mohsenniazmand.maptracer.service.ForegroundService
+import com.mohsenniazmand.maptracer.util.ResultBody
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@SuppressLint("SuspiciousIndentation")
+@HiltViewModel
+class SpaceViewModel @Inject constructor(
+    private val createSpaceUseCase: CreateSpaceUseCase,
+    private val joinSpaceUseCase: JoinSpaceUseCase,
+    private val leaveSpaceUseCase: LeaveSpaceUseCase,
+    private val deleteSpaceUseCase: DeleteSpaceUseCase,
+    private val searchSpaceUseCase: SearchSpaceUseCase,
+    private val manageSpaceUseCase: ManageSpaceUseCase,
+    private val viewSpaceUseCase: ViewSpaceUseCase,
+    private val listSpacesUseCase: ListSpacesUseCase, // write codes for implement this, suitable codes for paginate and show spaces in ui
+    private val getLastLocationsUseCase: GetLastLocationsUseCase,
+    private val getToken: GetTokenUseCase,
+    private val socketManager: SocketManager,
+
+
+    ) : ViewModel() {
+
+
+    private val _createState = MutableStateFlow<ResultBody<Space>?>(null)
+    val createState: StateFlow<ResultBody<Space>?> get() = _createState
+
+    private val _joinState = MutableStateFlow<ResultBody<CommonResponse>?>(null)
+    val joinState: StateFlow<ResultBody<CommonResponse>?> get() = _joinState
+
+    private val _leaveState = MutableStateFlow<ResultBody<CommonResponse>?>(null)
+    val leaveState: StateFlow<ResultBody<CommonResponse>?> get() = _leaveState
+
+    private val _deleteState = MutableStateFlow<ResultBody<CommonResponse>?>(null)
+    val deleteState: StateFlow<ResultBody<CommonResponse>?> get() = _deleteState
+
+    private val _searchState = MutableStateFlow<ResultBody<List<Space>?>?>(null)
+    val searchState: StateFlow<ResultBody<List<Space>?>?> get() = _searchState
+
+    private val _manageState = MutableStateFlow<ResultBody<ManageUserSpaceResponse>?>(null)
+    val manageState: StateFlow<ResultBody<ManageUserSpaceResponse>?> get() = _manageState
+
+    private val _spaceInfoState = MutableStateFlow<ResultBody<Space>?>(null)
+    val spaceInfoState: StateFlow<ResultBody<Space>?> get() = _spaceInfoState
+
+    private val _spaceId = MutableStateFlow<Int?>(null)
+    val spaceId: StateFlow<Int?> get() = _spaceId
+
+
+    private val _spacesListState = MutableStateFlow<ResultBody<PaginatedResponse<Space>>?>(null)
+    val spacesListState: StateFlow<ResultBody<PaginatedResponse<Space>>?> get() = _spacesListState
+    var currentPage: Int = 1
+
+
+    val ownerId: Int? get() = (spaceInfoState.value as? ResultBody.Success<Space>)?.data?.ownerId
+
+    val connectionStatus: StateFlow<ConnectionStatus> = socketManager.connectionStatus
+    val newJoinRequest: StateFlow<NewJoinRequest?> = socketManager.newJoinRequest
+    val leaveSpaceResponse: StateFlow<LeaveSpaceResponse?> = socketManager.leaveSpaceResponse
+    var deleteSpaceResponse: StateFlow<DeleteSpaceResponse?> = socketManager.deleteSpaceResponse
+    var acceptMemberResponse: StateFlow<ManageSpaceResponse?> = socketManager.acceptMemberResponse
+    var declineMemberResponse: StateFlow<ManageSpaceResponse?> = socketManager.declineMemberResponse
+    var removeMemberResponse: StateFlow<ManageSpaceResponse?> = socketManager.removeMemberResponse
+    var activeUsers: StateFlow<List<Int>?> = socketManager.activeUsers
+
+    private val _locationUpdates = MutableStateFlow<List<ReceivedLocationResponse>>(emptyList())
+    val locationUpdates: StateFlow<List<ReceivedLocationResponse>> get() = _locationUpdates
+
+
+    private val _lastLocationsState = MutableStateFlow<ResultBody<List<User>?>?>(null)
+    val lastLocationsState: StateFlow<ResultBody<List<User>?>?> get() = _lastLocationsState
+
+
+    //
+    private val _token = MutableStateFlow<String?>(null)
+    val token: StateFlow<String?> get() = _token
+
+    init {
+        viewModelScope.launch {
+            _token.value = getToken.invoke()
+        }
+        if (token.value?.isNotBlank() == true && spaceId.value != null) {
+            connectSocket()
+            getLocationsFromSocket()
+        }
+
+
+    }
+
+    fun getLocationsFromSocket() {
+        viewModelScope.launch {
+            socketManager.locationUpdates.collect { newUpdate ->
+                newUpdate?.let {
+                    updateLocationList(it)
+                }
+            }
+        }
+    }
+
+    private fun updateLocationList(newUpdate: ReceivedLocationResponse) {
+        val currentList = _locationUpdates.value.toMutableList()
+
+        // Find index of the existing data with the same userId
+        val existingIndex = currentList.indexOfFirst { it.userId == newUpdate.userId }
+
+        // If the user already exists in the list, replace the old data with the new one
+        if (existingIndex != -1) {
+            currentList[existingIndex] = newUpdate
+        } else {
+            // If the user is not in the list, add the new data
+            currentList.add(newUpdate)
+        }
+
+        // Emit the updated list
+        _locationUpdates.value = currentList
+    }
+
+    fun getLastLocations(){
+        viewModelScope.launch {
+            _lastLocationsState.value = ResultBody.Loading
+            val result = getLastLocationsUseCase.invoke(spaceId.value?:0)
+            _lastLocationsState.value=result
+            if(result is ResultBody.Success){
+                result.data?.forEach { user ->
+                    // Map User object to ReceivedLocationResponse
+                    val receivedLocation = ReceivedLocationResponse(
+                        userId = user.id,
+                        userName = user.username,
+                        profilePicture = user.profilePicture,
+                        latitude = user.lastLocation?.latitude,
+                        longitude = user.lastLocation?.longitude,
+                        timestamp = user.lastLocation?.timestamp
+                    )
+
+                    // Update the location list with the new location data
+                    updateLocationList(receivedLocation)
+                }
+            }
+        }
+    }
+
+    fun removeLocationUpdateByUserId(userId: Int) {
+        // Get the current list
+        val currentList = _locationUpdates.value
+
+        // Filter out the item with the specified userId
+        val updatedList = currentList.filterNot { it.userId == userId }
+
+        // Update the StateFlow with the new list
+        _locationUpdates.value = updatedList
+    }
+
+    fun connectSocket() {
+        socketManager.connectSocket()
+    }
+
+    fun disconnectSocket() {
+        socketManager.disconnectSocket()
+    }
+
+
+    fun startLocationService(context: Context) {
+        ForegroundService.startService(context)
+    }
+
+    fun stopLocationService(context: Context) {
+        ForegroundService.stopService(context)
+    }
+
+    fun stopListenLocation() {
+        socketManager.stopListenLocations()
+        _locationUpdates.value = emptyList()
+
+    }
+
+    fun setSpaceId(id: Int?) {
+        _spaceId.value = id
+    }
+
+    fun clearConnectionStates() {
+        _createState.value = null
+        _joinState.value = null
+        _leaveState.value = null
+        _deleteState.value = null
+        _spaceInfoState.value = null
+        _createState.value = null
+        _spacesListState.value = null
+    }
+
+    fun clearSocketData() {
+        socketManager.clearSocketData()
+    }
+
+    fun createSpace(name: String, password: String) {
+        viewModelScope.launch {
+            _createState.value = ResultBody.Loading
+
+            // Observe the connection status
+            socketManager.connectionStatus.collectLatest { status ->
+                when (status) {
+                    ConnectionStatus.CONNECTED -> {
+                        // If connected, invoke the createSpace use case
+                        _createState.value = createSpaceUseCase.invoke(name, password)
+                    }
+                    ConnectionStatus.DISCONNECTED -> {
+                        // If disconnected, try to reconnect
+                        socketManager.connectSocket()
+
+                        // After attempting to reconnect, wait for the connection to succeed
+                        socketManager.connectionStatus.collectLatest { reconnectStatus ->
+                            if (reconnectStatus == ConnectionStatus.CONNECTED) {
+                                // Once connected, invoke the createSpace use case
+                                _createState.value = createSpaceUseCase.invoke(name, password)
+                            }
+                        }
+                    }
+                    ConnectionStatus.CONNECTING -> {
+                        // Optionally, handle the connecting state
+                        // You can wait for it to change to CONNECTED or DISCONNECTED
+                    }
+                }
+            }
+        }
+    }
+
+//    fun createSpace(name: String, password: String) {
+//            viewModelScope.launch {
+//                _createState.value = ResultBody.Loading
+//                //i want to observe connectionStatus here and if socket is connected do below code, if not try recconnect socket
+//                _createState.value = createSpaceUseCase.invoke(name, password)
+//        }
+//
+//    }
+
+    fun joinSpace(spaceName: String, password: String) {
+        viewModelScope.launch {
+            _joinState.value = ResultBody.Loading
+            _joinState.value = joinSpaceUseCase.invoke(spaceName, password)
+        }
+    }
+
+    fun leaveSpace() {
+        viewModelScope.launch {
+            _leaveState.value = ResultBody.Loading
+            _leaveState.value = spaceId.value?.let { leaveSpaceUseCase.invoke(it) }
+        }
+    }
+
+    fun deleteSpace() {
+        viewModelScope.launch {
+            _deleteState.value = ResultBody.Loading
+            _deleteState.value = spaceId.value?.let { deleteSpaceUseCase.invoke(it) }
+        }
+    }
+
+    fun searchSpace(spaceName: String) {
+        viewModelScope.launch {
+            _searchState.value = ResultBody.Loading
+            _searchState.value = searchSpaceUseCase.invoke(spaceName)
+        }
+    }
+
+    fun manageSpace(action: String, userId: Int) {
+        viewModelScope.launch {
+            _manageState.value = ResultBody.Loading
+            _manageState.value = manageSpaceUseCase.invoke(action, userId, spaceId.value ?: 0)
+        }
+    }
+
+    fun getSpaceInfo() {
+        if (_token.value == null) {
+            viewModelScope.launch {
+                _token.value = getToken.invoke()
+            }
+        }
+        if (token.value?.isNotBlank() == true && spaceId.value != null) {
+            viewModelScope.launch {
+                _spaceInfoState.value = ResultBody.Loading
+                _spaceInfoState.value = spaceId.value?.let { viewSpaceUseCase.invoke(it) }
+                socketManager.connectSocket()
+            }
+        }
+
+    }
+
+    fun fetchSpaces(sortBy: String = "createdAt", order: String = "ASC") {
+        if (_token.value == null) {
+            viewModelScope.launch {
+
+                _token.value = getToken.invoke()
+            }
+        }
+        if (token.value?.isNotBlank() == true && spaceId.value == null) {
+            viewModelScope.launch {
+                _spacesListState.value = ResultBody.Loading
+                _spacesListState.value =
+                    listSpacesUseCase.invoke(1, 10, sortBy = sortBy, order = order)
+                currentPage = 1
+
+            }
+        }
+    }
+
+    fun fetchMoreSpaces(perPage: Int = 10, sortBy: String = "createdAt", order: String = "ASC") {
+        viewModelScope.launch {
+            if (currentPage < ((_spacesListState.value as? ResultBody.Success)?.data?.totalPages
+                    ?: 0)
+            ) {
+                _spacesListState.value = ResultBody.Loading
+                _spacesListState.value =
+                    listSpacesUseCase.invoke(currentPage + 1, perPage, sortBy, order)
+            }
+
+
+        }
+    }
+}

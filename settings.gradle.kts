@@ -16,5 +16,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "EagleMap"
+rootProject.name = "MapTracer"
 include(":app")

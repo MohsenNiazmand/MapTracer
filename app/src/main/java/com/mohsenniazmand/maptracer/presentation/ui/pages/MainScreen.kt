@@ -1,0 +1,470 @@
+package com.mohsenniazmand.maptracer.presentation.ui.pages
+
+import android.Manifest
+import android.app.NotificationManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.PowerManager
+import android.widget.Toast
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemColors
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat.getSystemService
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.mohsenniazmand.maptracer.R
+import com.mohsenniazmand.maptracer.data.model.User
+import com.mohsenniazmand.maptracer.presentation.ui.dialogs.NewJoinRequestDialog
+import com.mohsenniazmand.maptracer.presentation.ui.navigation.ConnectedSpace
+import com.mohsenniazmand.maptracer.presentation.ui.navigation.ConnectionSpace
+import com.mohsenniazmand.maptracer.presentation.ui.navigation.HomeNavigationComposable
+import com.mohsenniazmand.maptracer.presentation.ui.navigation.MapPage
+import com.mohsenniazmand.maptracer.presentation.ui.navigation.Profile
+import com.mohsenniazmand.maptracer.presentation.ui.theme.cyanAccent
+import com.mohsenniazmand.maptracer.presentation.ui.theme.darkBlue
+import com.mohsenniazmand.maptracer.presentation.ui.theme.softBlue
+import com.mohsenniazmand.maptracer.presentation.viewmodel.SpaceViewModel
+import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
+import com.mohsenniazmand.maptracer.service.ForegroundService.Companion.NOTIFICATION_ID_NEW_JOIN_REQUEST
+import com.mohsenniazmand.maptracer.util.PermissionBox
+import com.mohsenniazmand.maptracer.util.ResultBody
+
+@Composable
+fun MainScreen(
+    parentNav: NavHostController,
+    spaceViewModel: SpaceViewModel,
+    userViewModel: UserViewModel
+) {
+    val mContext = LocalContext.current
+
+    val highApiPermission = listOf<String>(
+        Manifest.permission.POST_NOTIFICATIONS,
+        Manifest.permission.FOREGROUND_SERVICE,
+        Manifest.permission.FOREGROUND_SERVICE_LOCATION,
+        Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+
+    )
+
+    PermissionBox(
+        permissions =
+        listOf(
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.CAMERA,
+            Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+
+            ) +
+                (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
+        requiredPermissions = listOf(
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.CAMERA,
+            Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+
+            ) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
+        onGranted = {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                PermissionBox(permissions = listOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION)) {
+                    MaterialPage(
+                        parentNav = parentNav,
+                        spaceViewModel = spaceViewModel,
+                        userViewModel = userViewModel
+                    )
+
+                }
+            } else {
+
+                MaterialPage(
+                    parentNav = parentNav,
+                    spaceViewModel = spaceViewModel,
+                    userViewModel = userViewModel
+                )
+
+            }
+
+        },
+    )
+
+
+}
+
+
+@Composable
+fun MaterialPage(
+    parentNav: NavHostController,
+    spaceViewModel: SpaceViewModel,
+    userViewModel: UserViewModel
+) {
+    val mContext = LocalContext.current
+    val sharedPref = mContext.getSharedPreferences("NotificationPreferences", Context.MODE_PRIVATE)
+    // Read stored data
+    val storedUserId = sharedPref.getInt("newJoinRequestUserId", -1)
+    val storedUsername = sharedPref.getString("newJoinRequestUsername", "") ?: ""
+    fun cancelNewJoinRequestNotification() {
+        val notificationManager = getSystemService(mContext, NotificationManager::class.java)
+        notificationManager?.cancel(NOTIFICATION_ID_NEW_JOIN_REQUEST) // Use the same ID you used to create the notification
+    }
+
+    val navController = rememberNavController()
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentDestination = navBackStackEntry?.destination
+    LaunchedEffect(Unit) {
+        if (userViewModel.isLogin) {
+            spaceViewModel.connectSocket()
+        }
+    }
+
+    val (ownerResponseDialog, setOwnerResponseDialogVisible) = remember { mutableStateOf(false) }
+
+
+    val userState by userViewModel.user.collectAsState()
+
+    val leaveSpaceStateSocket by spaceViewModel.leaveSpaceResponse.collectAsState()
+    val newJoinRequest by spaceViewModel.newJoinRequest.collectAsState()
+    val removeMemberSpaceStateSocket by spaceViewModel.removeMemberResponse.collectAsState()
+    val deleteSpaceStateSocket by spaceViewModel.deleteSpaceResponse.collectAsState()
+    val manageStateApi by spaceViewModel.manageState.collectAsState()
+
+
+
+    fun clearStoredData() {
+        with(sharedPref.edit()) {
+            remove("newJoinRequestUserId")
+            remove("newJoinRequestUsername")
+            apply()
+        }
+    }
+
+    fun navigateToConnectionSpace() {
+        navController.navigate(ConnectionSpace.route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+
+        }
+        navController.navigate(ConnectionSpace.route) {
+            popUpTo(ConnectedSpace.route) {
+                inclusive = true
+            }
+        }
+    }
+
+    LaunchedEffect(storedUserId, storedUsername) {
+        if (storedUserId != -1 && storedUsername.isNotBlank()) {
+            if ((userState as? ResultBody.Success<User>)?.data?.role == "owner") {
+                setOwnerResponseDialogVisible(true)
+                cancelNewJoinRequestNotification()
+            }
+            // Clear stored data
+            spaceViewModel.clearSocketData()
+        }
+    }
+
+
+    LaunchedEffect(key1 = newJoinRequest) {
+        newJoinRequest?.let {
+            if ((userState as ResultBody.Success<User>).data.role == "owner") {
+                setOwnerResponseDialogVisible(true)
+            }
+        }
+    }
+
+
+    when (manageStateApi) {
+        is ResultBody.Loading -> {
+            LaunchedEffect(key1 = manageStateApi) {
+            }
+        }
+
+        is ResultBody.Success -> {
+            LaunchedEffect(key1 = manageStateApi) {
+                setOwnerResponseDialogVisible(false)
+                spaceViewModel.getSpaceInfo()
+                spaceViewModel.clearSocketData()
+
+
+            }
+
+        }
+
+        is ResultBody.Error -> {
+            LaunchedEffect(key1 = manageStateApi) {
+//                        stateLoading = false
+                setOwnerResponseDialogVisible(false)
+                Toast.makeText(
+                    mContext,
+                    "Error: ${(manageStateApi as ResultBody.Error).message}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+        null -> { /* Default or empty state */
+        }
+    }
+
+
+    LaunchedEffect(key1 = removeMemberSpaceStateSocket?.timestamp) {
+        removeMemberSpaceStateSocket?.let {
+            Toast.makeText(
+                mContext,
+                if (userViewModel.userId != removeMemberSpaceStateSocket?.userId)
+                    "${removeMemberSpaceStateSocket?.message}" else  mContext.getString( R.string.the_owner_of)+" ${removeMemberSpaceStateSocket?.spaceName} "+mContext.getString(R.string.removed_you_from_the_space),
+                Toast.LENGTH_SHORT
+            ).show()
+            if ((removeMemberSpaceStateSocket?.userId != userViewModel.userId)) {
+                spaceViewModel.getSpaceInfo()
+                spaceViewModel.clearSocketData()
+                spaceViewModel.removeLocationUpdateByUserId(
+                    removeMemberSpaceStateSocket!!.userId ?: 0
+                )
+
+            } else {
+                spaceViewModel.setSpaceId(null)
+                spaceViewModel.clearSocketData()
+                spaceViewModel.clearConnectionStates()
+                spaceViewModel.stopListenLocation()
+                spaceViewModel.stopLocationService(mContext)
+                navigateToConnectionSpace()
+                spaceViewModel.fetchSpaces()
+
+            }
+        }
+    }
+
+    LaunchedEffect(key1 = deleteSpaceStateSocket?.timestamp) {
+        deleteSpaceStateSocket?.let {
+            if (userViewModel.userId != spaceViewModel.ownerId) {
+
+                Toast.makeText(
+                    mContext,
+                    "${deleteSpaceStateSocket?.message}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+
+            spaceViewModel.setSpaceId(null)
+            spaceViewModel.clearSocketData()
+            spaceViewModel.clearConnectionStates()
+            spaceViewModel.stopListenLocation();
+            spaceViewModel.stopLocationService(mContext)
+            navigateToConnectionSpace()
+            spaceViewModel.fetchSpaces()
+        }
+
+    }
+
+    LaunchedEffect(key1 = leaveSpaceStateSocket?.timestamp) {
+        leaveSpaceStateSocket?.let {
+            if (userViewModel.userId != leaveSpaceStateSocket?.userId) {
+                Toast.makeText(
+                    mContext,
+                    "${leaveSpaceStateSocket?.message}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+            spaceViewModel.clearSocketData()
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val packageName = mContext.packageName
+            val intent = Intent().apply {
+                action = android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
+                data = Uri.parse("package:$packageName")
+            }
+
+            // Check if battery optimization permission is not already granted
+            val powerManager = mContext.getSystemService(Context.POWER_SERVICE) as PowerManager
+            if (!powerManager.isIgnoringBatteryOptimizations(mContext.packageName)) {
+                mContext.startActivity(intent)
+            }
+        }
+    }
+
+    val navItemColors=NavigationBarItemColors(
+        selectedIconColor = darkBlue,             // Color for the selected icon
+        unselectedIconColor = Color.Black,           // Color for the unselected icon
+        selectedIndicatorColor = softBlue,        // Color for the indicator under the selected item
+        selectedTextColor = Color.Red,             // Color for the selected text label
+        unselectedTextColor = Color.Red,           // Color for the unselected text label
+        disabledIconColor = Color.Red,        // Color for the disabled icon (optional)
+        disabledTextColor = Color.Red         // Color for the disabled text label (optional)
+    )
+
+    Scaffold(
+        bottomBar = {
+            Box(
+                modifier = Modifier
+                    .shadow(
+                        elevation = 20.dp, // Adjust the elevation for a stronger shadow
+                        shape = RectangleShape, // You can use different shapes if needed
+                        clip = false // Ensure the shadow extends beyond the component
+                    )
+            ) {
+                NavigationBar(
+                    containerColor = Color.White,
+                    contentColor = cyanAccent,
+                ) {
+
+                    NavigationBarItem(
+                        icon = {
+                            Icon(
+                                Icons.Filled.Home,
+                                contentDescription = stringResource(R.string.item)
+                            )
+                        },
+                        label = { Text(stringResource(R.string.map)) },
+                        selected = currentDestination?.hierarchy?.any { it.route == MapPage.route } == true,
+                        onClick = {
+                            if (currentDestination?.hierarchy?.any { it.route == MapPage.route } != true) {
+                                navController.navigate(MapPage.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = false
+
+                                }
+                            }
+
+
+                        },
+                        colors = navItemColors
+
+                    )
+                    NavigationBarItem(
+                        icon = { Icon(Icons.Filled.Share, contentDescription = "item") },
+                        label = { Text(stringResource(R.string.connections)) },
+                        selected = currentDestination?.hierarchy?.any { it.route == ConnectionSpace.route || it.route == ConnectedSpace.route } == true,
+                        onClick = {
+                            spaceViewModel.fetchSpaces()
+                            spaceViewModel.getSpaceInfo()
+                            if (spaceViewModel.spaceId.value == null) {
+                                navController.navigate(ConnectionSpace.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+
+                                }
+                            } else {
+
+                                navController.navigate(ConnectedSpace.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+
+                                }
+                            }
+
+                        },
+                        colors = navItemColors
+
+                    )
+                    NavigationBarItem(
+                        icon = { Icon(Icons.Rounded.Settings, contentDescription = "item") },
+                        label = { Text(stringResource(R.string.profile)) },
+                        selected = currentDestination?.hierarchy?.any { it.route == Profile.route } == true,
+                        onClick = {
+                            navController.navigate(Profile.route) {
+                                popUpTo(navController.graph.findStartDestination().id) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                                restoreState = true
+
+                            }
+                        },
+                        colors = navItemColors
+
+                    )
+
+                }
+            }
+        },
+
+        ) { paddingValues ->
+
+
+        HomeNavigationComposable(
+            parentNav = parentNav,
+            navController = navController,
+            paddingValues = paddingValues,
+            spaceViewModel = spaceViewModel,
+            userViewModel = userViewModel
+        )
+
+
+    }
+
+    if (ownerResponseDialog) NewJoinRequestDialog(
+        onDismiss = {
+            setOwnerResponseDialogVisible(false)
+            clearStoredData()
+            spaceViewModel.clearConnectionStates()
+            spaceViewModel.clearSocketData()
+
+
+        },
+        onDecline = {
+            setOwnerResponseDialogVisible(false)
+            spaceViewModel.manageSpace(
+                action = "decline", userId = newJoinRequest?.userId ?: storedUserId
+            )
+            clearStoredData()
+            spaceViewModel.clearSocketData()
+
+
+        },
+        onAccept = {
+            setOwnerResponseDialogVisible(false)
+            spaceViewModel.manageSpace(
+                action = "accept",
+                userId = newJoinRequest?.userId ?: storedUserId
+            )
+            spaceViewModel.clearSocketData()
+            spaceViewModel.getLocationsFromSocket()
+            clearStoredData()
+
+
+        },
+        userName = newJoinRequest?.username ?: storedUsername
+    )
+
+}
+
+
+

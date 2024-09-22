@@ -1,0 +1,115 @@
+package com.mohsenniazmand.maptracer.data.repository
+
+import com.mohsenniazmand.maptracer.data.model.CommonResponse
+import com.mohsenniazmand.maptracer.data.model.ConfirmationCodeRequest
+import com.mohsenniazmand.maptracer.data.model.ConfirmationCodeResponse
+import com.mohsenniazmand.maptracer.data.model.ForgotPasswordRequest
+import com.mohsenniazmand.maptracer.data.model.ForgotPasswordResponse
+import com.mohsenniazmand.maptracer.data.model.LoginResponse
+import com.mohsenniazmand.maptracer.data.model.ResetPasswordRequest
+import com.mohsenniazmand.maptracer.data.model.ResetPasswordResponse
+import com.mohsenniazmand.maptracer.data.model.SignInRequest
+import com.mohsenniazmand.maptracer.data.model.SignUpRequest
+import com.mohsenniazmand.maptracer.data.model.SignUpResponse
+import com.mohsenniazmand.maptracer.data.remote.ApiService
+import com.mohsenniazmand.maptracer.domain.repository.AuthRepository
+import com.mohsenniazmand.maptracer.util.ErrorHandler
+import com.mohsenniazmand.maptracer.util.ResultBody
+import com.mohsenniazmand.maptracer.util.SecureStorage
+import javax.inject.Inject
+
+class AuthRepositoryImpl @Inject constructor(
+    private val apiService: ApiService,
+    private val secureStorage: SecureStorage
+
+) : AuthRepository {
+
+    private fun saveToken(token: String, refreshToken: String) {
+        secureStorage.saveToken(token)
+        secureStorage.saveRefreshToken(refreshToken)
+    }
+
+    override suspend fun getToken(): String? {
+        return secureStorage.getToken()
+    }
+
+    override suspend fun getRefreshToken(): String? {
+        return secureStorage.getRefreshToken()
+    }
+
+    override suspend fun removeTokens() {
+        return secureStorage.removeTokens()
+    }
+
+    override suspend fun deleteAccount(): ResultBody<CommonResponse> {
+        return try {
+            val response = apiService.deleteAccount()
+            ErrorHandler.handle(response)
+        } catch (e: Throwable) {
+            ErrorHandler.handle(e)
+        }
+    }
+
+    override suspend fun signUp(
+        email: String,
+        password: String,
+        username: String,
+        code: String
+    ): ResultBody<SignUpResponse> {
+        return try {
+            val response = apiService.signUp(SignUpRequest(email, password, username, code))
+            ErrorHandler.handle(response)
+        } catch (e: Throwable) {
+            ErrorHandler.handle(e)
+        }
+    }
+
+    override suspend fun login(identifier: String, password: String): ResultBody<LoginResponse> {
+        return try {
+            val response = apiService.login(SignInRequest(identifier, password))
+            response.body()?.let { saveToken(it.accessToken, response.body()!!.refreshToken) }
+            ErrorHandler.handle(response)
+        } catch (e: Throwable) {
+            ErrorHandler.handle(e)
+        }
+    }
+
+    override suspend fun logout(): ResultBody<CommonResponse> {
+        return try {
+            val response = apiService.logout()
+            ErrorHandler.handle(response)
+        } catch (e: Throwable) {
+            ErrorHandler.handle(e)
+        }
+    }
+
+    override suspend fun sendConfirmationCode(email: String): ResultBody<ConfirmationCodeResponse> {
+        return try {
+            val response = apiService.sendConfirmationCode(ConfirmationCodeRequest(email))
+            ErrorHandler.handle(response)
+        } catch (e: Throwable) {
+            ErrorHandler.handle(e)
+        }
+    }
+
+    override suspend fun resetPassword(
+        token: String,
+        password: String
+    ): ResultBody<ResetPasswordResponse> {
+        return try {
+            val response = apiService.resetPassword(token, ResetPasswordRequest(password))
+            ErrorHandler.handle(response)
+        } catch (e: Throwable) {
+            ErrorHandler.handle(e)
+        }
+    }
+
+    override suspend fun forgotPassword(email: String): ResultBody<ForgotPasswordResponse> {
+        return try {
+            val response = apiService.forgotPassword(ForgotPasswordRequest(email))
+            ErrorHandler.handle(response)
+        } catch (e: Throwable) {
+            ErrorHandler.handle(e)
+        }
+    }
+}
