@@ -15,7 +15,9 @@ import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import android.os.SystemClock
+import android.view.View
 import androidx.core.app.NotificationCompat
+import androidx.core.text.layoutDirection
 import androidx.work.BackoffPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
@@ -35,6 +37,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
@@ -266,8 +269,21 @@ class ForegroundService : Service() {
         // Get the default notification sound
         val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
 
+        // Retrieve the device's current locale
+        val currentLocale: Locale = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            resources.configuration.locales[0] // For API 24 and above
+        } else {
+            resources.configuration.locale // For lower API levels
+        }
+        // Optionally, check if the current locale is RTL
+        val isRTL = currentLocale.layoutDirection == View.LAYOUT_DIRECTION_RTL
+
+        // Adjust the text for RTL if necessary
+        val userName = if (isRTL) "\u200F$username" else username
+
+
         val notification = NotificationCompat.Builder(this, MyApp.CHANNEL_ID_JOIN_REQUEST)
-            .setContentTitle("$username "+getString(R.string.wants_to_join_the_space))
+            .setContentTitle("$userName "+getString(R.string.wants_to_join_the_space))
             .setSmallIcon(R.drawable.ic_new)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(pendingIntent)

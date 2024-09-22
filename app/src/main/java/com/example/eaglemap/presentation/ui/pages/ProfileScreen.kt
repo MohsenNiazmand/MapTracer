@@ -472,8 +472,8 @@ fun ProfileScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(300.dp)
-                    .clip(shape = RoundedCornerShape(50.dp))
+                    .height(260.dp)
+                    .clip(shape = RoundedCornerShape(16.dp))
                     .background( brush = Brush.verticalGradient(
                         colors = listOf(darkBlue,primaryBlue, cyanAccent) // Adjust colors as needed
                     )),
@@ -496,7 +496,7 @@ fun ProfileScreen(
 
 
 
-                    Spacer(modifier = Modifier.height(32.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
                     Text(text = usernameText, style = MaterialTheme.typography.bodyLarge)
                     Spacer(modifier = Modifier.height(8.dp))
 
@@ -531,7 +531,7 @@ fun ProfileScreen(
                         .fillMaxWidth()
                         .height(56.dp)
                         .padding(top = 10.dp),
-                    shape = RoundedCornerShape(20),
+                    shape = RoundedCornerShape(16.dp),
                 ) {
                     Text(text = stringResource(R.string.delete_account), color = offWhite)
                     Spacer(modifier = Modifier.width(16.dp))
@@ -547,7 +547,7 @@ fun ProfileScreen(
                         .fillMaxWidth()
                         .height(56.dp)
                         .padding(top = 10.dp),
-                    shape = RoundedCornerShape(20),
+                    shape = RoundedCornerShape(16.dp),
                 ) {
                     Text(text = stringResource(R.string.log_out), color = offWhite)
                     Spacer(modifier = Modifier.width(16.dp))

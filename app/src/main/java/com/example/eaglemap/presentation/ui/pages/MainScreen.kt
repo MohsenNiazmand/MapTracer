@@ -200,13 +200,11 @@ fun MaterialPage(
     when (manageStateApi) {
         is ResultBody.Loading -> {
             LaunchedEffect(key1 = manageStateApi) {
-//                        stateLoading = true
             }
         }
 
         is ResultBody.Success -> {
             LaunchedEffect(key1 = manageStateApi) {
-//                        stateLoading = false
                 setOwnerResponseDialogVisible(false)
                 spaceViewModel.getSpaceInfo()
                 spaceViewModel.clearSocketData()
