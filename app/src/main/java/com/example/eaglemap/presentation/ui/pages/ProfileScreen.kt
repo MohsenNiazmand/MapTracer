@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -75,6 +76,7 @@ import com.example.eaglemap.presentation.viewmodel.SpaceViewModel
 import com.example.eaglemap.presentation.viewmodel.UserViewModel
 import com.example.eaglemap.util.PreferencesManager
 import com.example.eaglemap.util.ResultBody
+import com.example.eaglemap.util.forceLayoutDirection
 import com.example.eaglemap.util.supportWideScreen
 import com.yalantis.ucrop.UCrop
 
@@ -505,9 +507,11 @@ fun ProfileScreen(
 
             Spacer(modifier = Modifier.height(48.dp))
 
+            val rootView = LocalView.current
 
             LanguageDropdown(languages = languages, currentLanguageCode = currentLanguage, onLanguageSelected = { LNG ->
                 if(currentLanguage!=LNG){
+                    forceLayoutDirection(rootView, "en")
                     userViewModel.changeLanguage(LNG)
 
                 }

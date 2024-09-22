@@ -19,13 +19,13 @@ fun Context.updateLocale(language: String) {
 fun forceLayoutDirection(rootView: View, language: String) {
     // Force LTR or RTL direction based on the selected language
     val layoutDirection = if (isRTLLanguage(language)) {
-        ViewCompat.LAYOUT_DIRECTION_RTL
+        View.LAYOUT_DIRECTION_RTL
     } else {
-        ViewCompat.LAYOUT_DIRECTION_LTR
+        View.LAYOUT_DIRECTION_LTR
     }
 
     // Set the layout direction on the root view
-    ViewCompat.setLayoutDirection(rootView, layoutDirection)
+    rootView.layoutDirection=layoutDirection
 }
 
 fun isRTLLanguage(language: String): Boolean {
