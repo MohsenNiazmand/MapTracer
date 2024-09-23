@@ -10,6 +10,7 @@ import com.mohsenniazmand.maptracer.data.IS_LOCAL_SERVER
 import com.mohsenniazmand.maptracer.data.remote.ApiService
 import com.mohsenniazmand.maptracer.data.remote.SocketManager
 import com.mohsenniazmand.maptracer.util.ErrorHandler
+import com.mohsenniazmand.maptracer.util.LanguageInterceptor
 import com.mohsenniazmand.maptracer.util.SecureStorage
 import com.mohsenniazmand.maptracer.util.TokenInterceptor
 import dagger.Module
@@ -36,7 +37,8 @@ object AppModule {
     @Provides
     @Singleton
     fun provideOkHttpClient(
-        tokenInterceptor: TokenInterceptor
+        tokenInterceptor: TokenInterceptor,
+        languageInterceptor: LanguageInterceptor
     ): OkHttpClient {
         if (IS_LOCAL_SERVER) {
             val trustAllCerts = arrayOf<TrustManager>(object : X509TrustManager {
@@ -69,7 +71,7 @@ object AppModule {
                 .addInterceptor(
                     tokenInterceptor
                 ) // Add the TokenInterceptor
-
+                .addInterceptor(languageInterceptor) // Add the LanguageInterceptor
                 .connectTimeout(30, TimeUnit.SECONDS)  // Increase the timeout
                 .readTimeout(30, TimeUnit.SECONDS)     // Increase the timeout
                 .writeTimeout(30, TimeUnit.SECONDS)    // Increase the timeout
@@ -79,11 +81,10 @@ object AppModule {
                 .addInterceptor(HttpLoggingInterceptor().apply {
                     setLevel(HttpLoggingInterceptor.Level.BODY)
                 })
-
                 .addInterceptor(
                     tokenInterceptor
                 ) // Add the TokenInterceptor
-
+                .addInterceptor(languageInterceptor) // Add the LanguageInterceptor
                 .connectTimeout(30, TimeUnit.SECONDS)  // Increase the timeout
                 .readTimeout(30, TimeUnit.SECONDS)     // Increase the timeout
                 .writeTimeout(30, TimeUnit.SECONDS)
@@ -149,6 +150,12 @@ object AppModule {
         @ApplicationContext context: Context
     ): TokenInterceptor {
         return TokenInterceptor(secureStorage, apiServiceProvider, errorHandler, context)
+    }
+
+    @Provides
+    @Singleton
+    fun provideLanguageInterceptor(@ApplicationContext context: Context): LanguageInterceptor {
+        return LanguageInterceptor(context)
     }
 
     @Module

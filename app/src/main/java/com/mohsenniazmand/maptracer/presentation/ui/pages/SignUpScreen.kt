@@ -80,7 +80,7 @@ fun SignUpScreen(
     var emailConfirmed by remember { mutableStateOf(false) }
 
     val focusManager = LocalFocusManager.current
-    val userNameFocusRequester = FocusRequester()
+    val confirmationCodeFocusRequester = FocusRequester()
     val fPasswordFocusRequester = FocusRequester()
     val sPasswordFocusRequester = FocusRequester()
 
@@ -204,23 +204,7 @@ fun SignUpScreen(
 
                     if (emailConfirmed)
                         Column {
-                            OutlinedTextField(
-                                singleLine = true,
-                                value = emailConfirmationCodeText,
-                                onValueChange = { it -> emailConfirmationCodeText = it },
-                                label = ({ Text(text = stringResource(R.string.email_confirmation_code)) }),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 20.dp, vertical = 10.dp),
-                                keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
-                                keyboardActions = KeyboardActions(
-                                    onNext = { userNameFocusRequester.requestFocus() }
-                                ),
-                                shape = RoundedCornerShape(50.dp),
-                                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
 
-
-                            )
                             OutlinedTextField(
                                 singleLine = true,
                                 value = usernameText,
@@ -228,7 +212,6 @@ fun SignUpScreen(
                                 label = ({ Text(text = stringResource(id = R.string.username)) }),
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .focusRequester(userNameFocusRequester)
                                     .padding(horizontal = 20.dp, vertical = 10.dp),
                                 keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
                                 keyboardActions = KeyboardActions(
@@ -267,6 +250,44 @@ fun SignUpScreen(
                                     .padding(horizontal = 20.dp, vertical = 10.dp)
                                     .focusRequester(sPasswordFocusRequester),
                                 visualTransformation = PasswordVisualTransformation(),
+                                keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
+                                keyboardActions = KeyboardActions(
+                                    onNext = { confirmationCodeFocusRequester.requestFocus() }
+
+//                                    onNext = {
+//                                        focusManager.clearFocus()
+//                                        if (passwordText.text != confirmPasswordText.text) {
+//                                            Toast.makeText(
+//                                                mContext,
+//                                                mContext.getString(R.string.passwords_are_not_equal),
+//                                                Toast.LENGTH_SHORT
+//                                            ).show()
+//                                            return@KeyboardActions
+//                                        }
+//                                        if (emailText.text.isNotBlank() && passwordText.text.isNotBlank() && usernameText.text.isNotBlank() && emailConfirmationCodeText.text.isNotBlank()) {
+//                                            authViewModel.signUp(
+//                                                emailText.text,
+//                                                passwordText.text,
+//                                                usernameText.text,
+//                                                emailConfirmationCodeText.text
+//                                            )
+//                                        }
+//                                    }
+                                ),
+                                shape = RoundedCornerShape(50.dp),
+                                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
+
+
+                            )
+                            OutlinedTextField(
+                                singleLine = true,
+                                value = emailConfirmationCodeText,
+                                onValueChange = { it -> emailConfirmationCodeText = it },
+                                label = ({ Text(text = stringResource(R.string.email_confirmation_code)) }),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .focusRequester(confirmationCodeFocusRequester)
+                                    .padding(horizontal = 20.dp, vertical = 10.dp),
                                 keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
                                 keyboardActions = KeyboardActions(
                                     onNext = {
