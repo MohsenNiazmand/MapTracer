@@ -105,8 +105,10 @@ fun ConnectedSpaceScreen(
         }
     }
     LaunchedEffect(key1 = removeMemberSpaceStateSocket?.timestamp) {
+        val userRole=(userState as ResultBody.Success<User>).data.role
+
         removeMemberSpaceStateSocket?.let {
-            if ((removeMemberSpaceStateSocket?.userId != userViewModel.userId)) {
+            if ((removeMemberSpaceStateSocket?.userId != userViewModel.userId) && userRole!="owner") {
                 spaceViewModel.getSpaceInfo()
                 spaceViewModel.clearSocketData()
             }
@@ -194,10 +196,10 @@ fun ConnectedSpaceScreen(
         is ResultBody.Success -> {
             LaunchedEffect(key1 = manageStateApi) {
                 setRemoveDialogVisible(false)
-                spaceViewModel.getSpaceInfo()
                 spaceViewModel.clearSocketData()
                 stateLoading = false
                 if ((manageStateApi as ResultBody.Success<ManageUserSpaceResponse>).data.action == "remove") {
+                    spaceViewModel.getSpaceInfo()
                     spaceViewModel.removeLocationUpdateByUserId(
                         (manageStateApi as ResultBody.Success<ManageUserSpaceResponse>).data.userId
                             ?: 0

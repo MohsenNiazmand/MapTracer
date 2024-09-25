@@ -254,6 +254,7 @@ fun ConnectionSpaceScreen(
                         id = it
                     )
                 }
+                userViewModel.fetchUserFromServer()
                 spaceViewModel.getSpaceInfo()
                 spaceViewModel.startLocationService(mContext.applicationContext)
             }

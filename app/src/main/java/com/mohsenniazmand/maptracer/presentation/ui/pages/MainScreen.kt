@@ -39,6 +39,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.mohsenniazmand.maptracer.R
+import com.mohsenniazmand.maptracer.data.model.ManageUserSpaceResponse
 import com.mohsenniazmand.maptracer.data.model.User
 import com.mohsenniazmand.maptracer.presentation.ui.dialogs.NewJoinRequestDialog
 import com.mohsenniazmand.maptracer.presentation.ui.navigation.ConnectedSpace
@@ -195,7 +196,10 @@ fun MaterialPage(
                 spaceViewModel.clearConnectionStates()
                 spaceViewModel.getLocationsFromSocket()
             }
-            spaceViewModel.getSpaceInfo()
+            val userRole=(userState as ResultBody.Success<User>).data.role
+            if(userRole=="member"){
+                spaceViewModel.getSpaceInfo()
+            }
 
 
 
@@ -216,12 +220,16 @@ fun MaterialPage(
     }
 
 
-    LaunchedEffect(key1 = newJoinRequest) {
-        newJoinRequest?.let {
-            if ((userState as ResultBody.Success<User>).data.role == "owner") {
+    LaunchedEffect(key1 = newJoinRequest?.timestamp) {
+        val userRole=(userState as? ResultBody.Success<User>)?.data?.role
+        if(newJoinRequest?.username!=null && newJoinRequest?.userId!=null){
+            if (userRole == "owner") {
                 setOwnerResponseDialogVisible(true)
             }
         }
+//        newJoinRequest?.let {
+//
+//        }
     }
 
 
@@ -233,8 +241,12 @@ fun MaterialPage(
 
         is ResultBody.Success -> {
             LaunchedEffect(key1 = manageStateApi) {
+                val userRole=(userState as ResultBody.Success<User>).data.role
+                val action = (manageStateApi as ResultBody.Success<ManageUserSpaceResponse>).data.action
                 setOwnerResponseDialogVisible(false)
-                spaceViewModel.getSpaceInfo()
+                if(userRole=="owner" && action=="accept"){
+                    spaceViewModel.getSpaceInfo()
+                }
                 spaceViewModel.clearSocketData()
 
 
@@ -270,7 +282,9 @@ fun MaterialPage(
                 Toast.LENGTH_SHORT
             ).show()
             if ((response.userId != userViewModel.userId)) {
-                spaceViewModel.getSpaceInfo()
+//                if(userRole!="owner"){
+//                    spaceViewModel.getSpaceInfo()
+//                }
                 spaceViewModel.clearSocketData()
                 spaceViewModel.removeLocationUpdateByUserId(
                     response.userId ?: 0
@@ -290,9 +304,9 @@ fun MaterialPage(
     }
 
     LaunchedEffect(key1 = deleteSpaceStateSocket?.timestamp) {
+        val userRole=(userState as? ResultBody.Success<User>)?.data?.role
         deleteSpaceStateSocket?.let {
-            if (userViewModel.userId != spaceViewModel.ownerId) {
-
+            if (userRole=="member") {
                 Toast.makeText(
                     mContext,
                     mContext.getString(R.string.the_owner_of_space_removed_that),

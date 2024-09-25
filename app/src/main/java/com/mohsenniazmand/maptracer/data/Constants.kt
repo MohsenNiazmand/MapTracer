@@ -1,7 +1,7 @@
 package com.mohsenniazmand.maptracer.data
 
 const val TAG = "ForegroundWorker"
-const val APP_VERSION = "0.0.8"
+const val APP_VERSION = "0.1.0"
 const val IS_LOCAL_SERVER = false
 
 const val BASE_URL = "https://eaglemap-test.liara.run/"

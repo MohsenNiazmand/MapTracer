@@ -262,7 +262,7 @@ class SocketManager @Inject constructor(
         // Additional event listeners can be added here as needed
     }
 
-    fun listenNewJoinRequest() {
+    private fun listenNewJoinRequest() {
 
         socket.on("newJoinRequest") { args ->
             val response = args[0] as JSONObject
