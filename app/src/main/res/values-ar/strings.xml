@@ -61,7 +61,8 @@
     <string name="t_and_c_6">نحتفظ بالحق في إنهاء أو تعليق حسابك والوصول إلى التطبيق وفقًا لتقديرنا الخاص، دون إشعار مسبق أو مسؤولية، لأي سبب من الأسباب.</string>
     <string name="t_and_c_7">تخضع هذه الشروط والأحكام وتفسر وفقًا لقوانين [اختصاصك]. أي نزاعات تنشأ بموجب هذه الشروط أو فيما يتعلق بها تخضع للاختصاص الحصري للمحاكم في [اختصاصك].</string>
     <string name="t_and_c_8">إذا كان لديك أي أسئلة أو استفسارات بشأن هذه الشروط والأحكام، يرجى الاتصال بنا على</string>
-    <string name="join_space">انضم إلى المساحة</string>
+    <string name="join_space">انضم إلى الفضاء</string>
+    <string name="joined_the_space">انضمت إلى الفضاء</string>
     <string name="create_space_as_host">إنشاء مساحة كمضيف</string>
     <string name="by_joining_you_agree_to_the">"من خلال الانضمام، توافق على "</string>
     <string name="and">" و "</string>
@@ -103,7 +104,7 @@
     <string name="accept">قبول</string>
     <string name="decline">رفض</string>
     <string name="join_request_accepted">تم قبول طلب الانضمام!</string>
-    <string name="join_request_declined">تم رفض طلب الانضمام!</string>
+    <string name="your_join_request_declined">لقد تم رفض طلب الانضمام الخاص بك!</string>
     <string name="requested_to_join_your_space">طلب الانضمام إلى مساحتك</string>
     <string name="recently_created">تم إنشاؤه مؤخرًا</string>
     <string name="space">مساحة</string>
@@ -148,4 +149,8 @@
     <string name="camera_permission_description">• إذن الكاميرا للوصول إلى كاميرتك عندما تريد تحميل صورة ملفك الشخصي</string>
     <string name="tracer_service">خدمة التتبع</string>
     <string name="wants_to_join_the_space">يريد الانضمام إلى المساحة</string>
+    <string name="the_owner_of_space_removed_that">قام صاحب الفضاء بإزالة ذلك</string>
+    <string name="left_the_space">غادر الفضاء</string>
+    <string name="removed">تمت ازالته</string>
+
 </resources>

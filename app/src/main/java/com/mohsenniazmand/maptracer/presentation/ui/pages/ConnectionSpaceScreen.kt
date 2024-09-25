@@ -83,7 +83,6 @@ fun ConnectionSpaceScreen(
 
     val createSpaceState by spaceViewModel.createState.collectAsState()
     val currentSpaceState by spaceViewModel.spaceInfoState.collectAsState()
-    val acceptMemberState by spaceViewModel.acceptMemberResponse.collectAsState()
     val declineMemberState by spaceViewModel.declineMemberResponse.collectAsState()
     val joinSpaceState by spaceViewModel.joinState.collectAsState()
 
@@ -167,36 +166,17 @@ fun ConnectionSpaceScreen(
         }
     }
 
-    // Show Toast when new data is received
-    LaunchedEffect(acceptMemberState?.timestamp) {
-        acceptMemberState?.let { response ->
-            Toast.makeText(
-                mContext,
-                response.message,
-                Toast.LENGTH_SHORT
-            ).show()
-            spaceViewModel.disconnectSocket()
-            spaceViewModel.connectSocket()
-            spaceViewModel.startLocationService(mContext.applicationContext)
-            spaceViewModel.setSpaceId(response.spaceId ?: 0)
-            spaceViewModel.getSpaceInfo()
-            spaceViewModel.getLastLocations()
-            spaceViewModel.clearConnectionStates()
-            spaceViewModel.getLocationsFromSocket()
 
-
-
-        }
-
-    }
 
     LaunchedEffect(declineMemberState?.timestamp) {
         declineMemberState?.let { response ->
-            Toast.makeText(
-                mContext,
-                response.message,
-                Toast.LENGTH_SHORT
-            ).show()
+            if(userViewModel.userId==response.userId){
+                Toast.makeText(
+                    mContext,
+                    mContext.getString(R.string.your_join_request_declined),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
             spaceViewModel.clearConnectionStates()
         }
 

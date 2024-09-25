@@ -62,6 +62,7 @@
     <string name="t_and_c_7">These terms and conditions are governed by and construed in accordance with the laws of [Your Jurisdiction]. Any disputes arising under or in connection with these terms shall be subject to the exclusive jurisdiction of the courts in [Your Jurisdiction].</string>
     <string name="t_and_c_8">If you have any questions or concerns regarding these terms and conditions, please contact us at</string>
     <string name="join_space">Join space</string>
+    <string name="joined_the_space">Joined the space</string>
     <string name="create_space_as_host">Create Space as host</string>
     <string name="by_joining_you_agree_to_the">"By joining, you agree to the "</string>
     <string name="and">" and "</string>
@@ -103,7 +104,7 @@
     <string name="accept">Accept</string>
     <string name="decline">Decline</string>
     <string name="join_request_accepted">Join Request Accepted!</string>
-    <string name="join_request_declined">Join Request Declined!</string>
+    <string name="your_join_request_declined">Your Join Request Declined!</string>
     <string name="requested_to_join_your_space">requested to join your space</string>
     <string name="recently_created">Recently created</string>
     <string name="space">Space</string>
@@ -149,4 +150,7 @@
     <string name="camera_permission_description">• Camera permission to access your camera when you want to upload your profile picture</string>
     <string name="tracer_service">Tracer Service</string>
     <string name="wants_to_join_the_space">Wants to join the space</string>
+    <string name="the_owner_of_space_removed_that">The owner of space removed that</string>
+    <string name="left_the_space">left the space</string>
+    <string name="removed">removed</string>
 </resources>

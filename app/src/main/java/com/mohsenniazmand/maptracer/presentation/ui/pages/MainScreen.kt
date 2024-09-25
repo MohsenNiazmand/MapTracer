@@ -69,7 +69,7 @@ fun MainScreen(
         Manifest.permission.FOREGROUND_SERVICE_LOCATION,
         Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
 
-    )
+        )
 
     PermissionBox(
         permissions =
@@ -150,7 +150,7 @@ fun MaterialPage(
     val removeMemberSpaceStateSocket by spaceViewModel.removeMemberResponse.collectAsState()
     val deleteSpaceStateSocket by spaceViewModel.deleteSpaceResponse.collectAsState()
     val manageStateApi by spaceViewModel.manageState.collectAsState()
-
+    val acceptMemberState by spaceViewModel.acceptMemberResponse.collectAsState()
 
 
     fun clearStoredData() {
@@ -175,6 +175,33 @@ fun MaterialPage(
                 inclusive = true
             }
         }
+    }
+
+    // Show Toast when new data is received
+    LaunchedEffect(acceptMemberState?.timestamp) {
+        acceptMemberState?.let { response ->
+            if(userViewModel.userId!=response.userId){
+                Toast.makeText(
+                    mContext,
+                    response.userName+" "+ mContext.getString(R.string.joined_the_space),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }else{
+                spaceViewModel.disconnectSocket()
+                spaceViewModel.connectSocket()
+                spaceViewModel.startLocationService(mContext.applicationContext)
+                spaceViewModel.setSpaceId(response.spaceId ?: 0)
+                spaceViewModel.getLastLocations()
+                spaceViewModel.clearConnectionStates()
+                spaceViewModel.getLocationsFromSocket()
+            }
+            spaceViewModel.getSpaceInfo()
+
+
+
+
+        }
+
     }
 
     LaunchedEffect(storedUserId, storedUsername) {
@@ -233,18 +260,20 @@ fun MaterialPage(
 
 
     LaunchedEffect(key1 = removeMemberSpaceStateSocket?.timestamp) {
-        removeMemberSpaceStateSocket?.let {
+        removeMemberSpaceStateSocket?.let { response ->
             Toast.makeText(
                 mContext,
-                if (userViewModel.userId != removeMemberSpaceStateSocket?.userId)
-                    "${removeMemberSpaceStateSocket?.message}" else  mContext.getString( R.string.the_owner_of)+" ${removeMemberSpaceStateSocket?.spaceName} "+mContext.getString(R.string.removed_you_from_the_space),
+                if (userViewModel.userId != response.userId)
+                    response.userName + " " + mContext.getString(R.string.removed) else mContext.getString(
+                    R.string.the_owner_of
+                ) + " ${response.spaceName} " + mContext.getString(R.string.removed_you_from_the_space),
                 Toast.LENGTH_SHORT
             ).show()
-            if ((removeMemberSpaceStateSocket?.userId != userViewModel.userId)) {
+            if ((response.userId != userViewModel.userId)) {
                 spaceViewModel.getSpaceInfo()
                 spaceViewModel.clearSocketData()
                 spaceViewModel.removeLocationUpdateByUserId(
-                    removeMemberSpaceStateSocket!!.userId ?: 0
+                    response.userId ?: 0
                 )
 
             } else {
@@ -266,7 +295,7 @@ fun MaterialPage(
 
                 Toast.makeText(
                     mContext,
-                    "${deleteSpaceStateSocket?.message}",
+                    mContext.getString(R.string.the_owner_of_space_removed_that),
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -283,11 +312,11 @@ fun MaterialPage(
     }
 
     LaunchedEffect(key1 = leaveSpaceStateSocket?.timestamp) {
-        leaveSpaceStateSocket?.let {
+        leaveSpaceStateSocket?.let { response ->
             if (userViewModel.userId != leaveSpaceStateSocket?.userId) {
                 Toast.makeText(
                     mContext,
-                    "${leaveSpaceStateSocket?.message}",
+                    response.username + " " + mContext.getString(R.string.left_the_space),
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -311,7 +340,7 @@ fun MaterialPage(
         }
     }
 
-    val navItemColors=NavigationBarItemColors(
+    val navItemColors = NavigationBarItemColors(
         selectedIconColor = darkBlue,             // Color for the selected icon
         unselectedIconColor = Color.Black,           // Color for the unselected icon
         selectedIndicatorColor = softBlue,        // Color for the indicator under the selected item

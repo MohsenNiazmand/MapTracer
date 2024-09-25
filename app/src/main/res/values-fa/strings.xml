@@ -65,6 +65,7 @@
     <string name="t_and_c_7">این شرایط و ضوابط طبق قوانین حوزه قضایی شما تفسیر و اجرا می‌شود. هرگونه اختلافی که در چارچوب یا در ارتباط با این شرایط ایجاد شود، تابع صلاحیت انحصاری دادگاه‌های حوزه قضایی شما خواهد بود.</string>
     <string name="t_and_c_8">اگر هرگونه سوال یا نگرانی در مورد این شرایط و ضوابط دارید، لطفاً با ما تماس بگیرید. </string>
     <string name="join_space">پیوستن به فضا</string>
+    <string name="joined_the_space">به فضا پیوست</string>
     <string name="create_space_as_host">ایجاد فضا به‌عنوان میزبان</string>
     <string name="by_joining_you_agree_to_the">"با پیوستن، شما موافقت می‌کنید با "</string>
     <string name="and">" و "</string>
@@ -106,7 +107,7 @@
     <string name="accept">پذیرفتن</string>
     <string name="decline">رد کردن</string>
     <string name="join_request_accepted">درخواست پیوستن پذیرفته شد!</string>
-    <string name="join_request_declined">درخواست پیوستن رد شد!</string>
+    <string name="your_join_request_declined">درخواست عضویت شما رد شد!</string>
     <string name="requested_to_join_your_space">درخواست پیوستن به فضای شما را داده است</string>
     <string name="recently_created">به تازگی ایجاد شده</string>
     <string name="space">فضا</string>
@@ -152,6 +153,9 @@
     <string name="camera_permission_description">• اجازه دوربین برای دسترسی به دوربین شما زمانی که می خواهید عکس نمایه خود را آپلود کنید</string>
     <string name="tracer_service">سرویس ردیاب</string>
     <string name="wants_to_join_the_space">میخواهد به فضا اضافه شود</string>
+    <string name="the_owner_of_space_removed_that">صاحب فضا آن را حذف کرد</string>
+    <string name="left_the_space">فضا را ترک کرد</string>
+    <string name="removed">حذف شد</string>
 
 
 </resources>
