@@ -57,6 +57,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImagePainter
 import coil.compose.rememberAsyncImagePainter
+import coil.request.CachePolicy
 import coil.request.ImageRequest
 import coil.transform.CircleCropTransformation
 import com.mohsenniazmand.maptracer.R
@@ -605,6 +606,9 @@ fun ProfilePicture(imageUrl: String?, onClick: () -> Unit, loading: Boolean, siz
                 transformations(CircleCropTransformation())
                 placeholder(R.drawable.profile_place_holder)
                 error(R.drawable.profile_place_holder)
+                diskCachePolicy(CachePolicy.ENABLED)  // Enable disk caching
+                memoryCachePolicy(CachePolicy.ENABLED)  // Enable memory caching
+
             }).build()
     )
 
