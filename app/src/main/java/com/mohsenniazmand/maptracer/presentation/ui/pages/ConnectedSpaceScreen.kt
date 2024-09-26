@@ -106,7 +106,7 @@ fun ConnectedSpaceScreen(
         }
     }
     LaunchedEffect(key1 = removeMemberSpaceStateSocket?.timestamp) {
-        val userRole=(userState as ResultBody.Success<User>).data.role
+        val userRole=(userState as? ResultBody.Success<User>)?.data?.role
 
         removeMemberSpaceStateSocket?.let {
             if ((removeMemberSpaceStateSocket?.userId != userViewModel.userId) && userRole!="owner") {
