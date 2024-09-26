@@ -152,5 +152,6 @@
     <string name="the_owner_of_space_removed_that">قام صاحب الفضاء بإزالة ذلك</string>
     <string name="left_the_space">غادر الفضاء</string>
     <string name="removed">تمت ازالته</string>
+    <string name="retry">إعادة المحاولة</string>
 
 </resources>

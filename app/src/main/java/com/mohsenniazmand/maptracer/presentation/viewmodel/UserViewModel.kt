@@ -98,6 +98,10 @@ class UserViewModel @Inject constructor(
         _user.value=null
     }
 
+    fun clearErrorState(){
+        _errorState.value=null
+    }
+
     fun initLaunchers(
         pickImageLauncher: ActivityResultLauncher<String>,
         takePictureLauncher: ActivityResultLauncher<Uri>,

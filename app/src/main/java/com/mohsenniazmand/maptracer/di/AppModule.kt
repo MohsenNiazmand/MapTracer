@@ -74,9 +74,9 @@ object AppModule {
                     tokenInterceptor
                 ) // Add the TokenInterceptor
                 .addInterceptor(languageInterceptor) // Add the LanguageInterceptor
-                .connectTimeout(30, TimeUnit.SECONDS)  // Increase the timeout
-                .readTimeout(30, TimeUnit.SECONDS)     // Increase the timeout
-                .writeTimeout(30, TimeUnit.SECONDS)    // Increase the timeout
+                .connectTimeout(10, TimeUnit.SECONDS)  // Increase the timeout
+                .readTimeout(10, TimeUnit.SECONDS)     // Increase the timeout
+                .writeTimeout(10, TimeUnit.SECONDS)    // Increase the timeout
                 .build()
         } else {
             return OkHttpClient.Builder()
@@ -87,9 +87,9 @@ object AppModule {
                     tokenInterceptor
                 ) // Add the TokenInterceptor
                 .addInterceptor(languageInterceptor) // Add the LanguageInterceptor
-                .connectTimeout(30, TimeUnit.SECONDS)  // Increase the timeout
-                .readTimeout(30, TimeUnit.SECONDS)     // Increase the timeout
-                .writeTimeout(30, TimeUnit.SECONDS)
+                .connectTimeout(10, TimeUnit.SECONDS)  // Increase the timeout
+                .readTimeout(10, TimeUnit.SECONDS)     // Increase the timeout
+                .writeTimeout(10, TimeUnit.SECONDS)
                 .build()
         }
 

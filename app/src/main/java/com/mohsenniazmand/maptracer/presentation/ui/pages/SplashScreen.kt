@@ -6,12 +6,19 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -19,10 +26,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -30,6 +41,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.mohsenniazmand.maptracer.R
 import com.mohsenniazmand.maptracer.data.APP_VERSION
 import com.mohsenniazmand.maptracer.data.model.User
+import com.mohsenniazmand.maptracer.presentation.ui.theme.darkAccent
 import com.mohsenniazmand.maptracer.presentation.viewmodel.AuthViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.SpaceViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
@@ -49,7 +61,25 @@ fun SplashPage(
 
     val tokenState by authViewModel.token.collectAsState()
     val userState by userViewModel.user.collectAsState()
+    val errorState by userViewModel.errorState.collectAsState()
     val mContext = LocalContext.current;
+    var errorHappen by remember { mutableStateOf(false) }
+
+    when (errorState) {
+        is Throwable -> {
+            LaunchedEffect(Unit) {
+                errorHappen=true
+                Toast.makeText(
+                    mContext,
+                    "Error: ${errorState?.message}",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+
+        null -> { /* Default or empty state */
+        }
+    }
 
     LaunchedEffect(Unit) {
         delay(1000)
@@ -112,12 +142,39 @@ fun SplashPage(
         ) {
 
 
-            Column(modifier = Modifier.weight(1f).fillMaxWidth().fillMaxHeight(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .fillMaxHeight(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 Image(painter = painterResource(id = R.drawable.ic_new), contentDescription = null)
                 Spacer(modifier = Modifier.height(100.dp))
-                Box(Modifier.size(18.dp)) {
-                    CircularProgressIndicator(strokeWidth = 2.dp)
+                if(!errorHappen){
+                    Box(Modifier.size(18.dp)) {
+                        CircularProgressIndicator(strokeWidth = 2.dp)
+                    }
+                }else{
+                    Button(
+                        onClick = {
+                            userViewModel.clearUserState()
+                            userViewModel.clearErrorState()
+                            errorHappen=false
+                            userViewModel.fetchUserFromServer()
+                        },
+                        colors = ButtonDefaults.buttonColors(darkAccent),
+//                        modifier = Modifier
+
+                    ) {
+                        Row {
+                            Text(
+                                text = stringResource(R.string.retry),
+                                color = MaterialTheme.colorScheme.background
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Icon(Icons.Filled.Refresh, contentDescription = "item")
+                        }
+                    }
                 }
+
 
             }
 
