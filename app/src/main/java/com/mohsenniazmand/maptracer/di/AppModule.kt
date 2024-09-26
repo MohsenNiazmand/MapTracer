@@ -3,12 +3,14 @@ package com.mohsenniazmand.maptracer.di
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.net.ConnectivityManager
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import com.mohsenniazmand.maptracer.data.BASE_URL
 import com.mohsenniazmand.maptracer.data.IS_LOCAL_SERVER
 import com.mohsenniazmand.maptracer.data.remote.ApiService
 import com.mohsenniazmand.maptracer.data.remote.SocketManager
+import com.mohsenniazmand.maptracer.util.ConnectivityObserver
 import com.mohsenniazmand.maptracer.util.ErrorHandler
 import com.mohsenniazmand.maptracer.util.LanguageInterceptor
 import com.mohsenniazmand.maptracer.util.SecureStorage
@@ -169,5 +171,17 @@ object AppModule {
         ): SocketManager {
             return SocketManager(okHttpClient = okHttpClient, secureStorage = secureStorage)
         }
+    }
+
+    @Provides
+    @Singleton
+    fun provideConnectivityManager(@ApplicationContext context: Context): ConnectivityManager {
+        return context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+    }
+
+    @Provides
+    @Singleton
+    fun provideConnectivityObserver(@ApplicationContext context: Context): ConnectivityObserver {
+        return ConnectivityObserver(context)
     }
 }

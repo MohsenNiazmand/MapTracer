@@ -3,7 +3,10 @@ package com.mohsenniazmand.maptracer.presentation
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
@@ -15,6 +18,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.rememberNavController
 import com.mohsenniazmand.maptracer.presentation.ui.navigation.MainNavigationComposable
 import com.mohsenniazmand.maptracer.presentation.ui.theme.MapTracerTheme
+import com.mohsenniazmand.maptracer.presentation.ui.widgets.InternetWarning
+import com.mohsenniazmand.maptracer.presentation.viewmodel.ConnectivityViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
 import com.mohsenniazmand.maptracer.util.forceLayoutDirection
 import com.mohsenniazmand.maptracer.util.updateLocale
@@ -26,10 +31,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             val userViewModel: UserViewModel = hiltViewModel()
+            val connectivityViewModel: ConnectivityViewModel = hiltViewModel()
 
 
             val currentLanguage by userViewModel.currentLanguage.collectAsState()
             updateLocale(currentLanguage)
+
+            val isConnected by connectivityViewModel.isConnected.collectAsState()
+
             MapTracerTheme {
                 val navController = rememberNavController()
 
@@ -44,8 +53,25 @@ class MainActivity : ComponentActivity() {
                     LaunchedEffect(currentLanguage) {
                         forceLayoutDirection(rootView, currentLanguage)
                     }
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        Box(modifier = Modifier
+                            .fillMaxWidth()
+                            ) {
+                            if (!isConnected) {
+                                InternetWarning()
+                            }
+                        }
 
-                    MainNavigationComposable(navController=navController, userViewModel=userViewModel)
+                        Box(modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)) {
+                            MainNavigationComposable(
+                                navController=navController, userViewModel=userViewModel)
+                        }
+
+
+                    }
+
 
                 }
             }

@@ -139,6 +139,10 @@ dependencies {
     implementation ("io.socket:socket.io-client:2.0.1")
 
 
+    //lottie
+    implementation ("com.airbnb.android:lottie-compose:6.0.0")
+
+
     testImplementation ("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
     testImplementation ("io.mockk:mockk:1.12.0")
     testImplementation ("androidx.arch.core:core-testing:2.2.0")
