@@ -154,4 +154,5 @@
     <string name="left_the_space">left the space</string>
     <string name="removed">removed</string>
     <string name="retry">Retry</string>
+    <string name="full_capacity">Full capacity</string>
 </resources>

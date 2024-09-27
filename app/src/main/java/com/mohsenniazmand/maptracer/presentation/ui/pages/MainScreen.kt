@@ -196,7 +196,7 @@ fun MaterialPage(
                 spaceViewModel.clearConnectionStates()
                 spaceViewModel.getLocationsFromSocket()
             }
-            val userRole=(userState as ResultBody.Success<User>).data.role
+            val userRole=(userState as? ResultBody.Success<User>)?.data?.role
             if(userRole=="member"){
                 spaceViewModel.getSpaceInfo()
             }
@@ -241,7 +241,7 @@ fun MaterialPage(
 
         is ResultBody.Success -> {
             LaunchedEffect(key1 = manageStateApi) {
-                val userRole=(userState as ResultBody.Success<User>).data.role
+                val userRole=(userState as? ResultBody.Success<User>)?.data?.role
                 val action = (manageStateApi as ResultBody.Success<ManageUserSpaceResponse>).data.action
                 setOwnerResponseDialogVisible(false)
                 if(userRole=="owner" && action=="accept"){

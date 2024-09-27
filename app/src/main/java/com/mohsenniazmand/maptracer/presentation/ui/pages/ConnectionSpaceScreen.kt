@@ -52,6 +52,7 @@ import com.mohsenniazmand.maptracer.data.model.Space
 import com.mohsenniazmand.maptracer.presentation.ui.dialogs.CreateSpaceDialog
 import com.mohsenniazmand.maptracer.presentation.ui.dialogs.JoinSpaceDialog
 import com.mohsenniazmand.maptracer.presentation.ui.modal.SpaceOperationsModal
+import com.mohsenniazmand.maptracer.presentation.ui.theme.errorRed
 import com.mohsenniazmand.maptracer.presentation.ui.theme.offWhite
 import com.mohsenniazmand.maptracer.presentation.ui.theme.primaryBlue
 import com.mohsenniazmand.maptracer.presentation.viewmodel.SpaceViewModel
@@ -225,7 +226,7 @@ fun ConnectionSpaceScreen(
                 stateLoading = false
                 Toast.makeText(
                     mContext,
-                    "Error: ${(joinSpaceState as ResultBody.Error).message}",
+                    (joinSpaceState as ResultBody.Error).message,
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -453,8 +454,8 @@ fun SpaceItem(space: Space,onSpaceClick: () -> Unit) {
             )
 
             Text(
-                text =stringResource(id = R.string.members_count)+ " : ${space.membersCount}",
-                style = MaterialTheme.typography.bodyLarge,
+                text =if(space.membersCount==5) stringResource(R.string.full_capacity) else stringResource(id = R.string.members_count)+ " : ${space.membersCount}",
+                style = MaterialTheme.typography.bodyLarge.copy(color =if(space.membersCount==5) errorRed else Color.Black),
                 modifier = Modifier.padding(vertical = 0.dp)
             )
 
