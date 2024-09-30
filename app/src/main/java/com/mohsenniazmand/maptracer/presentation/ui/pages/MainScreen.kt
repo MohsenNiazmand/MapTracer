@@ -195,10 +195,9 @@ fun MaterialPage(
                 spaceViewModel.getLastLocations()
                 spaceViewModel.clearConnectionStates()
                 spaceViewModel.getLocationsFromSocket()
-            }
-            val userRole=(userState as? ResultBody.Success<User>)?.data?.role
-            if(userRole=="member"){
-                spaceViewModel.getSpaceInfo()
+                if(acceptMemberState!!.userId==userViewModel.userId){
+                    spaceViewModel.getSpaceInfo()
+                }
             }
 
 

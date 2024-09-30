@@ -397,7 +397,7 @@ fun ConnectedSpaceScreen(
                     ) {
                         items(members) { member ->
                             MemberRow(member, onClick = {}, isOnline = activeUsersList?.contains(member.id) ?: false, onLongClick = {
-                                if ((userViewModel.userId == spaceViewModel.ownerId) && member.role != "owner") {
+                                if ((userViewModel.userId == spaceViewModel.ownerId) && member.role != "owner" && member.role!="admin") {
                                     selectedMember = member
                                     setRemoveDialogVisible(true)
                                 } else
