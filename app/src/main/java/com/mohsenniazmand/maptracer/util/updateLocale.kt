@@ -6,14 +6,21 @@ import androidx.core.view.ViewCompat
 import java.util.Locale
 
 fun Context.updateLocale(language: String) {
+//    val locale = Locale(language)
+//    Locale.setDefault(locale)
+//
+//    val config = resources.configuration
+//    config.setLocale(locale)
+//
+//    // Update configuration for the current resources
+//    resources.updateConfiguration(config, resources.displayMetrics)
     val locale = Locale(language)
     Locale.setDefault(locale)
 
-    val config = resources.configuration
+    val config = Configuration(resources.configuration)
     config.setLocale(locale)
 
-    // Update configuration for the current resources
-    resources.updateConfiguration(config, resources.displayMetrics)
+    applicationContext.createConfigurationContext(config)
 }
 
 fun forceLayoutDirection(rootView: View, language: String) {

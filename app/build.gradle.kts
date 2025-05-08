@@ -2,10 +2,10 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("com.google.android.libraries.mapsplatform.secrets-gradle-plugin")
-    id("kotlin-kapt")
     id("com.google.dagger.hilt.android")
-
     id("org.jetbrains.kotlin.plugin.compose")
+    id("com.google.devtools.ksp")
+
 }
 
 android {
@@ -83,8 +83,8 @@ dependencies {
     //Hilt
     implementation("com.google.dagger:hilt-android:2.56.2")
     implementation("androidx.lifecycle:lifecycle-process:2.9.0")
-    kapt("com.google.dagger:hilt-android-compiler:2.56.2")
-    kapt("com.google.dagger:hilt-compiler:2.56.2")
+    ksp("com.google.dagger:hilt-android-compiler:2.56.2")
+    ksp("com.google.dagger:hilt-compiler:2.56.2")
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
 
 
@@ -117,7 +117,7 @@ dependencies {
 
     // Optional: If you are using Kotlin Flow
     implementation ("androidx.room:room-ktx:2.7.1") // Replace with the latest version
-    kapt("androidx.room:room-compiler:2.7.1")
+    ksp("androidx.room:room-compiler:2.7.1")
 
 
 

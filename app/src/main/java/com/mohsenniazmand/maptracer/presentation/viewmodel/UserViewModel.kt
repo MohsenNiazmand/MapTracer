@@ -195,11 +195,9 @@ class UserViewModel @Inject constructor(
     private fun fetchUserFromDB() {
         viewModelScope.launch {
                 getUserUseCase()?.collect { user ->
-                    if (user != null) {
-                        userId = user.id
-                        _user.value = ResultBody.Success(user)
-                    }
-//                    else {
+                    userId = user.id
+                    _user.value = ResultBody.Success(user)
+                    //                    else {
 //                        _errorState.value = Throwable(message = "User not found in the database")
 //                    }
                 }

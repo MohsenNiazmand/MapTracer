@@ -6,6 +6,7 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -86,12 +87,17 @@ class ForegroundService : Service() {
 
         // Acquire Wi-Fi lock to maintain network connectivity
         val wifiManager = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-        wifiLock = wifiManager.createWifiLock(WifiManager.WIFI_MODE_FULL, "MyApp::WifiLockTag")
+//        wifiLock = wifiManager.createWifiLock(WifiManager.WIFI_MODE_FULL, "MyApp::WifiLockTag")
+        wifiLock = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) { // API 29+
+            wifiManager.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "MyApp::WifiLockTag")
+        } else {
+            wifiManager.createWifiLock(WifiManager.WIFI_MODE_FULL, "MyApp::WifiLockTag")
+        }
         wifiLock.acquire()
 
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
         setupLocationUpdates()
-        startForeground(NOTIFICATION_ID, createLocationServiceNotification("Waiting for location..."))
+        startForeground(NOTIFICATION_ID, createLocationServiceNotification())
         socketManager.listenForLocationUpdates()
 
         MyApp.appVisibility.observeForever { state ->
@@ -160,7 +166,6 @@ class ForegroundService : Service() {
 
         locationCallback = object : LocationCallback() {
             override fun onLocationResult(p0: LocationResult) {
-                p0 ?: return
                 for (location in p0.locations) {
                     serviceScope.launch {
                         sendLocationToServer(location.latitude, location.longitude)
@@ -183,7 +188,7 @@ class ForegroundService : Service() {
         }
     }
 
-    private fun createLocationServiceNotification(contentText: String): Notification {
+    private fun createLocationServiceNotification(): Notification {
         val notificationIntent = Intent(this, MainActivity::class.java)
         val pendingIntent: PendingIntent = PendingIntent.getActivity(
             this, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE
@@ -273,7 +278,7 @@ class ForegroundService : Service() {
         val currentLocale: Locale = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             resources.configuration.locales[0] // For API 24 and above
         } else {
-            resources.configuration.locale // For lower API levels
+            Locale.getDefault()  // For lower API levels
         }
         // Optionally, check if the current locale is RTL
         val isRTL = currentLocale.layoutDirection == View.LAYOUT_DIRECTION_RTL
@@ -297,7 +302,8 @@ class ForegroundService : Service() {
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (level == TRIM_MEMORY_RUNNING_CRITICAL || level == TRIM_MEMORY_RUNNING_LOW) {
+//        if (level == TRIM_MEMORY_RUNNING_CRITICAL || level == TRIM_MEMORY_RUNNING_LOW) {
+        if (level == ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
             // Ensure socket stays connected during memory pressure
             socketManager.ensureSocketInitialized()
         }

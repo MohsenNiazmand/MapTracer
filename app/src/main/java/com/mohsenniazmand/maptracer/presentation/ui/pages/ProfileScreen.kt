@@ -27,10 +27,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ExitToApp
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Email
-import androidx.compose.material.icons.rounded.ExitToApp
-import androidx.compose.material.ripple.rememberRipple
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -85,6 +84,7 @@ import com.mohsenniazmand.maptracer.util.ResultBody
 import com.mohsenniazmand.maptracer.util.forceLayoutDirection
 import com.mohsenniazmand.maptracer.util.supportWideScreen
 import com.yalantis.ucrop.UCrop
+import androidx.core.net.toUri
 
 val languages = listOf(
     Language(name = "English", code = "en", flagRes = R.drawable.england_flag),
@@ -114,7 +114,7 @@ fun ProfileScreen(
     var usernameText by remember { mutableStateOf("") }
     var emailText by remember { mutableStateOf("") }
     var profilePictureUrl by remember { mutableStateOf<String?>(null) }
-    var profileLoading by remember { mutableStateOf<Boolean>(false) }
+    var profileLoading by remember { mutableStateOf(false) }
     var user by remember { mutableStateOf<User?>(null) }
 
     val (logoutDialog, setLogoutDialogVisible) = remember { mutableStateOf(false) }
@@ -495,7 +495,7 @@ fun ProfileScreen(
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Box() {
+                    Box {
                         ProfilePicture(
                             loading = profileLoading,
                             imageUrl = profilePictureUrl,
@@ -524,10 +524,10 @@ fun ProfileScreen(
             Spacer(modifier = Modifier.weight(1f))
 
             Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) {
-                LanguageDropdown(languages = languages, currentLanguageCode = currentLanguage, onLanguageSelected = { LNG ->
-                    if(currentLanguage!=LNG){
+                LanguageDropdown(languages = languages, currentLanguageCode = currentLanguage, onLanguageSelected = { lng ->
+                    if(currentLanguage!=lng){
                         forceLayoutDirection(rootView, "en")
-                        userViewModel.changeLanguage(LNG)
+                        userViewModel.changeLanguage(lng)
 
                     }
 
@@ -539,7 +539,7 @@ fun ProfileScreen(
                         val emailUri = "mailto:$COMPANY_EMAIL"
 
                         val intent = Intent(Intent.ACTION_SENDTO).apply {
-                            data = Uri.parse(emailUri)
+                            data = emailUri.toUri()
                         }
                         mContext.startActivity(intent)                    },
                     colors = ButtonDefaults.buttonColors(neutral100),
@@ -591,7 +591,7 @@ fun ProfileScreen(
                     Row(modifier = Modifier
                         .fillMaxWidth(),horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(text = stringResource(R.string.log_out), color = offWhite)
-                        Icon(Icons.Rounded.ExitToApp, contentDescription = "Exit Icon")
+                        Icon(Icons.AutoMirrored.Rounded.ExitToApp, contentDescription = "Exit Icon")
                     }
                 }
             }

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    package="com.mohsenniazmand.maptracer">
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-feature
         android:name="android.hardware.camera"
@@ -11,7 +10,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
 
-    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-permission android:name="android.permission.CAMERA" />
 
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
@@ -32,7 +31,6 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
 
-
     <application
         android:name=".MyApp"
         android:allowBackup="true"
@@ -47,8 +45,8 @@
 
         <service
             android:name=".service.ForegroundService"
-            android:foregroundServiceType="location"
-            android:exported="true"/>
+            android:exported="true"
+            android:foregroundServiceType="location" />
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"
@@ -69,33 +67,37 @@
 
 
         <activity
-            android:windowSoftInputMode="adjustResize"
             android:name=".presentation.MainActivity"
             android:exported="true"
-            android:theme="@style/Theme.MapTracer">
+            android:theme="@style/Theme.MapTracer"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-        <!--App Link for reset password-->
+            <!--App Link for reset password-->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
+
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <data android:scheme="https" android:host="maptracer" android:pathPrefix="/auth/reset" />
+                <data
+                    android:host="maptracer"
+                    android:pathPrefix="/auth/reset"
+                    android:scheme="https" />
             </intent-filter>
 
         </activity>
 
         <activity
             android:name="com.yalantis.ucrop.UCropActivity"
-            android:theme="@style/Theme.AppCompat.Light.NoActionBar">
-    </activity>
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar"></activity>
 
-        <receiver android:name=".service.LocationBroadCastReceiver"
+        <receiver
+            android:name=".service.LocationBroadCastReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
