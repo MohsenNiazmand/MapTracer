@@ -15,7 +15,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
-@Database(entities = [User::class], version = 1)
+@Database(entities = [User::class], version = 1, exportSchema = false)
 @TypeConverters(Converters::class)  // Register the converters here
 abstract class AppDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao

@@ -1,5 +1,6 @@
 package com.mohsenniazmand.maptracer.presentation.ui.pages
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
@@ -36,6 +37,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -90,6 +92,7 @@ val languages = listOf(
     Language(name = "العربیه", code = "ar", flagRes = R.drawable.uae_flag)
 )
 
+@SuppressLint("ContextCastToActivity")
 @Composable
 fun ProfileScreen(
     parentNav: NavController,
@@ -619,7 +622,7 @@ fun ProfilePicture(imageUrl: String?, onClick: () -> Unit, loading: Boolean, siz
             .size(size?.dp ?: 140.dp)
             .clickable(
                 onClick = onClick,
-                indication = rememberRipple(bounded = false, radius = 80.dp),
+                indication = ripple(bounded = false, radius = 80.dp),
                 interactionSource = remember { MutableInteractionSource() }
             )
     ) {
