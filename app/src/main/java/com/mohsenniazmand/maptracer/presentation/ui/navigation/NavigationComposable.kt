@@ -6,12 +6,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
-import androidx.navigation.navDeepLink
 import com.mohsenniazmand.maptracer.presentation.ui.pages.ConnectedSpaceScreen
 import com.mohsenniazmand.maptracer.presentation.ui.pages.ConnectionSpaceScreen
 import com.mohsenniazmand.maptracer.presentation.ui.pages.ForgotPasswordScreen
@@ -23,6 +20,7 @@ import com.mohsenniazmand.maptracer.presentation.ui.pages.ResetPasswordScreen
 import com.mohsenniazmand.maptracer.presentation.ui.pages.SelectLanguageScreen
 import com.mohsenniazmand.maptracer.presentation.ui.pages.SignUpScreen
 import com.mohsenniazmand.maptracer.presentation.ui.pages.SplashPage
+import com.mohsenniazmand.maptracer.presentation.viewmodel.AuthViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.SpaceViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
 
@@ -32,11 +30,14 @@ fun MainNavigationComposable(
     userViewModel: UserViewModel
 ) {
     val spaceViewModel: SpaceViewModel = hiltViewModel()
+    val authViewModel: AuthViewModel = hiltViewModel()
 
 
     NavHost(navController = navController, startDestination = Splash.route) {
         composable(Splash.route) {
-            SplashPage(spaceViewModel = spaceViewModel,
+            SplashPage(
+                authViewModel = authViewModel,
+                spaceViewModel = spaceViewModel,
                 userViewModel = userViewModel,
                 onSplashToSelectLanguage = {
                     navController.navigate(SelectLanguage.route) {
@@ -58,7 +59,9 @@ fun MainNavigationComposable(
             )
         }
         composable(Login.route) {
-            LoginScreen(spaceViewModel = spaceViewModel,
+            LoginScreen(
+                authViewModel = authViewModel,
+                spaceViewModel = spaceViewModel,
                 userViewModel = userViewModel,
                 onSingInClicked = {
                     navController.navigate(MainScreen.route) {
@@ -75,18 +78,22 @@ fun MainNavigationComposable(
             )
         }
         composable(SignUp.route) {
-            SignUpScreen(onSignInConfirmClicked = {
-                navController.navigate(MainScreen.route) {
-                    popUpTo(0)
-                }
-            },
+            SignUpScreen(
+                authViewModel = authViewModel,
+                onSignInConfirmClicked = {
+                    navController.navigate(MainScreen.route) {
+                        popUpTo(0)
+                    }
+                },
                 onBackClick = { navController.popBackStack() }, userViewModel = userViewModel
             )
         }
         composable(ForgotPassword.route) {
             ForgotPasswordScreen(
+                authViewModel = authViewModel,
                 onSendClicked = {
-                    navController.popBackStack()
+                    navController.navigate(ResetPassword.route)
+
 
                 },
                 onBackClicked = {
@@ -94,19 +101,14 @@ fun MainNavigationComposable(
                 }
             )
         }
-        composable(
-            "auth/reset/{token}",
-            arguments = listOf(navArgument("token") { type = NavType.StringType }),
-            deepLinks = listOf(navDeepLink {
-                uriPattern = "https://maptracer/auth/reset/{token}"
-            })
-        ) { backStackEntry ->
-            val token = backStackEntry.arguments?.getString("token")
-            ResetPasswordScreen(token, onConfirmClicked = {
-                navController.navigate(Login.route) {
-                    popUpTo(0)
-                }
-            })
+        composable(ResetPassword.route) {
+            ResetPasswordScreen(
+                authViewModel = authViewModel,
+                onConfirmClicked = {
+                    navController.navigate(Login.route) {
+                        popUpTo(0)
+                    }
+                })
         }
 
         composable(SelectLanguage.route) {
@@ -117,10 +119,6 @@ fun MainNavigationComposable(
                         popUpTo(0)
                     }
                 })
-        }
-
-        composable(ResetPassword.route) {
-            ResetPasswordScreen(token = "asdasd")
         }
     }
 }

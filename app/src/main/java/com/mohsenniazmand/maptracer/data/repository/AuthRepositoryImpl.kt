@@ -95,11 +95,13 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     override suspend fun resetPassword(
-        token: String,
-        password: String
+        email: String,
+        confirmationCode: String,
+        password: String,
     ): ResultBody<ResetPasswordResponse> {
         return try {
-            val response = apiService.resetPassword(token, ResetPasswordRequest(password))
+            val response =
+                apiService.resetPassword(ResetPasswordRequest(email, confirmationCode, password))
             ErrorHandler.handle(response)
         } catch (e: Throwable) {
             ErrorHandler.handle(e)

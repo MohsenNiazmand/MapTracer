@@ -75,7 +75,7 @@ fun LoginScreen(
     onSingInClicked: () -> Unit = {},
     onSignUpClicked: () -> Unit = {},
     onForgotClicked: () -> Unit = {},
-    authViewModel: AuthViewModel = hiltViewModel(),
+    authViewModel: AuthViewModel ,
     userViewModel: UserViewModel,
     spaceViewModel: SpaceViewModel
 

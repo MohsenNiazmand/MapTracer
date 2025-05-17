@@ -1,6 +1,5 @@
 package com.mohsenniazmand.maptracer.presentation.ui.pages
 
-import android.app.Activity
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -54,7 +53,6 @@ fun SelectLanguageScreen(
     userViewModel: UserViewModel,
 ) {
     val mContext = LocalContext.current
-    val activity = LocalContext.current as Activity
     val currentLanguage by userViewModel.currentLanguage.collectAsState()
 
     var selectedLanguage by remember { mutableStateOf<Language?>(null) }

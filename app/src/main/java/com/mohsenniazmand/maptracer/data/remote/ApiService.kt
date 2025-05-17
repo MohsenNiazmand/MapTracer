@@ -48,9 +48,8 @@ interface ApiService {
     @POST("auth/signup")
     suspend fun signUp(@Body signUpRequest: SignUpRequest): Response<SignUpResponse>
 
-    @POST("auth/reset/{token}")
+    @POST("auth/reset")
     suspend fun resetPassword(
-        @Path("token") token: String,
         @Body resetPasswordRequest: ResetPasswordRequest
     ): Response<ResetPasswordResponse>
 

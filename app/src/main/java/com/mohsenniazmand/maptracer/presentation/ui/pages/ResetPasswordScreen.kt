@@ -1,7 +1,6 @@
 package com.mohsenniazmand.maptracer.presentation.ui.pages
 
 
-
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,10 +14,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.LinearProgressIndicator
-import androidx.compose.material.LocalTextStyle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -42,9 +41,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
 import com.mohsenniazmand.maptracer.R
 import com.mohsenniazmand.maptracer.presentation.ui.AppPage
 import com.mohsenniazmand.maptracer.presentation.ui.theme.primaryBlue
@@ -54,30 +51,30 @@ import com.mohsenniazmand.maptracer.util.ResultBody
 
 @Composable
 fun ResetPasswordScreen(
-    token: String?,
     onConfirmClicked: () -> Unit = {},
-    authViewModel: AuthViewModel = hiltViewModel()
+    authViewModel: AuthViewModel
 
 ) {
     val resetPasswordState by authViewModel.resetPasswordState.collectAsState()
     val scrollState = rememberScrollState()
 
-    val mContext = LocalContext.current;
+    val mContext = LocalContext.current
     var passwordText by remember { mutableStateOf(TextFieldValue("")) }
     var confirmPasswordText by remember { mutableStateOf(TextFieldValue("")) }
 
     val focusManager = LocalFocusManager.current
+    val fPasswordFocusRequester = FocusRequester()
+
     val sPasswordFocusRequester = FocusRequester()
+    var emailConfirmationCodeText by remember { mutableStateOf(TextFieldValue("")) }
 
 
-    AppPage(appBarTitle = stringResource(R.string.new_password) ) {
+    AppPage(appBarTitle = stringResource(R.string.new_password)) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .fillMaxSize()
-                .verticalScroll(scrollState)
-
-            ,
+                .verticalScroll(scrollState),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             when (resetPasswordState) {
@@ -87,7 +84,6 @@ fun ResetPasswordScreen(
                 }
 
                 is ResultBody.Success -> {
-//                    Text("Login Successful: ${(loginState as ResultBody.Success<LoginResponse>).data.token}")
                     LaunchedEffect(Unit) {
                         onConfirmClicked()
                     }
@@ -110,18 +106,46 @@ fun ResetPasswordScreen(
             Spacer(modifier = Modifier.height(32.dp))
 
 
-//            Text(
-//                text = stringResource(R.string.new_password),
-//                style = MaterialTheme.typography.bodyMedium,
-//                textAlign = TextAlign.Start
-//            )
             Spacer(modifier = Modifier.height(172.dp))
 
-            Row (modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 32.dp)){
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 32.dp)
+            ) {
                 Text(
-                    text = stringResource(R.string.enter_new_password),
+                    text = stringResource(R.string.email_confirmation_code),
+                    style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center
+                )
+            }
+            OutlinedTextField(
+                singleLine = true,
+                value = emailConfirmationCodeText,
+                onValueChange = { it -> emailConfirmationCodeText = it },
+                placeholder = ({ Text(text = "123456") }),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 32.dp, vertical = 10.dp),
+                keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
+                keyboardActions = KeyboardActions(
+                    onNext = { fPasswordFocusRequester.requestFocus() }
+                ),
+                shape = RoundedCornerShape(50.dp),
+                textStyle = androidx.compose.material.LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
+
+
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 32.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.new_password),
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center
                 )
@@ -133,10 +157,11 @@ fun ResetPasswordScreen(
                 value = passwordText,
                 shape = RoundedCornerShape(50.dp),
                 onValueChange = { it -> passwordText = it },
-                placeholder =({ Text(text = stringResource(R.string.at_least_8_digits)) }),
+                placeholder = ({ Text(text = stringResource(R.string.at_least_8_digits)) }),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 32.dp, vertical = 10.dp),
+                    .padding(horizontal = 32.dp, vertical = 10.dp)
+                    .focusRequester(fPasswordFocusRequester),
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
                 keyboardActions = KeyboardActions(
@@ -146,11 +171,13 @@ fun ResetPasswordScreen(
             )
             Spacer(modifier = Modifier.height(8.dp))
 
-            Row (modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 32.dp)){
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 32.dp)
+            ) {
                 Text(
-                    text = stringResource(R.string.confirm_password),
+                    text = stringResource(R.string.retype_new_password),
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center
                 )
@@ -162,7 +189,7 @@ fun ResetPasswordScreen(
                 value = confirmPasswordText,
                 shape = RoundedCornerShape(50.dp),
                 onValueChange = { it -> confirmPasswordText = it },
-                placeholder =({ Text(text = "********") }),
+                placeholder = ({ Text(text = "********") }),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 32.dp, vertical = 10.dp)
@@ -172,7 +199,7 @@ fun ResetPasswordScreen(
                 keyboardActions = KeyboardActions(
                     onNext = {
                         focusManager.clearFocus()
-                        if(passwordText.text != confirmPasswordText.text){
+                        if (passwordText.text != confirmPasswordText.text) {
                             Toast.makeText(
                                 mContext,
                                 mContext.getString(R.string.passwords_are_not_the_same),
@@ -180,10 +207,13 @@ fun ResetPasswordScreen(
                             ).show()
                             return@KeyboardActions
                         }
-                        if(passwordText.text.isNotBlank() && confirmPasswordText.text.isNotBlank()){
-                            if (token != null) {
-                                authViewModel.resetPassword(token = token, password = passwordText.text)
-                            }
+                        if (passwordText.text.isNotBlank() && confirmPasswordText.text.isNotBlank() && emailConfirmationCodeText.text.isNotBlank()) {
+//                            if (token != null) {
+                            authViewModel.resetPassword(
+                                confirmationCode = emailConfirmationCodeText.text,
+                                password = passwordText.text
+                            )
+//                            }
                         }
 
                     }
@@ -195,7 +225,7 @@ fun ResetPasswordScreen(
 
             Button(
                 onClick = {
-                    if(passwordText.text != confirmPasswordText.text){
+                    if (passwordText.text != confirmPasswordText.text) {
                         Toast.makeText(
                             mContext,
                             mContext.getString(R.string.passwords_are_not_the_same),
@@ -203,14 +233,17 @@ fun ResetPasswordScreen(
                         ).show()
                         return@Button
                     }
-                    if(passwordText.text.isNotBlank() && confirmPasswordText.text.isNotBlank()){
-                        if (token != null) {
-                            authViewModel.resetPassword(token = token, password = passwordText.text)
-                        }
-                    }else{
+                    if (passwordText.text.isNotBlank() && confirmPasswordText.text.isNotBlank() && emailConfirmationCodeText.text.isNotBlank()) {
+//                        if (token != null) {
+                        authViewModel.resetPassword(
+                            confirmationCode = emailConfirmationCodeText.text,
+                            password = passwordText.text
+                        )
+//                        }
+                    } else {
                         Toast.makeText(
                             mContext,
-                            mContext.getString(R.string.please_enter_your_email),
+                            mContext.getString(R.string.all_fields_are_required),
                             Toast.LENGTH_SHORT
                         ).show()
                     }
@@ -228,13 +261,11 @@ fun ResetPasswordScreen(
     }
 
 
-
-
 }
 
 
-@Composable
-@Preview(showBackground = true, device = "id:pixel_5", heightDp = 700)
-fun ResetPasswordScreenPreview() {
-    ResetPasswordScreen(token = "")
-}
+//@Composable
+//@Preview(showBackground = true, device = "id:pixel_5", heightDp = 700)
+//fun ResetPasswordScreenPreview() {
+//    ResetPasswordScreen()
+//}

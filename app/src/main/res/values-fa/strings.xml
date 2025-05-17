@@ -159,6 +159,10 @@
     <string name="retry">دوباره امتحان کنید</string>
     <string name="full_capacity">ظرفیت کامل</string>
     <string name="admin_users_are_not_allowed_to_log_in">"کاربران مدیر اجازه ورود ندارند."</string>
+    <string name="retype_new_password">"تکرار رمز عبور"</string>
+    <string name="all_fields_are_required">"همه فیلدها الزامی هستند"</string>
+
+
 
 
 </resources>

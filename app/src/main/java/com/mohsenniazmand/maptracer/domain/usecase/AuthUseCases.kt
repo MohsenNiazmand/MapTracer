@@ -35,8 +35,8 @@ class SignUpUseCase @Inject constructor(private val repository: AuthRepository) 
 }
 
 class ResetPasswordUseCase @Inject constructor(private val repository: AuthRepository) {
-    suspend operator fun invoke(token: String, password: String): ResultBody<ResetPasswordResponse> {
-        return repository.resetPassword(token, password)
+    suspend operator fun invoke(email: String,confirmationCode: String, password: String): ResultBody<ResetPasswordResponse> {
+        return repository.resetPassword(email,confirmationCode, password)
     }
 }
 

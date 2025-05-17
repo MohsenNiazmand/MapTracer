@@ -156,4 +156,7 @@
     <string name="retry">Retry</string>
     <string name="full_capacity">Full capacity</string>
     <string name="admin_users_are_not_allowed_to_log_in">"Admin users are not allowed to log in."</string>
+    <string name="retype_new_password">"Re-type new password"</string>
+    <string name="all_fields_are_required">"All fields are required"</string>
+
 </resources>

@@ -53,7 +53,7 @@ import kotlinx.coroutines.delay
 fun SplashPage(
     onSplashToSelectLanguage: () -> Unit = {},
     onSplashToMainScreen: () -> Unit = {},
-    authViewModel: AuthViewModel = hiltViewModel(),
+    authViewModel: AuthViewModel,
     userViewModel: UserViewModel,
     spaceViewModel: SpaceViewModel
 

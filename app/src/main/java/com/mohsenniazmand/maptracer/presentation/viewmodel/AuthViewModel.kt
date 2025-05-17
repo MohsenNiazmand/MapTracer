@@ -32,14 +32,14 @@ class AuthViewModel @Inject constructor(
     private val signUpUseCase: SignUpUseCase,
     private val resetPasswordUseCase: ResetPasswordUseCase,
     private val forgotPasswordUseCase: ForgotPasswordUseCase,
-    private val getToken:GetTokenUseCase,
+    private val getToken: GetTokenUseCase,
     private val getRefreshTokenUseCase: GetRefreshTokenUseCase,
     private val removeTokensUseCase: RemoveTokensUseCase,
     private val logoutUseCase: LogoutUseCase,
     private val deleteAccountUseCase: DeleteAccountUseCase
 
 
-    ) : ViewModel() {
+) : ViewModel() {
 
     private val _loginState = MutableStateFlow<ResultBody<LoginResponse>?>(null)
     val loginState: StateFlow<ResultBody<LoginResponse>?> get() = _loginState
@@ -51,8 +51,9 @@ class AuthViewModel @Inject constructor(
     val deleteAccountState: StateFlow<ResultBody<CommonResponse>?> get() = _deleteAccountState
 
 
-    private val _confirmationCodeState = MutableStateFlow<ResultBody<ConfirmationCodeResponse>?>(null)
-    val confirmationCodeState: StateFlow<ResultBody<ConfirmationCodeResponse>?> get() = _confirmationCodeState
+    private val _sendConfirmationCodeState =
+        MutableStateFlow<ResultBody<ConfirmationCodeResponse>?>(null)
+    val sendConfirmationCodeState: StateFlow<ResultBody<ConfirmationCodeResponse>?> get() = _sendConfirmationCodeState
 
     private val _signUpState = MutableStateFlow<ResultBody<SignUpResponse>?>(null)
     val signUpState: StateFlow<ResultBody<SignUpResponse>?> get() = _signUpState
@@ -68,6 +69,14 @@ class AuthViewModel @Inject constructor(
     val token: StateFlow<String?> = _token
 
 
+    private val _resetEmail = MutableStateFlow<String?>(null)
+    val resetEmail: StateFlow<String?> get() = _resetEmail
+
+    fun setResetEmail(email: String) {
+        _resetEmail.value = email
+    }
+
+
     init {
         viewModelScope.launch {
             _token.value = getToken.invoke()
@@ -77,10 +86,10 @@ class AuthViewModel @Inject constructor(
 
     fun login(identifier: String, password: String, adminBlockMessage: String) {
         viewModelScope.launch {
-            _loginState.value=ResultBody.Loading
+            _loginState.value = ResultBody.Loading
             val result = loginUseCase(identifier, password)
             if (result is ResultBody.Success && result.data.user.role == "admin") {
-                _loginState.value = ResultBody.Error(Throwable(),adminBlockMessage,400)
+                _loginState.value = ResultBody.Error(Throwable(), adminBlockMessage, 400)
             } else {
                 _loginState.value = result
             }
@@ -88,46 +97,50 @@ class AuthViewModel @Inject constructor(
     }
 
 
-
     fun sendConfirmationCode(email: String) {
         viewModelScope.launch {
-            _confirmationCodeState.value=ResultBody.Loading
-            _confirmationCodeState.value = sendConfirmationCodeUseCase(email)
+            _sendConfirmationCodeState.value = ResultBody.Loading
+            _sendConfirmationCodeState.value = sendConfirmationCodeUseCase(email)
         }
     }
 
     fun signUp(email: String, password: String, name: String, code: String) {
         viewModelScope.launch {
-            _signUpState.value=ResultBody.Loading
+            _signUpState.value = ResultBody.Loading
             _signUpState.value = signUpUseCase(email, password, name, code)
         }
     }
 
     fun forgotPassword(email: String) {
         viewModelScope.launch {
-            _forgotPasswordState.value=ResultBody.Loading
+            _forgotPasswordState.value = ResultBody.Loading
             _forgotPasswordState.value = forgotPasswordUseCase(email)
         }
     }
 
-    fun resetPassword(token: String, password: String) {
+    fun resetPassword(confirmationCode: String, password: String) {
         viewModelScope.launch {
-            _resetPasswordState.value=ResultBody.Loading
-            _resetPasswordState.value = resetPasswordUseCase(token, password)
+            _resetPasswordState.value = ResultBody.Loading
+            println(resetEmail.value)
+            if (resetEmail.value != null) {
+                _resetPasswordState.value =
+                    resetPasswordUseCase((resetEmail.value ?: ""), confirmationCode, password)
+
+            }
         }
     }
 
-    fun logout(){
+    fun logout() {
         viewModelScope.launch {
-            _logoutState.value=ResultBody.Loading
+            _logoutState.value = ResultBody.Loading
             _logoutState.value = logoutUseCase()
             removeTokensUseCase.invoke()
         }
     }
 
-    fun deleteAccount(){
+    fun deleteAccount() {
         viewModelScope.launch {
-            _deleteAccountState.value=ResultBody.Loading
+            _deleteAccountState.value = ResultBody.Loading
             _deleteAccountState.value = deleteAccountUseCase()
             removeTokensUseCase.invoke()
         }

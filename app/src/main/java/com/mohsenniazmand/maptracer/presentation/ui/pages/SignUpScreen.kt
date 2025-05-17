@@ -59,13 +59,13 @@ import com.mohsenniazmand.maptracer.util.ResultBody
 fun SignUpScreen(
     onBackClick: () -> Unit = {},
     onSignInConfirmClicked: () -> Unit = {},
-    authViewModel: AuthViewModel = hiltViewModel(),
+    authViewModel: AuthViewModel,
     userViewModel: UserViewModel,
 
 
 ) {
     val signUpState by authViewModel.signUpState.collectAsState()
-    val confirmationCodeState by authViewModel.confirmationCodeState.collectAsState()
+    val sendConfirmationCodeState by authViewModel.sendConfirmationCodeState.collectAsState()
     val loginState by authViewModel.loginState.collectAsState()
     val scrollState = rememberScrollState()
 
@@ -95,7 +95,7 @@ fun SignUpScreen(
                     .fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                when (confirmationCodeState) {
+                when (sendConfirmationCodeState) {
                     is ResultBody.Loading -> {
                         LinearProgressIndicator(Modifier.fillMaxWidth())
                     }
@@ -111,7 +111,7 @@ fun SignUpScreen(
                         LaunchedEffect(Unit) {
                             Toast.makeText(
                                 mContext,
-                                "${(confirmationCodeState as ResultBody.Error).exception.message}",
+                                "${(sendConfirmationCodeState as ResultBody.Error).exception.message}",
                                 Toast.LENGTH_SHORT
                             ).show()
                         }

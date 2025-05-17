@@ -15,7 +15,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+//noinspection UsingMaterialAndMaterial3Libraries
 import androidx.compose.material.LinearProgressIndicator
+//noinspection UsingMaterialAndMaterial3Libraries
 import androidx.compose.material.LocalTextStyle
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Email
@@ -58,7 +60,7 @@ import com.mohsenniazmand.maptracer.util.ResultBody
 fun ForgotPasswordScreen(
     onSendClicked: () -> Unit = {},
     onBackClicked: () -> Unit = {},
-    authViewModel: AuthViewModel = hiltViewModel(),
+    authViewModel: AuthViewModel ,
 ) {
     val forgotPasswordState by authViewModel.forgotPasswordState.collectAsState()
     val scrollState = rememberScrollState()
@@ -86,15 +88,15 @@ fun ForgotPasswordScreen(
                 }
 
                 is ResultBody.Success -> {
-//                    Text("Login Successful: ${(loginState as ResultBody.Success<LoginResponse>).data.token}")
                     LaunchedEffect(Unit) {
                         Toast.makeText(
                             mContext,
                             mContext.getString(R.string.a_password_reset_link_has_been_sent_to_your_email),
                             Toast.LENGTH_SHORT
                         ).show()
+                        println("Email Text : "+ emailText.text)
+                        authViewModel.setResetEmail(emailText.text)
                         onSendClicked()
-//                        emailConfirmed = true
                     }
                 }
 
@@ -146,7 +148,7 @@ fun ForgotPasswordScreen(
                     }
 
                 },
-                isError=isError,
+                isError = isError,
                 label = ({ Text(text = stringResource(R.string.email)) }),
                 placeholder = ({ Text(text = stringResource(R.string.email_hint)) }),
                 modifier = Modifier
@@ -223,10 +225,10 @@ fun ForgotPasswordScreen(
 }
 
 
-@Composable
-@Preview(showBackground = true, device = "id:pixel_5", heightDp = 700)
-fun ForgotPasswordScreenPreview() {
-    ForgotPasswordScreen()
-}
-
-
+//@Composable
+//@Preview(showBackground = true, device = "id:pixel_5", heightDp = 700)
+//fun ForgotPasswordScreenPreview() {
+//    ForgotPasswordScreen()
+//}
+//
+//
