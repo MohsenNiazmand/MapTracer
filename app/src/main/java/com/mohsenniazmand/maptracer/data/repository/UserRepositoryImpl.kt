@@ -69,7 +69,7 @@ class UserRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun getUser(): Flow<User>? {
+    override suspend fun getUser(): Flow<User?>? {
         return userDao.getUser()
     }
 }

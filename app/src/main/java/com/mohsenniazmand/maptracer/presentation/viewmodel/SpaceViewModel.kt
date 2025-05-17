@@ -28,6 +28,7 @@ import com.mohsenniazmand.maptracer.domain.usecase.SearchSpaceUseCase
 import com.mohsenniazmand.maptracer.domain.usecase.ViewSpaceUseCase
 import com.mohsenniazmand.maptracer.service.ForegroundService
 import com.mohsenniazmand.maptracer.util.ResultBody
+import com.mohsenniazmand.maptracer.util.SecureStorage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -49,6 +50,8 @@ class SpaceViewModel @Inject constructor(
     private val getLastLocationsUseCase: GetLastLocationsUseCase,
     private val getToken: GetTokenUseCase,
     private val socketManager: SocketManager,
+    private  val secureStorage: SecureStorage,
+
 
 
     ) : ViewModel() {
@@ -112,6 +115,7 @@ class SpaceViewModel @Inject constructor(
             _token.value = getToken.invoke()
         }
         if (token.value?.isNotBlank() == true && spaceId.value != null) {
+            secureStorage.saveSpaceId(spaceId.value?:0)
             connectSocket()
             getLocationsFromSocket()
         }

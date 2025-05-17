@@ -127,9 +127,9 @@ fun LoginScreen(
 
         is ResultBody.Success -> {
             LaunchedEffect(Unit) {
-                val userSpaceId = (userState as ResultBody.Success<User>).data.spaceId
-                spaceViewModel.setSpaceId(userSpaceId)
+                val userSpaceId = (userState as ResultBody.Success<User?>).data?.spaceId
                 if(userSpaceId!=null){
+                    spaceViewModel.setSpaceId(userSpaceId)
                     spaceViewModel.getLastLocations()
                 }
 
@@ -266,7 +266,7 @@ fun LoginScreen(
                 keyboardActions = KeyboardActions(
                     onDone = {
                         if (usernameText.text.isNotBlank() && passwordText.text.isNotBlank()) {
-                            authViewModel.login(usernameText.text, passwordText.text)
+                            authViewModel.login(usernameText.text, passwordText.text,mContext.getString(R.string.admin_users_are_not_allowed_to_log_in))
                         }
                         focusManager.clearFocus()
                     }
@@ -283,7 +283,7 @@ fun LoginScreen(
                 onClick = {
 
                     if (usernameText.text.isNotBlank() && passwordText.text.isNotBlank()) {
-                        authViewModel.login(usernameText.text, passwordText.text)
+                        authViewModel.login(usernameText.text, passwordText.text,mContext.getString(R.string.admin_users_are_not_allowed_to_log_in))
                     } else {
                         Toast.makeText(
                             mContext,

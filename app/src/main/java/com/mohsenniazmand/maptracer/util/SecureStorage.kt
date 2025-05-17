@@ -4,6 +4,7 @@ import android.content.SharedPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
+import androidx.core.content.edit
 
 class SecureStorage @Inject constructor(
     private val encryptedSharedPreferences: SharedPreferences
@@ -13,15 +14,16 @@ class SecureStorage @Inject constructor(
         private const val TOKEN_KEY = "token_key"
         private const val REFRESH_TOKEN_KEY = "refresh_token_key"
         private const val USER_ID_KEY = "user_id_key"
+        private const val SPACE_ID_KEY = "user_id_key"
 
     }
 
     fun saveToken(token: String) {
-        encryptedSharedPreferences.edit().putString(TOKEN_KEY, token).apply()
+        encryptedSharedPreferences.edit() { putString(TOKEN_KEY, token) }
     }
 
     fun saveRefreshToken(refreshToken: String) {
-        encryptedSharedPreferences.edit().putString(REFRESH_TOKEN_KEY, refreshToken).apply()
+        encryptedSharedPreferences.edit() { putString(REFRESH_TOKEN_KEY, refreshToken) }
     }
 
     fun getToken(): String? {
@@ -32,9 +34,19 @@ class SecureStorage @Inject constructor(
         return encryptedSharedPreferences.getString(REFRESH_TOKEN_KEY, null)
     }
 
-    fun removeTokens(){
-        encryptedSharedPreferences.edit().remove(TOKEN_KEY).apply()
-        encryptedSharedPreferences.edit().remove(REFRESH_TOKEN_KEY).apply()    }
+    fun removeTokens() {
+        try {
+            encryptedSharedPreferences.edit() {
+                remove(TOKEN_KEY)
+                remove(REFRESH_TOKEN_KEY)
+                remove(USER_ID_KEY)
+                remove(SPACE_ID_KEY)
+            }
+        }catch (e: Error){
+            ErrorHandler.handle(e)
+        }
+
+    }
 
 
     private val _authState = MutableStateFlow<AuthState>(AuthState.LoggedIn)
@@ -46,11 +58,19 @@ class SecureStorage @Inject constructor(
     }
 
     fun saveUserId(userId: Int) {
-        encryptedSharedPreferences.edit().putInt(USER_ID_KEY, userId).apply()
+        encryptedSharedPreferences.edit() { putInt(USER_ID_KEY, userId) }
     }
 
     fun getUserId(): Int {
         return encryptedSharedPreferences.getInt(USER_ID_KEY, 0)
+    }
+
+    fun saveSpaceId(userId: Int) {
+        encryptedSharedPreferences.edit() { putInt(SPACE_ID_KEY, userId) }
+    }
+
+    fun getSpaceId(): Int {
+        return encryptedSharedPreferences.getInt(SPACE_ID_KEY, 0)
     }
 }
 

@@ -75,10 +75,15 @@ class AuthViewModel @Inject constructor(
     }
 
 
-    fun login(identifier: String, password: String) {
+    fun login(identifier: String, password: String, adminBlockMessage: String) {
         viewModelScope.launch {
             _loginState.value=ResultBody.Loading
-            _loginState.value = loginUseCase(identifier, password)
+            val result = loginUseCase(identifier, password)
+            if (result is ResultBody.Success && result.data.user.role == "admin") {
+                _loginState.value = ResultBody.Error(Throwable(),adminBlockMessage,400)
+            } else {
+                _loginState.value = result
+            }
         }
     }
 

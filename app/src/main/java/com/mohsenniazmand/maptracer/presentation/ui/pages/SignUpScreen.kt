@@ -135,7 +135,7 @@ fun SignUpScreen(
                                 mContext.getString(R.string.successfully_registered),
                                 Toast.LENGTH_SHORT
                             ).show()
-                            authViewModel.login(identifier = usernameText.text, passwordText.text)
+                            authViewModel.login(identifier = usernameText.text, passwordText.text,"")
 
                         }
                     }

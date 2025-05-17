@@ -17,7 +17,7 @@ interface UserDao {
     suspend fun update(user: User)
 
     @Query("SELECT * FROM user")
-    fun getUser(): Flow<User>?
+    fun getUser(): Flow<User?>?
 
     @Query("DELETE FROM user WHERE id = :userId")
     suspend fun delete(userId: Int)

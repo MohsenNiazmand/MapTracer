@@ -67,7 +67,9 @@ class AuthRepositoryImpl @Inject constructor(
     override suspend fun login(identifier: String, password: String): ResultBody<LoginResponse> {
         return try {
             val response = apiService.login(SignInRequest(identifier, password))
-            response.body()?.let { saveToken(it.accessToken, response.body()!!.refreshToken) }
+            if (response.body()?.user?.role != "admin") {
+                response.body()?.let { saveToken(it.accessToken, response.body()!!.refreshToken) }
+            }
             ErrorHandler.handle(response)
         } catch (e: Throwable) {
             ErrorHandler.handle(e)

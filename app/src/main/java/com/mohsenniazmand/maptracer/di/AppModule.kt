@@ -17,6 +17,7 @@ import com.mohsenniazmand.maptracer.util.SecureStorage
 import com.mohsenniazmand.maptracer.util.TokenInterceptor
 import dagger.Module
 import dagger.Provides
+import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
@@ -125,6 +126,12 @@ object AppModule {
     @Singleton
     fun provideSecureStorage(encryptedSharedPreferences: SharedPreferences): SecureStorage {
         return SecureStorage(encryptedSharedPreferences)
+    }
+
+    @EntryPoint
+    @InstallIn(SingletonComponent::class)
+    interface SecureStorageEntryPoint {
+        fun secureStorage(): SecureStorage
     }
 
     @Provides

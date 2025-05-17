@@ -85,6 +85,7 @@ import com.mohsenniazmand.maptracer.util.forceLayoutDirection
 import com.mohsenniazmand.maptracer.util.supportWideScreen
 import com.yalantis.ucrop.UCrop
 import androidx.core.net.toUri
+import com.mohsenniazmand.maptracer.util.ErrorHandler
 
 val languages = listOf(
     Language(name = "English", code = "en", flagRes = R.drawable.england_flag),
@@ -186,16 +187,21 @@ fun ProfileScreen(
         is ResultBody.Success -> {
 
             LaunchedEffect(Unit) {
-                profileLoading = false
-                user?.let { userViewModel.deleteUserFromDb(it.id) }
-                userViewModel.clearUserState()
-                spaceViewModel.setSpaceId(null)
-                spaceViewModel.clearSocketData()
-                spaceViewModel.clearConnectionStates()
-                spaceViewModel.stopLocationService(mContext)
-                parentNav.navigate(Login.route) {
-                    popUpTo(0)
+                try {
+                    profileLoading = false
+                    user?.let { userViewModel.deleteUserFromDb(it.id) }
+                    userViewModel.clearUserState()
+                    spaceViewModel.setSpaceId(null)
+                    spaceViewModel.clearSocketData()
+                    spaceViewModel.clearConnectionStates()
+                    spaceViewModel.stopLocationService(mContext)
+                    parentNav.navigate(Login.route) {
+                        popUpTo(0)
+                    }
+                }catch (e: Error){
+                    ErrorHandler.handle(e)
                 }
+
 
 
             }

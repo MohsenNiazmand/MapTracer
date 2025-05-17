@@ -59,8 +59,8 @@ class UserViewModel @Inject constructor(
         }
     }
 
-    private val _user = MutableStateFlow<ResultBody<User>?>(null)
-    val user: StateFlow<ResultBody<User>?> get() = _user
+    private val _user = MutableStateFlow<ResultBody<User?>?>(null)
+    val user: StateFlow<ResultBody<User?>?> get() = _user
 
 
     var _pickedImageUri = MutableStateFlow<Uri?>(null)
@@ -195,7 +195,7 @@ class UserViewModel @Inject constructor(
     private fun fetchUserFromDB() {
         viewModelScope.launch {
                 getUserUseCase()?.collect { user ->
-                    userId = user.id
+                    userId = user?.id
                     _user.value = ResultBody.Success(user)
                     //                    else {
 //                        _errorState.value = Throwable(message = "User not found in the database")

@@ -44,7 +44,7 @@ class UpdateUserUseCase @Inject constructor(private val repository: UserReposito
 }
 
 class GetUserUseCase @Inject constructor(private val repository: UserRepository) {
-    suspend operator fun invoke(): Flow<User>? {
+    suspend operator fun invoke(): Flow<User?>? {
         return repository.getUser()
     }
 }

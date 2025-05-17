@@ -158,6 +158,7 @@
     <string name="removed">حذف شد</string>
     <string name="retry">دوباره امتحان کنید</string>
     <string name="full_capacity">ظرفیت کامل</string>
+    <string name="admin_users_are_not_allowed_to_log_in">"کاربران مدیر اجازه ورود ندارند."</string>
 
 
 </resources>

@@ -154,5 +154,6 @@
     <string name="removed">تمت ازالته</string>
     <string name="retry">إعادة المحاولة</string>
     <string name="full_capacity">القدرة الكاملة</string>
+    <string name="admin_users_are_not_allowed_to_log_in">"لا يُسمح لمستخدمي الإدارة بتسجيل الدخول."</string>
 
 </resources>

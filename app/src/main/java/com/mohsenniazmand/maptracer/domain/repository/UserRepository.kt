@@ -14,5 +14,5 @@ interface UserRepository {
     suspend fun insertUser(user: User)
     suspend fun updateUser(user: User)
     suspend fun deleteUser(userId: Int)
-    suspend fun getUser(): Flow<User>?
+    suspend fun getUser(): Flow<User?>?
 }
