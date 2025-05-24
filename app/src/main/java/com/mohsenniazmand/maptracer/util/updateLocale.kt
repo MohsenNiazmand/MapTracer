@@ -1,11 +1,9 @@
 package com.mohsenniazmand.maptracer.util
 import android.content.Context
-import android.content.res.Configuration
 import android.view.View
-import androidx.core.view.ViewCompat
-import java.util.Locale
 
 fun Context.updateLocale(language: String) {
+    //too old
 //    val locale = Locale(language)
 //    Locale.setDefault(locale)
 //
@@ -14,13 +12,16 @@ fun Context.updateLocale(language: String) {
 //
 //    // Update configuration for the current resources
 //    resources.updateConfiguration(config, resources.displayMetrics)
-    val locale = Locale(language)
-    Locale.setDefault(locale)
 
-    val config = Configuration(resources.configuration)
-    config.setLocale(locale)
 
-    applicationContext.createConfigurationContext(config)
+    //old
+//    val locale = Locale(language)
+//    Locale.setDefault(locale)
+//
+//    val config = Configuration(resources.configuration)
+//    config.setLocale(locale)
+//
+//    applicationContext.createConfigurationContext(config)
 }
 
 fun forceLayoutDirection(rootView: View, language: String) {

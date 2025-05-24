@@ -2,6 +2,7 @@ package com.mohsenniazmand.maptracer.domain.repository
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -20,7 +21,7 @@ class SettingsRepository(context: Context) {
 
     // Save the selected language in SharedPreferences
     fun setLanguage(language: String) {
-        sharedPreferences.edit().putString("selected_language", language).apply()
+        sharedPreferences.edit() { putString("selected_language", language) }
         _currentLanguage.value = language
     }
 }

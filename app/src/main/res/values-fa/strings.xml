@@ -161,8 +161,11 @@
     <string name="admin_users_are_not_allowed_to_log_in">"کاربران مدیر اجازه ورود ندارند."</string>
     <string name="retype_new_password">"تکرار رمز عبور"</string>
     <string name="all_fields_are_required">"همه فیلدها الزامی هستند"</string>
-
-
-
+    <string name="power_management_title">تنظیمات بهینه‌سازی باتری</string>
+    <string name="power_management_message">برای اینکه ردیابی موقعیت مکانی در پس‌زمینه به درستی کار کند، لطفاً این مراحل را دنبال کنید:\n\n1. بهینه‌سازی باتری را برای این برنامه غیرفعال کنید\n2. شروع خودکار را برای این برنامه فعال کنید\n\nاین امر به ویژه برای دستگاه‌های شیائومی، هواوی، اوپو، ویوو و وان‌پلاس مهم است.</string>
+    <string name="power_management_positive">باز کردن تنظیمات</string>
+    <string name="power_management_negative">فعلاً نه</string>
+    <string name="auto_start_settings">تنظیمات اجرای خودکار</string>
+    <string name="auto_start_warning">این تنظیم برای عملکرد صحیح برنامه در پس‌زمینه لازم است!</string>
 
 </resources>

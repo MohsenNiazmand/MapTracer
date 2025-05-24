@@ -13,18 +13,21 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemColors
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -33,6 +36,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat.getSystemService
+import androidx.core.content.edit
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -54,6 +58,7 @@ import com.mohsenniazmand.maptracer.presentation.viewmodel.SpaceViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
 import com.mohsenniazmand.maptracer.service.ForegroundService.Companion.NOTIFICATION_ID_NEW_JOIN_REQUEST
 import com.mohsenniazmand.maptracer.util.PermissionBox
+import com.mohsenniazmand.maptracer.util.PowerManagementUtil
 import com.mohsenniazmand.maptracer.util.ResultBody
 
 @Composable
@@ -63,6 +68,52 @@ fun MainScreen(
     userViewModel: UserViewModel
 ) {
     val mContext = LocalContext.current
+    var showPowerManagementDialog by remember { mutableStateOf(false) }
+    val sharedPref = mContext.getSharedPreferences("MapTracer", Context.MODE_PRIVATE)
+    val hasShownPowerDialog = sharedPref.getBoolean("hasShownPowerDialog", false)
+
+    // Show dialog only once after login
+    LaunchedEffect(Unit) {
+        if (!hasShownPowerDialog && PowerManagementUtil.isAutoStartRequired(mContext)) {
+            showPowerManagementDialog = true
+        }
+    }
+
+    if (showPowerManagementDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                sharedPref.edit() { putBoolean("hasShownPowerDialog", true) }
+
+                showPowerManagementDialog = false
+            },
+            title = { Text(stringResource(R.string.power_management_title)) },
+            text = { Text(stringResource(R.string.power_management_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        sharedPref.edit() { putBoolean("hasShownPowerDialog", true) }
+
+                        PowerManagementUtil.requestIgnoreBatteryOptimization(mContext)
+                        PowerManagementUtil.openAutostartSettings(mContext)
+                        showPowerManagementDialog = false
+                    }
+                ) {
+                    Text(stringResource(R.string.power_management_positive))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        sharedPref.edit() { putBoolean("hasShownPowerDialog", true) }
+
+                        showPowerManagementDialog = false
+                    }
+                ) {
+                    Text(stringResource(R.string.power_management_negative))
+                }
+            }
+        )
+    }
 
     val highApiPermission = listOf<String>(
         Manifest.permission.POST_NOTIFICATIONS,
@@ -74,14 +125,14 @@ fun MainScreen(
 
     PermissionBox(
         permissions =
-        listOf(
-            Manifest.permission.ACCESS_COARSE_LOCATION,
-            Manifest.permission.ACCESS_FINE_LOCATION,
-            Manifest.permission.CAMERA,
-            Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+            listOf(
+                Manifest.permission.ACCESS_COARSE_LOCATION,
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.CAMERA,
+                Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
 
-            ) +
-                (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
+                ) +
+                    (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
         requiredPermissions = listOf(
             Manifest.permission.ACCESS_COARSE_LOCATION,
             Manifest.permission.ACCESS_FINE_LOCATION,
@@ -181,13 +232,13 @@ fun MaterialPage(
     // Show Toast when new data is received
     LaunchedEffect(acceptMemberState?.timestamp) {
         acceptMemberState?.let { response ->
-            if(userViewModel.userId!=response.userId){
+            if (userViewModel.userId != response.userId) {
                 Toast.makeText(
                     mContext,
-                    response.userName+" "+ mContext.getString(R.string.joined_the_space),
+                    response.userName + " " + mContext.getString(R.string.joined_the_space),
                     Toast.LENGTH_SHORT
                 ).show()
-            }else{
+            } else {
                 spaceViewModel.disconnectSocket()
                 spaceViewModel.connectSocket()
                 spaceViewModel.startLocationService(mContext.applicationContext)
@@ -195,12 +246,10 @@ fun MaterialPage(
                 spaceViewModel.getLastLocations()
                 spaceViewModel.clearConnectionStates()
                 spaceViewModel.getLocationsFromSocket()
-                if(acceptMemberState!!.userId==userViewModel.userId){
+                if (acceptMemberState!!.userId == userViewModel.userId) {
                     spaceViewModel.getSpaceInfo()
                 }
             }
-
-
 
 
         }
@@ -220,8 +269,8 @@ fun MaterialPage(
 
 
     LaunchedEffect(key1 = newJoinRequest?.timestamp) {
-        val userRole=(userState as? ResultBody.Success<User>)?.data?.role
-        if(newJoinRequest?.username!=null && newJoinRequest?.userId!=null){
+        val userRole = (userState as? ResultBody.Success<User>)?.data?.role
+        if (newJoinRequest?.username != null && newJoinRequest?.userId != null) {
             if (userRole == "owner") {
                 setOwnerResponseDialogVisible(true)
             }
@@ -240,10 +289,11 @@ fun MaterialPage(
 
         is ResultBody.Success -> {
             LaunchedEffect(key1 = manageStateApi) {
-                val userRole=(userState as? ResultBody.Success<User>)?.data?.role
-                val action = (manageStateApi as ResultBody.Success<ManageUserSpaceResponse>).data.action
+                val userRole = (userState as? ResultBody.Success<User>)?.data?.role
+                val action =
+                    (manageStateApi as ResultBody.Success<ManageUserSpaceResponse>).data.action
                 setOwnerResponseDialogVisible(false)
-                if(userRole=="owner" && action=="accept"){
+                if (userRole == "owner" && action == "accept") {
                     spaceViewModel.getSpaceInfo()
                 }
                 spaceViewModel.clearSocketData()
@@ -303,9 +353,9 @@ fun MaterialPage(
     }
 
     LaunchedEffect(key1 = deleteSpaceStateSocket?.timestamp) {
-        val userRole=(userState as? ResultBody.Success<User>)?.data?.role
+        val userRole = (userState as? ResultBody.Success<User>)?.data?.role
         deleteSpaceStateSocket?.let {
-            if (userRole=="member") {
+            if (userRole == "member") {
                 Toast.makeText(
                     mContext,
                     mContext.getString(R.string.the_owner_of_space_removed_that),

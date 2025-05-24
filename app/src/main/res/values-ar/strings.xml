@@ -157,7 +157,11 @@
     <string name="admin_users_are_not_allowed_to_log_in">"لا يُسمح لمستخدمي الإدارة بتسجيل الدخول."</string>
     <string name="retype_new_password">"أعد كتابة كلمة المرور الجديدة"</string>
     <string name="all_fields_are_required">"جميع الحقول مطلوبة"</string>
-
-
+    <string name="power_management_title">إعدادات تحسين البطارية</string>
+    <string name="power_management_message">لكي يعمل تتبع الموقع بشكل صحيح في الخلفية، يرجى اتباع هذه الخطوات:\n\n1. تعطيل تحسين البطارية لهذا التطبيق\n2. تمكين التشغيل التلقائي لهذا التطبيق\n\nهذا مهم بشكل خاص لأجهزة شاومي وهواوي وأوبو وفيفو ووان بلس.</string>
+    <string name="power_management_positive">فتح الإعدادات</string>
+    <string name="power_management_negative">ليس الآن</string>
+    <string name="auto_start_settings">إعدادات التشغيل التلقائي</string>
+    <string name="auto_start_warning">هذا الإعداد مطلوب لكي يعمل التطبيق بشكل صحيح في الخلفية!</string>
 
 </resources>

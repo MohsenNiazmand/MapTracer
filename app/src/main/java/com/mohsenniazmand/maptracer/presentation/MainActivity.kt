@@ -22,8 +22,8 @@ import com.mohsenniazmand.maptracer.presentation.ui.widgets.InternetWarning
 import com.mohsenniazmand.maptracer.presentation.viewmodel.ConnectivityViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
 import com.mohsenniazmand.maptracer.util.forceLayoutDirection
-import com.mohsenniazmand.maptracer.util.updateLocale
 import dagger.hilt.android.AndroidEntryPoint
+import java.util.Locale
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -33,9 +33,17 @@ class MainActivity : ComponentActivity() {
             val userViewModel: UserViewModel = hiltViewModel()
             val connectivityViewModel: ConnectivityViewModel = hiltViewModel()
 
-
             val currentLanguage by userViewModel.currentLanguage.collectAsState()
-            updateLocale(currentLanguage)
+            
+            // Update locale when language changes
+            LaunchedEffect(currentLanguage) {
+                val locale = Locale(currentLanguage)
+                Locale.setDefault(locale)
+                val config = resources.configuration
+                config.setLocale(locale)
+                resources.updateConfiguration(config, resources.displayMetrics)
+                createConfigurationContext(config)
+            }
 
             val isConnected by connectivityViewModel.isConnected.collectAsState()
 

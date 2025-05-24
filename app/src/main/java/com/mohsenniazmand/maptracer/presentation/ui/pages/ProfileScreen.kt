@@ -30,6 +30,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ExitToApp
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -54,6 +55,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImagePainter
@@ -79,13 +81,12 @@ import com.mohsenniazmand.maptracer.presentation.ui.widgets.LanguageDropdown
 import com.mohsenniazmand.maptracer.presentation.viewmodel.AuthViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.SpaceViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
+import com.mohsenniazmand.maptracer.util.ErrorHandler
+import com.mohsenniazmand.maptracer.util.PowerManagementUtil
 import com.mohsenniazmand.maptracer.util.PreferencesManager
 import com.mohsenniazmand.maptracer.util.ResultBody
-import com.mohsenniazmand.maptracer.util.forceLayoutDirection
 import com.mohsenniazmand.maptracer.util.supportWideScreen
 import com.yalantis.ucrop.UCrop
-import androidx.core.net.toUri
-import com.mohsenniazmand.maptracer.util.ErrorHandler
 
 val languages = listOf(
     Language(name = "English", code = "en", flagRes = R.drawable.england_flag),
@@ -532,13 +533,41 @@ fun ProfileScreen(
             Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) {
                 LanguageDropdown(languages = languages, currentLanguageCode = currentLanguage, onLanguageSelected = { lng ->
                     if(currentLanguage!=lng){
-                        forceLayoutDirection(rootView, "en")
                         userViewModel.changeLanguage(lng)
-
+                        // Recreate the activity to apply language changes
+                        (mContext as? Activity)?.let { activity ->
+                            activity.recreate()
+                        }
                     }
-
                 })
                 Spacer(modifier = Modifier.height(8.dp))
+
+                if (PowerManagementUtil.isAutoStartRequired(mContext)) {
+                    Button(
+                        onClick = {
+                            PowerManagementUtil.openAutostartSettings(mContext)
+                        },
+                        colors = ButtonDefaults.buttonColors(neutral100),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp)
+                            .padding(top = 10.dp),
+                        shape = RoundedCornerShape(16.dp),
+                    ) {
+                        Row(modifier = Modifier
+                            .fillMaxWidth(),horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(text = stringResource(R.string.auto_start_settings))
+                            Icon(Icons.Rounded.Settings, tint = darkAccent, contentDescription = "Auto Start Settings")
+                        }
+                    }
+                    Text(
+                        text = stringResource(R.string.auto_start_warning),
+                        color = errorRed,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(start = 8.dp, top = 4.dp)
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
 
                 Button(
                     onClick = {

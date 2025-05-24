@@ -89,7 +89,7 @@
     <string name="email_hint">example@email.com</string>
     <string name="back_to_sign_in">Back to sign in</string>
     <string name="enter_verification_code">Enter Verification Code</string>
-    <string name="if_you_didnt_receive_code">If you didn’t receive a code</string>
+    <string name="if_you_didnt_receive_code">If you didn\'t receive a code</string>
     <string name="resend">Resend</string>
     <string name="send">Send</string>
     <string name="enter_new_password">Enter New Password</string>
@@ -158,5 +158,11 @@
     <string name="admin_users_are_not_allowed_to_log_in">"Admin users are not allowed to log in."</string>
     <string name="retype_new_password">"Re-type new password"</string>
     <string name="all_fields_are_required">"All fields are required"</string>
+    <string name="power_management_title">Battery Optimization Settings</string>
+    <string name="power_management_message">For the location tracking to work properly in the background, please follow these steps:\n\n1. Disable battery optimization for this app\n2. Enable auto-start for this app\n\nThis is especially important for Xiaomi, Huawei, OPPO, Vivo, and OnePlus devices.</string>
+    <string name="power_management_positive">Open Settings</string>
+    <string name="power_management_negative">Not Now</string>
+    <string name="auto_start_settings">Auto-start Settings</string>
+    <string name="auto_start_warning">This setting is required for the app to work properly in the background !</string>
 
 </resources>
