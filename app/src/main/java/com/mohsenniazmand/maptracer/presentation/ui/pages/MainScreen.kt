@@ -394,7 +394,7 @@ fun MaterialPage(
                                         saveState = true
                                     }
                                     launchSingleTop = true
-                                    restoreState = false
+                                    restoreState = true
 
                                 }
                             }
