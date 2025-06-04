@@ -10,7 +10,6 @@ import com.mohsenniazmand.maptracer.data.model.ResetPasswordRequest
 import com.mohsenniazmand.maptracer.data.model.ResetPasswordResponse
 import com.mohsenniazmand.maptracer.data.model.SignInRequest
 import com.mohsenniazmand.maptracer.data.model.SignUpRequest
-import com.mohsenniazmand.maptracer.data.model.SignUpResponse
 import com.mohsenniazmand.maptracer.data.remote.ApiService
 import com.mohsenniazmand.maptracer.domain.repository.AuthRepository
 import com.mohsenniazmand.maptracer.util.ErrorHandler
@@ -55,9 +54,11 @@ class AuthRepositoryImpl @Inject constructor(
         password: String,
         username: String,
         code: String
-    ): ResultBody<SignUpResponse> {
+    ): ResultBody<LoginResponse> {
         return try {
             val response = apiService.signUp(SignUpRequest(email, password, username, code))
+            response.body()?.let { saveToken(it.accessToken, response.body()!!.refreshToken) }
+            
             ErrorHandler.handle(response)
         } catch (e: Throwable) {
             ErrorHandler.handle(e)

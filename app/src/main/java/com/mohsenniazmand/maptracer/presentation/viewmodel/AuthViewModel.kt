@@ -7,7 +7,6 @@ import com.mohsenniazmand.maptracer.data.model.ConfirmationCodeResponse
 import com.mohsenniazmand.maptracer.data.model.ForgotPasswordResponse
 import com.mohsenniazmand.maptracer.data.model.LoginResponse
 import com.mohsenniazmand.maptracer.data.model.ResetPasswordResponse
-import com.mohsenniazmand.maptracer.data.model.SignUpResponse
 import com.mohsenniazmand.maptracer.domain.usecase.DeleteAccountUseCase
 import com.mohsenniazmand.maptracer.domain.usecase.ForgotPasswordUseCase
 import com.mohsenniazmand.maptracer.domain.usecase.GetRefreshTokenUseCase
@@ -55,8 +54,8 @@ class AuthViewModel @Inject constructor(
         MutableStateFlow<ResultBody<ConfirmationCodeResponse>?>(null)
     val sendConfirmationCodeState: StateFlow<ResultBody<ConfirmationCodeResponse>?> get() = _sendConfirmationCodeState
 
-    private val _signUpState = MutableStateFlow<ResultBody<SignUpResponse>?>(null)
-    val signUpState: StateFlow<ResultBody<SignUpResponse>?> get() = _signUpState
+    private val _signUpState = MutableStateFlow<ResultBody<LoginResponse>?>(null)
+    val signUpState: StateFlow<ResultBody<LoginResponse>?> get() = _signUpState
 
     private val _forgotPasswordState = MutableStateFlow<ResultBody<ForgotPasswordResponse>?>(null)
     val forgotPasswordState: StateFlow<ResultBody<ForgotPasswordResponse>?> get() = _forgotPasswordState
@@ -144,5 +143,15 @@ class AuthViewModel @Inject constructor(
             _deleteAccountState.value = deleteAccountUseCase()
             removeTokensUseCase.invoke()
         }
+    }
+
+    fun clearStates() {
+        _loginState.value = null
+        _logoutState.value = null
+        _deleteAccountState.value = null
+        _sendConfirmationCodeState.value = null
+        _signUpState.value = null
+        _forgotPasswordState.value = null
+        _resetPasswordState.value = null
     }
 }

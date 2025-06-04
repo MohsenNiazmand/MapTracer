@@ -7,7 +7,7 @@ data class ConfirmationCodeRequest(val email: String)
 data class ConfirmationCodeResponse(val message: String)
 
 data class SignUpRequest(val email: String, val password: String, val username: String, val code: String)
-data class SignUpResponse(val message: String)
+//data class SignUpResponse(val message: String)
 
 data class ResetPasswordRequest(val email: String,val code: String,val newPassword: String,)
 data class ResetPasswordResponse(val message: String)

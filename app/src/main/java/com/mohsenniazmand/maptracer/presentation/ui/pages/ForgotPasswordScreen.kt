@@ -55,6 +55,7 @@ import com.mohsenniazmand.maptracer.presentation.ui.AppPage
 import com.mohsenniazmand.maptracer.presentation.ui.theme.primaryBlue
 import com.mohsenniazmand.maptracer.presentation.viewmodel.AuthViewModel
 import com.mohsenniazmand.maptracer.util.ResultBody
+import androidx.compose.runtime.DisposableEffect
 
 @Composable
 fun ForgotPasswordScreen(
@@ -74,6 +75,12 @@ fun ForgotPasswordScreen(
     val focusManager = LocalFocusManager.current
 
     AppPage(appBarTitle = stringResource(R.string.forgot_password)) {
+        DisposableEffect(Unit) {
+            onDispose {
+                authViewModel.clearStates()
+            }
+        }
+        
         Column(
             modifier = Modifier
                 .fillMaxWidth()

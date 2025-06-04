@@ -15,17 +15,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.LocalTextStyle
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -47,7 +48,6 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
 import com.mohsenniazmand.maptracer.R
 import com.mohsenniazmand.maptracer.presentation.ui.AppPage
 import com.mohsenniazmand.maptracer.presentation.ui.theme.primaryBlue
@@ -66,7 +66,6 @@ fun SignUpScreen(
 ) {
     val signUpState by authViewModel.signUpState.collectAsState()
     val sendConfirmationCodeState by authViewModel.sendConfirmationCodeState.collectAsState()
-    val loginState by authViewModel.loginState.collectAsState()
     val scrollState = rememberScrollState()
 
     val mContext = LocalContext.current;
@@ -89,6 +88,12 @@ fun SignUpScreen(
     AppPage(
         onBackClick = onBackClick, appBarTitle = stringResource(R.string.create_account),
         content = {
+            DisposableEffect(Unit) {
+                onDispose {
+                    authViewModel.clearStates()
+                }
+            }
+            
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -128,15 +133,14 @@ fun SignUpScreen(
                     }
 
                     is ResultBody.Success -> {
-//
                         LaunchedEffect(Unit) {
                             Toast.makeText(
                                 mContext,
                                 mContext.getString(R.string.successfully_registered),
                                 Toast.LENGTH_SHORT
                             ).show()
-                            authViewModel.login(identifier = usernameText.text, passwordText.text,"")
-
+                            userViewModel.fetchUserFromServer()
+                            onSignInConfirmClicked()
                         }
                     }
 
@@ -145,34 +149,6 @@ fun SignUpScreen(
                             Toast.makeText(
                                 mContext,
                                 "${(signUpState as ResultBody.Error).exception.message}",
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                    }
-
-                    null -> {
-                        // No state yet, do nothing or show default UI
-                    }
-                }
-
-                when (loginState) {
-                    is ResultBody.Loading -> {
-                        LinearProgressIndicator(Modifier.fillMaxWidth())
-                    }
-
-                    is ResultBody.Success -> {
-                        LaunchedEffect(Unit) {
-                            userViewModel.fetchUserFromServer()
-                            onSignInConfirmClicked()
-
-                        }
-                    }
-
-                    is ResultBody.Error -> {
-                        LaunchedEffect(Unit) {
-                            Toast.makeText(
-                                mContext,
-                                "${(loginState as ResultBody.Error).exception.message}",
                                 Toast.LENGTH_SHORT
                             ).show()
                         }

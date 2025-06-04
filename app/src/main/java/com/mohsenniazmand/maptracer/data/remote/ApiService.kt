@@ -17,7 +17,6 @@ import com.mohsenniazmand.maptracer.data.model.ResetPasswordRequest
 import com.mohsenniazmand.maptracer.data.model.ResetPasswordResponse
 import com.mohsenniazmand.maptracer.data.model.SignInRequest
 import com.mohsenniazmand.maptracer.data.model.SignUpRequest
-import com.mohsenniazmand.maptracer.data.model.SignUpResponse
 import com.mohsenniazmand.maptracer.data.model.Space
 import com.mohsenniazmand.maptracer.data.model.UploadProfileResponse
 import com.mohsenniazmand.maptracer.data.model.User
@@ -46,7 +45,7 @@ interface ApiService {
     suspend fun sendConfirmationCode(@Body confirmationCodeRequest: ConfirmationCodeRequest): Response<ConfirmationCodeResponse>
 
     @POST("auth/signup")
-    suspend fun signUp(@Body signUpRequest: SignUpRequest): Response<SignUpResponse>
+    suspend fun signUp(@Body signUpRequest: SignUpRequest): Response<LoginResponse>
 
     @POST("auth/reset")
     suspend fun resetPassword(

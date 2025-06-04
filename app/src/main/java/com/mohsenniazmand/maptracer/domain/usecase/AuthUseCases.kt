@@ -5,7 +5,6 @@ import com.mohsenniazmand.maptracer.data.model.ConfirmationCodeResponse
 import com.mohsenniazmand.maptracer.data.model.ForgotPasswordResponse
 import com.mohsenniazmand.maptracer.data.model.LoginResponse
 import com.mohsenniazmand.maptracer.data.model.ResetPasswordResponse
-import com.mohsenniazmand.maptracer.data.model.SignUpResponse
 import com.mohsenniazmand.maptracer.domain.repository.AuthRepository
 import com.mohsenniazmand.maptracer.util.ResultBody
 import javax.inject.Inject
@@ -29,7 +28,7 @@ class SendConfirmationCodeUseCase @Inject constructor(private val repository: Au
 }
 
 class SignUpUseCase @Inject constructor(private val repository: AuthRepository) {
-    suspend operator fun invoke(email: String, password: String, name: String,code:String): ResultBody<SignUpResponse> {
+    suspend operator fun invoke(email: String, password: String, name: String,code:String): ResultBody<LoginResponse> {
         return repository.signUp(email, password, name,code)
     }
 }
