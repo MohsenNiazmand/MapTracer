@@ -1,5 +1,6 @@
 package com.mohsenniazmand.maptracer.service
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.Notification
@@ -17,6 +18,7 @@ import android.os.IBinder
 import android.os.PowerManager
 import android.os.SystemClock
 import android.view.View
+import androidx.annotation.RequiresPermission
 import androidx.core.app.NotificationCompat
 import androidx.core.text.layoutDirection
 import androidx.work.BackoffPolicy
@@ -156,29 +158,41 @@ class ForegroundService : Service() {
     }
 
     private fun setupLocationUpdates() {
-        val locationRequest = LocationRequest.Builder(
-            Priority.PRIORITY_BALANCED_POWER_ACCURACY,
-            30000L
-        ).apply {
-            setMinUpdateIntervalMillis(20000L)
-            setWaitForAccurateLocation(false)
-        }.build()
+        val locationRequest = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            LocationRequest.Builder(
+                Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+                30000L
+            ).apply {
+                setMinUpdateIntervalMillis(20000L)
+                setWaitForAccurateLocation(false)
+            }.build()
+        } else {
+            @Suppress("DEPRECATION")
+            LocationRequest.create().apply {
+                priority = LocationRequest.PRIORITY_BALANCED_POWER_ACCURACY
+                interval = 30000
+                fastestInterval = 20000
+            }
+        }
 
         locationCallback = object : LocationCallback() {
             override fun onLocationResult(p0: LocationResult) {
                 for (location in p0.locations) {
                     serviceScope.launch {
                         sendLocationToServer(location.latitude, location.longitude)
-//                        updateLocationServiceNotification("Location: ${location.latitude}, ${location.longitude}")
                     }
                 }
             }
         }
 
-        if (
-            checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        ) {
-            fusedLocationClient.requestLocationUpdates(locationRequest, locationCallback, null)
+        try {
+            if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                fusedLocationClient.requestLocationUpdates(locationRequest, locationCallback, null)
+            } else {
+                stopSelf()
+            }
+        } catch (e: SecurityException) {
+            stopSelf()
         }
     }
 
