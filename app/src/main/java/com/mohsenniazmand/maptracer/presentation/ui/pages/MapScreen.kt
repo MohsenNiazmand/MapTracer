@@ -33,10 +33,6 @@ import coil.ImageLoader
 import coil.request.ImageRequest
 import coil.request.SuccessResult
 import coil.transform.CircleCropTransformation
-import com.mohsenniazmand.maptracer.R
-import com.mohsenniazmand.maptracer.presentation.viewmodel.SpaceViewModel
-import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
-import com.mohsenniazmand.maptracer.util.getCurrentLocation
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMapOptions
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
@@ -48,6 +44,10 @@ import com.google.maps.android.compose.MapUiSettings
 import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
+import com.mohsenniazmand.maptracer.R
+import com.mohsenniazmand.maptracer.presentation.viewmodel.SpaceViewModel
+import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
+import com.mohsenniazmand.maptracer.util.getCurrentLocation
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -58,7 +58,7 @@ fun MapScreen(
     spaceViewModel: SpaceViewModel,
     userViewModel: UserViewModel
 ) {
-    val mContext = LocalContext.current;
+    val mContext = LocalContext.current
 
     val kerman = LatLng(30.2514, 57.0655)
 
@@ -92,19 +92,14 @@ fun MapScreen(
 
 
     fun convertTimestampToString(timestamp: Long): String {
-        // Convert timestamp to Date
         val date = Date(timestamp)
-
-        // Define the format
         val format = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
-
-        // Return formatted date string
         return format.format(date)
     }
 
     LaunchedEffect(key1 = leaveSpaceStateSocket?.timestamp) {
         leaveSpaceStateSocket?.let {
-           spaceViewModel.removeLocationUpdateByUserId(leaveSpaceStateSocket!!.userId?:0)
+            spaceViewModel.removeLocationUpdateByUserId(leaveSpaceStateSocket!!.userId?:0)
         }
     }
 
@@ -127,46 +122,28 @@ fun MapScreen(
             cameraPositionState = cameraPositionState,
             googleMapOptionsFactory = { GoogleMapOptions() },
             onMapLoaded = {
-
-
-
                 getCurrentLocation(context) { location ->
                     coroutineScope.launch {
-
                         cameraPositionState.animate(
                             update = CameraUpdateFactory.newCameraPosition(
                                 CameraPosition(location, 14f, 0f, 0f)
                             ), 2000
-
                         )
-
                     }
-
                 }
-
             },
             properties = MapProperties(isMyLocationEnabled = true),
             uiSettings = MapUiSettings(
                 myLocationButtonEnabled = false,
                 zoomControlsEnabled = false
             ),
-//            onMapClick = {
-//                markers.add(
-//                    MarkerState(
-//                        position = it,
-//
-//                        )
-//                )
-//            }
         ) {
-
             locationUpdates.forEach { update ->
                 val position = LatLng(update.latitude ?: 0.0, update.longitude ?: 0.0)
 
                 var bitmap by remember { mutableStateOf<Bitmap?>(null) }
                 if (update.userId != userViewModel.userId) {
                     LaunchedEffect(update.profilePicture) {
-
                         bitmap = loadImageAsBitmap(update.profilePicture, size = 80, context)
                     }
                     var time= convertTimestampToString(update.timestamp?:0)
@@ -175,21 +152,18 @@ fun MapScreen(
                             state = MarkerState(position = position),
                             snippet = time,
                             title = update.userName,
-                            icon = BitmapDescriptorFactory.fromBitmap(bitmap!!)// Custom marker icon
+                            icon = BitmapDescriptorFactory.fromBitmap(bitmap!!)
                         )
                     } else {
                         Marker(
                             state = MarkerState(position = position),
                             snippet = time,
-                            title = update.userName, // Use the username as the marker title
-                            icon = BitmapDescriptorFactory.fromResource(R.drawable.gps) // Custom marker icon
+                            title = update.userName,
+                            icon = BitmapDescriptorFactory.fromResource(R.drawable.gps)
                         )
                     }
-
                 }
             }
-
-            // Add markers for local user interactions
             for (marker in markers) {
                 Marker(
                     state = marker,
@@ -199,16 +173,14 @@ fun MapScreen(
         }
 
         Column(
-            Modifier
+            modifier = Modifier
                 .fillMaxSize()
                 .fillMaxWidth()
-                .padding(bottom = 16.dp, end = 16.dp), verticalArrangement = Arrangement.Bottom,
+                .padding(bottom = 16.dp,end = 16.dp), // Adjusted bottom padding to avoid Bottom Navigation Bar
+            verticalArrangement = Arrangement.Bottom,
             horizontalAlignment = Alignment.End
         ) {
-
-
             FloatingActionButton(
-                modifier = Modifier.padding(bottom = 52.dp),
                 onClick = {
                     getCurrentLocation(context) {
                         coroutineScope.launch {
@@ -220,15 +192,11 @@ fun MapScreen(
                         }
                     }
                 }
-
             ) {
-                Icon(Icons.Rounded.LocationOn, contentDescription = "asdasd")
+                Icon(Icons.Rounded.LocationOn, contentDescription = "Current Location Button") // Hardcoded contentDescription
             }
         }
-
     }
-
-
 }
 
 
@@ -237,5 +205,4 @@ fun MapScreen(
 fun MapScreenPreview() {
     val navController = rememberNavController()
 
-//    MainScreen(parentNav = navController )
 }
