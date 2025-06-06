@@ -33,6 +33,8 @@ import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -49,11 +51,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -75,7 +78,6 @@ import com.mohsenniazmand.maptracer.presentation.ui.theme.cyanAccent
 import com.mohsenniazmand.maptracer.presentation.ui.theme.darkAccent
 import com.mohsenniazmand.maptracer.presentation.ui.theme.errorRed
 import com.mohsenniazmand.maptracer.presentation.ui.theme.neutral100
-import com.mohsenniazmand.maptracer.presentation.ui.theme.offWhite
 import com.mohsenniazmand.maptracer.presentation.ui.theme.primaryBlue
 import com.mohsenniazmand.maptracer.presentation.ui.widgets.LanguageDropdown
 import com.mohsenniazmand.maptracer.presentation.viewmodel.AuthViewModel
@@ -202,9 +204,6 @@ fun ProfileScreen(
                 }catch (e: Error){
                     ErrorHandler.handle(e)
                 }
-
-
-
             }
         }
 
@@ -219,8 +218,7 @@ fun ProfileScreen(
             }
         }
 
-        null -> { /* Default or empty state */
-        }
+        null -> {}
     }
 
     when (deleteAccountState) {
@@ -243,8 +241,6 @@ fun ProfileScreen(
                 parentNav.navigate(Login.route) {
                     popUpTo(0)
                 }
-
-
             }
         }
 
@@ -259,8 +255,7 @@ fun ProfileScreen(
             }
         }
 
-        null -> { /* Default or empty state */
-        }
+        null -> {}
     }
 
     when (deleteSpaceStateApi) {
@@ -274,9 +269,7 @@ fun ProfileScreen(
             LaunchedEffect(key1 = deleteSpaceStateApi) {
                 profileLoading = false
                 authViewModel.deleteAccount()
-
             }
-
         }
 
         is ResultBody.Error -> {
@@ -290,8 +283,7 @@ fun ProfileScreen(
             }
         }
 
-        null -> { /* Default or empty state */
-        }
+        null -> {}
     }
 
 
@@ -306,10 +298,7 @@ fun ProfileScreen(
             LaunchedEffect(key1 = leaveSpaceStateApi) {
                 profileLoading = false
                 authViewModel.deleteAccount()
-
-
             }
-
         }
 
         is ResultBody.Error -> {
@@ -323,8 +312,7 @@ fun ProfileScreen(
             }
         }
 
-        null -> { /* Default or empty state */
-        }
+        null -> {}
     }
 
 
@@ -341,7 +329,6 @@ fun ProfileScreen(
             LaunchedEffect(Unit) {
                 profilePictureUrl = (uploadResult as ResultBody.Success).data.profilePicture
                 profileLoading = false
-
             }
         }
 
@@ -356,8 +343,7 @@ fun ProfileScreen(
             }
         }
 
-        null -> { /* Default or empty state */
-        }
+        null -> {}
     }
     when (deleteProfilePictureResult) {
         is ResultBody.Loading -> {
@@ -371,7 +357,6 @@ fun ProfileScreen(
             LaunchedEffect(Unit) {
                 profilePictureUrl = null
                 profileLoading = false
-
             }
         }
 
@@ -386,8 +371,7 @@ fun ProfileScreen(
             }
         }
 
-        null -> { /* Default or empty state */
-        }
+        null -> {}
     }
 
     when (userProfileState) {
@@ -405,7 +389,6 @@ fun ProfileScreen(
                 emailText = user?.email.toString()
                 profilePictureUrl = user?.profilePicture
                 profileLoading = false
-
             }
         }
 
@@ -415,8 +398,7 @@ fun ProfileScreen(
             }
         }
 
-        null -> { /* Default or empty state */
-        }
+        null -> {}
     }
 
     when (errorState) {
@@ -430,8 +412,7 @@ fun ProfileScreen(
             }
         }
 
-        null -> { /* Default or empty state */
-        }
+        null -> {}
     }
 
 
@@ -441,7 +422,7 @@ fun ProfileScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .fillMaxHeight()
-                .padding(16.dp)
+                .padding(horizontal = 24.dp)
                 .supportWideScreen()
                 .verticalScroll(rememberScrollState())
         ) {
@@ -480,21 +461,20 @@ fun ProfileScreen(
                     text = stringResource(R.string.are_you_sure_to_delete_your_account)
                 )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
 
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(260.dp)
+                    .height(200.dp)
                     .clip(shape = RoundedCornerShape(16.dp))
                     .background(
                         brush = Brush.verticalGradient(
-                            colors = listOf(primaryBlue, cyanAccent) // Adjust colors as needed
+                            colors = listOf(primaryBlue, cyanAccent)
                         )
                     ),
-
-                ) {
+            ) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -502,62 +482,78 @@ fun ProfileScreen(
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Box {
-                        ProfilePicture(
-                            loading = profileLoading,
-                            imageUrl = profilePictureUrl,
-                            onClick = { showProfilePictureModalSheet = true }
-                        )
-                    }
-
-
-
+                    ProfilePicture(
+                        loading = profileLoading,
+                        imageUrl = profilePictureUrl,
+                        onClick = { showProfilePictureModalSheet = true }
+                    )
                     Spacer(modifier = Modifier.height(16.dp))
-                    Text(text = usernameText, style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        text = usernameText,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Color.White
+                    )
                     Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(text = emailText, style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        text = emailText,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = Color.White
+                    )
                 }
             }
 
 
-            Spacer(modifier = Modifier.height(48.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
-            val rootView = LocalView.current
+            Column(modifier = Modifier.fillMaxWidth()) { // Use fillMaxWidth for this Column
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp), // Consistent height for button-like cards
+                    shape = RoundedCornerShape(12.dp), // Consistent rounded corners
+                    colors = CardDefaults.cardColors(containerColor = neutral100),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                ) {
 
 
-
-
-            Spacer(modifier = Modifier.weight(1f))
-
-            Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) {
-                LanguageDropdown(languages = languages, currentLanguageCode = currentLanguage, onLanguageSelected = { lng ->
-                    if(currentLanguage!=lng){
-                        userViewModel.changeLanguage(lng)
-                        // Recreate the activity to apply language changes
-                        (mContext as? Activity)?.let { activity ->
-                            activity.recreate()
-                        }
-                    }
-                })
-                Spacer(modifier = Modifier.height(8.dp))
+                        LanguageDropdown(
+                            languages = languages,
+                            currentLanguageCode = currentLanguage,
+                            onLanguageSelected = { lng ->
+                                if (currentLanguage != lng) {
+                                    userViewModel.changeLanguage(lng)
+                                    (mContext as? Activity)?.let { activity ->
+                                        activity.recreate()
+                                    }
+                                }
+                            }
+                        )
+                }
+                Spacer(modifier = Modifier.height(16.dp))
 
                 if (PowerManagementUtil.isAutoStartRequired(mContext)) {
-                    Button(
-                        onClick = {
-                            PowerManagementUtil.openAutostartSettings(mContext)
-                        },
-                        colors = ButtonDefaults.buttonColors(neutral100),
+                    Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(56.dp)
-                            .padding(top = 10.dp),
-                        shape = RoundedCornerShape(16.dp),
+                            .height(56.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = CardDefaults.cardColors(containerColor = neutral100),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                     ) {
-                        Row(modifier = Modifier
-                            .fillMaxWidth(),horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(text = stringResource(R.string.auto_start_settings))
-                            Icon(Icons.Rounded.Settings, tint = darkAccent, contentDescription = "Auto Start Settings")
+                        Row(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clickable(onClick = { PowerManagementUtil.openAutostartSettings(mContext) })
+                                .padding(horizontal = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = stringResource(R.string.auto_start_settings),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Icon(Icons.Rounded.Settings, tint = darkAccent, contentDescription = ("auto_start_settings_icon_desc"))
                         }
                     }
                     Text(
@@ -566,116 +562,125 @@ fun ProfileScreen(
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(start = 8.dp, top = 4.dp)
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
                 }
 
-                Button(
-                    onClick = {
-                        val emailUri = "mailto:$COMPANY_EMAIL"
-
-                        val intent = Intent(Intent.ACTION_SENDTO).apply {
-                            data = emailUri.toUri()
-                        }
-                        mContext.startActivity(intent)                    },
-                    colors = ButtonDefaults.buttonColors(neutral100),
+                Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(56.dp)
-                        .padding(top = 10.dp),
-                    shape = RoundedCornerShape(16.dp),
+                        .height(56.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = neutral100),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                 ) {
-                    Row(modifier = Modifier
-                        .fillMaxWidth(),horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(text = stringResource(R.string.contact_us))
-                        Icon(Icons.Rounded.Email, tint = darkAccent, contentDescription = "Exit Icon")
+                    Row(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clickable(onClick = {
+                                val emailUri = "mailto:$COMPANY_EMAIL"
+                                val intent = Intent(Intent.ACTION_SENDTO).apply {
+                                    data = emailUri.toUri()
+                                }
+                                mContext.startActivity(intent)
+                            })
+                            .padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = stringResource(R.string.contact_us),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Icon(Icons.Rounded.Email, tint = darkAccent, contentDescription = ("contact_us_icon_desc"))
                     }
-
                 }
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
                 Button(
-                    onClick = {
-                        setDeleteAccountDialog(true)
-                    },
+                    onClick = { setDeleteAccountDialog(true) },
                     colors = ButtonDefaults.buttonColors(errorRed),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(56.dp)
-                        .padding(top = 10.dp),
-                    shape = RoundedCornerShape(16.dp),
+                        .height(56.dp),
+                    shape = RoundedCornerShape(12.dp),
                 ) {
-                    Row(modifier = Modifier
-                        .fillMaxWidth(),horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(text = stringResource(R.string.delete_account), color = offWhite)
-                        Icon(Icons.Rounded.Delete, contentDescription = "Exit Icon")
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(text = stringResource(R.string.delete_account), color = Color.White)
+                        Icon(Icons.Rounded.Delete, tint = Color.White, contentDescription = ("delete_account_icon_desc"))
                     }
-
                 }
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(16.dp))
+
                 Button(
-                    onClick = {
-                        setLogoutDialogVisible(true)
-                    },
+                    onClick = { setLogoutDialogVisible(true) },
                     colors = ButtonDefaults.buttonColors(darkAccent),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(56.dp)
-                        .padding(top = 10.dp),
-                    shape = RoundedCornerShape(16.dp),
+                        .height(56.dp),
+                    shape = RoundedCornerShape(12.dp),
                 ) {
-                    Row(modifier = Modifier
-                        .fillMaxWidth(),horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(text = stringResource(R.string.log_out), color = offWhite)
-                        Icon(Icons.AutoMirrored.Rounded.ExitToApp, contentDescription = "Exit Icon")
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(text = stringResource(R.string.log_out), color = Color.White)
+                        Icon(Icons.AutoMirrored.Rounded.ExitToApp, tint = Color.White, contentDescription = ("log_out_icon_desc"))
                     }
                 }
+                Spacer(modifier = Modifier.height(24.dp))
             }
-
-
         }
     })
 }
 
 @Composable
-fun ProfilePicture(imageUrl: String?, onClick: () -> Unit, loading: Boolean, size: Double? = null) {
+fun ProfilePicture(imageUrl: String?, onClick: () -> Unit, loading: Boolean, size: Dp? = null) {
+    val actualSize = size ?: 100.dp // Slightly reduced default size for balance
+
     val painter = rememberAsyncImagePainter(
         ImageRequest.Builder(LocalContext.current).data(data = imageUrl)
-            .apply(block = fun ImageRequest.Builder.() {
+            .apply {
                 transformations(CircleCropTransformation())
                 placeholder(R.drawable.profile_place_holder)
                 error(R.drawable.profile_place_holder)
-                diskCachePolicy(CachePolicy.ENABLED)  // Enable disk caching
-                memoryCachePolicy(CachePolicy.ENABLED)  // Enable memory caching
-
-            }).build()
+                diskCachePolicy(CachePolicy.ENABLED)
+                memoryCachePolicy(CachePolicy.ENABLED)
+            }.build()
     )
 
     val painterState = painter.state
 
     Box(
         modifier = Modifier
-            .size(size?.dp ?: 140.dp)
+            .size(actualSize)
+            .clip(CircleShape) // Apply clip to Box for cleaner border control
+            .background(Color.White) // Add a white background to prevent transparent border issues
             .clickable(
                 onClick = onClick,
-                indication = ripple(bounded = false, radius = 80.dp),
+                indication = ripple(bounded = false, radius = actualSize / 2),
                 interactionSource = remember { MutableInteractionSource() }
             )
     ) {
         Image(
             painter = painter,
-            contentDescription = null,
+            contentDescription = ("profile_picture_content_desc"),
             contentScale = ContentScale.Crop,
             modifier = Modifier
-                .size(140.dp)
-                .clip(CircleShape)
+                .fillMaxSize() // Image fills the clipped Box
         )
 
         if ((painterState is AsyncImagePainter.State.Loading) || loading)
             CircularProgressIndicator(
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .size(140.dp),
-                color = cyanAccent
+                    .size(actualSize * 0.8f), // Adjust size for better fit
+                color = MaterialTheme.colorScheme.onPrimary // Use onPrimary for contrast on blue background
             )
     }
 }
@@ -684,7 +689,5 @@ fun ProfilePicture(imageUrl: String?, onClick: () -> Unit, loading: Boolean, siz
 @Composable
 @Preview(showBackground = true, heightDp = 600)
 fun ProfilePreview() {
-//    val navController = rememberNavController()
-
-//    ProfileScreen(parentNav = navController)
+    // Preview logic
 }
