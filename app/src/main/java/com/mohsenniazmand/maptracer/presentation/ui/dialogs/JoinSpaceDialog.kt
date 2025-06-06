@@ -2,11 +2,11 @@ package com.mohsenniazmand.maptracer.presentation.ui.dialogs
 
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,14 +47,11 @@ import com.mohsenniazmand.maptracer.presentation.viewmodel.SpaceViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun JoinSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,joinSpaceName:String?) {
-    val modalBottomSheetState = rememberModalBottomSheetState()
+    rememberModalBottomSheetState()
     var spaceNameText by remember { mutableStateOf(TextFieldValue("")) }
     var spacePasswordText by remember { mutableStateOf(TextFieldValue("")) }
-    val focusManager = LocalFocusManager.current
-    val passwordFocusRequester = FocusRequester()
-    LaunchedEffect(Unit) {
-        modalBottomSheetState.show()
-    }
+    LocalFocusManager.current
+    val passwordFocusRequester = remember { FocusRequester() } // Initialized FocusRequester
 
     LaunchedEffect(joinSpaceName) {
         if(joinSpaceName!=null){
@@ -64,111 +61,106 @@ fun JoinSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,joinSp
 
     Dialog(
         onDismissRequest = {
-            spaceNameText = TextFieldValue("") // Optionally reset text fields
+            spaceNameText = TextFieldValue("")
             spacePasswordText = TextFieldValue("")
             onDismiss()
         },
     ) {
-
-        Box (
+        Column( // Column directly inside Dialog, handling padding and shape
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
                     color = MaterialTheme.colorScheme.surface,
-                    shape = RoundedCornerShape(16.dp)  // Apply rounded corners here
+                    shape = RoundedCornerShape(16.dp)
                 )
-        ){
-            Column(
+                .padding(all = 24.dp), // Consistent padding for dialog content
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                modifier = Modifier.padding(bottom = 24.dp), // Adjusted padding for spacing
+                text = stringResource(R.string.enter_the_specifications_of_the_desired_space),
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center
+            )
+
+            OutlinedTextField(
+                value = spaceNameText,
+                onValueChange = { spaceNameText = it },
+                label = { Text(text = stringResource(id = R.string.space_name)) },
+                singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp,),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    modifier = Modifier.padding(bottom = 30.dp),
-                    text = stringResource(R.string.enter_the_specifications_of_the_desired_space),
-                    style = MaterialTheme.typography.titleMedium,
-                    textAlign = TextAlign.Center
-                )
-
-                OutlinedTextField(
-                    value = spaceNameText,
-                    onValueChange = { it -> spaceNameText = it },
-                    label = ({ Text(text = stringResource(id = R.string.space_name)) }),
-                    singleLine = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 10.dp),
-                    keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
-                    keyboardActions = KeyboardActions(
-                        onNext = { passwordFocusRequester.requestFocus() }
-                    ),
-                    textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
-                )
-                OutlinedTextField(
-                    value = spacePasswordText,
-                    onValueChange = { it -> spacePasswordText = it },
-                    label = ({ Text(text = stringResource(id = R.string.space_password)) }),
-                    singleLine = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(passwordFocusRequester)
-                        .padding(top = 10.dp, bottom = 30.dp),
-                    keyboardOptions = KeyboardOptions.Default.copy(
-                        imeAction = ImeAction.Done
-                    ),
-                    keyboardActions = KeyboardActions(
-                        onDone = {
-                            if (spaceNameText.text.isNotBlank() && spacePasswordText.text.isNotBlank()) {
-                                spaceViewModel.joinSpace(spaceNameText.text, spacePasswordText.text)
-                                spaceNameText = TextFieldValue("")
-                                spacePasswordText = TextFieldValue("")
-                                onDismiss()
-                            }
+                    .padding(bottom = 16.dp), // Consistent vertical padding
+                keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
+                keyboardActions = KeyboardActions(
+                    onNext = { passwordFocusRequester.requestFocus() }
+                ),
+                shape = RoundedCornerShape(12.dp), // Consistent rounded corners
+                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
+            )
+            OutlinedTextField(
+                value = spacePasswordText,
+                onValueChange = { spacePasswordText = it },
+                label = { Text(text = stringResource(id = R.string.space_password)) },
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(passwordFocusRequester)
+                    .padding(bottom = 32.dp), // Adjusted padding for spacing before buttons
+                keyboardOptions = KeyboardOptions.Default.copy(
+                    imeAction = ImeAction.Done
+                ),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        if (spaceNameText.text.isNotBlank() && spacePasswordText.text.isNotBlank()) {
+                            spaceViewModel.joinSpace(spaceNameText.text, spacePasswordText.text)
+                            spaceNameText = TextFieldValue("")
+                            spacePasswordText = TextFieldValue("")
+                            onDismiss()
                         }
-                    ),
-                    textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
-                )
+                    }
+                ),
+                shape = RoundedCornerShape(12.dp), // Consistent rounded corners
+                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
+            )
 
-          Row(modifier = Modifier.fillMaxWidth()) {
-              Button(
-                  onClick = {
-                      spaceNameText = TextFieldValue("")
-                      spacePasswordText = TextFieldValue("")
-                      onDismiss()
-                  },
-                  colors = ButtonDefaults.buttonColors(darkAccent),
-                  modifier = Modifier
-                      .weight(1f)
-
-
-              ) {
-                  Text(
-                      text = stringResource(id = R.string.cancel),
-                      color = MaterialTheme.colorScheme.background
-                  )
-              }
-              Spacer(modifier = Modifier.width(8.dp))
-              Button(
-                  onClick = {
-                      if (spaceNameText.text.isNotBlank() && spacePasswordText.text.isNotBlank()) {
-                          spaceViewModel.joinSpace(spaceNameText.text, spacePasswordText.text)
-                          spaceNameText = TextFieldValue("")
-                          spacePasswordText = TextFieldValue("")
-                          onDismiss()
-                      }
-
-                  },
-                  colors = ButtonDefaults.buttonColors(primaryBlue),
-                  modifier = Modifier
-                      .weight(1f)
-
-              ) {
-                  Text(text = stringResource(R.string.join), color = Color.White)
-              }
-          }
+            Row(modifier = Modifier.fillMaxWidth()) {
+                Button(
+                    onClick = {
+                        spaceNameText = TextFieldValue("")
+                        spacePasswordText = TextFieldValue("")
+                        onDismiss()
+                    },
+                    colors = ButtonDefaults.buttonColors(darkAccent),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(56.dp), // Consistent button height
+                    shape = RoundedCornerShape(12.dp) // Consistent rounded corners
+                ) {
+                    Text(
+                        text = stringResource(id = R.string.cancel),
+                        color = Color.White // Changed to Color.White for better contrast
+                    )
+                }
+                Spacer(modifier = Modifier.width(16.dp)) // Increased spacing between buttons
+                Button(
+                    onClick = {
+                        if (spaceNameText.text.isNotBlank() && spacePasswordText.text.isNotBlank()) {
+                            spaceViewModel.joinSpace(spaceNameText.text, spacePasswordText.text)
+                            spaceNameText = TextFieldValue("")
+                            spacePasswordText = TextFieldValue("")
+                            onDismiss()
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(primaryBlue),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(56.dp), // Consistent button height
+                    shape = RoundedCornerShape(12.dp) // Consistent rounded corners
+                ) {
+                    Text(text = stringResource(R.string.join), color = Color.White)
+                }
             }
         }
-
     }
 }

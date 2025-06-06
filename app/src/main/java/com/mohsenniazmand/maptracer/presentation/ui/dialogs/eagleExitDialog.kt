@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -42,7 +43,7 @@ fun MapTracerWarningDialog(
     }
 ) {
     AlertDialog(
-        shape = RoundedCornerShape(16.dp),  // Set the corner radius here
+        shape = RoundedCornerShape(16.dp),
         onDismissRequest = onDismiss,
         buttons = {
             Row(
@@ -52,20 +53,24 @@ fun MapTracerWarningDialog(
                 horizontalArrangement = Arrangement.Center
             ) {
                 OutlinedButton(
-                    modifier = Modifier.width(140.dp),
-//                    colors = ButtonDefaults.buttonColors(yellow),
-                    shape = RoundedCornerShape(40.dp),
+                    modifier = Modifier
+                        .height(56.dp)
+                        .weight(1f), // تغییر اینجا: استفاده از weight(1f)
+                    shape = RoundedCornerShape(12.dp),
                     onClick = {
                         onDecline()
                     }) {
                     Text(stringResource(id = R.string.decline))
                 }
 
-                Spacer(modifier = Modifier.width(32.dp))
+                Spacer(modifier = Modifier.width(16.dp))
                 Button(
-                    modifier = Modifier.width(140.dp),
+                    modifier = Modifier
+                        .height(56.dp)
+                        .weight(1f), // تغییر اینجا: استفاده از weight(1f)
 
                     colors = ButtonDefaults.buttonColors(errorRed),
+                    shape = RoundedCornerShape(12.dp),
 
                     onClick = {
                         onAccept()
@@ -78,7 +83,7 @@ fun MapTracerWarningDialog(
 
         title = {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-               icon()
+                icon()
             }
         },
         text = {

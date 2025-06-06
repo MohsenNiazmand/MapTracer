@@ -42,7 +42,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -66,7 +65,6 @@ import com.mohsenniazmand.maptracer.util.supportWideScreen
 @Composable
 fun ConnectionSpaceScreen(
     onJoinDone: () -> Unit = {},
-
     spaceViewModel: SpaceViewModel = hiltViewModel(),
     userViewModel: UserViewModel
 ) {
@@ -96,7 +94,7 @@ fun ConnectionSpaceScreen(
             is ResultBody.Success -> {
                 result.data.let { data ->
                     if (data.currentPage == 1) {
-                        spacesList.clear() // Clear list on initial load
+                        spacesList.clear()
                     }
                     spacesList.addAll(data.items)
                     spaceViewModel.currentPage = data.currentPage
@@ -147,24 +145,15 @@ fun ConnectionSpaceScreen(
                 onJoinDone()
                 stateLoading = false
             }
-
         }
 
         is ResultBody.Error -> {
             LaunchedEffect(key1 = currentSpaceState) {
                 stateLoading = false
             }
-//                LaunchedEffect(Unit) {
-//                    Toast.makeText(
-//                        mContext,
-//                        "Error: ${(currentSpaceState as ResultBody.Error).message}",
-//                        Toast.LENGTH_LONG
-//                    ).show()
-//                }
         }
 
-        null -> { /* Default or empty state */
-        }
+        null -> { }
     }
 
 
@@ -180,7 +169,6 @@ fun ConnectionSpaceScreen(
             }
             spaceViewModel.clearConnectionStates()
         }
-
     }
 
 
@@ -218,7 +206,6 @@ fun ConnectionSpaceScreen(
                 ).show()
 
             }
-
         }
 
         is ResultBody.Error -> {
@@ -232,8 +219,7 @@ fun ConnectionSpaceScreen(
             }
         }
 
-        null -> { /* Default or empty state */
-        }
+        null -> { }
     }
 
 
@@ -259,7 +245,6 @@ fun ConnectionSpaceScreen(
                 spaceViewModel.getSpaceInfo()
                 spaceViewModel.startLocationService(mContext.applicationContext)
             }
-
         }
 
         is ResultBody.Error -> {
@@ -273,193 +258,152 @@ fun ConnectionSpaceScreen(
             }
         }
 
-        null -> { /* Default or empty state */
-        }
+        null -> { }
     }
 
 
 
     Scaffold (
         topBar = {
-            if(spacesList.isNotEmpty())
             TopAppBar(
                 modifier = Modifier.height(72.dp),
-
                 title = {
                     Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .height(90.dp),
+                        modifier = Modifier.fillMaxSize(), // Removed height, let TopAppBar handle it
+                        contentAlignment = Alignment.Center
                     ) {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-
-                        ) {
-                            Text(
-                                text = stringResource(id = R.string.recently_created),
-                                style = MaterialTheme.typography.titleLarge,
-
-                                )
-
-                        }
-
-
+                        Text(
+                            text = if (spacesList.isNotEmpty()) stringResource(id = R.string.recently_created) else "", // Show title only if list is not empty
+                            style = MaterialTheme.typography.titleLarge,
+                        )
                     }
-
-
                 },
                 backgroundColor = offWhite,
                 elevation = 1.dp
             )
-
         },
 
-
         content = {paddingValues ->
-
-        Surface(
-            modifier = Modifier
-                .supportWideScreen()
-                .fillMaxSize()
-                .padding(paddingValues)
-        ) {
-
-
-
-            Column(
-                Modifier
-                    .fillMaxSize(),
-//                    .verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally
-
+            Surface(
+                modifier = Modifier
+                    .supportWideScreen()
+                    .fillMaxSize()
+                    .padding(paddingValues)
             ) {
-                if (stateLoading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                Column(
+                    Modifier.fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    if (stateLoading) {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    }
 
-
-                if (spacesList.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    LazyColumn(state = lazyListState) {
-                        item {
-                            Spacer(modifier = Modifier.height(32.dp))
-                        }
-                        items(spacesList) { space ->
-                            Column {
+                    if (spacesList.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(16.dp)) // Initial spacing before list items
+                        LazyColumn(state = lazyListState, modifier = Modifier.fillMaxSize()) { // Make LazyColumn fill remaining space
+                            items(spacesList) { space ->
                                 SpaceItem(space, onSpaceClick = {
                                     spaceViewModel.clearConnectionStates()
                                     spaceName=space.name
                                     setJoinDialogVisible(true)
                                 })
-                                Spacer(modifier = Modifier.height(8.dp))
+                                Spacer(modifier = Modifier.height(16.dp)) // Consistent spacing between items
                             }
-                        }
 
-                        item {
-                            if (spacesState is ResultBody.Loading) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(16.dp)
-                                ) {
-                                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                            item {
+                                if (spacesState is ResultBody.Loading) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp)
+                                    ) {
+                                        CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                                    }
                                 }
                             }
                         }
-                    }
-                } else {
-                    Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(
-                            Icons.Rounded.Search,
-                            contentDescription = "asdasd",
-                            Modifier.size(100.dp),
-                            tint = primaryBlue
-                        )
+                    } else {
+                        Column(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.Center,
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Icon(
+                                Icons.Rounded.Search,
+                                contentDescription = "Search Icon", // Hardcoded contentDescription
+                                modifier = Modifier.size(100.dp),
+                                tint = primaryBlue
+                            )
+                        }
                     }
                 }
-            }
 
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .fillMaxSize(),
-                verticalArrangement = Arrangement.Bottom,
-                horizontalAlignment = Alignment.End
-            ) {
-                FloatingActionButton(
+                Column( // Column for FAB - positioned over content
                     modifier = Modifier
-                        .padding(32.dp),
-                    onClick = {
-                        spaceName=null
-                        setSpaceOperationsModalVisible(true)
-                    }
-
+                        .fillMaxSize()
+                        .padding(bottom = 16.dp, end = 16.dp), // Adjusted padding for FAB
+                    verticalArrangement = Arrangement.Bottom,
+                    horizontalAlignment = Alignment.End
                 ) {
-                    Icon(Icons.Rounded.Add, contentDescription = "asdasd")
-                }
-            }
-
-            if (spaceOperationsModal)
-                SpaceOperationsModal(onDismiss = {
-                    setSpaceOperationsModalVisible(false)
-                },
-                    onJoinClick = {
-                        spaceViewModel.clearConnectionStates()
-                        setSpaceOperationsModalVisible(false)
-                        setJoinDialogVisible(true)
-                    },
-                    onCreateClick = {
-                        spaceViewModel.clearConnectionStates()
-                        setSpaceOperationsModalVisible(false)
-                        setCreateDialogVisible(true)
+                    FloatingActionButton(
+                        onClick = {
+                            spaceName=null
+                            setSpaceOperationsModalVisible(true)
+                        }
+                    ) {
+                        Icon(Icons.Rounded.Add, contentDescription = "Add Icon") // Hardcoded contentDescription
                     }
+                }
 
-                )
-
-
-        }
-    })
-
-
+                if (spaceOperationsModal)
+                    SpaceOperationsModal(onDismiss = {
+                        setSpaceOperationsModalVisible(false)
+                    },
+                        onJoinClick = {
+                            spaceViewModel.clearConnectionStates()
+                            setSpaceOperationsModalVisible(false)
+                            setJoinDialogVisible(true)
+                        },
+                        onCreateClick = {
+                            spaceViewModel.clearConnectionStates()
+                            setSpaceOperationsModalVisible(false)
+                            setCreateDialogVisible(true)
+                        }
+                    )
+            }
+        })
 }
-
 
 @Composable
 fun SpaceItem(space: Space,onSpaceClick: () -> Unit) {
-    // Implement your item UI here
     Card(
-        shape = RoundedCornerShape(16.dp), // 16dp corner radius
-        colors = CardDefaults.cardColors(containerColor = Color.White), // White background
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp), // Add elevation
+        shape = RoundedCornerShape(12.dp), // Consistent 12dp corner radius
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), // Use theme surface color
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp), // Consistent elevation
         onClick = onSpaceClick,
         modifier = Modifier
             .fillMaxWidth()
-            .height(80.dp)
-            .padding(horizontal = 16.dp)
-//            .padding(16.dp) // Padding around the card
-
+            .height(80.dp) // Consistent height
+            .padding(horizontal = 24.dp) // Consistent horizontal padding
+            .padding(vertical = 4.dp) // Small vertical padding to visually separate cards
     ) {
         Row(
             modifier = Modifier
-                .fillMaxWidth()
                 .fillMaxSize()
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 16.dp), // Padding inside the card
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = stringResource(id = R.string.space)+" : ${space.name}",
+                text = stringResource(id = R.string.space) + " : ${space.name}",
                 style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.padding(vertical = 0.dp)
+                color = MaterialTheme.colorScheme.onSurface // Consistent text color
             )
 
             Text(
-                text =if(space.membersCount==5) stringResource(R.string.full_capacity) else stringResource(id = R.string.members_count)+ " : ${space.membersCount}",
-                style = MaterialTheme.typography.bodyLarge.copy(color =if(space.membersCount==5) errorRed else Color.Black),
-                modifier = Modifier.padding(vertical = 0.dp)
+                text = if(space.membersCount==5) stringResource(R.string.full_capacity) else stringResource(id = R.string.members_count) + " : ${space.membersCount}",
+                style = MaterialTheme.typography.bodyLarge.copy(color = if(space.membersCount==5) errorRed else MaterialTheme.colorScheme.onSurfaceVariant), // Use onSurfaceVariant for members count color
             )
-
-
         }
     }
 }
