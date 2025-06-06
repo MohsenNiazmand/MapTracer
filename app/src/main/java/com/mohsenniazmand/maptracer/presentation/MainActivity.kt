@@ -13,6 +13,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.rememberNavController
@@ -21,9 +22,9 @@ import com.mohsenniazmand.maptracer.presentation.ui.theme.MapTracerTheme
 import com.mohsenniazmand.maptracer.presentation.ui.widgets.InternetWarning
 import com.mohsenniazmand.maptracer.presentation.viewmodel.ConnectivityViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
+import com.mohsenniazmand.maptracer.util.LocaleManager
 import com.mohsenniazmand.maptracer.util.forceLayoutDirection
 import dagger.hilt.android.AndroidEntryPoint
-import java.util.Locale
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -32,17 +33,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             val userViewModel: UserViewModel = hiltViewModel()
             val connectivityViewModel: ConnectivityViewModel = hiltViewModel()
+            val context = LocalContext.current
 
             val currentLanguage by userViewModel.currentLanguage.collectAsState()
             
             // Update locale when language changes
             LaunchedEffect(currentLanguage) {
-                val locale = Locale(currentLanguage)
-                Locale.setDefault(locale)
-                val config = resources.configuration
-                config.setLocale(locale)
-                resources.updateConfiguration(config, resources.displayMetrics)
-                createConfigurationContext(config)
+                LocaleManager.updateLocale(context, currentLanguage)
             }
 
             val isConnected by connectivityViewModel.isConnected.collectAsState()
@@ -76,11 +73,7 @@ class MainActivity : ComponentActivity() {
                             MainNavigationComposable(
                                 navController=navController, userViewModel=userViewModel)
                         }
-
-
                     }
-
-
                 }
             }
         }

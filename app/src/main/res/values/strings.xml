@@ -68,7 +68,7 @@
     <string name="and">" and "</string>
     <string name="welcome_to">Welcome To</string>
     <string name="username">Username</string>
-    <string name="username_or_email">Username/Email</string>
+    <string name="username_or_email">Email/Username</string>
     <string name="password">Password</string>
     <string name="login">Login</string>
     <string name="sign_up">Sign Up</string>
@@ -164,5 +164,11 @@
     <string name="power_management_negative">Not Now</string>
     <string name="auto_start_settings">Auto-start Settings</string>
     <string name="auto_start_warning">This setting is required for the app to work properly in the background !</string>
+    <string name="confirmation_code_sent">Confirmation code sent to your email.</string>
+    <string name="please_enter_a_valid_email">Please enter a valid email address.</string>
+    <string name="sign_up_button_text">Sign Up</string>
+    <string name="please_fill_all_fields_for_signup">Please fill all fields to sign up.</string>
+    <string name="enter_email_for_reset">Enter your email address to receive a password reset link.</string>
+    <string name="password_reset_successful">Password has been reset successfully!</string>
 
 </resources>

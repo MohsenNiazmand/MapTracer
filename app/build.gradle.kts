@@ -145,6 +145,10 @@ dependencies {
     implementation ("com.airbnb.android:lottie-compose:6.0.0")
 
 
+    //Icon
+    implementation ("androidx.compose.material:material-icons-extended")
+
+
     testImplementation ("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
     testImplementation ("io.mockk:mockk:1.12.0")
     testImplementation ("androidx.arch.core:core-testing:2.2.0")

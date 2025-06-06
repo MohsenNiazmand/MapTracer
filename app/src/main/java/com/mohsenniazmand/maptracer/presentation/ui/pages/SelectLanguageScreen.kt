@@ -3,13 +3,10 @@ package com.mohsenniazmand.maptracer.presentation.ui.pages
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,10 +15,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.Card
-import androidx.compose.material.MaterialTheme
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -41,6 +39,7 @@ import com.mohsenniazmand.maptracer.R
 import com.mohsenniazmand.maptracer.presentation.ui.AppPage
 import com.mohsenniazmand.maptracer.presentation.ui.theme.primaryBlue
 import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
+import com.mohsenniazmand.maptracer.util.LocaleManager
 
 
 enum class Language {
@@ -57,155 +56,73 @@ fun SelectLanguageScreen(
 
     var selectedLanguage by remember { mutableStateOf<Language?>(null) }
 
-    val scrollController= rememberScrollState()
+    val scrollController = rememberScrollState()
 
-    AppPage(appBarTitle = stringResource(id = R.string.selectLanguage)) {
+    AppPage(appBarTitle = null) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .fillMaxWidth()
-                .padding(all = 32.dp)
+                .padding(horizontal = 24.dp, vertical = 24.dp)
+                .verticalScroll(scrollController), // Scrollable for the whole content
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween // Distribute space evenly
         ) {
+            // Text at the top
+            Text(
+                stringResource(id = R.string.selectLanguage),
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.padding(top = 80.dp) // Add some top padding if needed
+            )
 
-            Box(
+            // Language Selection Cards in the middle
+            Column(
                 modifier = Modifier
-                    .weight(1f), contentAlignment = Alignment.Center
-            ) {
-                Column(modifier = Modifier
                     .fillMaxWidth()
-                    .fillMaxHeight()
-                    .verticalScroll(scrollController)
-                    ) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(140.dp)
-                            .border(
-                                border = if (selectedLanguage == Language.ENGLISH) BorderStroke(
-                                    3.dp,
-                                    primaryBlue
-                                ) else BorderStroke(0.dp, Color.Transparent),
-                                shape = RoundedCornerShape(16.dp)
-                            )
-                            .clickable {
-                                selectedLanguage = Language.ENGLISH
-                                userViewModel.changeLanguage("en")
-
-                            },
-                        shape = RoundedCornerShape(16.dp),
-                        elevation = 3.dp,
-
-                        ) {
-
-                        Column(
-                            verticalArrangement = Arrangement.Center,
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.england_flag),
-                                contentDescription = null,
-                                modifier = Modifier.size(48.dp),
-                                contentScale = ContentScale.Crop
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Text(
-                                text = "English",
-                                style = MaterialTheme.typography.h5
-                            )
-                        }
+                    .weight(1f), // Occupy available space
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center // Center the cards vertically
+            ) {
+                LanguageSelectionCard(
+                    flagResId = R.drawable.england_flag,
+                    languageText = "English",
+                    isSelected = selectedLanguage == Language.ENGLISH,
+                    onClick = {
+                        selectedLanguage = Language.ENGLISH
+                        userViewModel.changeLanguage("en")
+                        LocaleManager.updateLocale(mContext, "en")
                     }
-                    Spacer(modifier = Modifier.height(16.dp))
+                )
+                Spacer(modifier = Modifier.height(16.dp))
 
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(140.dp)
-                            .border(
-                                border = if (selectedLanguage == Language.PERSIAN) BorderStroke(
-                                    3.dp,
-                                    primaryBlue
-                                ) else BorderStroke(0.dp, Color.Transparent),
-                                shape = RoundedCornerShape(16.dp)
-                            )
-                            .clickable {
-                                selectedLanguage = Language.PERSIAN
-                                userViewModel.changeLanguage("fa")
-
-                            },
-                        shape = RoundedCornerShape(16.dp),
-                        elevation = 3.dp,
-
-                        ) {
-                        Column(
-                            verticalArrangement = Arrangement.Center,
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.iran_flag),
-                                contentDescription = null,
-                                modifier = Modifier.size(48.dp),
-                                contentScale = ContentScale.Crop
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Text(
-                                text = "فارسی",
-                                style = MaterialTheme.typography.h5
-                            )
-                        }
-
+                LanguageSelectionCard(
+                    flagResId = R.drawable.iran_flag,
+                    languageText = "فارسی",
+                    isSelected = selectedLanguage == Language.PERSIAN,
+                    onClick = {
+                        selectedLanguage = Language.PERSIAN
+                        userViewModel.changeLanguage("fa")
+                        LocaleManager.updateLocale(mContext, "fa")
                     }
+                )
+                Spacer(modifier = Modifier.height(16.dp))
 
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(140.dp)
-                            .border(
-                                border = if (selectedLanguage == Language.ARABIC) BorderStroke(
-                                    3.dp,
-                                    primaryBlue
-                                ) else BorderStroke(0.dp, Color.Transparent),
-                                shape = RoundedCornerShape(16.dp)
-                            )
-                            .clickable {
-                                selectedLanguage = Language.ARABIC
-                                userViewModel.changeLanguage("ar")
-
-                            },
-                        shape = RoundedCornerShape(16.dp),
-                        elevation = 3.dp,
-
-                        ) {
-                        Column(
-                            verticalArrangement = Arrangement.Center,
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.uae_flag),
-                                contentDescription = null,
-                                modifier = Modifier.size(48.dp),
-                                contentScale = ContentScale.Crop
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Text(
-                                text = "العربیه",
-                                style = MaterialTheme.typography.h5
-                            )
-                        }
-
+                LanguageSelectionCard(
+                    flagResId = R.drawable.uae_flag,
+                    languageText = "العربیه",
+                    isSelected = selectedLanguage == Language.ARABIC,
+                    onClick = {
+                        selectedLanguage = Language.ARABIC
+                        userViewModel.changeLanguage("ar")
+                        LocaleManager.updateLocale(mContext, "ar")
                     }
-                }
+                )
             }
 
-
-
+            // Continue Button at the bottom
             Button(
                 onClick = {
                     if (selectedLanguage != null) {
                         onSelectLanguageToSignIn()
-//                        activity.recreate()
                     } else {
                         Toast.makeText(
                             mContext,
@@ -214,12 +131,11 @@ fun SelectLanguageScreen(
                         ).show()
                     }
                 },
-
-                colors = ButtonDefaults.buttonColors(primaryBlue),
+                colors = ButtonDefaults.buttonColors(containerColor = primaryBlue),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
-                    .padding(horizontal = 32.dp)
+                    .height(56.dp),
+                shape = RoundedCornerShape(12.dp)
             ) {
                 Text(
                     text = when (currentLanguage) {
@@ -228,11 +144,48 @@ fun SelectLanguageScreen(
                         "ar" -> "استمرار"
                         else -> "Continue" // Fallback
                     },
-                    style = MaterialTheme.typography.body2.copy(color = Color.White)
+                    style = MaterialTheme.typography.labelLarge.copy(color = Color.White)
                 )
             }
-
         }
+    }
+}
 
+
+@Composable
+fun LanguageSelectionCard(
+    flagResId: Int,
+    languageText: String,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(110.dp)
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 6.dp else 2.dp),
+        border = if (isSelected) BorderStroke(3.dp, primaryBlue) else null,
+        colors = CardDefaults.cardColors(containerColor = Color.White)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Image(
+                painter = painterResource(id = flagResId),
+                contentDescription = null,
+                modifier = Modifier.size(40.dp),
+                contentScale = ContentScale.Crop
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = languageText,
+                style = MaterialTheme.typography.headlineSmall
+            )
+        }
     }
 }

@@ -15,13 +15,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-//noinspection UsingMaterialAndMaterial3Libraries
 import androidx.compose.material.LinearProgressIndicator
-//noinspection UsingMaterialAndMaterial3Libraries
 import androidx.compose.material.LocalTextStyle
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Email
-import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.LockReset // Changed icon
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -30,6 +28,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -47,51 +46,49 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
 import com.mohsenniazmand.maptracer.R
 import com.mohsenniazmand.maptracer.presentation.ui.AppPage
 import com.mohsenniazmand.maptracer.presentation.ui.theme.primaryBlue
 import com.mohsenniazmand.maptracer.presentation.viewmodel.AuthViewModel
 import com.mohsenniazmand.maptracer.util.ResultBody
-import androidx.compose.runtime.DisposableEffect
 
 @Composable
 fun ForgotPasswordScreen(
     onSendClicked: () -> Unit = {},
     onBackClicked: () -> Unit = {},
-    authViewModel: AuthViewModel ,
+    authViewModel: AuthViewModel,
 ) {
     val forgotPasswordState by authViewModel.forgotPasswordState.collectAsState()
     val scrollState = rememberScrollState()
 
-    val mContext = LocalContext.current;
+    val mContext = LocalContext.current
 
     var emailText by remember { mutableStateOf(TextFieldValue("")) }
-    var isError by remember { mutableStateOf(false) }
+    var isEmailError by remember { mutableStateOf(false) } // Renamed for clarity
     val emailRegex = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")
 
     val focusManager = LocalFocusManager.current
 
-    AppPage(appBarTitle = stringResource(R.string.forgot_password)) {
+    AppPage(
+        onBackClick = onBackClicked, // Changed to onBackClicked for consistency
+        appBarTitle = stringResource(R.string.forgot_password)
+    ) {
         DisposableEffect(Unit) {
             onDispose {
                 authViewModel.clearStates()
             }
         }
-        
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxSize()
-                .verticalScroll(scrollState),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
+
+        Box(modifier = Modifier.fillMaxSize()) {
             when (forgotPasswordState) {
                 is ResultBody.Loading -> {
-                    LinearProgressIndicator(Modifier.fillMaxWidth())
-
+                    LinearProgressIndicator(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(4.dp)
+                            .align(Alignment.TopCenter)
+                    )
                 }
 
                 is ResultBody.Success -> {
@@ -101,7 +98,7 @@ fun ForgotPasswordScreen(
                             mContext.getString(R.string.a_password_reset_link_has_been_sent_to_your_email),
                             Toast.LENGTH_SHORT
                         ).show()
-                        println("Email Text : "+ emailText.text)
+                        println("Email Text : " + emailText.text)
                         authViewModel.setResetEmail(emailText.text)
                         onSendClicked()
                     }
@@ -118,124 +115,129 @@ fun ForgotPasswordScreen(
                 }
 
                 null -> {
-                    // No state yet, do nothing or show default UI
+                    // No state yet, do nothing or hide the indicator
                 }
             }
 
-            Spacer(modifier = Modifier.height(80.dp))
+            Column(
+                modifier = Modifier
+                    .fillMaxSize() // Use fillMaxSize for the Column to allow SpaceBetween to work
+                    .padding(horizontal = 24.dp) // Apply horizontal padding to the column
+                    .verticalScroll(scrollState),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Spacer(modifier = Modifier.height(48.dp)) // Initial top spacing
 
-            Icon(
-                modifier = Modifier.size(120.dp),
-                imageVector = Icons.Outlined.Info,
-                contentDescription = "Email Icon"
-            )
-            Spacer(modifier = Modifier.height(80.dp))
+                Icon(
+                    modifier = Modifier.size(80.dp), // Slightly smaller icon size for better balance
+                    imageVector = Icons.Outlined.LockReset, // Changed icon for better representation
+                    contentDescription = ("forgot_password_icon_desc") // Add content description
+                )
+                Spacer(modifier = Modifier.height(48.dp)) // Space after icon
 
-            Text(
-                text = stringResource(R.string.enter_email_address),
-                style = MaterialTheme.typography.bodyLarge,
-                textAlign = TextAlign.Center
-            )
+                Text(
+                    text = stringResource(R.string.enter_email_for_reset), // New string resource for detailed instruction
+                    style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 8.dp) // Adjust padding for text
+                )
+                Spacer(modifier = Modifier.height(24.dp)) // Space after instruction text
 
-            OutlinedTextField(
-                singleLine = true,
-                value = emailText,
-                shape = RoundedCornerShape(50.dp),
-                onValueChange = { newText ->
-                    emailText = newText
-                    isError = !emailRegex.matches(newText.text) && newText.text.isNotEmpty()
 
-                },
-                leadingIcon = {
-                    Box(Modifier.padding(start = 8.dp)) {
+                OutlinedTextField(
+                    singleLine = true,
+                    value = emailText,
+                    shape = RoundedCornerShape(12.dp), // Consistent rounded corners
+                    onValueChange = { newText ->
+                        emailText = newText
+                        isEmailError = !emailRegex.matches(newText.text) && newText.text.isNotEmpty()
+                    },
+                    leadingIcon = {
                         Icon(
                             imageVector = Icons.Outlined.Email,
-                            contentDescription = "Email Icon"
+                            contentDescription = "Email Icon",
+                            modifier = Modifier.padding(start = 8.dp) // Consistent padding
                         )
-                    }
+                    },
+                    isError = isEmailError,
+                    label = { Text(text = stringResource(R.string.email)) },
+                    placeholder = { Text(text = stringResource(R.string.email_hint)) },
+                    modifier = Modifier
+                        .fillMaxWidth(), // Removed vertical padding from here
+                    keyboardOptions = KeyboardOptions.Default.copy(
+                        keyboardType = KeyboardType.Email,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            if (emailRegex.matches(emailText.text)) {
+                                authViewModel.forgotPassword(emailText.text)
+                                focusManager.clearFocus()
+                            } else {
+                                isEmailError = true
+                                Toast.makeText(
+                                    mContext,
+                                    mContext.getString(R.string.please_enter_a_valid_email), // Use existing string resource
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        }
+                    ),
+                    textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
+                )
 
-                },
-                isError = isError,
-                label = ({ Text(text = stringResource(R.string.email)) }),
-                placeholder = ({ Text(text = stringResource(R.string.email_hint)) }),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 32.dp, vertical = 10.dp),
-                keyboardOptions = KeyboardOptions.Default.copy(
-                    keyboardType = KeyboardType.Email,
-                    imeAction = ImeAction.Done
-                ),
-                keyboardActions = KeyboardActions(
-                    onDone = {
+                if (isEmailError && emailText.text.isNotEmpty()) { // Show error message only if error and not empty
+                    Text(
+                        text = stringResource(R.string.please_enter_a_valid_email),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp)
+                            .padding(top = 4.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(24.dp)) // Space before the "Back to sign in" button
+
+                TextButton(onClick = {
+                    onBackClicked()
+                }) {
+                    Text(
+                        text = stringResource(R.string.back_to_sign_in),
+                        style = MaterialTheme.typography.bodyMedium, // Slightly larger for better readability
+                        color = MaterialTheme.colorScheme.primary, // Use theme primary color for better visibility
+                        textAlign = TextAlign.Center
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(48.dp)) // Space before the Send button
+
+                Button(
+                    onClick = {
                         if (emailRegex.matches(emailText.text)) {
                             authViewModel.forgotPassword(emailText.text)
-                            focusManager.clearFocus()
                         } else {
-                            isError = true
+                            Toast.makeText(
+                                mContext,
+                                mContext.getString(R.string.please_enter_a_valid_email), // Use existing string resource
+                                Toast.LENGTH_SHORT
+                            ).show()
+                            isEmailError = true // Set error state for visual feedback
                         }
-                    }
-                ),
-                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-
-            TextButton(onClick = {
-                onBackClicked()
-            }) {
-                Text(
-                    text = stringResource(R.string.back_to_sign_in),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color.Gray,
-                    textAlign = TextAlign.Center
-                )
+                    },
+                    colors = ButtonDefaults.buttonColors(primaryBlue),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp) // Consistent button height
+                        .padding(horizontal = 8.dp), // Consistent horizontal padding
+                    shape = RoundedCornerShape(12.dp), // Consistent rounded corners
+                    enabled = emailRegex.matches(emailText.text) && emailText.text.isNotBlank() && forgotPasswordState !is ResultBody.Loading // Enable only if email is valid and not loading
+                ) {
+                    Text(text = stringResource(R.string.send), color = Color.White, style = MaterialTheme.typography.labelLarge) // Use a defined typography style
+                }
+                Spacer(modifier = Modifier.height(24.dp)) // Bottom padding
             }
-
-
-
-
-
-
-
-
-
-            Spacer(modifier = Modifier.height(48.dp))
-
-            Button(
-                onClick = {
-                    if (emailRegex.matches(emailText.text)) {
-                        authViewModel.forgotPassword(emailText.text)
-                    } else {
-                        Toast.makeText(
-                            mContext,
-                            "Please enter correct email",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-
-
-                },
-                colors = ButtonDefaults.buttonColors(primaryBlue),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 32.dp)
-            ) {
-                Text(text = stringResource(R.string.send), color = Color.White)
-
-
-            }
-            Spacer(modifier = Modifier.height(48.dp))
-
         }
     }
-
-
 }
-
-
-//@Composable
-//@Preview(showBackground = true, device = "id:pixel_5", heightDp = 700)
-//fun ForgotPasswordScreenPreview() {
-//    ForgotPasswordScreen()
-//}
-//
-//

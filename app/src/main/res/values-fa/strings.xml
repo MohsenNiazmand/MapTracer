@@ -71,7 +71,7 @@
     <string name="and">" و "</string>
     <string name="welcome_to">خوش آمدید به</string>
     <string name="username">نام کاربری</string>
-    <string name="username_or_email">نام کاربری/ایمیل</string>
+    <string name="username_or_email">ایمیل/نام کاربری</string>
     <string name="password">رمز عبور</string>
     <string name="login">ورود</string>
     <string name="sign_up">ثبت‌نام</string>
@@ -167,5 +167,12 @@
     <string name="power_management_negative">فعلاً نه</string>
     <string name="auto_start_settings">تنظیمات اجرای خودکار</string>
     <string name="auto_start_warning">این تنظیم برای عملکرد صحیح برنامه در پس‌زمینه لازم است!</string>
+    <string name="confirmation_code_sent">کد تأیید به ایمیل شما ارسال شد.</string>
+    <string name="please_enter_a_valid_email">لطفاً یک آدرس ایمیل معتبر وارد کنید.</string>
+    <string name="sign_up_button_text">ثبت نام</string>
+    <string name="please_fill_all_fields_for_signup">لطفاً برای ثبت نام، تمام فیلدها را پر کنید.</string>
+    <string name="enter_email_for_reset">ایمیل خود را وارد کنید تا لینک بازیابی رمز عبور برایتان ارسال شود.</string>
+    <string name="password_reset_successful">رمز عبور با موفقیت بازنشانی شد!</string>
+
 
 </resources>

@@ -68,7 +68,7 @@
     <string name="and">" و "</string>
     <string name="welcome_to">مرحبًا بك في</string>
     <string name="username">اسم المستخدم</string>
-    <string name="username_or_email">اسم المستخدم/البريد الإلكتروني</string>
+    <string name="username_or_email">البريد الإلكتروني/اسم المستخدم</string>
     <string name="password">كلمة المرور</string>
     <string name="login">تسجيل الدخول</string>
     <string name="sign_up">إنشاء حساب</string>
@@ -163,5 +163,13 @@
     <string name="power_management_negative">ليس الآن</string>
     <string name="auto_start_settings">إعدادات التشغيل التلقائي</string>
     <string name="auto_start_warning">هذا الإعداد مطلوب لكي يعمل التطبيق بشكل صحيح في الخلفية!</string>
+    <string name="confirmation_code_sent">تم إرسال رمز التأكيد إلى بريدك الإلكتروني.</string>
+    <string name="please_enter_a_valid_email">الرجاء إدخال عنوان بريد إلكتروني صالح.</string>
+    <string name="sign_up_button_text">إنشاء حساب</string>
+    <string name="please_fill_all_fields_for_signup">الرجاء ملء جميع الحقول للتسجيل.</string>
+    <string name="enter_email_for_reset">أدخل عنوان بريدك الإلكتروني لتلقي رابط إعادة تعيين كلمة المرور.</string>
+    <string name="password_reset_successful">تمت إعادة تعيين كلمة المرور بنجاح!</string>
+
+
 
 </resources>
