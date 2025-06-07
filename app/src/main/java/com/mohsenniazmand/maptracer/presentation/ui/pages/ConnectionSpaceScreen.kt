@@ -265,6 +265,7 @@ fun ConnectionSpaceScreen(
 
     Scaffold (
         topBar = {
+            if (spacesList.isNotEmpty())
             TopAppBar(
                 modifier = Modifier.height(72.dp),
                 title = {

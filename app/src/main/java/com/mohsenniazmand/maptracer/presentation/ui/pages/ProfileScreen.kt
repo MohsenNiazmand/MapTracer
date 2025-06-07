@@ -416,7 +416,7 @@ fun ProfileScreen(
     }
 
 
-    AppPage(appBarTitle = stringResource(id = R.string.profile), loading = profileLoading, content = {
+    AppPage(appBarTitle = null, loading = profileLoading, content = {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier

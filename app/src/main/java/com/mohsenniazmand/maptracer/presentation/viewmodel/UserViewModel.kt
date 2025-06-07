@@ -121,13 +121,15 @@ class UserViewModel @Inject constructor(
     }
 
     fun onCropImage(uri: Uri, context: Activity) {
-        val options = UCrop.Options()
+        val options = UCrop.Options().apply {
+            setCompressionQuality(90)
+        }
+        
         val destinationUri = Uri.fromFile(createTempFile(context))
         val intent = UCrop.of(uri, destinationUri)
             .withOptions(options)
             .getIntent(context)
         uCropResultLauncher.launch(intent)
-
     }
 
     fun createImageUri(context: Context): Uri {

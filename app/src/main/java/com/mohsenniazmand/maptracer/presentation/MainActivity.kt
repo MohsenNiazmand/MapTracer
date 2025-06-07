@@ -5,8 +5,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
@@ -58,10 +61,13 @@ class MainActivity : ComponentActivity() {
                     LaunchedEffect(currentLanguage) {
                         forceLayoutDirection(rootView, currentLanguage)
                     }
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        Box(modifier = Modifier
-                            .fillMaxWidth()
-                            ) {
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .windowInsetsPadding(WindowInsets.safeDrawing)
+                    ) {
+                        Box(modifier = Modifier.fillMaxWidth()) {
                             if (!isConnected) {
                                 InternetWarning()
                             }
@@ -71,7 +77,9 @@ class MainActivity : ComponentActivity() {
                             .fillMaxWidth()
                             .weight(1f)) {
                             MainNavigationComposable(
-                                navController=navController, userViewModel=userViewModel)
+                                navController=navController,
+                                userViewModel=userViewModel
+                            )
                         }
                     }
                 }
