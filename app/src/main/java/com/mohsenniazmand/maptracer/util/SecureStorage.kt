@@ -65,8 +65,8 @@ class SecureStorage @Inject constructor(
         return encryptedSharedPreferences.getInt(USER_ID_KEY, 0)
     }
 
-    fun saveSpaceId(userId: Int) {
-        encryptedSharedPreferences.edit() { putInt(SPACE_ID_KEY, userId) }
+    fun saveSpaceId(spaceId: Int) {
+        encryptedSharedPreferences.edit() { putInt(SPACE_ID_KEY, spaceId) }
     }
 
     fun getSpaceId(): Int {

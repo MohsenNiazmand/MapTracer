@@ -184,13 +184,11 @@ class UserViewModel @Inject constructor(
             if (result is ResultBody.Success) {
                 userId = result.data.id
                 secureStorage.saveUserId(userId?:0)
+                secureStorage.saveSpaceId(result.data.spaceId ?: -1)
                 _user.value = ResultBody.Success(result.data)
-//                spaceViewModel.spaceId=data.id
-
             } else {
                 _errorState.value = (result as ResultBody.Error).exception
             }
-
         }
     }
 

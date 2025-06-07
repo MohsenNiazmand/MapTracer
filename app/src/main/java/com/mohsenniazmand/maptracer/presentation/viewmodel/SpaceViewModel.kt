@@ -236,7 +236,13 @@ class SpaceViewModel @Inject constructor(
                 when (status) {
                     ConnectionStatus.CONNECTED -> {
                         // If connected, invoke the createSpace use case
-                        _createState.value = createSpaceUseCase.invoke(name, password)
+                        val result = createSpaceUseCase.invoke(name, password)
+                        if (result is ResultBody.Success) {
+                            result.data.id?.let { spaceId ->
+                                secureStorage.saveSpaceId(spaceId)
+                            }
+                        }
+                        _createState.value = result
                     }
                     ConnectionStatus.DISCONNECTED -> {
                         // If disconnected, try to reconnect
@@ -246,7 +252,13 @@ class SpaceViewModel @Inject constructor(
                         socketManager.connectionStatus.collectLatest { reconnectStatus ->
                             if (reconnectStatus == ConnectionStatus.CONNECTED) {
                                 // Once connected, invoke the createSpace use case
-                                _createState.value = createSpaceUseCase.invoke(name, password)
+                                val result = createSpaceUseCase.invoke(name, password)
+                                if (result is ResultBody.Success) {
+                                    result.data.id?.let { spaceId ->
+                                        secureStorage.saveSpaceId(spaceId)
+                                    }
+                                }
+                                _createState.value = result
                             }
                         }
                     }
@@ -259,19 +271,20 @@ class SpaceViewModel @Inject constructor(
         }
     }
 
-//    fun createSpace(name: String, password: String) {
-//            viewModelScope.launch {
-//                _createState.value = ResultBody.Loading
-//                //i want to observe connectionStatus here and if socket is connected do below code, if not try recconnect socket
-//                _createState.value = createSpaceUseCase.invoke(name, password)
-//        }
-//
-//    }
-
     fun joinSpace(spaceName: String, password: String) {
         viewModelScope.launch {
             _joinState.value = ResultBody.Loading
-            _joinState.value = joinSpaceUseCase.invoke(spaceName, password)
+            val result = joinSpaceUseCase.invoke(spaceName, password)
+            if (result is ResultBody.Success) {
+                // After successful join, get space info to get the space ID
+                val spaceInfo = viewSpaceUseCase.invoke(0) // This will get the current space info
+                if (spaceInfo is ResultBody.Success) {
+                    spaceInfo.data.id?.let { spaceId ->
+                        secureStorage.saveSpaceId(spaceId)
+                    }
+                }
+            }
+            _joinState.value = result
         }
     }
 
@@ -279,6 +292,7 @@ class SpaceViewModel @Inject constructor(
         viewModelScope.launch {
             _leaveState.value = ResultBody.Loading
             _leaveState.value = spaceId.value?.let { leaveSpaceUseCase.invoke(it) }
+            secureStorage.saveSpaceId(-1)
         }
     }
 
@@ -286,6 +300,7 @@ class SpaceViewModel @Inject constructor(
         viewModelScope.launch {
             _deleteState.value = ResultBody.Loading
             _deleteState.value = spaceId.value?.let { deleteSpaceUseCase.invoke(it) }
+            secureStorage.saveSpaceId(-1)
         }
     }
 

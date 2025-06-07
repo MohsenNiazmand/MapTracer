@@ -18,6 +18,7 @@ import com.mohsenniazmand.maptracer.domain.usecase.ResetPasswordUseCase
 import com.mohsenniazmand.maptracer.domain.usecase.SendConfirmationCodeUseCase
 import com.mohsenniazmand.maptracer.domain.usecase.SignUpUseCase
 import com.mohsenniazmand.maptracer.util.ResultBody
+import com.mohsenniazmand.maptracer.util.SecureStorage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -35,7 +36,9 @@ class AuthViewModel @Inject constructor(
     private val getRefreshTokenUseCase: GetRefreshTokenUseCase,
     private val removeTokensUseCase: RemoveTokensUseCase,
     private val logoutUseCase: LogoutUseCase,
-    private val deleteAccountUseCase: DeleteAccountUseCase
+    private val deleteAccountUseCase: DeleteAccountUseCase,
+    private  val secureStorage: SecureStorage,
+
 
 
 ) : ViewModel() {
@@ -134,6 +137,7 @@ class AuthViewModel @Inject constructor(
             _logoutState.value = ResultBody.Loading
             _logoutState.value = logoutUseCase()
             removeTokensUseCase.invoke()
+            secureStorage.saveSpaceId(-1)
         }
     }
 
@@ -142,6 +146,8 @@ class AuthViewModel @Inject constructor(
             _deleteAccountState.value = ResultBody.Loading
             _deleteAccountState.value = deleteAccountUseCase()
             removeTokensUseCase.invoke()
+            secureStorage.saveSpaceId(-1)
+
         }
     }
 

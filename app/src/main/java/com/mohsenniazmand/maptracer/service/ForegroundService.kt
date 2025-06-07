@@ -83,14 +83,15 @@ class ForegroundService : Service() {
         super.onCreate()
         Logger.info(message = "ForegroundService created")
 
-        // Check if user is in a space
-        if (secureStorage.getSpaceId() == -1) {
-            Logger.info(message = "User is not in any space, stopping service")
-            stopSelf()
-            return
-        }
+
 
         try {
+            // Check if user is in a space
+            if (secureStorage.getSpaceId() == -1) {
+                Logger.info(message = "User is not in any space, stopping service")
+                stopSelf()
+                return
+            }
             // Acquire wake lock to prevent CPU from sleeping
             val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
             wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "MyApp::WakelockTag")
@@ -388,6 +389,7 @@ class ForegroundService : Service() {
                 socketManager.deleteSpaceResponse.collect { deleteSpace ->
                     deleteSpace?.let {
                         Logger.info(message = "Space deleted, stopping service")
+                        secureStorage.saveSpaceId(-1)
                         stopSelf()
                     }
                 }
@@ -409,6 +411,7 @@ class ForegroundService : Service() {
                 socketManager.removeMemberResponse.collect { removeMember ->
                     if(removeMember?.userId == secureStorage.getUserId()) {
                         Logger.info(message = "User removed from space, stopping service")
+                        secureStorage.saveSpaceId(-1)
                         stopSelf()
                     }
                 }
