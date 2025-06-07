@@ -1,15 +1,21 @@
 package com.mohsenniazmand.maptracer.data.remote
 
-import android.util.Log
 import com.mohsenniazmand.maptracer.data.BASE_URL
 import com.mohsenniazmand.maptracer.data.TAG
+import com.mohsenniazmand.maptracer.util.Logger
 import com.mohsenniazmand.maptracer.util.SecureStorage
 import io.socket.client.IO
 import io.socket.client.Socket
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import okhttp3.OkHttpClient
 import org.json.JSONObject
 import java.net.URISyntaxException
@@ -22,14 +28,15 @@ class SocketManager @Inject constructor(
     private val secureStorage: SecureStorage,
 ) {
 
+    private val socketJob = Job()
+    private val socketScope = CoroutineScope(Dispatchers.IO + socketJob)
+
     private lateinit var socket: Socket
 
     // StateFlow to observe the connection status
     private val _connectionStatus =
         MutableStateFlow<ConnectionStatus>(ConnectionStatus.DISCONNECTED)
     val connectionStatus: StateFlow<ConnectionStatus> = _connectionStatus.asStateFlow()
-
-    // StateFlow to observe join request results
 
     // StateFlow to observe join request results
     private val _newJoinRequest = MutableStateFlow<NewJoinRequest?>(null)
@@ -57,9 +64,11 @@ class SocketManager @Inject constructor(
     private val _activeUsers = MutableStateFlow<List<Int>>(emptyList())
     val activeUsers: StateFlow<List<Int>> = _activeUsers.asStateFlow()
 
-
     private var listenersSet = false
-
+    private var reconnectAttempts = 0
+    private val maxReconnectAttempts = 5
+    private val baseDelay = 1000L // 1 second
+    private var isIntentionalDisconnect = false
 
     // Call this function to stop listening (if needed)
     fun stopListenLocations() {
@@ -98,7 +107,6 @@ class SocketManager @Inject constructor(
                 }
                 socket = IO.socket(BASE_URL, opts)
 
-
                 // Only set the listeners once
                 if (!listenersSet) {
                     setSocketListeners()  // Call only once
@@ -106,7 +114,10 @@ class SocketManager @Inject constructor(
                 }
             }
         } catch (e: URISyntaxException) {
-            Log.e("SocketManager", "Socket initialization error: ${e.message}")
+            Logger.error(
+                message = "Socket initialization error",
+                throwable = e
+            )
         }
     }
 
@@ -134,7 +145,7 @@ class SocketManager @Inject constructor(
 
             _activeUsers.value = activeUsersList
 
-            Log.d("locationUpdate", "${username} : ${location}")
+            Logger.info(message = "${username} : ${location}")
 
             // Emit the data to ViewModel
             _locationUpdates.value = ReceivedLocationResponse(
@@ -147,7 +158,6 @@ class SocketManager @Inject constructor(
         }
     }
 
-
     fun sendLocation(latitude: Double, longitude: Double) {
         val locationData = JSONObject().apply {
             put("latitude", latitude)
@@ -155,7 +165,6 @@ class SocketManager @Inject constructor(
         }
         socket.emit("locationUpdate", locationData)
     }
-
 
     fun connectSocket() {
         ensureSocketInitialized()
@@ -166,33 +175,47 @@ class SocketManager @Inject constructor(
     }
 
     fun disconnectSocket() {
+        isIntentionalDisconnect = true
         if (socket.connected()) {
             socket.disconnect()
             _connectionStatus.update { ConnectionStatus.DISCONNECTED }
         }
+        socketJob.cancel() // Cancel all coroutines when disconnecting
     }
-
 
     private fun setSocketListeners() {
         socket.on(Socket.EVENT_CONNECT) {
-            Log.d("SocketManager", "Connected to the socket server")
+            Logger.info(message = "Connected to the socket server")
             _connectionStatus.update { ConnectionStatus.CONNECTED }
+            reconnectAttempts = 0 // Reset reconnect attempts on successful connection
+            isIntentionalDisconnect = false // Reset the flag on successful connection
         }
 
         socket.on(Socket.EVENT_DISCONNECT) {
-            Log.d("SocketManager", "Disconnected from the socket server")
+            Logger.info(message = "Disconnected from the socket server")
             _connectionStatus.update { ConnectionStatus.DISCONNECTED }
+            
+            // Only attempt reconnect if the disconnect was not intentional
+            if (!isIntentionalDisconnect) {
+                attemptReconnect()
+            } else {
+                Logger.info(message = "Disconnect was intentional, not attempting to reconnect")
+            }
         }
 
-
         socket.on(Socket.EVENT_CONNECT_ERROR) { args ->
-            Log.e(TAG, "Socket connection error: ${args[0]}")
+            Logger.error(
+                message = "Socket connection error: ${args[0]}"
+            )
+            // Only attempt reconnect if we're not already disconnected intentionally
+            if (!isIntentionalDisconnect) {
+                attemptReconnect()
+            }
         }
 
         listenNewJoinRequest()
         listenRemoveMemberEvent()
         listenDeleteSpaceEvent()
-
 
         socket.on("leaveSpaceEvent") { args ->
             val response = args[0] as JSONObject
@@ -200,21 +223,20 @@ class SocketManager @Inject constructor(
             val userId = response.getString("userId").toInt()
             val userName = response.getString("username")
             val message = response.getString("message")
-            val timestamp = response.getLong("timestamp")  // Get the timestamp from the response
+            val timestamp = response.getLong("timestamp")
 
-            Log.d("SocketManager", "Leave space response: $response")
+            Logger.info(message = "Leave space response: $response")
 
             _leaveSpaceResponse.update {
                 LeaveSpaceResponse(
                     userId = userId,
                     spaceId = spaceId,
                     username = userName,
-                    message = message, timestamp = timestamp
+                    message = message,
+                    timestamp = timestamp
                 )
             }
         }
-
-
 
         socket.on("acceptMemberEvent") { args ->
             val response = args[0] as JSONObject
@@ -223,9 +245,9 @@ class SocketManager @Inject constructor(
             val userId = response.getString("userId").toInt()
             val userName = response.getString("username")
             val message = response.getString("message")
-            val timestamp = response.getLong("timestamp")  // Get the timestamp from the response
+            val timestamp = response.getLong("timestamp")
 
-            Log.d("SocketManager", "Accept member response: $response")
+            Logger.info(message = "Accept member response: $response")
 
             _acceptMemberResponse.update {
                 ManageSpaceResponse(
@@ -233,7 +255,8 @@ class SocketManager @Inject constructor(
                     userId = userId,
                     spaceName = spaceName,
                     userName = userName,
-                    message = message, timestamp = timestamp
+                    message = message,
+                    timestamp = timestamp
                 )
             }
         }
@@ -245,9 +268,9 @@ class SocketManager @Inject constructor(
             val userId = response.getString("userId").toInt()
             val userName = response.getString("username")
             val message = response.getString("message")
-            val timestamp = response.getLong("timestamp")  // Get the timestamp from the response
+            val timestamp = response.getLong("timestamp")
 
-            Log.d("SocketManager", "Decline member response: $response")
+            Logger.info(message = "Decline member response: $response")
 
             _declineMemberResponse.update {
                 ManageSpaceResponse(
@@ -255,25 +278,22 @@ class SocketManager @Inject constructor(
                     userId = userId,
                     spaceName = spaceName,
                     userName = userName,
-                    message = message, timestamp = timestamp
+                    message = message,
+                    timestamp = timestamp
                 )
             }
         }
-
-
-        // Additional event listeners can be added here as needed
     }
 
     private fun listenNewJoinRequest() {
-
         socket.on("newJoinRequest") { args ->
             val response = args[0] as JSONObject
             val spaceId = response.getString("spaceId").toInt()
             val userId = response.getString("userId").toInt()
             val username = response.getString("username")
-            val timestamp = response.getLong("timestamp")  // Get the timestamp from the response
+            val timestamp = response.getLong("timestamp")
 
-            Log.d("SocketManager", "Join request : $response")
+            Logger.info(message = "Join request: $response")
 
             _newJoinRequest.update {
                 NewJoinRequest(
@@ -283,13 +303,11 @@ class SocketManager @Inject constructor(
                     timestamp = timestamp
                 )
             }
-
         }
     }
 
     fun stopListenNewJoinRequest() {
-
-        socket.off("newJoinRequest");
+        socket.off("newJoinRequest")
     }
 
     fun listenRemoveMemberEvent() {
@@ -300,9 +318,9 @@ class SocketManager @Inject constructor(
             val userId = response.getString("userId").toInt()
             val userName = response.getString("username")
             val message = response.getString("message")
-            val timestamp = response.getLong("timestamp")  // Get the timestamp from the response
+            val timestamp = response.getLong("timestamp")
 
-            Log.d("SocketManager", "Remove member response: $response")
+            Logger.info(message = "Remove member response: $response")
 
             _removeMemberResponse.update {
                 ManageSpaceResponse(
@@ -310,7 +328,8 @@ class SocketManager @Inject constructor(
                     userId = userId,
                     spaceName = spaceName,
                     userName = userName,
-                    message = message, timestamp = timestamp
+                    message = message,
+                    timestamp = timestamp
                 )
             }
         }
@@ -321,12 +340,52 @@ class SocketManager @Inject constructor(
             val response = args[0] as JSONObject
             val spaceId = response.getString("spaceId").toInt()
             val message = response.getString("message")
-            val timestamp = response.getLong("timestamp")  // Get the timestamp from the response
+            val timestamp = response.getLong("timestamp")
 
-            Log.d("SocketManager", "Delete space response: $response")
+            Logger.info(message = "Delete space response: $response")
 
             _deleteSpaceResponse.update {
-                DeleteSpaceResponse(spaceId = spaceId, message = message, timestamp = timestamp)
+                DeleteSpaceResponse(
+                    spaceId = spaceId,
+                    message = message,
+                    timestamp = timestamp
+                )
+            }
+        }
+    }
+
+    private fun attemptReconnect() {
+        if (reconnectAttempts < maxReconnectAttempts) {
+            val delay = baseDelay * (1 shl reconnectAttempts) // Exponential backoff
+            reconnectAttempts++
+            
+            try {
+                socketScope.launch {
+                    delay(delay)
+                    socket.connect()
+                    _connectionStatus.update { ConnectionStatus.CONNECTING }
+                    Logger.info(message = "Attempting to reconnect (attempt $reconnectAttempts)")
+                }
+            } catch (e: Exception) {
+                Logger.error(
+                    message = "Reconnection attempt failed",
+                    throwable = e
+                )
+            }
+        } else {
+            Logger.error(message = "Max reconnection attempts reached")
+            reconnectAttempts = 0
+        }
+    }
+
+    fun isSocketConnected(): Boolean {
+        ensureSocketInitialized()
+        return when (_connectionStatus.value) {
+            ConnectionStatus.CONNECTED -> true
+            ConnectionStatus.CONNECTING -> false
+            ConnectionStatus.DISCONNECTED -> {
+                attemptReconnect()
+                false
             }
         }
     }
@@ -337,7 +396,6 @@ data class NewJoinRequest(
     val userId: Int?,
     val username: String?,
     val timestamp: Long?
-
 )
 
 data class LeaveSpaceResponse(
@@ -346,7 +404,6 @@ data class LeaveSpaceResponse(
     val username: String?,
     val message: String?,
     val timestamp: Long?
-
 )
 
 data class DeleteSpaceResponse(
@@ -355,7 +412,6 @@ data class DeleteSpaceResponse(
     val timestamp: Long?
 )
 
-
 data class ManageSpaceResponse(
     val spaceId: Int?,
     val userId: Int?,
@@ -363,7 +419,6 @@ data class ManageSpaceResponse(
     val userName: String?,
     val message: String?,
     val timestamp: Long?
-
 )
 
 data class ReceivedLocationResponse(
@@ -373,7 +428,6 @@ data class ReceivedLocationResponse(
     val latitude: Double?,
     val longitude: Double?,
     val timestamp: Long?
-
 )
 
 enum class ConnectionStatus {

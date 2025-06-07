@@ -39,6 +39,8 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -141,6 +143,9 @@ class ForegroundService : Service() {
             socketManager.listenForLocationUpdates()
             Logger.info(message = "Location updates and socket listening started")
 
+            // Start periodic socket connection check
+            startPeriodicSocketCheck()
+
             MyApp.appVisibility.observeForever { state ->
                 handleAppStateChange(state)
             }
@@ -154,6 +159,46 @@ class ForegroundService : Service() {
                 cause = e
             ).logError()
             throw e
+        }
+    }
+
+    private fun startPeriodicSocketCheck() {
+        serviceScope.launch {
+            try {
+                while (isActive) {
+                    try {
+                        if (!socketManager.isSocketConnected()) {
+                            Logger.warning(message = "Socket disconnected, attempting to reconnect")
+                            socketManager.connectSocket()
+                        }
+                        delay(30000) // Check every 30 seconds
+                    } catch (e: Exception) {
+                        if (e is kotlinx.coroutines.CancellationException) {
+                            Logger.info(message = "Socket check cancelled")
+                            break
+                        }
+                        Logger.error(
+                            message = "Failed to check socket connection",
+                            throwable = e
+                        )
+                        ServiceError.SocketError(
+                            message = "Failed to check socket connection",
+                            cause = e
+                        ).logError()
+                    }
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                Logger.info(message = "Periodic socket check cancelled")
+            } catch (e: Exception) {
+                Logger.error(
+                    message = "Periodic socket check failed",
+                    throwable = e
+                )
+                ServiceError.SocketError(
+                    message = "Periodic socket check failed",
+                    cause = e
+                ).logError()
+            }
         }
     }
 
@@ -325,6 +370,12 @@ class ForegroundService : Service() {
 
     private fun sendLocationToServer(lat: Double, lng: Double) {
         try {
+            // Check if socket is connected, if not try to reconnect
+            if (!socketManager.isSocketConnected()) {
+                Logger.info(message = "Socket not connected, attempting to reconnect")
+                socketManager.connectSocket()
+            }
+            
             socketManager.sendLocation(latitude = lat, longitude = lng)
         } catch (e: Exception) {
             Logger.error(
