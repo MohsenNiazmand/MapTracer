@@ -1,11 +1,8 @@
 package com.mohsenniazmand.maptracer.presentation.ui.pages
 
-import android.content.Context
 import android.graphics.Bitmap
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.LocationOn
@@ -24,15 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.core.graphics.drawable.toBitmap
-import androidx.navigation.compose.rememberNavController
-import coil.ImageLoader
-import coil.request.ImageRequest
-import coil.request.SuccessResult
-import coil.transform.CircleCropTransformation
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMapOptions
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
@@ -45,8 +34,10 @@ import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.mohsenniazmand.maptracer.R
+import com.mohsenniazmand.maptracer.presentation.ui.state.LocationState
 import com.mohsenniazmand.maptracer.presentation.viewmodel.SpaceViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
+import com.mohsenniazmand.maptracer.util.ImageCache
 import com.mohsenniazmand.maptracer.util.getCurrentLocation
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -59,50 +50,28 @@ fun MapScreen(
     userViewModel: UserViewModel
 ) {
     val mContext = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    val imageCache = remember { ImageCache.getInstance(mContext) }
+
+    var locationState by remember { mutableStateOf<LocationState>(LocationState.Loading) }
 
     val kerman = LatLng(30.2514, 57.0655)
-
     val cameraPositionState = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(kerman, 10f)
     }
 
-
-    val markers = remember {
-        mutableStateListOf<MarkerState>()
-    }
-
+    val markers = remember { mutableStateListOf<MarkerState>() }
     val locationUpdates by spaceViewModel.locationUpdates.collectAsState()
     val leaveSpaceStateSocket by spaceViewModel.leaveSpaceResponse.collectAsState()
 
-    suspend fun loadImageAsBitmap(imageUrl: String?, size: Int, context: Context): Bitmap? {
-        if (imageUrl.isNullOrEmpty()) return null
-
-        val loader = ImageLoader(context)
-        val request = ImageRequest.Builder(context)
-            .data(imageUrl)
-            .size(size)
-            .transformations(CircleCropTransformation())
-            .build()
-
-        return (loader.execute(request) as? SuccessResult)?.drawable?.toBitmap()
-    }
-
-    val coroutineScope = rememberCoroutineScope()
-    val context = LocalContext.current
-
-
-    fun convertTimestampToString(timestamp: Long): String {
-        val date = Date(timestamp)
-        val format = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
-        return format.format(date)
-    }
-
-    LaunchedEffect(key1 = leaveSpaceStateSocket?.timestamp) {
+    // Handle location updates
+    LaunchedEffect(leaveSpaceStateSocket?.timestamp) {
         leaveSpaceStateSocket?.let {
-            spaceViewModel.removeLocationUpdateByUserId(leaveSpaceStateSocket!!.userId?:0)
+            spaceViewModel.removeLocationUpdateByUserId(leaveSpaceStateSocket!!.userId ?: 0)
         }
     }
 
+    // Initialize socket connection
     LaunchedEffect(Unit) {
         if (spaceViewModel.spaceId.value != null) {
             spaceViewModel.connectSocket()
@@ -111,98 +80,82 @@ fun MapScreen(
         }
     }
 
-
     Surface(
         modifier = Modifier.fillMaxSize()
     ) {
-
-
-        GoogleMap(
-            modifier = Modifier.fillMaxSize(),
-            cameraPositionState = cameraPositionState,
-            googleMapOptionsFactory = { GoogleMapOptions() },
-            onMapLoaded = {
-                getCurrentLocation(context) { location ->
-                    coroutineScope.launch {
-                        cameraPositionState.animate(
-                            update = CameraUpdateFactory.newCameraPosition(
-                                CameraPosition(location, 14f, 0f, 0f)
-                            ), 2000
-                        )
-                    }
-                }
-            },
-            properties = MapProperties(isMyLocationEnabled = true),
-            uiSettings = MapUiSettings(
-                myLocationButtonEnabled = false,
-                zoomControlsEnabled = false
-            ),
-        ) {
-            locationUpdates.forEach { update ->
-                val position = LatLng(update.latitude ?: 0.0, update.longitude ?: 0.0)
-
-                var bitmap by remember { mutableStateOf<Bitmap?>(null) }
-                if (update.userId != userViewModel.userId) {
-                    LaunchedEffect(update.profilePicture) {
-                        bitmap = loadImageAsBitmap(update.profilePicture, size = 80, context)
-                    }
-                    var time= convertTimestampToString(update.timestamp?:0)
-                    if (bitmap != null) {
-                        Marker(
-                            state = MarkerState(position = position),
-                            snippet = time,
-                            title = update.userName,
-                            icon = BitmapDescriptorFactory.fromBitmap(bitmap!!)
-                        )
-                    } else {
-                        Marker(
-                            state = MarkerState(position = position),
-                            snippet = time,
-                            title = update.userName,
-                            icon = BitmapDescriptorFactory.fromResource(R.drawable.gps)
-                        )
-                    }
-                }
-            }
-            for (marker in markers) {
-                Marker(
-                    state = marker,
-                    title = stringResource(R.string.marker, markers.indexOf(marker) + 1)
-                )
-            }
-        }
-
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .fillMaxWidth()
-                .padding(bottom = 16.dp,end = 16.dp), // Adjusted bottom padding to avoid Bottom Navigation Bar
-            verticalArrangement = Arrangement.Bottom,
-            horizontalAlignment = Alignment.End
-        ) {
-            FloatingActionButton(
-                onClick = {
-                    getCurrentLocation(context) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            GoogleMap(
+                modifier = Modifier.fillMaxSize(),
+                cameraPositionState = cameraPositionState,
+                googleMapOptionsFactory = { GoogleMapOptions() },
+                properties = MapProperties(isMyLocationEnabled = true),
+                uiSettings = MapUiSettings(
+                    myLocationButtonEnabled = false,
+                    zoomControlsEnabled = false
+                ),
+                onMapLoaded = {
+                    // Get current location after map is loaded
+                    getCurrentLocation(mContext) { location ->
+                        locationState = LocationState.Success(location.latitude, location.longitude)
                         coroutineScope.launch {
                             cameraPositionState.animate(
                                 update = CameraUpdateFactory.newCameraPosition(
-                                    CameraPosition(it, 16f, 0f, 0f)
-                                ), 1500
+                                    CameraPosition(location, 14f, 0f, 0f)
+                                ), 2000
                             )
                         }
                     }
                 }
             ) {
-                Icon(Icons.Rounded.LocationOn, contentDescription = "Current Location Button") // Hardcoded contentDescription
+                locationUpdates.forEach { update ->
+                    val position = LatLng(update.latitude ?: 0.0, update.longitude ?: 0.0)
+                    var bitmap by remember { mutableStateOf<Bitmap?>(null) }
+
+                    if (update.userId != userViewModel.userId) {
+                        LaunchedEffect(update.profilePicture) {
+                            bitmap = imageCache.getBitmap(update.profilePicture, 80)
+                        }
+
+                        val time = convertTimestampToString(update.timestamp ?: 0)
+                        Marker(
+                            state = MarkerState(position = position),
+                            snippet = time,
+                            title = update.userName,
+                            icon = if (bitmap != null) {
+                                BitmapDescriptorFactory.fromBitmap(bitmap!!)
+                            } else {
+                                BitmapDescriptorFactory.fromResource(R.drawable.gps)
+                            }
+                        )
+                    }
+                }
+            }
+
+            FloatingActionButton(
+                onClick = {
+                    getCurrentLocation(mContext) { location ->
+                        coroutineScope.launch {
+                            cameraPositionState.animate(
+                                update = CameraUpdateFactory.newCameraPosition(
+                                    CameraPosition(location, 16f, 0f, 0f)
+                                ), 1500
+                            )
+                        }
+                    }
+                },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(16.dp)
+            ) {
+                Icon(Icons.Rounded.LocationOn, contentDescription = "Current Location")
             }
         }
     }
 }
 
-
-@Composable
-@Preview()
-fun MapScreenPreview() {
-    val navController = rememberNavController()
-
+private fun convertTimestampToString(timestamp: Long): String {
+    val date = Date(timestamp)
+    val format = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+    return format.format(date)
 }
+
