@@ -178,9 +178,17 @@ fun MaterialPage(
     // Read stored data
     val storedUserId = sharedPref.getInt("newJoinRequestUserId", -1)
     val storedUsername = sharedPref.getString("newJoinRequestUsername", "") ?: ""
+
+    // Clear acceptMemberState when app starts
+    LaunchedEffect(Unit) {
+        spaceViewModel.clearSocketData()
+    }
+
+
+
     fun cancelNewJoinRequestNotification() {
         val notificationManager = getSystemService(mContext, NotificationManager::class.java)
-        notificationManager?.cancel(NOTIFICATION_ID_NEW_JOIN_REQUEST) // Use the same ID you used to create the notification
+        notificationManager?.cancel(NOTIFICATION_ID_NEW_JOIN_REQUEST)
     }
 
     val navController = rememberNavController()
@@ -194,9 +202,7 @@ fun MaterialPage(
 
     val (ownerResponseDialog, setOwnerResponseDialogVisible) = remember { mutableStateOf(false) }
 
-
     val userState by userViewModel.user.collectAsState()
-
     val leaveSpaceStateSocket by spaceViewModel.leaveSpaceResponse.collectAsState()
     val newJoinRequest by spaceViewModel.newJoinRequest.collectAsState()
     val removeMemberSpaceStateSocket by spaceViewModel.removeMemberResponse.collectAsState()
@@ -214,14 +220,14 @@ fun MaterialPage(
     }
 
     fun navigateToConnectionSpace() {
-        navController.navigate(ConnectionSpace.route) {
-            popUpTo(navController.graph.findStartDestination().id) {
-                saveState = true
-            }
-            launchSingleTop = true
-            restoreState = true
-
-        }
+//        navController.navigate(ConnectionSpace.route) {
+//            popUpTo(navController.graph.findStartDestination().id) {
+//                saveState = true
+//            }
+//            launchSingleTop = true
+//            restoreState = true
+//
+//        }
         navController.navigate(ConnectionSpace.route) {
             popUpTo(ConnectedSpace.route) {
                 inclusive = true
@@ -241,8 +247,8 @@ fun MaterialPage(
             } else {
                 spaceViewModel.disconnectSocket()
                 spaceViewModel.connectSocket()
-                spaceViewModel.startLocationService(mContext.applicationContext)
                 spaceViewModel.setSpaceId(response.spaceId ?: 0)
+                spaceViewModel.startLocationService(mContext.applicationContext)
                 spaceViewModel.getLastLocations()
                 spaceViewModel.clearConnectionStates()
                 spaceViewModel.getLocationsFromSocket()
@@ -250,10 +256,7 @@ fun MaterialPage(
                     spaceViewModel.getSpaceInfo()
                 }
             }
-
-
         }
-
     }
 
     LaunchedEffect(storedUserId, storedUsername) {
@@ -340,11 +343,11 @@ fun MaterialPage(
                 )
 
             } else {
+                spaceViewModel.stopLocationService(mContext)
                 spaceViewModel.setSpaceId(null)
                 spaceViewModel.clearSocketData()
                 spaceViewModel.clearConnectionStates()
                 spaceViewModel.stopListenLocation()
-                spaceViewModel.stopLocationService(mContext)
                 navigateToConnectionSpace()
                 spaceViewModel.fetchSpaces()
 
@@ -363,11 +366,11 @@ fun MaterialPage(
                 ).show()
             }
 
+            spaceViewModel.stopLocationService(mContext)
             spaceViewModel.setSpaceId(null)
             spaceViewModel.clearSocketData()
             spaceViewModel.clearConnectionStates()
             spaceViewModel.stopListenLocation();
-            spaceViewModel.stopLocationService(mContext)
             navigateToConnectionSpace()
             spaceViewModel.fetchSpaces()
         }

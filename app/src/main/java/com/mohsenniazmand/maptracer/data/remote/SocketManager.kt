@@ -73,6 +73,8 @@ class SocketManager @Inject constructor(
         _acceptMemberResponse.value = null
         _declineMemberResponse.value = null
         _removeMemberResponse.value = null
+        _locationUpdates.value = null
+        _activeUsers.value = emptyList()
     }
 
     fun ensureSocketInitialized() {

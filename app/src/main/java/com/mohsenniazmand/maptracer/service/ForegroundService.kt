@@ -2,7 +2,6 @@ package com.mohsenniazmand.maptracer.service
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -16,7 +15,6 @@ import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
-import android.os.SystemClock
 import android.view.View
 import androidx.core.app.NotificationCompat
 import androidx.core.text.layoutDirection
@@ -79,19 +77,47 @@ class ForegroundService : Service() {
             context.stopService(stopIntent)
         }
     }
+
     override fun onCreate() {
         super.onCreate()
         Logger.info(message = "ForegroundService created")
+    }
 
-
-
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        Logger.info(message = "ForegroundService started")
+        
         try {
+            // Start foreground immediately
+            startForeground(NOTIFICATION_ID, createLocationServiceNotification())
+            Logger.info(message = "Service started in foreground")
+
             // Check if user is in a space
             if (secureStorage.getSpaceId() == -1) {
                 Logger.info(message = "User is not in any space, stopping service")
                 stopSelf()
-                return
+                return START_NOT_STICKY
             }
+
+            // Initialize service components
+            initializeService()
+            
+            return START_STICKY
+        } catch (e: Exception) {
+            Logger.error(
+                message = "Failed to start service",
+                throwable = e
+            )
+            ServiceError.UnknownError(
+                message = "Failed to start service",
+                cause = e
+            ).logError()
+            stopSelf()
+            return START_NOT_STICKY
+        }
+    }
+
+    private fun initializeService() {
+        try {
             // Acquire wake lock to prevent CPU from sleeping
             val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
             wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "MyApp::WakelockTag")
@@ -112,7 +138,6 @@ class ForegroundService : Service() {
 
             fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
             setupLocationUpdates()
-            startForeground(NOTIFICATION_ID, createLocationServiceNotification())
             socketManager.listenForLocationUpdates()
             Logger.info(message = "Location updates and socket listening started")
 
@@ -121,25 +146,26 @@ class ForegroundService : Service() {
             }
         } catch (e: Exception) {
             Logger.error(
-                message = "Failed to initialize service",
+                message = "Failed to initialize service components",
                 throwable = e
             )
             ServiceError.UnknownError(
-                message = "Failed to initialize service",
+                message = "Failed to initialize service components",
                 cause = e
             ).logError()
-            stopSelf()
+            throw e
         }
     }
-
 
     override fun onDestroy() {
         super.onDestroy()
         Logger.info(message = "ForegroundService destroyed")
 
         try {
-            fusedLocationClient.removeLocationUpdates(locationCallback)
-            Logger.info(message = "Location updates removed")
+            if (::fusedLocationClient.isInitialized && ::locationCallback.isInitialized) {
+                fusedLocationClient.removeLocationUpdates(locationCallback)
+                Logger.info(message = "Location updates removed")
+            }
         } catch (e: Exception) {
             Logger.error(
                 message = "Failed to remove location updates",
@@ -151,11 +177,12 @@ class ForegroundService : Service() {
             ).logError()
         }
 
+        // Cancel all coroutines
         serviceJob.cancel()
         MyApp.appVisibility.removeObserver { handleAppStateChange(it) }
 
         try {
-            if (wakeLock.isHeld) {
+            if (::wakeLock.isInitialized && wakeLock.isHeld) {
                 wakeLock.release()
                 Logger.info(message = "WakeLock released")
             }
@@ -171,8 +198,10 @@ class ForegroundService : Service() {
         }
 
         try {
-            wifiLock.release()
-            Logger.info(message = "WifiLock released")
+            if (::wifiLock.isInitialized) {
+                wifiLock.release()
+                Logger.info(message = "WifiLock released")
+            }
         } catch (e: Exception) {
             Logger.error(
                 message = "Failed to release WifiLock",
@@ -185,13 +214,6 @@ class ForegroundService : Service() {
         }
     }
 
-
-
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        Logger.info(message = "ForegroundService started")
-        return START_STICKY
-    }
-
     @SuppressLint("ScheduleExactAlarm")
     override fun onTaskRemoved(rootIntent: Intent?) {
         Logger.info(message = "Task removed, scheduling service restart")
@@ -199,25 +221,13 @@ class ForegroundService : Service() {
         try {
             // Use WorkManager to reschedule the service
             val workRequest = OneTimeWorkRequestBuilder<RestartServiceWorker>()
-                .setInitialDelay(5, TimeUnit.MINUTES)
-                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.MINUTES)
+                .setInitialDelay(15, TimeUnit.MINUTES)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.MINUTES)
                 .addTag("ForegroundServiceRestart")
                 .build()
 
             WorkManager.getInstance(applicationContext).enqueue(workRequest)
             Logger.info(message = "WorkManager task scheduled")
-
-            val restartServiceIntent = Intent(applicationContext, ForegroundService::class.java)
-            val restartServicePendingIntent = PendingIntent.getService(
-                this, 1, restartServiceIntent, PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE
-            )
-            val alarmService = getSystemService(Context.ALARM_SERVICE) as AlarmManager
-            alarmService.setExactAndAllowWhileIdle(
-                AlarmManager.ELAPSED_REALTIME_WAKEUP,
-                SystemClock.elapsedRealtime() + 60 * 1000, // 1 minute delay
-                restartServicePendingIntent
-            )
-            Logger.info(message = "AlarmManager task scheduled")
 
             socketManager.connectSocket()
             Logger.info(message = "Socket reconnection attempted")
@@ -234,8 +244,6 @@ class ForegroundService : Service() {
 
         super.onTaskRemoved(rootIntent)
     }
-
-
 
     override fun onBind(intent: Intent?): IBinder? {
         return null
@@ -372,17 +380,22 @@ class ForegroundService : Service() {
                     }
                 }
             } catch (e: Exception) {
-                Logger.error(
-                    message = "Failed to observe new join request",
-                    throwable = e
-                )
-                ServiceError.SocketError(
-                    message = "Failed to observe new join request",
-                    cause = e
-                ).logError()
+                if (e is kotlinx.coroutines.CancellationException) {
+                    Logger.info(message = "New join request observation cancelled")
+                } else {
+                    Logger.error(
+                        message = "Failed to observe new join request",
+                        throwable = e
+                    )
+                    ServiceError.SocketError(
+                        message = "Failed to observe new join request",
+                        cause = e
+                    ).logError()
+                }
             }
         }
     }
+
     private fun observeDeleteSpaceEvent() {
         serviceScope.launch {
             try {
@@ -394,17 +407,22 @@ class ForegroundService : Service() {
                     }
                 }
             } catch (e: Exception) {
-                Logger.error(
-                    message = "Failed to observe delete space event",
-                    throwable = e
-                )
-                ServiceError.SocketError(
-                    message = "Failed to observe delete space event",
-                    cause = e
-                ).logError()
+                if (e is kotlinx.coroutines.CancellationException) {
+                    Logger.info(message = "Delete space event observation cancelled")
+                } else {
+                    Logger.error(
+                        message = "Failed to observe delete space event",
+                        throwable = e
+                    )
+                    ServiceError.SocketError(
+                        message = "Failed to observe delete space event",
+                        cause = e
+                    ).logError()
+                }
             }
         }
     }
+
     private fun observeRemoveMemberEvent() {
         serviceScope.launch {
             try {
@@ -416,14 +434,18 @@ class ForegroundService : Service() {
                     }
                 }
             } catch (e: Exception) {
-                Logger.error(
-                    message = "Failed to observe remove member event",
-                    throwable = e
-                )
-                ServiceError.SocketError(
-                    message = "Failed to observe remove member event",
-                    cause = e
-                ).logError()
+                if (e is kotlinx.coroutines.CancellationException) {
+                    Logger.info(message = "Remove member event observation cancelled")
+                } else {
+                    Logger.error(
+                        message = "Failed to observe remove member event",
+                        throwable = e
+                    )
+                    ServiceError.SocketError(
+                        message = "Failed to observe remove member event",
+                        cause = e
+                    ).logError()
+                }
             }
         }
     }

@@ -1,6 +1,8 @@
 package com.mohsenniazmand.maptracer.presentation.viewmodel
 
 import android.annotation.SuppressLint
+import android.app.ActivityManager
+import android.app.Application
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -50,11 +52,9 @@ class SpaceViewModel @Inject constructor(
     private val getLastLocationsUseCase: GetLastLocationsUseCase,
     private val getToken: GetTokenUseCase,
     private val socketManager: SocketManager,
-    private  val secureStorage: SecureStorage,
-
-
-
-    ) : ViewModel() {
+    private val secureStorage: SecureStorage,
+    private val application: Application
+) : ViewModel() {
 
 
     private val _createState = MutableStateFlow<ResultBody<Space>?>(null)
@@ -203,6 +203,16 @@ class SpaceViewModel @Inject constructor(
         ForegroundService.stopService(context)
     }
 
+    fun isServiceRunning(): Boolean {
+        val activityManager = application.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        for (service in activityManager.getRunningServices(Integer.MAX_VALUE)) {
+            if (ForegroundService::class.java.name == service.service.className) {
+                return true
+            }
+        }
+        return false
+    }
+
     fun stopListenLocation() {
         socketManager.stopListenLocations()
         _locationUpdates.value = emptyList()
@@ -211,6 +221,8 @@ class SpaceViewModel @Inject constructor(
 
     fun setSpaceId(id: Int?) {
         _spaceId.value = id
+        secureStorage.saveSpaceId(id?:-1)
+
     }
 
     fun clearConnectionStates() {

@@ -76,7 +76,9 @@ fun MapScreen(
         if (spaceViewModel.spaceId.value != null) {
             spaceViewModel.connectSocket()
             spaceViewModel.getLocationsFromSocket()
-            spaceViewModel.startLocationService(mContext.applicationContext)
+            if (!spaceViewModel.isServiceRunning()) {
+                spaceViewModel.startLocationService(mContext.applicationContext)
+            }
         }
     }
 
