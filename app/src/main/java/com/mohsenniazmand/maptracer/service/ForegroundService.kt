@@ -83,6 +83,13 @@ class ForegroundService : Service() {
         super.onCreate()
         Logger.info(message = "ForegroundService created")
 
+        // Check if user is in a space
+        if (secureStorage.getSpaceId() == -1) {
+            Logger.info(message = "User is not in any space, stopping service")
+            stopSelf()
+            return
+        }
+
         try {
             // Acquire wake lock to prevent CPU from sleeping
             val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager

@@ -15,8 +15,9 @@ class LocationBroadCastReceiver : BroadcastReceiver() {
         ).secureStorage()
 
         val isLoggedIn = secureStorage.getToken() != null
+        val isInSpace = secureStorage.getSpaceId() != -1
 
-        if (!isLoggedIn) return  // Don't start service if not logged in
+        if (!isLoggedIn || !isInSpace) return  // Don't start service if not logged in or not in a space
 
         when (intent.action) {
             Intent.ACTION_BOOT_COMPLETED ,

@@ -115,7 +115,7 @@ class SpaceViewModel @Inject constructor(
             _token.value = getToken.invoke()
         }
         if (token.value?.isNotBlank() == true && spaceId.value != null) {
-            secureStorage.saveSpaceId(spaceId.value?:0)
+            secureStorage.saveSpaceId(spaceId.value?:-1)
             connectSocket()
             getLocationsFromSocket()
         }

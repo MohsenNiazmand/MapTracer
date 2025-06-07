@@ -1,10 +1,10 @@
 package com.mohsenniazmand.maptracer.util
 
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
-import androidx.core.content.edit
 
 class SecureStorage @Inject constructor(
     private val encryptedSharedPreferences: SharedPreferences
@@ -14,7 +14,7 @@ class SecureStorage @Inject constructor(
         private const val TOKEN_KEY = "token_key"
         private const val REFRESH_TOKEN_KEY = "refresh_token_key"
         private const val USER_ID_KEY = "user_id_key"
-        private const val SPACE_ID_KEY = "user_id_key"
+        private const val SPACE_ID_KEY = "space_id_key"
 
     }
 
@@ -70,7 +70,7 @@ class SecureStorage @Inject constructor(
     }
 
     fun getSpaceId(): Int {
-        return encryptedSharedPreferences.getInt(SPACE_ID_KEY, 0)
+        return encryptedSharedPreferences.getInt(SPACE_ID_KEY, -1)
     }
 }
 
