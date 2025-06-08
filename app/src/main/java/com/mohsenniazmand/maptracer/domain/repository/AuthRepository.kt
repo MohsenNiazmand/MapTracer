@@ -5,6 +5,7 @@ import com.mohsenniazmand.maptracer.data.model.ConfirmationCodeResponse
 import com.mohsenniazmand.maptracer.data.model.ForgotPasswordResponse
 import com.mohsenniazmand.maptracer.data.model.LoginResponse
 import com.mohsenniazmand.maptracer.data.model.ResetPasswordResponse
+import com.mohsenniazmand.maptracer.data.model.User
 import com.mohsenniazmand.maptracer.util.ResultBody
 
 
@@ -30,4 +31,5 @@ interface AuthRepository {
     suspend fun getRefreshToken(): String?
     suspend fun removeTokens()
     suspend fun deleteAccount(): ResultBody<CommonResponse>
+    suspend fun insertUser(user: User)
 }

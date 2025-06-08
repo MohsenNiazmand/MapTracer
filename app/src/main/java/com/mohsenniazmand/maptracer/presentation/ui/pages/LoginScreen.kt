@@ -63,7 +63,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mohsenniazmand.maptracer.R
-import com.mohsenniazmand.maptracer.data.model.User
+import com.mohsenniazmand.maptracer.data.model.LoginResponse
 import com.mohsenniazmand.maptracer.presentation.ui.modal.PrivacyPolicyModal
 import com.mohsenniazmand.maptracer.presentation.ui.modal.TermsAndConditionsModal
 import com.mohsenniazmand.maptracer.presentation.ui.theme.primaryBlue
@@ -85,7 +85,6 @@ fun LoginScreen(
 
 ) {
     val loginState by authViewModel.loginState.collectAsState()
-    val userState by userViewModel.user.collectAsState()
     val scrollState = rememberScrollState()
     val mContext = LocalContext.current
 
@@ -125,35 +124,6 @@ fun LoginScreen(
         }
     }
 
-    when (userState) {
-        is ResultBody.Loading -> {
-            // Already handled by LinearProgressIndicator, so nothing specific here
-        }
-
-        is ResultBody.Success -> {
-            LaunchedEffect(Unit) {
-                val userSpaceId = (userState as ResultBody.Success<User?>).data?.spaceId
-                if (userSpaceId != null) {
-                    spaceViewModel.setSpaceId(userSpaceId)
-                    spaceViewModel.getLastLocations()
-                }
-            }
-        }
-
-        is ResultBody.Error -> {
-            LaunchedEffect(Unit) {
-                Toast.makeText(
-                    mContext,
-                    (userState as ResultBody.Error).message,
-                    Toast.LENGTH_LONG
-                ).show()
-            }
-        }
-
-        null -> {
-            // No state yet, do nothing or show default UI
-        }
-    }
 
     Surface(
         modifier = Modifier
@@ -179,7 +149,12 @@ fun LoginScreen(
 
                 is ResultBody.Success -> {
                     LaunchedEffect(Unit) {
-                        userViewModel.getUser()
+                        val userSpaceId =
+                            (loginState as ResultBody.Success<LoginResponse?>).data?.user?.spaceId
+                        if (userSpaceId != null) {
+                            spaceViewModel.setSpaceId(userSpaceId)
+                            spaceViewModel.getLastLocations()
+                        }
                         onSingInClicked()
                     }
                 }

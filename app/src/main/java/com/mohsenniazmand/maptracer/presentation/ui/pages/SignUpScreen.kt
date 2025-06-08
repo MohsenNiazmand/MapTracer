@@ -161,7 +161,6 @@ fun SignUpScreen(
                                 mContext.getString(R.string.successfully_registered),
                                 Toast.LENGTH_SHORT
                             ).show()
-                            userViewModel.fetchUserFromServer()
                             onSignInConfirmClicked()
                         }
                     }

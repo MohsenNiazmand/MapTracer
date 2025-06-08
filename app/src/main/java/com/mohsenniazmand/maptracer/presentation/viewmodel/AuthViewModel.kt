@@ -90,10 +90,15 @@ class AuthViewModel @Inject constructor(
         viewModelScope.launch {
             _loginState.value = ResultBody.Loading
             val result = loginUseCase(identifier, password)
+
             if (result is ResultBody.Success && result.data.user.role == "admin") {
                 _loginState.value = ResultBody.Error(Throwable(), adminBlockMessage, 400)
             } else {
                 _loginState.value = result
+                if (result is ResultBody.Success) {
+                    secureStorage.saveUserId(result.data.user.id)
+                    secureStorage.saveSpaceId(result.data.user.spaceId ?: -1)
+                }
             }
         }
     }
@@ -109,7 +114,11 @@ class AuthViewModel @Inject constructor(
     fun signUp(email: String, password: String, name: String, code: String) {
         viewModelScope.launch {
             _signUpState.value = ResultBody.Loading
-            _signUpState.value = signUpUseCase(email, password, name, code)
+            val result = signUpUseCase(email, password, name, code)
+            _signUpState.value = result
+            if (result is ResultBody.Success) {
+                secureStorage.saveUserId(result.data.user.id)
+            }
         }
     }
 

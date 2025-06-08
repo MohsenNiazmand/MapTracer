@@ -1,5 +1,6 @@
 package com.mohsenniazmand.maptracer.data.repository
 
+import com.mohsenniazmand.maptracer.data.dao.UserDao
 import com.mohsenniazmand.maptracer.data.model.CommonResponse
 import com.mohsenniazmand.maptracer.data.model.ConfirmationCodeRequest
 import com.mohsenniazmand.maptracer.data.model.ConfirmationCodeResponse
@@ -10,6 +11,7 @@ import com.mohsenniazmand.maptracer.data.model.ResetPasswordRequest
 import com.mohsenniazmand.maptracer.data.model.ResetPasswordResponse
 import com.mohsenniazmand.maptracer.data.model.SignInRequest
 import com.mohsenniazmand.maptracer.data.model.SignUpRequest
+import com.mohsenniazmand.maptracer.data.model.User
 import com.mohsenniazmand.maptracer.data.remote.ApiService
 import com.mohsenniazmand.maptracer.domain.repository.AuthRepository
 import com.mohsenniazmand.maptracer.util.ErrorHandler
@@ -19,9 +21,13 @@ import javax.inject.Inject
 
 class AuthRepositoryImpl @Inject constructor(
     private val apiService: ApiService,
-    private val secureStorage: SecureStorage
+    private val secureStorage: SecureStorage,
+    private val userDao: UserDao
 
 ) : AuthRepository {
+    override suspend fun insertUser(user: User) {
+        userDao.insert(user)
+    }
 
     private fun saveToken(token: String, refreshToken: String) {
         secureStorage.saveToken(token)
@@ -57,8 +63,11 @@ class AuthRepositoryImpl @Inject constructor(
     ): ResultBody<LoginResponse> {
         return try {
             val response = apiService.signUp(SignUpRequest(email, password, username, code))
-            response.body()?.let { saveToken(it.accessToken, response.body()!!.refreshToken) }
-            
+            response.body()?.let {
+                saveToken(it.accessToken, response.body()!!.refreshToken)
+                insertUser(it.user)
+            }
+
             ErrorHandler.handle(response)
         } catch (e: Throwable) {
             ErrorHandler.handle(e)
@@ -69,7 +78,10 @@ class AuthRepositoryImpl @Inject constructor(
         return try {
             val response = apiService.login(SignInRequest(identifier, password))
             if (response.body()?.user?.role != "admin") {
-                response.body()?.let { saveToken(it.accessToken, response.body()!!.refreshToken) }
+                response.body()?.let {
+                    saveToken(it.accessToken, response.body()!!.refreshToken)
+                    insertUser(it.user)
+                }
             }
             ErrorHandler.handle(response)
         } catch (e: Throwable) {

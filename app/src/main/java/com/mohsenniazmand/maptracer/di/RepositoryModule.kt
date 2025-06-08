@@ -26,7 +26,7 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideAuthRepository(apiService: ApiService,secureStorage: SecureStorage,userDao: UserDao): AuthRepository {
-        return AuthRepositoryImpl(apiService,secureStorage,)
+        return AuthRepositoryImpl(apiService,secureStorage,userDao)
     }
 
     @Provides
