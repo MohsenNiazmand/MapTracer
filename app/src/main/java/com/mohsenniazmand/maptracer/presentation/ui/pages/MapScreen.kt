@@ -73,7 +73,7 @@ fun MapScreen(
 
     // Initialize socket connection
     LaunchedEffect(Unit) {
-        if (spaceViewModel.spaceId.value != null) {
+        if (spaceViewModel.spaceId.value != -1) {
             spaceViewModel.connectSocket()
             spaceViewModel.getLocationsFromSocket()
             if (!spaceViewModel.isServiceRunning()) {

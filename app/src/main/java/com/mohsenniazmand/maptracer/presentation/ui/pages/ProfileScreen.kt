@@ -194,7 +194,7 @@ fun ProfileScreen(
                     profileLoading = false
                     user?.let { userViewModel.deleteUserFromDb(it.id) }
                     userViewModel.clearUserState()
-                    spaceViewModel.setSpaceId(null)
+                    spaceViewModel.setSpaceId(-1)
                     spaceViewModel.clearSocketData()
                     spaceViewModel.clearConnectionStates()
                     spaceViewModel.stopLocationService(mContext)
@@ -234,7 +234,7 @@ fun ProfileScreen(
                 profileLoading = false
                 user?.let { userViewModel.deleteUserFromDb(it.id) }
                 userViewModel.clearUserState()
-                spaceViewModel.setSpaceId(null)
+                spaceViewModel.setSpaceId(-1)
                 spaceViewModel.clearSocketData()
                 spaceViewModel.clearConnectionStates()
                 spaceViewModel.stopLocationService(mContext)

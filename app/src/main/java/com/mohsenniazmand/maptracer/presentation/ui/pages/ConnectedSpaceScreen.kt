@@ -127,7 +127,7 @@ fun ConnectedSpaceScreen(
             LaunchedEffect(key1 = deleteSpaceStateApi) {
                 spaceViewModel.clearConnectionStates()
                 spaceViewModel.clearSocketData()
-                spaceViewModel.setSpaceId(null)
+                spaceViewModel.setSpaceId(-1)
                 spaceViewModel.stopListenLocation();
                 spaceViewModel.stopLocationService(mContext.applicationContext)
                 stateLoading = false
@@ -161,7 +161,7 @@ fun ConnectedSpaceScreen(
         is ResultBody.Success -> {
             LaunchedEffect(key1 = leaveSpaceStateApi) {
                 spaceViewModel.clearConnectionStates()
-                spaceViewModel.setSpaceId(null)
+                spaceViewModel.setSpaceId(-1)
                 spaceViewModel.clearSocketData()
                 spaceViewModel.stopListenLocation()
                 spaceViewModel.stopLocationService(mContext.applicationContext)

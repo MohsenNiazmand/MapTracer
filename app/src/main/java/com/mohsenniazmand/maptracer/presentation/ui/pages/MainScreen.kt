@@ -118,10 +118,8 @@ fun MainScreen(
     val highApiPermission = listOf<String>(
         Manifest.permission.POST_NOTIFICATIONS,
         Manifest.permission.FOREGROUND_SERVICE,
-        Manifest.permission.FOREGROUND_SERVICE_LOCATION,
         Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-
-        )
+    )
 
     PermissionBox(
         permissions =
@@ -130,36 +128,50 @@ fun MainScreen(
                 Manifest.permission.ACCESS_FINE_LOCATION,
                 Manifest.permission.CAMERA,
                 Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-
-                ) +
+            ) +
                     (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
         requiredPermissions = listOf(
             Manifest.permission.ACCESS_COARSE_LOCATION,
             Manifest.permission.ACCESS_FINE_LOCATION,
             Manifest.permission.CAMERA,
             Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-
-            ) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
+        ) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
         onGranted = {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 PermissionBox(permissions = listOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION)) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                        PermissionBox(permissions = listOf(Manifest.permission.FOREGROUND_SERVICE_LOCATION)) {
+                            MaterialPage(
+                                parentNav = parentNav,
+                                spaceViewModel = spaceViewModel,
+                                userViewModel = userViewModel
+                            )
+                        }
+                    } else {
+                        MaterialPage(
+                            parentNav = parentNav,
+                            spaceViewModel = spaceViewModel,
+                            userViewModel = userViewModel
+                        )
+                    }
+                }
+            } else {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    PermissionBox(permissions = listOf(Manifest.permission.FOREGROUND_SERVICE_LOCATION)) {
+                        MaterialPage(
+                            parentNav = parentNav,
+                            spaceViewModel = spaceViewModel,
+                            userViewModel = userViewModel
+                        )
+                    }
+                } else {
                     MaterialPage(
                         parentNav = parentNav,
                         spaceViewModel = spaceViewModel,
                         userViewModel = userViewModel
                     )
-
                 }
-            } else {
-
-                MaterialPage(
-                    parentNav = parentNav,
-                    spaceViewModel = spaceViewModel,
-                    userViewModel = userViewModel
-                )
-
             }
-
         },
     )
 
@@ -344,7 +356,7 @@ fun MaterialPage(
 
             } else {
                 spaceViewModel.stopLocationService(mContext)
-                spaceViewModel.setSpaceId(null)
+                spaceViewModel.setSpaceId(-1)
                 spaceViewModel.clearSocketData()
                 spaceViewModel.clearConnectionStates()
                 spaceViewModel.stopListenLocation()
@@ -367,7 +379,7 @@ fun MaterialPage(
             }
 
             spaceViewModel.stopLocationService(mContext)
-            spaceViewModel.setSpaceId(null)
+            spaceViewModel.setSpaceId(-1)
             spaceViewModel.clearSocketData()
             spaceViewModel.clearConnectionStates()
             spaceViewModel.stopListenLocation();
@@ -464,7 +476,7 @@ fun MaterialPage(
                         onClick = {
                             spaceViewModel.fetchSpaces()
                             spaceViewModel.getSpaceInfo()
-                            if (spaceViewModel.spaceId.value == null) {
+                            if (spaceViewModel.spaceId.value == -1) {
                                 navController.navigate(ConnectionSpace.route) {
                                     popUpTo(navController.graph.findStartDestination().id) {
                                         saveState = true

@@ -129,7 +129,7 @@ fun ConnectionSpaceScreen(
 
 
     LaunchedEffect(Unit) {
-        if (spaceViewModel.spaceId.value != null)
+        if (spaceViewModel.spaceId.value != -1)
             spaceViewModel.getSpaceInfo()
     }
 
