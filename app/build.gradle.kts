@@ -146,7 +146,7 @@ dependencies {
 
 
     //Icon
-    implementation ("androidx.compose.material:material-icons-extended")
+//    implementation ("androidx.compose.material:material-icons-extended")
 
 
     testImplementation ("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")

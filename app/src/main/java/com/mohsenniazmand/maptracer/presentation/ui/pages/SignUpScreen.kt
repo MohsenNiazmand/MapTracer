@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -17,11 +18,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Email
-import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -46,6 +44,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -246,7 +245,8 @@ fun SignUpScreen(
                                 onValueChange = {
                                     passwordText = it
                                     // Update passwordsMismatch only if confirmPasswordText is not blank
-                                    passwordsMismatch = it.text != confirmPasswordText.text && confirmPasswordText.text.isNotBlank()
+                                    passwordsMismatch =
+                                        it.text != confirmPasswordText.text && confirmPasswordText.text.isNotBlank()
                                 },
                                 label = { Text(text = stringResource(id = R.string.password)) },
                                 leadingIcon = {
@@ -257,10 +257,16 @@ fun SignUpScreen(
                                     )
                                 },
                                 trailingIcon = {
-                                    val image = if (passwordVisible) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff
+                                    val image = if (passwordVisible)
+                                        R.drawable.visibility
+                                    else R.drawable.visibility_off
                                     val description = if (passwordVisible) "Hide password" else "Show password"
                                     IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                                        Icon(imageVector = image, contentDescription = description)
+                                        Icon(
+                                            painter = painterResource(id = image),
+                                            contentDescription = description,
+                                            modifier = Modifier.size(24.dp),
+                                        )
                                     }
                                 },
                                 modifier = Modifier
@@ -295,10 +301,16 @@ fun SignUpScreen(
                                     )
                                 },
                                 trailingIcon = {
-                                    val image = if (confirmPasswordVisible) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff
-                                    val description = if (confirmPasswordVisible) "Hide password" else "Show password"
-                                    IconButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
-                                        Icon(imageVector = image, contentDescription = description)
+                                    val image = if (passwordVisible)
+                                        R.drawable.visibility
+                                    else R.drawable.visibility_off
+                                    val description = if (passwordVisible) "Hide password" else "Show password"
+                                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                                        Icon(
+                                            painter = painterResource(id = image),
+                                            contentDescription = description,
+                                            modifier = Modifier.size(24.dp),
+                                        )
                                     }
                                 },
                                 isError = passwordsMismatch, // Show error if passwords don't match
@@ -337,9 +349,9 @@ fun SignUpScreen(
                                 label = { Text(text = stringResource(R.string.email_confirmation_code)) },
                                 leadingIcon = {
                                     Icon(
-                                        imageVector = Icons.Outlined.Key, // New icon for key
+                                        painter = painterResource(id = R.drawable.key), // New icon for key
                                         contentDescription = "Confirmation Code Icon",
-                                        modifier = Modifier.padding(start = 8.dp)
+                                        modifier = Modifier.size(24.dp).padding(start = 8.dp)
                                     )
                                 },
                                 modifier = Modifier
@@ -366,7 +378,8 @@ fun SignUpScreen(
                                 isError = isEmailError,
                                 onValueChange = {
                                     emailText = it
-                                    isEmailError = !emailRegex.matches(it.text) && it.text.isNotEmpty()
+                                    isEmailError =
+                                        !emailRegex.matches(it.text) && it.text.isNotEmpty()
 
                                 },
                                 leadingIcon = {
@@ -474,7 +487,9 @@ fun SignUpScreen(
                         }
                     ) {
                         Text(
-                            text = if (!emailConfirmed) stringResource(R.string.confirm) else stringResource(R.string.sign_up_button_text),
+                            text = if (!emailConfirmed) stringResource(R.string.confirm) else stringResource(
+                                R.string.sign_up_button_text
+                            ),
                             color = Color.White,
                             style = MaterialTheme.typography.labelLarge
                         )

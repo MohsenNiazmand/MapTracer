@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -18,10 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.LinearProgressIndicator
 import androidx.compose.material.LocalTextStyle
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Key // For confirmation code
-import androidx.compose.material.icons.outlined.Lock // For password fields
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -44,6 +42,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -146,9 +145,9 @@ fun ResetPasswordScreen(
                     label = { Text(text = stringResource(id = R.string.email_confirmation_code)) }, // Use label
                     leadingIcon = {
                         Icon(
-                            imageVector = Icons.Outlined.Key,
+                            painter = painterResource(id = R.drawable.key),
                             contentDescription = "Confirmation Code Icon",
-                            modifier = Modifier.padding(start = 8.dp)
+                            modifier = Modifier.size(24.dp).padding(start = 8.dp)
                         )
                     },
                     isError = isCodeError, // Enable error state for code
@@ -174,7 +173,8 @@ fun ResetPasswordScreen(
                     value = passwordText,
                     onValueChange = {
                         passwordText = it
-                        passwordsMismatch = it.text != confirmPasswordText.text && confirmPasswordText.text.isNotBlank()
+                        passwordsMismatch =
+                            it.text != confirmPasswordText.text && confirmPasswordText.text.isNotBlank()
                     },
                     label = { Text(text = stringResource(id = R.string.new_password)) }, // Use label
                     leadingIcon = {
@@ -185,10 +185,16 @@ fun ResetPasswordScreen(
                         )
                     },
                     trailingIcon = {
-                        val image = if (passwordVisible) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff
+                        val image = if (passwordVisible)
+                            R.drawable.visibility
+                        else R.drawable.visibility_off
                         val description = if (passwordVisible) "Hide password" else "Show password"
                         IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                            Icon(imageVector = image, contentDescription = description)
+                            Icon(
+                                painter = painterResource(id = image),
+                                contentDescription = description,
+                                modifier = Modifier.size(24.dp),
+                            )
                         }
                     },
                     placeholder = { Text(text = stringResource(R.string.at_least_8_digits)) },
@@ -225,10 +231,16 @@ fun ResetPasswordScreen(
                         )
                     },
                     trailingIcon = {
-                        val image = if (confirmPasswordVisible) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff
-                        val description = if (confirmPasswordVisible) "Hide password" else "Show password"
-                        IconButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
-                            Icon(imageVector = image, contentDescription = description)
+                        val image = if (passwordVisible)
+                            R.drawable.visibility
+                        else R.drawable.visibility_off
+                        val description = if (passwordVisible) "Hide password" else "Show password"
+                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                            Icon(
+                                painter = painterResource(id = image),
+                                contentDescription = description,
+                                modifier = Modifier.size(24.dp),
+                            )
                         }
                     },
                     isError = passwordsMismatch, // Show error if passwords don't match
@@ -302,7 +314,11 @@ fun ResetPasswordScreen(
                             passwordText.text == confirmPasswordText.text &&
                             resetPasswordState !is ResultBody.Loading // Enable only if all fields are filled, passwords match, and not loading
                 ) {
-                    Text(text = stringResource(R.string.confirm), color = Color.White, style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        text = stringResource(R.string.confirm),
+                        color = Color.White,
+                        style = MaterialTheme.typography.labelLarge
+                    )
                 }
                 Spacer(modifier = Modifier.height(24.dp)) // Bottom padding
             }

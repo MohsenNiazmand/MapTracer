@@ -1,6 +1,5 @@
 package com.mohsenniazmand.maptracer.presentation.ui.modal
 
-
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -26,22 +26,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import com.mohsenniazmand.maptracer.R
-import com.mohsenniazmand.maptracer.presentation.ui.theme.darkAccent
 import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProfilePictureModal(userViewModel: UserViewModel,hasProfile: Boolean, onDismiss: () -> Unit) {
-    val modalBottomSheetState = rememberModalBottomSheetState()
-    var chooseSource by remember { mutableStateOf<Boolean>(false) }
+fun ProfilePictureModal(userViewModel: UserViewModel, hasProfile: Boolean, onDismiss: () -> Unit) {
+    val modalBottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var chooseSource by remember { mutableStateOf(false) }
     val mContext = LocalContext.current
-
 
     ModalBottomSheet(
         onDismissRequest = { onDismiss() },
@@ -53,95 +52,149 @@ fun ProfilePictureModal(userViewModel: UserViewModel,hasProfile: Boolean, onDism
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp, 16.dp, 16.dp, 48.dp),
+                    .padding(horizontal = 24.dp, vertical = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                OutlinedButton(modifier = Modifier.height(56.dp),onClick = {
-                    chooseSource = true
+                OutlinedButton(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    onClick = {
+                        chooseSource = true
+                    },
+                    shape = RoundedCornerShape(12.dp),
 
-                }, shape = RoundedCornerShape(8.dp)) {
-                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically ) {
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = Color.Transparent,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Start
+                    ) {
                         Image(
                             modifier = Modifier.size(24.dp),
                             imageVector = ImageVector.vectorResource(id = R.drawable.upload),
-                            contentDescription = "delete"
+                            contentDescription = "Update profile picture icon"
                         )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(text = stringResource(R.string.update_profile_picture), color = darkAccent)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.update_profile_picture),
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
                     }
                 }
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-                OutlinedButton(modifier = Modifier.height(56.dp),onClick = {
-                    userViewModel.deleteProfilePicture()
-                    onDismiss()
-
-                }, shape = RoundedCornerShape(8.dp)) {
-                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically ) {
+                OutlinedButton(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    onClick = {
+                        userViewModel.deleteProfilePicture()
+                        onDismiss()
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = Color.Transparent,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Start
+                    ) {
                         Image(
                             modifier = Modifier.size(24.dp),
                             imageVector = ImageVector.vectorResource(id = R.drawable.trash),
-                            contentDescription = "delete"
+                            contentDescription = "Remove profile picture icon"
                         )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(text = stringResource(R.string.remove_profile), color = darkAccent)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.remove_profile),
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
                     }
                 }
+                Spacer(modifier = Modifier.height(8.dp))
             }
         else
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp, 16.dp, 16.dp, 32.dp),
+                    .padding(horizontal = 24.dp, vertical = 24.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                OutlinedButton(modifier = Modifier
-                    .weight(1f)
-                    .padding(vertical = 16.dp)
-                    .height(104.dp),onClick = {
-                    onDismiss()
-                    userViewModel.onPickImage()
-                }, shape = RoundedCornerShape(8.dp)) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                OutlinedButton(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(80.dp),
+                    onClick = {
+                        onDismiss()
+                        userViewModel.onPickImage()
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = Color.Transparent,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    )
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
                         Image(
                             modifier = Modifier.size(32.dp),
                             imageVector = ImageVector.vectorResource(id = R.drawable.gallery),
-                            contentDescription = "gallery"
+                            contentDescription = "Gallery icon"
                         )
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text(text = stringResource(id = R.string.gallery), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            text = stringResource(id = R.string.gallery),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
                     }
-
-
                 }
                 Spacer(modifier = Modifier.width(16.dp))
-                OutlinedButton(modifier = Modifier
-                    .weight(1f)
-                    .padding(vertical = 16.dp)
-                    .height(104.dp), onClick = {
+
+                OutlinedButton(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(80.dp),
+                    onClick = {
                         onDismiss()
-                    val photoUri = userViewModel.createImageUri(mContext)
-                    userViewModel._pickedImageUri.value = photoUri
-                    userViewModel.onTakePicture(photoUri)
-                }, shape = RoundedCornerShape(8.dp)
+                        val photoUri = userViewModel.createImageUri(mContext)
+                        userViewModel._pickedImageUri.value = photoUri
+                        userViewModel.onTakePicture(photoUri)
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        // استفاده از ButtonDefaults.outlinedButtonColors()
+                        containerColor = Color.Transparent,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    )
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
                         Image(
                             modifier = Modifier.size(32.dp),
                             imageVector = ImageVector.vectorResource(id = R.drawable.camera),
-                            contentDescription = "camera"
+                            contentDescription = "Camera icon"
                         )
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text(text = stringResource(id = R.string.camera), style = MaterialTheme.typography.bodyMedium)
-
+                        Text(
+                            text = stringResource(id = R.string.camera),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
                     }
-
-
                 }
             }
-
-
+        Spacer(modifier = Modifier.height(24.dp))
     }
 }
-

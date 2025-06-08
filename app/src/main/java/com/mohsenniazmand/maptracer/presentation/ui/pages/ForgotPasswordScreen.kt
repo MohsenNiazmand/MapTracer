@@ -2,6 +2,7 @@ package com.mohsenniazmand.maptracer.presentation.ui.pages
 
 
 import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -19,7 +20,6 @@ import androidx.compose.material.LinearProgressIndicator
 import androidx.compose.material.LocalTextStyle
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Email
-import androidx.compose.material.icons.outlined.LockReset // Changed icon
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -128,9 +129,9 @@ fun ForgotPasswordScreen(
             ) {
                 Spacer(modifier = Modifier.height(48.dp)) // Initial top spacing
 
-                Icon(
+                Image(
                     modifier = Modifier.size(80.dp), // Slightly smaller icon size for better balance
-                    imageVector = Icons.Outlined.LockReset, // Changed icon for better representation
+                    painter = painterResource(id = R.drawable.lock_reset),
                     contentDescription = ("forgot_password_icon_desc") // Add content description
                 )
                 Spacer(modifier = Modifier.height(48.dp)) // Space after icon

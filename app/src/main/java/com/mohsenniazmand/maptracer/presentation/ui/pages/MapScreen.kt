@@ -147,7 +147,7 @@ fun MapScreen(
                 },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(16.dp)
+                    .padding(end = 16.dp, bottom = 56.dp)
             ) {
                 Icon(Icons.Rounded.LocationOn, contentDescription = "Current Location")
             }

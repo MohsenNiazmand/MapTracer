@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.ClickableText
@@ -22,8 +23,6 @@ import androidx.compose.material.LocalTextStyle
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -48,6 +47,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -264,12 +264,17 @@ fun LoginScreen(
                         },
                         trailingIcon = {
                             val image = if (passwordVisible)
-                                Icons.Outlined.Visibility
-                            else Icons.Outlined.VisibilityOff
-                            val description = if (passwordVisible) "Hide password" else "Show password"
+                                R.drawable.visibility
+                            else R.drawable.visibility_off
+                            val description =
+                                if (passwordVisible) "Hide password" else "Show password"
 
                             IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                                Icon(imageVector = image, contentDescription = description)
+                                Icon(
+                                    modifier = Modifier.size(24.dp),
+                                    painter = painterResource(id = image),
+                                    contentDescription = description
+                                )
                             }
                         },
                         modifier = Modifier
@@ -330,7 +335,11 @@ fun LoginScreen(
                             .padding(horizontal = 8.dp), // Padding inside the column for button
                         shape = RoundedCornerShape(12.dp) // Consistent rounded corners
                     ) {
-                        Text(text = stringResource(R.string.login), color = Color.White, style = MaterialTheme.typography.labelLarge) // Use a defined typography style
+                        Text(
+                            text = stringResource(R.string.login),
+                            color = Color.White,
+                            style = MaterialTheme.typography.labelLarge
+                        ) // Use a defined typography style
                     }
 
                     Spacer(modifier = Modifier.height(16.dp)) // Space after login button
