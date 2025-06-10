@@ -66,6 +66,7 @@ class TokenInterceptor @Inject constructor(private val secureStorage: SecureStor
                                 secureStorage.logoutUser()
                             val intent = Intent(applicationContext, MainActivity::class.java)
                             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                            secureStorage.removeTokens()
                             applicationContext.startActivity(intent)
                             ForegroundService.stopService(applicationContext)
 //                            }
