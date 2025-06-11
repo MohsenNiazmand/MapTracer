@@ -4,7 +4,7 @@
     <selectionStates>
       <SelectionState runConfigName="app">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2025-06-08T09:14:19.420907150Z">
+        <DropdownSelection timestamp="2025-06-11T07:25:17.638796212Z">
           <Target type="DEFAULT_BOOT">
             <handle>
               <DeviceId pluginId="LocalEmulator" identifier="path=/home/eagle/.android/avd/Pixel_8_Pro.avd" />

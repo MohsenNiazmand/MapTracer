@@ -14,7 +14,7 @@ import com.mohsenniazmand.maptracer.util.ConnectivityObserver
 import com.mohsenniazmand.maptracer.util.ErrorHandler
 import com.mohsenniazmand.maptracer.util.LanguageInterceptor
 import com.mohsenniazmand.maptracer.util.SecureStorage
-import com.mohsenniazmand.maptracer.util.TokenInterceptor
+import com.mohsenniazmand.maptracer.util.TokenAuthenticator
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.EntryPoint
@@ -40,8 +40,8 @@ object AppModule {
     @Provides
     @Singleton
     fun provideOkHttpClient(
-        tokenInterceptor: TokenInterceptor,
-        languageInterceptor: LanguageInterceptor
+        languageInterceptor: LanguageInterceptor,
+        tokenAuthenticator: TokenAuthenticator
     ): OkHttpClient {
         if (IS_LOCAL_SERVER) {
             val trustAllCerts = arrayOf<TrustManager>(object : X509TrustManager {
@@ -71,25 +71,21 @@ object AppModule {
                 .addInterceptor(HttpLoggingInterceptor().apply {
                     setLevel(HttpLoggingInterceptor.Level.BODY)
                 })
-                .addInterceptor(
-                    tokenInterceptor
-                ) // Add the TokenInterceptor
                 .addInterceptor(languageInterceptor) // Add the LanguageInterceptor
-                .connectTimeout(10, TimeUnit.SECONDS)  // Increase the timeout
-                .readTimeout(10, TimeUnit.SECONDS)     // Increase the timeout
-                .writeTimeout(10, TimeUnit.SECONDS)    // Increase the timeout
+                .authenticator(tokenAuthenticator)
+                .connectTimeout(10, TimeUnit.SECONDS)
+                .readTimeout(10, TimeUnit.SECONDS)
+                .writeTimeout(10, TimeUnit.SECONDS)
                 .build()
         } else {
             return OkHttpClient.Builder()
                 .addInterceptor(HttpLoggingInterceptor().apply {
                     setLevel(HttpLoggingInterceptor.Level.BODY)
                 })
-                .addInterceptor(
-                    tokenInterceptor
-                ) // Add the TokenInterceptor
                 .addInterceptor(languageInterceptor) // Add the LanguageInterceptor
-                .connectTimeout(10, TimeUnit.SECONDS)  // Increase the timeout
-                .readTimeout(10, TimeUnit.SECONDS)     // Increase the timeout
+                .authenticator(tokenAuthenticator)
+                .connectTimeout(10, TimeUnit.SECONDS)
+                .readTimeout(10, TimeUnit.SECONDS)
                 .writeTimeout(10, TimeUnit.SECONDS)
                 .build()
         }
@@ -150,16 +146,6 @@ object AppModule {
         )
     }
 
-    @Provides
-    @Singleton
-    fun provideTokenInterceptor(
-        secureStorage: SecureStorage,
-        apiServiceProvider: Provider<ApiService>,
-        errorHandler: ErrorHandler,
-        @ApplicationContext context: Context
-    ): TokenInterceptor {
-        return TokenInterceptor(secureStorage, apiServiceProvider, errorHandler, context)
-    }
 
     @Provides
     @Singleton
@@ -190,5 +176,17 @@ object AppModule {
     @Singleton
     fun provideConnectivityObserver(@ApplicationContext context: Context): ConnectivityObserver {
         return ConnectivityObserver(context)
+    }
+
+    @Provides
+    @Singleton
+    fun provideTokenAuthenticator(
+        secureStorage: SecureStorage,
+        apiService: Provider<ApiService>,
+        errorHandler: ErrorHandler,
+        @ApplicationContext context: Context,
+        socketManager: Provider<SocketManager>
+    ): TokenAuthenticator {
+        return TokenAuthenticator(secureStorage, apiService, context, socketManager, errorHandler)
     }
 }
