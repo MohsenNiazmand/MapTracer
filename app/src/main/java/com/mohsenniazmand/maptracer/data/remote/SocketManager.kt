@@ -62,6 +62,9 @@ class SocketManager @Inject constructor(
     private val _activeUsers = MutableStateFlow<List<Int>>(emptyList())
     val activeUsers: StateFlow<List<Int>> = _activeUsers.asStateFlow()
 
+    private val _forceLogoutEvent = MutableStateFlow<Boolean>(false)
+    val forceLogoutEvent: StateFlow<Boolean> = _forceLogoutEvent.asStateFlow()
+
     private var listenersSet = false
     private var reconnectAttempts = 0
     private val maxReconnectAttempts = 5
@@ -82,6 +85,7 @@ class SocketManager @Inject constructor(
         _removeMemberResponse.value = null
         _locationUpdates.value = null
         _activeUsers.value = emptyList()
+        _forceLogoutEvent.value = false // Reset force logout flag
     }
 
     fun ensureSocketInitialized() {
@@ -195,12 +199,13 @@ class SocketManager @Inject constructor(
                 _connectionStatus.update { ConnectionStatus.CONNECTED }
                 reconnectAttempts = 0
                 isIntentionalDisconnect = false
+                _forceLogoutEvent.value = false // Reset force logout flag on successful connect
             }
 
             socket.on(Socket.EVENT_DISCONNECT) {
                 Logger.info(message = "Disconnected from the socket server")
                 _connectionStatus.update { ConnectionStatus.DISCONNECTED }
-                
+
                 if (!isIntentionalDisconnect) {
                     attemptReconnect()
                 }
@@ -213,6 +218,13 @@ class SocketManager @Inject constructor(
                 if (!isIntentionalDisconnect) {
                     attemptReconnect()
                 }
+            }
+
+            socket.on("forceLogout") { args ->
+                Logger.info(message = "Received forceLogout event from server.")
+                isIntentionalDisconnect = true // Treat this as an intentional disconnect to prevent auto-reconnect
+                _forceLogoutEvent.value = true // Notify observers about forced logout
+                socket.disconnect() // Explicitly disconnect the client from its end
             }
 
             listenNewJoinRequest()
@@ -361,7 +373,7 @@ class SocketManager @Inject constructor(
         if (reconnectAttempts < maxReconnectAttempts) {
             val delay = baseDelay * (1 shl reconnectAttempts) // Exponential backoff
             reconnectAttempts++
-            
+
             try {
                 socketScope.launch {
                     delay(delay)

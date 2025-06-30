@@ -106,9 +106,17 @@ class SpaceViewModel @Inject constructor(
     val lastLocationsState: StateFlow<ResultBody<List<User>?>?> get() = _lastLocationsState
 
 
-    //
+
+
+
     private val _token = MutableStateFlow<String?>(null)
     val token: StateFlow<String?> get() = _token
+
+
+    private val _performForceLogout = MutableStateFlow<Boolean>(false)
+    val performForceLogout: StateFlow<Boolean> get() = _performForceLogout
+
+
 
     init {
         viewModelScope.launch {
@@ -120,6 +128,14 @@ class SpaceViewModel @Inject constructor(
             getLocationsFromSocket()
         }
 
+        viewModelScope.launch {
+            socketManager.forceLogoutEvent.collect { isForced ->
+                if (isForced) {
+                    _performForceLogout.value = true
+                    performForcedLogout()
+                }
+            }
+        }
 
     }
 
@@ -153,27 +169,27 @@ class SpaceViewModel @Inject constructor(
 
     fun getLastLocations(){
         if(spaceId.value!= -1)
-        viewModelScope.launch {
-            _lastLocationsState.value = ResultBody.Loading
-            val result = getLastLocationsUseCase.invoke(spaceId.value)
-            _lastLocationsState.value=result
-            if(result is ResultBody.Success){
-                result.data?.forEach { user ->
-                    // Map User object to ReceivedLocationResponse
-                    val receivedLocation = ReceivedLocationResponse(
-                        userId = user.id,
-                        userName = user.username,
-                        profilePicture = user.profilePicture,
-                        latitude = user.lastLocation?.latitude,
-                        longitude = user.lastLocation?.longitude,
-                        timestamp = user.lastLocation?.timestamp
-                    )
+            viewModelScope.launch {
+                _lastLocationsState.value = ResultBody.Loading
+                val result = getLastLocationsUseCase.invoke(spaceId.value)
+                _lastLocationsState.value=result
+                if(result is ResultBody.Success){
+                    result.data?.forEach { user ->
+                        // Map User object to ReceivedLocationResponse
+                        val receivedLocation = ReceivedLocationResponse(
+                            userId = user.id,
+                            userName = user.username,
+                            profilePicture = user.profilePicture,
+                            latitude = user.lastLocation?.latitude,
+                            longitude = user.lastLocation?.longitude,
+                            timestamp = user.lastLocation?.timestamp
+                        )
 
-                    // Update the location list with the new location data
-                    updateLocationList(receivedLocation)
+                        // Update the location list with the new location data
+                        updateLocationList(receivedLocation)
+                    }
                 }
             }
-        }
     }
 
     fun removeLocationUpdateByUserId(userId: Int) {
@@ -194,6 +210,28 @@ class SpaceViewModel @Inject constructor(
     fun disconnectSocket() {
         socketManager.disconnectSocket()
     }
+
+    private fun performForcedLogout() {
+        setSpaceId(-1)
+        // Stop location service if running
+        if (isServiceRunning()) {
+            stopLocationService(application.applicationContext)
+        }
+        // Clear all session data (tokens, spaceId, etc.)
+        secureStorage.removeTokens()
+        // Clear all socket related data in SocketManager
+        socketManager.clearSocketData()
+        // Clear all ViewModel states
+        clearConnectionStates()
+        // You might also want to trigger navigation to the login screen from the UI layer
+        // by observing _showForceLogoutDialog.
+    }
+
+    fun acknowledgeForceLogout() {
+        _performForceLogout.value = false
+    }
+
+
 
 
     fun startLocationService(context: Context) {

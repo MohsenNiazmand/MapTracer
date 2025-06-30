@@ -173,6 +173,7 @@
     <string name="please_fill_all_fields_for_signup">لطفاً برای ثبت نام، تمام فیلدها را پر کنید.</string>
     <string name="enter_email_for_reset">ایمیل خود را وارد کنید تا لینک بازیابی رمز عبور برایتان ارسال شود.</string>
     <string name="password_reset_successful">رمز عبور با موفقیت بازنشانی شد!</string>
+    <string name="force_logout_message">شما از دستگاه دیگری وارد شدید. از این دستگاه خارج شدید.</string>
 
 
 </resources>

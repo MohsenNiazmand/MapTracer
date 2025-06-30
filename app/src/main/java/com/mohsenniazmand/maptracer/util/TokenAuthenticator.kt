@@ -64,7 +64,7 @@ class TokenAuthenticator @Inject constructor(
 
                         is ResultBody.Error -> {
                             // Handle authentication failure
-                            secureStorage.logoutUser()
+                            secureStorage.removeTokens()
 
                             // Clean up socket completely
                             socketManager.get().apply {

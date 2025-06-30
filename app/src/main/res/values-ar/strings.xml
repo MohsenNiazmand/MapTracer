@@ -169,6 +169,7 @@
     <string name="please_fill_all_fields_for_signup">الرجاء ملء جميع الحقول للتسجيل.</string>
     <string name="enter_email_for_reset">أدخل عنوان بريدك الإلكتروني لتلقي رابط إعادة تعيين كلمة المرور.</string>
     <string name="password_reset_successful">تمت إعادة تعيين كلمة المرور بنجاح!</string>
+    <string name="force_logout_message">لقد سجلت الدخول من جهاز آخر. تم تسجيل خروجك من هذا الجهاز.</string>
 
 
 

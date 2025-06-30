@@ -49,6 +49,7 @@ import com.mohsenniazmand.maptracer.presentation.ui.dialogs.NewJoinRequestDialog
 import com.mohsenniazmand.maptracer.presentation.ui.navigation.ConnectedSpace
 import com.mohsenniazmand.maptracer.presentation.ui.navigation.ConnectionSpace
 import com.mohsenniazmand.maptracer.presentation.ui.navigation.HomeNavigationComposable
+import com.mohsenniazmand.maptracer.presentation.ui.navigation.Login
 import com.mohsenniazmand.maptracer.presentation.ui.navigation.MapPage
 import com.mohsenniazmand.maptracer.presentation.ui.navigation.Profile
 import com.mohsenniazmand.maptracer.presentation.ui.theme.cyanAccent
@@ -222,6 +223,7 @@ fun MaterialPage(
     val manageStateApi by spaceViewModel.manageState.collectAsState()
     val acceptMemberState by spaceViewModel.acceptMemberResponse.collectAsState()
 
+    val performForceLogout by spaceViewModel.performForceLogout.collectAsState()
 
     fun clearStoredData() {
         with(sharedPref.edit()) {
@@ -295,6 +297,22 @@ fun MaterialPage(
 //        }
     }
 
+    LaunchedEffect(performForceLogout) {
+        if (performForceLogout) {
+            Toast.makeText(
+                mContext,
+                mContext.getString(R.string.force_logout_message), // You'll need to define this string resource
+                Toast.LENGTH_LONG
+            ).show()
+
+            userViewModel.userId?.let { userViewModel.deleteUserFromDb(it) }
+            userViewModel.clearUserState()
+            parentNav.navigate(Login.route) {
+                popUpTo(0)
+            }
+            spaceViewModel.acknowledgeForceLogout() // Reset the ViewModel's flag
+        }
+    }
 
     when (manageStateApi) {
         is ResultBody.Loading -> {

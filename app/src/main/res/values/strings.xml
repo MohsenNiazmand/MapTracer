@@ -170,5 +170,6 @@
     <string name="please_fill_all_fields_for_signup">Please fill all fields to sign up.</string>
     <string name="enter_email_for_reset">Enter your email address to receive a password reset link.</string>
     <string name="password_reset_successful">Password has been reset successfully!</string>
+    <string name="force_logout_message">You\'ve logged in from another device. You have been logged out from this device.</string>
 
 </resources>

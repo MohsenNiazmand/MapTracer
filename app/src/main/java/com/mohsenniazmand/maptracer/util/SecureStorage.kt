@@ -2,8 +2,6 @@ package com.mohsenniazmand.maptracer.util
 
 import android.content.SharedPreferences
 import androidx.core.content.edit
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
 
 class SecureStorage @Inject constructor(
@@ -49,14 +47,6 @@ class SecureStorage @Inject constructor(
     }
 
 
-    private val _authState = MutableStateFlow<AuthState>(AuthState.LoggedIn)
-    val authState: StateFlow<AuthState> = _authState
-
-    fun logoutUser() {
-        removeTokens()
-        _authState.value = AuthState.LoggedOut
-    }
-
     fun saveUserId(userId: Int) {
         encryptedSharedPreferences.edit() { putInt(USER_ID_KEY, userId) }
     }
@@ -74,8 +64,3 @@ class SecureStorage @Inject constructor(
     }
 }
 
-
-sealed class AuthState {
-    object LoggedIn : AuthState()
-    object LoggedOut : AuthState()
-}
