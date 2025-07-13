@@ -55,7 +55,8 @@ fun MainNavigationComposable(
             MainScreen(
                 parentNav = navController,
                 spaceViewModel = spaceViewModel,
-                userViewModel = userViewModel
+                userViewModel = userViewModel,
+                authViewModel = authViewModel
             )
         }
         composable(Login.route) {

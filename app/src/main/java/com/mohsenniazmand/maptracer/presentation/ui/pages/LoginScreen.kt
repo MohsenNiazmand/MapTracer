@@ -98,6 +98,13 @@ fun LoginScreen(
     var showPrivacyPolicy by remember { mutableStateOf(false) }
     var passwordVisible by remember { mutableStateOf(false) }
 
+    // Clear text fields when LoginScreen is displayed
+    LaunchedEffect(Unit) {
+        usernameText = TextFieldValue("")
+        passwordText = TextFieldValue("")
+        authViewModel.clearStates() // Clear any previous login states
+    }
+
     if (showTermsAndConditions) {
         TermsAndConditionsModal() {
             showTermsAndConditions = false

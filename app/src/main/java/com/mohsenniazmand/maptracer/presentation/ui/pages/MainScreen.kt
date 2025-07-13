@@ -55,6 +55,7 @@ import com.mohsenniazmand.maptracer.presentation.ui.navigation.Profile
 import com.mohsenniazmand.maptracer.presentation.ui.theme.cyanAccent
 import com.mohsenniazmand.maptracer.presentation.ui.theme.darkBlue
 import com.mohsenniazmand.maptracer.presentation.ui.theme.softBlue
+import com.mohsenniazmand.maptracer.presentation.viewmodel.AuthViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.SpaceViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
 import com.mohsenniazmand.maptracer.service.ForegroundService.Companion.NOTIFICATION_ID_NEW_JOIN_REQUEST
@@ -66,7 +67,8 @@ import com.mohsenniazmand.maptracer.util.ResultBody
 fun MainScreen(
     parentNav: NavHostController,
     spaceViewModel: SpaceViewModel,
-    userViewModel: UserViewModel
+    userViewModel: UserViewModel,
+    authViewModel: AuthViewModel
 ) {
     val mContext = LocalContext.current
     var showPowerManagementDialog by remember { mutableStateOf(false) }
@@ -145,14 +147,16 @@ fun MainScreen(
                             MaterialPage(
                                 parentNav = parentNav,
                                 spaceViewModel = spaceViewModel,
-                                userViewModel = userViewModel
+                                userViewModel = userViewModel,
+                                authViewModel = authViewModel
                             )
                         }
                     } else {
                         MaterialPage(
                             parentNav = parentNav,
                             spaceViewModel = spaceViewModel,
-                            userViewModel = userViewModel
+                            userViewModel = userViewModel,
+                            authViewModel = authViewModel
                         )
                     }
                 }
@@ -162,14 +166,16 @@ fun MainScreen(
                         MaterialPage(
                             parentNav = parentNav,
                             spaceViewModel = spaceViewModel,
-                            userViewModel = userViewModel
+                            userViewModel = userViewModel,
+                            authViewModel = authViewModel
                         )
                     }
                 } else {
                     MaterialPage(
                         parentNav = parentNav,
                         spaceViewModel = spaceViewModel,
-                        userViewModel = userViewModel
+                        userViewModel = userViewModel,
+                        authViewModel = authViewModel
                     )
                 }
             }
@@ -184,7 +190,8 @@ fun MainScreen(
 fun MaterialPage(
     parentNav: NavHostController,
     spaceViewModel: SpaceViewModel,
-    userViewModel: UserViewModel
+    userViewModel: UserViewModel,
+    authViewModel: AuthViewModel
 ) {
     val mContext = LocalContext.current
     val sharedPref = mContext.getSharedPreferences("NotificationPreferences", Context.MODE_PRIVATE)
@@ -304,9 +311,14 @@ fun MaterialPage(
                 mContext.getString(R.string.force_logout_message), // You'll need to define this string resource
                 Toast.LENGTH_LONG
             ).show()
-
             userViewModel.userId?.let { userViewModel.deleteUserFromDb(it) }
             userViewModel.clearUserState()
+            spaceViewModel.setSpaceId(-1)
+            spaceViewModel.disconnectSocket()
+            spaceViewModel.clearSocketData()
+            spaceViewModel.clearConnectionStates()
+            spaceViewModel.stopLocationService(mContext)
+            authViewModel.clearStates() // Clear auth states to prevent old credentials from being sent
             parentNav.navigate(Login.route) {
                 popUpTo(0)
             }

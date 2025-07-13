@@ -1,3 +1,4 @@
+// NEW CODE START
 package com.mohsenniazmand.maptracer.data.remote
 
 import com.mohsenniazmand.maptracer.data.BASE_URL
@@ -65,17 +66,18 @@ class SocketManager @Inject constructor(
     private val _forceLogoutEvent = MutableStateFlow<Boolean>(false)
     val forceLogoutEvent: StateFlow<Boolean> = _forceLogoutEvent.asStateFlow()
 
+    // پرچم listenersSet باید همیشه به همراه socket=null ریست شود.
     private var listenersSet = false
     private var reconnectAttempts = 0
     private val maxReconnectAttempts = 5
     private val baseDelay = 1000L // 1 second
     private var isIntentionalDisconnect = false
 
-    // Call this function to stop listening (if needed)
     fun stopListenLocations() {
         socket?.off("locationUpdate")
     }
 
+    // این تابع فقط برای پاکسازی داده‌های مربوط به Session است، نه پرچم forceLogout
     fun clearSocketData() {
         _newJoinRequest.value = null
         _leaveSpaceResponse.value = null
@@ -85,8 +87,40 @@ class SocketManager @Inject constructor(
         _removeMemberResponse.value = null
         _locationUpdates.value = null
         _activeUsers.value = emptyList()
-        _forceLogoutEvent.value = false // Reset force logout flag
+        // _forceLogoutEvent.value = false // این خط از اینجا حذف شد و به resetSocketForNewSession منتقل شد
     }
+
+    // NEW FUNCTION START
+    // این تابع برای بازنشانی کامل SocketManager برای یک جلسه جدید استفاده می‌شود.
+    // این تابع باید هر زمان که یک لاگین جدید اتفاق می‌افتد (پس از دریافت توکن جدید) فراخوانی شود.
+    fun resetSocketForNewSession() {
+        Logger.info(message = "SocketManager: Resetting for a new session.")
+
+        // 1. قطع کردن سوکت فعلی اگر وصل است و تمام شنونده‌ها را حذف کند
+        socket?.let {
+            if (it.connected()) {
+                it.disconnect()
+            }
+            it.off() // حذف تمام شنونده‌ها از سوکت قبلی
+        }
+
+        // 2. پاکسازی تمام StateFlow ها به جز وضعیت اتصال و forceLogout
+        clearSocketData()
+
+        // 3. بازنشانی وضعیت داخلی SocketManager
+        socket = null // اطمینان از null شدن نمونه سوکت برای ایجاد نمونه جدید
+        listenersSet = false // اجازه می‌دهد شنونده‌ها دوباره تنظیم شوند
+        reconnectAttempts = 0 // تلاش‌های اتصال مجدد را ریست می‌کند
+        isIntentionalDisconnect = false // پرچم قطع عمدی را ریست می‌کند
+
+        // 4. بازنشانی پرچم‌های مربوط به وضعیت اتصال و forceLogout
+        _connectionStatus.value = ConnectionStatus.DISCONNECTED
+        _forceLogoutEvent.value = false // ⭐️ مهمترین قسمت: این پرچم را ریست می‌کند تا رویداد forceLogout دوباره قابل دریافت باشد
+
+        // 5. مقداردهی اولیه مجدد سوکت
+        initializeSocket()
+    }
+    // NEW FUNCTION END
 
     fun ensureSocketInitialized() {
         if (socket == null) {
@@ -109,11 +143,14 @@ class SocketManager @Inject constructor(
                 }
                 socket = IO.socket(BASE_URL, opts)
 
-                // Only set the listeners once
+                // NEW CODE START
+                // این اطمینان می‌دهد که شنونده‌ها برای هر نمونه سوکت جدید فقط یک بار تنظیم شوند.
+                // اگر socket به null شود و دوباره initialize شود، listenersSet باید false باشد.
                 if (!listenersSet) {
-                    setSocketListeners()  // Call only once
-                    listenersSet = true  // Update the flag
+                    setSocketListeners()
+                    listenersSet = true
                 }
+                // NEW CODE END
             }
         } catch (e: URISyntaxException) {
             Logger.error(
@@ -124,21 +161,25 @@ class SocketManager @Inject constructor(
     }
 
     init {
-        initializeSocket()
+        // در یک Singleton، فراخوانی initializeSocket() در init فقط یک بار رخ می‌دهد.
+        // برای سناریوی لاگین مجدد پس از forceLogout، باید resetSocketForNewSession() را فراخوانی کنید.
+        // بنابراین، اینجا نیازی به initializeSocket() نیست.
+        // initializeSocket() // این خط حذف شد
     }
 
     fun listenForLocationUpdates() {
+        // مطمئن شوید که شنونده قبلی برداشته می‌شود تا از تکرار جلوگیری شود.
+        stopListenLocations()
         socket?.on("locationUpdate") { args ->
             val data = args[0] as JSONObject
 
-            // Extract the location update details from the received JSON object
             val userId = data.getInt("userId")
             val username = data.getString("username")
             val profilePicture = data.getString("profilePicture")
             val location = data.getJSONObject("location")
             val latitude = location.getDouble("latitude")
             val longitude = location.getDouble("longitude")
-            val timestamp = data.getLong("timestamp")  // Get the timestamp from the response
+            val timestamp = data.getLong("timestamp")
             val activeUsersJsonArray = data.getJSONArray("activeUsers")
             val activeUsersList = mutableListOf<Int>()
             for (i in 0 until activeUsersJsonArray.length()) {
@@ -149,7 +190,6 @@ class SocketManager @Inject constructor(
 
             Logger.info(message = "${username} : ${location}")
 
-            // Emit the data to ViewModel
             _locationUpdates.value = ReceivedLocationResponse(
                 userId = userId,
                 userName = username,
@@ -171,43 +211,63 @@ class SocketManager @Inject constructor(
     }
 
     fun connectSocket() {
-        ensureSocketInitialized()
-        socket?.let { socket ->
-            if (!socket.connected()) {
-                socket.connect()
-                _connectionStatus.update { ConnectionStatus.CONNECTING }
-            }
+        // NEW CODE START
+        // قبل از تلاش برای اتصال، از تمیز بودن وضعیت SocketManager اطمینان حاصل کنید.
+        // این تابع باید در ViewModel یا Repository مربوط به لاگین/داشبورد فراخوانی شود.
+        if (socket == null || !socket!!.connected()) { // فقط در صورتی که سوکت null یا قطع شده باشد، سعی در اتصال مجدد/اولیه می‌کند
+            ensureSocketInitialized() // اطمینان از ایجاد نمونه سوکت اگر null است
+            socket?.connect()
+            _connectionStatus.update { ConnectionStatus.CONNECTING }
         }
+        // NEW CODE END
     }
 
+    // NEW CODE START
+    // تابع disconnectSocket برای قطع اتصال کامل و پاکسازی منابع است.
     fun disconnectSocket() {
-        isIntentionalDisconnect = true
-        socket?.let { socket ->
-            if (socket.connected()) {
-                socket.disconnect()
-                _connectionStatus.update { ConnectionStatus.DISCONNECTED }
+        Logger.info(message = "SocketManager: Disconnecting socket.")
+        isIntentionalDisconnect = true // پرچم قطع عمدی را تنظیم می‌کند
+        socket?.let { socketInstance ->
+            if (socketInstance.connected()) {
+                socketInstance.disconnect() // قطع اتصال
+                Logger.info(message = "SocketManager: Socket disconnected.")
             }
+            socketInstance.off() // حذف تمام شنونده‌ها
         }
-        socket = null // Clear the socket reference
-        socketJob.cancel() // Cancel all coroutines when disconnecting
+        socket = null // null کردن شیء سوکت
+        socketJob.cancel() // لغو تمام کوروتین‌های مرتبط با سوکت
+        listenersSet = false // پرچم تنظیم شنونده‌ها را برای اتصال مجدد ریست می‌کند
+        _connectionStatus.update { ConnectionStatus.DISCONNECTED } // به‌روزرسانی وضعیت اتصال
+        // _forceLogoutEvent.value = false; // این خط اینجا نباشد، توسط resetSocketForNewSession کنترل می‌شود.
     }
+    // NEW CODE END
+
 
     private fun setSocketListeners() {
+        // NEW CODE START
+        // همیشه شنونده‌های قبلی را حذف کنید تا از تکرار جلوگیری شود.
+        socket?.off()
+        // NEW CODE END
+
         socket?.let { socket ->
             socket.on(Socket.EVENT_CONNECT) {
                 Logger.info(message = "Connected to the socket server")
                 _connectionStatus.update { ConnectionStatus.CONNECTED }
                 reconnectAttempts = 0
                 isIntentionalDisconnect = false
-                _forceLogoutEvent.value = false // Reset force logout flag on successful connect
+                _forceLogoutEvent.value = false // بازنشانی پرچم forceLogout در صورت اتصال موفق
             }
 
-            socket.on(Socket.EVENT_DISCONNECT) {
-                Logger.info(message = "Disconnected from the socket server")
+            socket.on(Socket.EVENT_DISCONNECT) { args ->
+                val reason = args[0] as? String ?: "Unknown reason"
+                Logger.info(message = "Disconnected from the socket server. Reason: $reason")
                 _connectionStatus.update { ConnectionStatus.DISCONNECTED }
 
                 if (!isIntentionalDisconnect) {
                     attemptReconnect()
+                } else {
+                    Logger.info(message = "Disconnect was intentional, not attempting reconnect.")
+                    isIntentionalDisconnect = false // ریست کردن پرچم بعد از قطع عمدی
                 }
             }
 
@@ -217,19 +277,25 @@ class SocketManager @Inject constructor(
                 )
                 if (!isIntentionalDisconnect) {
                     attemptReconnect()
+                } else {
+                    Logger.info(message = "Connection error after intentional disconnect, not attempting reconnect.")
                 }
             }
 
             socket.on("forceLogout") { args ->
                 Logger.info(message = "Received forceLogout event from server.")
-                isIntentionalDisconnect = true // Treat this as an intentional disconnect to prevent auto-reconnect
-                _forceLogoutEvent.value = true // Notify observers about forced logout
-                socket.disconnect() // Explicitly disconnect the client from its end
+                isIntentionalDisconnect = true // قطع اتصال ناشی از forceLogout را عمدی در نظر می‌گیریم
+                _forceLogoutEvent.value = true // به ناظران اطلاع می‌دهیم که لاگ‌اوت اجباری رخ داده است.
+                // ⭐️ مهم: اینجا مستقیماً socket.disconnect() را فراخوانی نکنید.
+                // اجازه دهید UI/ViewModel با مشاهده _forceLogoutEvent.value=true تصمیم بگیرد و
+                // سپس تابع resetSocketForNewSession() را فراخوانی کند.
+                // اگر اینجا قطع کنید، ممکن است UI زمان کافی برای واکنش نداشته باشد.
             }
 
             listenNewJoinRequest()
             listenRemoveMemberEvent()
             listenDeleteSpaceEvent()
+            listenForLocationUpdates() // اطمینان از تنظیم این شنونده
 
             socket.on("leaveSpaceEvent") { args ->
                 val response = args[0] as JSONObject
@@ -390,19 +456,14 @@ class SocketManager @Inject constructor(
         } else {
             Logger.error(message = "Max reconnection attempts reached")
             reconnectAttempts = 0
+            _connectionStatus.update { ConnectionStatus.DISCONNECTED } // اگر به حداکثر تلاش رسید، قطع شده در نظر بگیرید.
         }
     }
 
     fun isSocketConnected(): Boolean {
-        ensureSocketInitialized()
-        return when (_connectionStatus.value) {
-            ConnectionStatus.CONNECTED -> true
-            ConnectionStatus.CONNECTING -> false
-            ConnectionStatus.DISCONNECTED -> {
-                attemptReconnect()
-                false
-            }
-        }
+        // این تابع باید فقط وضعیت را برگرداند و نباید logic اتصال مجدد را آغاز کند.
+        // logic اتصال مجدد در disconnect/connect_error و connectSocket مدیریت شود.
+        return _connectionStatus.value == ConnectionStatus.CONNECTED
     }
 }
 
@@ -450,3 +511,4 @@ enum class ConnectionStatus {
     CONNECTING,
     DISCONNECTED
 }
+// NEW CODE END

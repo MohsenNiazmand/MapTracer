@@ -106,9 +106,6 @@ class SpaceViewModel @Inject constructor(
     val lastLocationsState: StateFlow<ResultBody<List<User>?>?> get() = _lastLocationsState
 
 
-
-
-
     private val _token = MutableStateFlow<String?>(null)
     val token: StateFlow<String?> get() = _token
 
@@ -117,15 +114,18 @@ class SpaceViewModel @Inject constructor(
     val performForceLogout: StateFlow<Boolean> get() = _performForceLogout
 
 
-
     init {
         viewModelScope.launch {
             _token.value = getToken.invoke()
         }
-        if (token.value?.isNotBlank() == true && spaceId.value != -1) {
-            secureStorage.saveSpaceId(spaceId.value)
+        if (token.value?.isNotBlank() == true) {
             connectSocket()
-            getLocationsFromSocket()
+
+            if (spaceId.value != -1) {
+                secureStorage.saveSpaceId(spaceId.value)
+                getLocationsFromSocket()
+
+            }
         }
 
         viewModelScope.launch {
@@ -167,13 +167,13 @@ class SpaceViewModel @Inject constructor(
         _locationUpdates.value = currentList
     }
 
-    fun getLastLocations(){
-        if(spaceId.value!= -1)
+    fun getLastLocations() {
+        if (spaceId.value != -1)
             viewModelScope.launch {
                 _lastLocationsState.value = ResultBody.Loading
                 val result = getLastLocationsUseCase.invoke(spaceId.value)
-                _lastLocationsState.value=result
-                if(result is ResultBody.Success){
+                _lastLocationsState.value = result
+                if (result is ResultBody.Success) {
                     result.data?.forEach { user ->
                         // Map User object to ReceivedLocationResponse
                         val receivedLocation = ReceivedLocationResponse(
@@ -232,8 +232,6 @@ class SpaceViewModel @Inject constructor(
     }
 
 
-
-
     fun startLocationService(context: Context) {
         ForegroundService.startService(context)
     }
@@ -243,7 +241,8 @@ class SpaceViewModel @Inject constructor(
     }
 
     fun isServiceRunning(): Boolean {
-        val activityManager = application.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        val activityManager =
+            application.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         for (service in activityManager.getRunningServices(Integer.MAX_VALUE)) {
             if (ForegroundService::class.java.name == service.service.className) {
                 return true
@@ -295,6 +294,7 @@ class SpaceViewModel @Inject constructor(
                         }
                         _createState.value = result
                     }
+
                     ConnectionStatus.DISCONNECTED -> {
                         // If disconnected, try to reconnect
                         socketManager.connectSocket()
@@ -313,6 +313,7 @@ class SpaceViewModel @Inject constructor(
                             }
                         }
                     }
+
                     ConnectionStatus.CONNECTING -> {
                         // Optionally, handle the connecting state
                         // You can wait for it to change to CONNECTED or DISCONNECTED
