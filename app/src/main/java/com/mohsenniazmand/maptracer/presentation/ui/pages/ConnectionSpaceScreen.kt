@@ -168,6 +168,7 @@ fun ConnectionSpaceScreen(
                 ).show()
             }
             spaceViewModel.clearConnectionStates()
+            spaceViewModel.clearSocketData()
         }
     }
 
@@ -235,7 +236,7 @@ fun ConnectionSpaceScreen(
             stateLoading = false
 
             LaunchedEffect(key1 = createSpaceState) {
-
+                spaceViewModel.clearConnectionStates()
                 (createSpaceState as ResultBody.Success<Space>).data.id?.let {
                     spaceViewModel.setSpaceId(
                         id = it

@@ -504,9 +504,12 @@ fun MaterialPage(
                         label = { Text(stringResource(R.string.connections)) },
                         selected = currentDestination?.hierarchy?.any { it.route == ConnectionSpace.route || it.route == ConnectedSpace.route } == true,
                         onClick = {
-                            spaceViewModel.fetchSpaces()
-                            spaceViewModel.getSpaceInfo()
+                            // Update spaceId from storage before checking
+                            spaceViewModel.setSpaceId(spaceViewModel.secureStorage.getSpaceId())
+                            
                             if (spaceViewModel.spaceId.value == -1) {
+                                spaceViewModel.fetchSpaces()
+
                                 navController.navigate(ConnectionSpace.route) {
                                     popUpTo(navController.graph.findStartDestination().id) {
                                         saveState = true
@@ -516,6 +519,7 @@ fun MaterialPage(
 
                                 }
                             } else {
+                                spaceViewModel.getSpaceInfo()
 
                                 navController.navigate(ConnectedSpace.route) {
                                     popUpTo(navController.graph.findStartDestination().id) {

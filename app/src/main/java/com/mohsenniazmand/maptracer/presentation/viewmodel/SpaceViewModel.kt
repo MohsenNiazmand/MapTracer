@@ -52,7 +52,7 @@ class SpaceViewModel @Inject constructor(
     private val getLastLocationsUseCase: GetLastLocationsUseCase,
     private val getToken: GetTokenUseCase,
     private val socketManager: SocketManager,
-    private val secureStorage: SecureStorage,
+    val secureStorage: SecureStorage,
     private val application: Application
 ) : ViewModel() {
 
@@ -271,6 +271,7 @@ class SpaceViewModel @Inject constructor(
         _spaceInfoState.value = null
         _createState.value = null
         _spacesListState.value = null
+        _manageState.value=null
     }
 
     fun clearSocketData() {
@@ -345,6 +346,7 @@ class SpaceViewModel @Inject constructor(
             _leaveState.value = ResultBody.Loading
             _leaveState.value = spaceId.value?.let { leaveSpaceUseCase.invoke(it) }
             secureStorage.saveSpaceId(-1)
+            _spaceId.value = -1
         }
     }
 
@@ -353,6 +355,7 @@ class SpaceViewModel @Inject constructor(
             _deleteState.value = ResultBody.Loading
             _deleteState.value = spaceId.value?.let { deleteSpaceUseCase.invoke(it) }
             secureStorage.saveSpaceId(-1)
+            _spaceId.value = -1
         }
     }
 
@@ -380,7 +383,7 @@ class SpaceViewModel @Inject constructor(
         if (token.value?.isNotBlank() == true && spaceId.value != -1) {
             viewModelScope.launch {
                 _spaceInfoState.value = ResultBody.Loading
-                _spaceInfoState.value = spaceId.value?.let { viewSpaceUseCase.invoke(it) }
+                _spaceInfoState.value = spaceId.value.let { viewSpaceUseCase.invoke(it) }
                 socketManager.connectSocket()
             }
         }
