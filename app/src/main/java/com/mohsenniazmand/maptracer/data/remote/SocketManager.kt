@@ -3,6 +3,12 @@ package com.mohsenniazmand.maptracer.data.remote
 
 import com.mohsenniazmand.maptracer.data.BASE_URL
 import com.mohsenniazmand.maptracer.data.SocketEvents
+import com.mohsenniazmand.maptracer.data.model.ConnectionStatus
+import com.mohsenniazmand.maptracer.data.model.DeleteSpaceResponse
+import com.mohsenniazmand.maptracer.data.model.LeaveSpaceResponse
+import com.mohsenniazmand.maptracer.data.model.ManageSpaceResponse
+import com.mohsenniazmand.maptracer.data.model.NewJoinRequest
+import com.mohsenniazmand.maptracer.data.model.ReceivedLocationResponse
 import com.mohsenniazmand.maptracer.util.Logger
 import com.mohsenniazmand.maptracer.util.SecureStorage
 import io.socket.client.IO
@@ -466,50 +472,5 @@ class SocketManager @Inject constructor(
         // logic اتصال مجدد در disconnect/connect_error و connectSocket مدیریت شود.
         return _connectionStatus.value == ConnectionStatus.CONNECTED
     }
-}
-
-data class NewJoinRequest(
-    val spaceId: Int?,
-    val userId: Int?,
-    val username: String?,
-    val timestamp: Long?
-)
-
-data class LeaveSpaceResponse(
-    val userId: Int?,
-    val spaceId: Int?,
-    val username: String?,
-    val message: String?,
-    val timestamp: Long?
-)
-
-data class DeleteSpaceResponse(
-    val spaceId: Int?,
-    val message: String?,
-    val timestamp: Long?
-)
-
-data class ManageSpaceResponse(
-    val spaceId: Int?,
-    val userId: Int?,
-    val spaceName: String?,
-    val userName: String?,
-    val message: String?,
-    val timestamp: Long?
-)
-
-data class ReceivedLocationResponse(
-    val userId: Int?,
-    val userName: String?,
-    val profilePicture: String?,
-    val latitude: Double?,
-    val longitude: Double?,
-    val timestamp: Long?
-)
-
-enum class ConnectionStatus {
-    CONNECTED,
-    CONNECTING,
-    DISCONNECTED
 }
 // NEW CODE END
