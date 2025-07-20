@@ -2,6 +2,7 @@
 package com.mohsenniazmand.maptracer.data.remote
 
 import com.mohsenniazmand.maptracer.data.BASE_URL
+import com.mohsenniazmand.maptracer.data.SocketEvents
 import com.mohsenniazmand.maptracer.util.Logger
 import com.mohsenniazmand.maptracer.util.SecureStorage
 import io.socket.client.IO
@@ -74,7 +75,7 @@ class SocketManager @Inject constructor(
     private var isIntentionalDisconnect = false
 
     fun stopListenLocations() {
-        socket?.off("locationUpdate")
+        socket?.off(SocketEvents.LOCATION_UPDATE)
     }
 
     // این تابع فقط برای پاکسازی داده‌های مربوط به Session است، نه پرچم forceLogout
@@ -170,7 +171,7 @@ class SocketManager @Inject constructor(
     fun listenForLocationUpdates() {
         // مطمئن شوید که شنونده قبلی برداشته می‌شود تا از تکرار جلوگیری شود.
         stopListenLocations()
-        socket?.on("locationUpdate") { args ->
+        socket?.on(SocketEvents.LOCATION_UPDATE) { args ->
             val data = args[0] as JSONObject
 
             val userId = data.getInt("userId")
@@ -206,7 +207,7 @@ class SocketManager @Inject constructor(
                 put("latitude", latitude)
                 put("longitude", longitude)
             }
-            socket.emit("locationUpdate", locationData)
+            socket.emit(SocketEvents.LOCATION_UPDATE, locationData)
         }
     }
 
@@ -282,7 +283,7 @@ class SocketManager @Inject constructor(
                 }
             }
 
-            socket.on("forceLogout") { args ->
+            socket.on(SocketEvents.FORCE_LOGOUT) { args ->
                 Logger.info(message = "Received forceLogout event from server.")
                 isIntentionalDisconnect = true // قطع اتصال ناشی از forceLogout را عمدی در نظر می‌گیریم
                 _forceLogoutEvent.value = true // به ناظران اطلاع می‌دهیم که لاگ‌اوت اجباری رخ داده است.
@@ -297,7 +298,7 @@ class SocketManager @Inject constructor(
             listenDeleteSpaceEvent()
             listenForLocationUpdates() // اطمینان از تنظیم این شنونده
 
-            socket.on("leaveSpaceEvent") { args ->
+            socket.on(SocketEvents.LEAVE_SPACE_EVENT) { args ->
                 val response = args[0] as JSONObject
                 val spaceId = response.getString("spaceId").toInt()
                 val userId = response.getString("userId").toInt()
@@ -318,7 +319,7 @@ class SocketManager @Inject constructor(
                 }
             }
 
-            socket.on("acceptMemberEvent") { args ->
+            socket.on(SocketEvents.ACCEPT_MEMBER_EVENT) { args ->
                 val response = args[0] as JSONObject
                 val spaceId = response.getString("spaceId").toInt()
                 val spaceName = response.getString("spaceName")
@@ -341,7 +342,7 @@ class SocketManager @Inject constructor(
                 }
             }
 
-            socket.on("declineMemberEvent") { args ->
+            socket.on(SocketEvents.DECLINE_MEMBER_EVENT) { args ->
                 val response = args[0] as JSONObject
                 val spaceId = response.getString("spaceId").toInt()
                 val spaceName = response.getString("spaceName")
@@ -367,7 +368,7 @@ class SocketManager @Inject constructor(
     }
 
     private fun listenNewJoinRequest() {
-        socket?.on("newJoinRequest") { args ->
+        socket?.on(SocketEvents.NEW_JOIN_REQUEST) { args ->
             val response = args[0] as JSONObject
             val spaceId = response.getString("spaceId").toInt()
             val userId = response.getString("userId").toInt()
@@ -388,11 +389,11 @@ class SocketManager @Inject constructor(
     }
 
     fun stopListenNewJoinRequest() {
-        socket?.off("newJoinRequest")
+        socket?.off(SocketEvents.NEW_JOIN_REQUEST)
     }
 
     fun listenRemoveMemberEvent() {
-        socket?.on("removeMemberEvent") { args ->
+        socket?.on(SocketEvents.REMOVE_MEMBER_EVENT) { args ->
             val response = args[0] as JSONObject
             val spaceId = response.getString("spaceId").toInt()
             val spaceName = response.getString("spaceName")
@@ -417,7 +418,7 @@ class SocketManager @Inject constructor(
     }
 
     fun listenDeleteSpaceEvent() {
-        socket?.on("deleteSpaceEvent") { args ->
+        socket?.on(SocketEvents.DELETE_SPACE_EVENT) { args ->
             val response = args[0] as JSONObject
             val spaceId = response.getString("spaceId").toInt()
             val message = response.getString("message")
