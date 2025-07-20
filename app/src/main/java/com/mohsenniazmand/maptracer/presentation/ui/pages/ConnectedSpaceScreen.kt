@@ -65,6 +65,7 @@ import com.mohsenniazmand.maptracer.data.model.User
 import com.mohsenniazmand.maptracer.presentation.ui.dialogs.MapTracerWarningDialog
 import com.mohsenniazmand.maptracer.presentation.ui.theme.cyanAccent
 import com.mohsenniazmand.maptracer.presentation.ui.theme.offWhite
+import com.mohsenniazmand.maptracer.presentation.ui.theme.softBlue
 import com.mohsenniazmand.maptracer.presentation.viewmodel.SpaceViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
 import com.mohsenniazmand.maptracer.util.ResultBody
@@ -395,8 +396,8 @@ fun ConnectedSpaceScreen(
                     LazyColumn(
                         modifier = Modifier.padding(16.dp, 16.dp, 16.dp, 16.dp).fillMaxSize()
                     ) {
-                        items(members) { member ->
-                            MemberRow(member, onClick = {}, isOnline = activeUsersList?.contains(member.id) ?: false, onLongClick = {
+                        items(members.sortedByDescending { it.id == userViewModel.userId }) { member ->
+                            MemberRow(member, onClick = {}, isOnline = activeUsersList?.contains(member.id) ?: false, isCurrentUser = member.id == userViewModel.userId, onLongClick = {
                                 if ((userViewModel.userId == spaceViewModel.ownerId) && member.role != "owner" && member.role!="admin") {
                                     selectedMember = member
                                     setRemoveDialogVisible(true)
@@ -420,11 +421,11 @@ fun ConnectedSpaceScreen(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun MemberRow(
-    member: User, onClick: () -> Unit = {}, onLongClick: () -> Unit = {} , isOnline : Boolean
+    member: User, onClick: () -> Unit = {}, onLongClick: () -> Unit = {} , isOnline : Boolean, isCurrentUser: Boolean = false
 ) {
     Card(
         shape = RoundedCornerShape(16.dp), // 16dp corner radius
-        colors = CardDefaults.cardColors(containerColor = Color.White), // White background
+        colors = CardDefaults.cardColors(containerColor = if (isCurrentUser) softBlue else Color.White), // Blue background for current user
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp), // Add elevation
 
         modifier = Modifier

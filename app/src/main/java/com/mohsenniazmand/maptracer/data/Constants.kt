@@ -6,7 +6,7 @@ const val IS_LOCAL_SERVER = true
 
 //const val BASE_URL = "https://maptracer.liara.run/"
 const val COMPANY_EMAIL = "map.tracer.co@gmail.com"
-const val BASE_URL = "https://192.168.53.229:3000/"
+const val BASE_URL = "https://192.168.119.229:3000/"
 
 object SocketEvents {
     const val LOCATION_UPDATE = "locationUpdate"

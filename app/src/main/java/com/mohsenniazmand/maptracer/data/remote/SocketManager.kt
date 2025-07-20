@@ -289,87 +289,18 @@ class SocketManager @Inject constructor(
                 }
             }
 
-            socket.on(SocketEvents.FORCE_LOGOUT) { args ->
-                Logger.info(message = "Received forceLogout event from server.")
-                isIntentionalDisconnect = true // قطع اتصال ناشی از forceLogout را عمدی در نظر می‌گیریم
-                _forceLogoutEvent.value = true // به ناظران اطلاع می‌دهیم که لاگ‌اوت اجباری رخ داده است.
-                // ⭐️ مهم: اینجا مستقیماً socket.disconnect() را فراخوانی نکنید.
-                // اجازه دهید UI/ViewModel با مشاهده _forceLogoutEvent.value=true تصمیم بگیرد و
-                // سپس تابع resetSocketForNewSession() را فراخوانی کند.
-                // اگر اینجا قطع کنید، ممکن است UI زمان کافی برای واکنش نداشته باشد.
-            }
+
 
             listenNewJoinRequest()
             listenRemoveMemberEvent()
             listenDeleteSpaceEvent()
             listenForLocationUpdates() // اطمینان از تنظیم این شنونده
+            listenLeaveSpaceEvent()
+            listenAcceptMemberEvent()
+            listenDeclineMemberEvent()
+            listenForceLogout()
 
-            socket.on(SocketEvents.LEAVE_SPACE_EVENT) { args ->
-                val response = args[0] as JSONObject
-                val spaceId = response.getString("spaceId").toInt()
-                val userId = response.getString("userId").toInt()
-                val userName = response.getString("username")
-                val message = response.getString("message")
-                val timestamp = response.getLong("timestamp")
 
-                Logger.info(message = "Leave space response: $response")
-
-                _leaveSpaceResponse.update {
-                    LeaveSpaceResponse(
-                        userId = userId,
-                        spaceId = spaceId,
-                        username = userName,
-                        message = message,
-                        timestamp = timestamp
-                    )
-                }
-            }
-
-            socket.on(SocketEvents.ACCEPT_MEMBER_EVENT) { args ->
-                val response = args[0] as JSONObject
-                val spaceId = response.getString("spaceId").toInt()
-                val spaceName = response.getString("spaceName")
-                val userId = response.getString("userId").toInt()
-                val userName = response.getString("username")
-                val message = response.getString("message")
-                val timestamp = response.getLong("timestamp")
-
-                Logger.info(message = "Accept member response: $response")
-
-                _acceptMemberResponse.update {
-                    ManageSpaceResponse(
-                        spaceId = spaceId,
-                        userId = userId,
-                        spaceName = spaceName,
-                        userName = userName,
-                        message = message,
-                        timestamp = timestamp
-                    )
-                }
-            }
-
-            socket.on(SocketEvents.DECLINE_MEMBER_EVENT) { args ->
-                val response = args[0] as JSONObject
-                val spaceId = response.getString("spaceId").toInt()
-                val spaceName = response.getString("spaceName")
-                val userId = response.getString("userId").toInt()
-                val userName = response.getString("username")
-                val message = response.getString("message")
-                val timestamp = response.getLong("timestamp")
-
-                Logger.info(message = "Decline member response: $response")
-
-                _declineMemberResponse.update {
-                    ManageSpaceResponse(
-                        spaceId = spaceId,
-                        userId = userId,
-                        spaceName = spaceName,
-                        userName = userName,
-                        message = message,
-                        timestamp = timestamp
-                    )
-                }
-            }
         }
     }
 
@@ -396,6 +327,30 @@ class SocketManager @Inject constructor(
 
     fun stopListenNewJoinRequest() {
         socket?.off(SocketEvents.NEW_JOIN_REQUEST)
+    }
+
+    fun stopListenLeaveSpaceEvent() {
+        socket?.off(SocketEvents.LEAVE_SPACE_EVENT)
+    }
+
+    fun stopListenDeleteSpaceEvent() {
+        socket?.off(SocketEvents.DELETE_SPACE_EVENT)
+    }
+
+    fun stopListenAcceptMemberEvent() {
+        socket?.off(SocketEvents.ACCEPT_MEMBER_EVENT)
+    }
+
+    fun stopListenDeclineMemberEvent() {
+        socket?.off(SocketEvents.DECLINE_MEMBER_EVENT)
+    }
+
+    fun stopListenRemoveMemberEvent() {
+        socket?.off(SocketEvents.REMOVE_MEMBER_EVENT)
+    }
+
+    fun stopListenForceLogout() {
+        socket?.off(SocketEvents.FORCE_LOGOUT)
     }
 
     fun listenRemoveMemberEvent() {
@@ -439,6 +394,87 @@ class SocketManager @Inject constructor(
                     timestamp = timestamp
                 )
             }
+        }
+    }
+
+    fun listenLeaveSpaceEvent() {
+        socket?.on(SocketEvents.LEAVE_SPACE_EVENT) { args ->
+            val response = args[0] as JSONObject
+            val spaceId = response.getString("spaceId").toInt()
+            val userId = response.getString("userId").toInt()
+            val userName = response.getString("username")
+            val message = response.getString("message")
+            val timestamp = response.getLong("timestamp")
+
+            Logger.info(message = "Leave space response: $response")
+
+            _leaveSpaceResponse.update {
+                LeaveSpaceResponse(
+                    userId = userId,
+                    spaceId = spaceId,
+                    username = userName,
+                    message = message,
+                    timestamp = timestamp
+                )
+            }
+        }
+    }
+
+    fun listenAcceptMemberEvent() {
+        socket?.on(SocketEvents.ACCEPT_MEMBER_EVENT) { args ->
+            val response = args[0] as JSONObject
+            val spaceId = response.getString("spaceId").toInt()
+            val spaceName = response.getString("spaceName")
+            val userId = response.getString("userId").toInt()
+            val userName = response.getString("username")
+            val message = response.getString("message")
+            val timestamp = response.getLong("timestamp")
+
+            Logger.info(message = "Accept member response: $response")
+
+            _acceptMemberResponse.update {
+                ManageSpaceResponse(
+                    spaceId = spaceId,
+                    userId = userId,
+                    spaceName = spaceName,
+                    userName = userName,
+                    message = message,
+                    timestamp = timestamp
+                )
+            }
+        }
+    }
+
+    fun listenDeclineMemberEvent() {
+        socket?.on(SocketEvents.DECLINE_MEMBER_EVENT) { args ->
+            val response = args[0] as JSONObject
+            val spaceId = response.getString("spaceId").toInt()
+            val spaceName = response.getString("spaceName")
+            val userId = response.getString("userId").toInt()
+            val userName = response.getString("username")
+            val message = response.getString("message")
+            val timestamp = response.getLong("timestamp")
+
+            Logger.info(message = "Decline member response: $response")
+
+            _declineMemberResponse.update {
+                ManageSpaceResponse(
+                    spaceId = spaceId,
+                    userId = userId,
+                    spaceName = spaceName,
+                    userName = userName,
+                    message = message,
+                    timestamp = timestamp
+                )
+            }
+        }
+    }
+
+    fun listenForceLogout() {
+        socket?.on(SocketEvents.FORCE_LOGOUT) { args ->
+            Logger.info(message = "Received forceLogout event from server.")
+            isIntentionalDisconnect = true
+            _forceLogoutEvent.value = true
         }
     }
 

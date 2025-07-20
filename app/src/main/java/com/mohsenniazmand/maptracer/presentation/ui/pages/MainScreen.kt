@@ -265,6 +265,7 @@ fun MaterialPage(
                     response.userName + " " + mContext.getString(R.string.joined_the_space),
                     Toast.LENGTH_SHORT
                 ).show()
+                spaceViewModel.getSpaceInfo()
             } else {
                 spaceViewModel.disconnectSocket()
                 spaceViewModel.connectSocket()
