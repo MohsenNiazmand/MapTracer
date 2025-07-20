@@ -418,6 +418,7 @@ class ForegroundService : Service() {
             observeNewJoinRequest()
             observeDeleteSpaceEvent()
             observeRemoveMemberEvent()
+            observeForceLogoutEvent()
         }
     }
 
@@ -494,6 +495,33 @@ class ForegroundService : Service() {
                     )
                     ServiceError.SocketError(
                         message = "Failed to observe remove member event",
+                        cause = e
+                    ).logError()
+                }
+            }
+        }
+    }
+
+    private fun observeForceLogoutEvent() {
+        serviceScope.launch {
+            try {
+                socketManager.forceLogoutEvent.collect { forceLogout ->
+                    if (forceLogout) {
+                        Logger.info(message = "Force logout received, stopping service")
+                        secureStorage.saveSpaceId(-1)
+                        stopSelf()
+                    }
+                }
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) {
+                    Logger.info(message = "Force logout event observation cancelled")
+                } else {
+                    Logger.error(
+                        message = "Failed to observe force logout event",
+                        throwable = e
+                    )
+                    ServiceError.SocketError(
+                        message = "Failed to observe force logout event",
                         cause = e
                     ).logError()
                 }

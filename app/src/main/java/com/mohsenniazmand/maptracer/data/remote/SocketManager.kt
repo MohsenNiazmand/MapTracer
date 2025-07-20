@@ -94,7 +94,6 @@ class SocketManager @Inject constructor(
         _removeMemberResponse.value = null
         _locationUpdates.value = null
         _activeUsers.value = emptyList()
-        // _forceLogoutEvent.value = false // این خط از اینجا حذف شد و به resetSocketForNewSession منتقل شد
     }
 
     // NEW FUNCTION START
