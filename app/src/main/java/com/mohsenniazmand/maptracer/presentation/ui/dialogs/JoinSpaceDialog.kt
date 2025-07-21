@@ -116,6 +116,7 @@ fun JoinSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,joinSp
                             spaceViewModel.joinSpace(spaceNameText.text, spacePasswordText.text)
                             spaceNameText = TextFieldValue("")
                             spacePasswordText = TextFieldValue("")
+                            spaceViewModel.listenAdmissionEvents()
                             onDismiss()
                         }
                     }
@@ -149,6 +150,7 @@ fun JoinSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,joinSp
                             spaceViewModel.joinSpace(spaceNameText.text, spacePasswordText.text)
                             spaceNameText = TextFieldValue("")
                             spacePasswordText = TextFieldValue("")
+                            spaceViewModel.listenAdmissionEvents()
                             onDismiss()
                         }
                     },

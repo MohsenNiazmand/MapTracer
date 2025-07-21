@@ -140,7 +140,7 @@ class ForegroundService : Service() {
 
             fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
             setupLocationUpdates()
-            socketManager.listenForLocationUpdates()
+            socketManager.listenLocationUpdates()
             Logger.info(message = "Location updates and socket listening started")
 
             // Start periodic socket connection check

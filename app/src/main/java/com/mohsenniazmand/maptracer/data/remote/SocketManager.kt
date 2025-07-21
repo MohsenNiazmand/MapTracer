@@ -80,9 +80,7 @@ class SocketManager @Inject constructor(
     private val baseDelay = 1000L // 1 second
     private var isIntentionalDisconnect = false
 
-    fun stopListenLocations() {
-        socket?.off(SocketEvents.LOCATION_UPDATE)
-    }
+
 
     // این تابع فقط برای پاکسازی داده‌های مربوط به Session است، نه پرچم forceLogout
     fun clearSocketData() {
@@ -173,48 +171,7 @@ class SocketManager @Inject constructor(
         // initializeSocket() // این خط حذف شد
     }
 
-    fun listenForLocationUpdates() {
-        // مطمئن شوید که شنونده قبلی برداشته می‌شود تا از تکرار جلوگیری شود.
-        stopListenLocations()
-        socket?.on(SocketEvents.LOCATION_UPDATE) { args ->
-            val data = args[0] as JSONObject
 
-            val userId = data.getInt("userId")
-            val username = data.getString("username")
-            val profilePicture = data.getString("profilePicture")
-            val location = data.getJSONObject("location")
-            val latitude = location.getDouble("latitude")
-            val longitude = location.getDouble("longitude")
-            val timestamp = data.getLong("timestamp")
-            val activeUsersJsonArray = data.getJSONArray("activeUsers")
-            val activeUsersList = mutableListOf<Int>()
-            for (i in 0 until activeUsersJsonArray.length()) {
-                activeUsersList.add(activeUsersJsonArray.getInt(i))
-            }
-
-            _activeUsers.value = activeUsersList
-
-            Logger.info(message = "${username} : ${location}")
-
-            _locationUpdates.value = ReceivedLocationResponse(
-                userId = userId,
-                userName = username,
-                profilePicture = profilePicture,
-                latitude = latitude,
-                longitude = longitude, timestamp = timestamp
-            )
-        }
-    }
-
-    fun sendLocation(latitude: Double, longitude: Double) {
-        socket?.let { socket ->
-            val locationData = JSONObject().apply {
-                put("latitude", latitude)
-                put("longitude", longitude)
-            }
-            socket.emit(SocketEvents.LOCATION_UPDATE, locationData)
-        }
-    }
 
     fun connectSocket() {
         // NEW CODE START
@@ -247,6 +204,18 @@ class SocketManager @Inject constructor(
         // _forceLogoutEvent.value = false; // این خط اینجا نباشد، توسط resetSocketForNewSession کنترل می‌شود.
     }
     // NEW CODE END
+
+
+    fun sendLocation(latitude: Double, longitude: Double) {
+        socket?.let { socket ->
+            val locationData = JSONObject().apply {
+                put("latitude", latitude)
+                put("longitude", longitude)
+            }
+            socket.emit(SocketEvents.LOCATION_UPDATE, locationData)
+        }
+    }
+
 
 
     private fun setSocketListeners() {
@@ -289,39 +258,41 @@ class SocketManager @Inject constructor(
             }
 
 
-
-            listenNewJoinRequest()
-            listenRemoveMemberEvent()
-            listenDeleteSpaceEvent()
-            listenForLocationUpdates() // اطمینان از تنظیم این شنونده
-            listenLeaveSpaceEvent()
-            listenAcceptMemberEvent()
-            listenDeclineMemberEvent()
             listenForceLogout()
+
+            if(secureStorage.getSpaceId()!=-1){
+                listenSpaceEvents()
+            }
+
 
 
         }
     }
 
-    private fun listenNewJoinRequest() {
-        socket?.on(SocketEvents.NEW_JOIN_REQUEST) { args ->
-            val response = args[0] as JSONObject
-            val spaceId = response.getString("spaceId").toInt()
-            val userId = response.getString("userId").toInt()
-            val username = response.getString("username")
-            val timestamp = response.getLong("timestamp")
 
-            Logger.info(message = "Join request: $response")
+    fun listenSpaceEvents(){
+        listenNewJoinRequest()
+        listenRemoveMemberEvent()
+        listenDeleteSpaceEvent()
+        listenLocationUpdates()
+        listenLeaveSpaceEvent()
+        listenAcceptMemberEvent()
+        listenDeclineMemberEvent()
+    }
 
-            _newJoinRequest.update {
-                NewJoinRequest(
-                    spaceId = spaceId,
-                    userId = userId,
-                    username = username,
-                    timestamp = timestamp
-                )
-            }
-        }
+    fun stopSpaceEvents(){
+        stopListenNewJoinRequest()
+        stopListenRemoveMemberEvent()
+        stopListenDeleteSpaceEvent()
+        stopListenLocations()
+        stopListenLeaveSpaceEvent()
+        stopListenAcceptMemberEvent()
+        stopListenDeclineMemberEvent()
+    }
+
+
+    fun stopListenLocations() {
+        socket?.off(SocketEvents.LOCATION_UPDATE)
     }
 
     fun stopListenNewJoinRequest() {
@@ -351,6 +322,62 @@ class SocketManager @Inject constructor(
     fun stopListenForceLogout() {
         socket?.off(SocketEvents.FORCE_LOGOUT)
     }
+
+    private fun listenNewJoinRequest() {
+        socket?.on(SocketEvents.NEW_JOIN_REQUEST) { args ->
+            val response = args[0] as JSONObject
+            val spaceId = response.getString("spaceId").toInt()
+            val userId = response.getString("userId").toInt()
+            val username = response.getString("username")
+            val timestamp = response.getLong("timestamp")
+
+            Logger.info(message = "Join request: $response")
+
+            _newJoinRequest.update {
+                NewJoinRequest(
+                    spaceId = spaceId,
+                    userId = userId,
+                    username = username,
+                    timestamp = timestamp
+                )
+            }
+        }
+    }
+
+    fun listenLocationUpdates() {
+        // مطمئن شوید که شنونده قبلی برداشته می‌شود تا از تکرار جلوگیری شود.
+        stopListenLocations()
+        socket?.on(SocketEvents.LOCATION_UPDATE) { args ->
+            val data = args[0] as JSONObject
+
+            val userId = data.getInt("userId")
+            val username = data.getString("username")
+            val profilePicture = data.getString("profilePicture")
+            val location = data.getJSONObject("location")
+            val latitude = location.getDouble("latitude")
+            val longitude = location.getDouble("longitude")
+            val timestamp = data.getLong("timestamp")
+            val activeUsersJsonArray = data.getJSONArray("activeUsers")
+            val activeUsersList = mutableListOf<Int>()
+            for (i in 0 until activeUsersJsonArray.length()) {
+                activeUsersList.add(activeUsersJsonArray.getInt(i))
+            }
+
+            _activeUsers.value = activeUsersList
+
+            Logger.info(message = "${username} : ${location}")
+
+            _locationUpdates.value = ReceivedLocationResponse(
+                userId = userId,
+                userName = username,
+                profilePicture = profilePicture,
+                latitude = latitude,
+                longitude = longitude, timestamp = timestamp
+            )
+        }
+    }
+
+
 
     fun listenRemoveMemberEvent() {
         socket?.on(SocketEvents.REMOVE_MEMBER_EVENT) { args ->

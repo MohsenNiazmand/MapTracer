@@ -166,6 +166,8 @@ fun ConnectionSpaceScreen(
                     mContext.getString(R.string.your_join_request_declined),
                     Toast.LENGTH_SHORT
                 ).show()
+                //not important for now !!
+//                spaceViewModel.stopListenAcceptionEvents()
             }
             spaceViewModel.clearConnectionStates()
             spaceViewModel.clearSocketData()
@@ -244,6 +246,7 @@ fun ConnectionSpaceScreen(
                 }
                 userViewModel.fetchUserFromServer()
                 spaceViewModel.getSpaceInfo()
+                spaceViewModel.listenSpaceEvents()
                 spaceViewModel.startLocationService(mContext.applicationContext)
             }
         }

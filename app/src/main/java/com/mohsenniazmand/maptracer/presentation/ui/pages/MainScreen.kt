@@ -267,9 +267,8 @@ fun MaterialPage(
                 ).show()
                 spaceViewModel.getSpaceInfo()
             } else {
-                spaceViewModel.disconnectSocket()
-                spaceViewModel.connectSocket()
                 spaceViewModel.setSpaceId(response.spaceId ?: 0)
+                spaceViewModel.listenSpaceEvents()
                 spaceViewModel.startLocationService(mContext.applicationContext)
                 spaceViewModel.getLastLocations()
                 spaceViewModel.clearConnectionStates()
@@ -386,11 +385,7 @@ fun MaterialPage(
                 )
 
             } else {
-                spaceViewModel.stopLocationService(mContext)
-                spaceViewModel.setSpaceId(-1)
-                spaceViewModel.clearSocketData()
-                spaceViewModel.clearConnectionStates()
-                spaceViewModel.stopListenLocation()
+                spaceViewModel.stopListenSpaceEvents(mContext)
                 navigateToConnectionSpace()
                 spaceViewModel.fetchSpaces()
 
@@ -409,11 +404,7 @@ fun MaterialPage(
                 ).show()
             }
 
-            spaceViewModel.stopLocationService(mContext)
-            spaceViewModel.setSpaceId(-1)
-            spaceViewModel.clearSocketData()
-            spaceViewModel.clearConnectionStates()
-            spaceViewModel.stopListenLocation();
+            spaceViewModel.stopListenSpaceEvents(mContext)
             navigateToConnectionSpace()
             spaceViewModel.fetchSpaces()
         }

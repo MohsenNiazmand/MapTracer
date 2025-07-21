@@ -251,10 +251,29 @@ class SpaceViewModel @Inject constructor(
         return false
     }
 
-    fun stopListenLocation() {
-        socketManager.stopListenLocations()
+    fun stopListenSpaceEvents(context: Context) {
+        clearConnectionStates()
+        clearSocketData()
+        setSpaceId(-1)
+        socketManager.stopSpaceEvents()
+        stopLocationService(context)
+
         _locationUpdates.value = emptyList()
 
+    }
+
+        fun listenSpaceEvents() {
+        socketManager.listenSpaceEvents()
+    }
+
+    fun listenAdmissionEvents(){
+        socketManager.listenAcceptMemberEvent()
+        socketManager.listenDeclineMemberEvent()
+    }
+
+    fun stopListenAdmissionEvents(){
+        socketManager.stopListenAcceptMemberEvent()
+        socketManager.stopListenDeclineMemberEvent()
     }
 
     fun setSpaceId(id: Int) {
@@ -330,12 +349,12 @@ class SpaceViewModel @Inject constructor(
             val result = joinSpaceUseCase.invoke(spaceName, password)
             if (result is ResultBody.Success) {
                 // After successful join, get space info to get the space ID
-                val spaceInfo = viewSpaceUseCase.invoke(0) // This will get the current space info
-                if (spaceInfo is ResultBody.Success) {
-                    spaceInfo.data.id?.let { spaceId ->
-                        secureStorage.saveSpaceId(spaceId)
-                    }
-                }
+//                val spaceInfo = viewSpaceUseCase.invoke(0) // This will get the current space info
+//                if (spaceInfo is ResultBody.Success) {
+//                    spaceInfo.data.id?.let { spaceId ->
+//                        secureStorage.saveSpaceId(spaceId)
+//                    }
+//                }
             }
             _joinState.value = result
         }
