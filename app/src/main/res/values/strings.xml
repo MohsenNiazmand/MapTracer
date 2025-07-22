@@ -171,5 +171,10 @@
     <string name="enter_email_for_reset">Enter your email address to receive a password reset link.</string>
     <string name="password_reset_successful">Password has been reset successfully!</string>
     <string name="force_logout_message">You\'ve logged in from another device. You have been logged out from this device.</string>
+    <string name="is_required">is required</string>
+    <string name="must_be_at_least_3_characters">must be at least 3 characters</string>
+    <string name="must_be_at_least_8_characters">must be at least 8 characters</string>
+    <string name="must_be_at_least_6_digits">must be exactly 6 digits</string>
+    <string name="must_contain_uppercase_lowercase">must contain uppercase and lowercase letters</string>
 
 </resources>

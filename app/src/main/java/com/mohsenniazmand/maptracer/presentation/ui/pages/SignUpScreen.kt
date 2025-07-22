@@ -55,6 +55,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.mohsenniazmand.maptracer.R
+import com.mohsenniazmand.maptracer.data.IS_DEVELOPMENT_MODE
 import com.mohsenniazmand.maptracer.presentation.ui.AppPage
 import com.mohsenniazmand.maptracer.presentation.ui.theme.primaryBlue
 import com.mohsenniazmand.maptracer.presentation.viewmodel.AuthViewModel
@@ -78,20 +79,121 @@ fun SignUpScreen(
     var usernameText by remember { mutableStateOf(TextFieldValue("")) }
     var emailText by remember { mutableStateOf(TextFieldValue("")) }
     var isEmailError by remember { mutableStateOf(false) }
-    val emailRegex = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")
-    var emailConfirmationCodeText by remember { mutableStateOf(TextFieldValue("")) }
-    var passwordText by remember { mutableStateOf(TextFieldValue("")) }
-    var confirmPasswordText by remember { mutableStateOf(TextFieldValue("")) }
+    val emailRegex = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
     var emailConfirmed by remember { mutableStateOf(false) }
     var passwordVisible by remember { mutableStateOf(false) }
     var confirmPasswordVisible by remember { mutableStateOf(false) }
     var passwordsMismatch by remember { mutableStateOf(false) }
+    var emailConfirmationCodeText by remember { mutableStateOf(TextFieldValue("")) }
+    var passwordText by remember { mutableStateOf(TextFieldValue("")) }
+    var confirmPasswordText by remember { mutableStateOf(TextFieldValue("")) }
+
+    // Add validation state variables
+    var usernameError by remember { mutableStateOf("") }
+    var passwordError by remember { mutableStateOf("") }
+    var confirmPasswordError by remember { mutableStateOf("") }
+    var confirmationCodeError by remember { mutableStateOf("") }
 
     val focusManager = LocalFocusManager.current
     val usernameFocusRequester = remember { FocusRequester() } // Initialized using remember
     val fPasswordFocusRequester = remember { FocusRequester() }
     val sPasswordFocusRequester = remember { FocusRequester() }
     val confirmationCodeFocusRequester = remember { FocusRequester() }
+
+    // Get string resources for validation
+    val usernameLabelText = stringResource(id = R.string.username)
+    val passwordLabelText = stringResource(id = R.string.password)
+    val confirmPasswordLabelText = stringResource(id = R.string.confirm_password)
+    val confirmationCodeLabelText = stringResource(id = R.string.email_confirmation_code)
+    val isRequiredText = stringResource(id = R.string.is_required)
+    val mustBeAtLeast3CharactersText = stringResource(id = R.string.must_be_at_least_3_characters)
+    val mustBeAtLeast8CharactersText = stringResource(id = R.string.must_be_at_least_8_characters)
+    val mustBeAtLeast6DigitsText = stringResource(id = R.string.must_be_at_least_6_digits)
+    val mustContainUppercaseLowercaseText = stringResource(id = R.string.must_contain_uppercase_lowercase)
+    val passwordsNotEqualText = stringResource(id = R.string.passwords_are_not_equal)
+
+    // Validation function
+    fun validateFields(): Boolean {
+        var isValid = true
+        
+        // Username validation
+        if (usernameText.text.isBlank()) {
+            usernameError = "$usernameLabelText $isRequiredText"
+            isValid = false
+        } else if (!IS_DEVELOPMENT_MODE && usernameText.text.length < 3) {
+            usernameError = "$usernameLabelText $mustBeAtLeast3CharactersText"
+            isValid = false
+        } else {
+            usernameError = ""
+        }
+        
+        // Password validation
+        if (passwordText.text.isBlank()) {
+            passwordError = "$passwordLabelText $isRequiredText"
+            isValid = false
+        } else if (!IS_DEVELOPMENT_MODE) {
+            if (passwordText.text.length < 8) {
+                passwordError = "$passwordLabelText $mustBeAtLeast8CharactersText"
+                isValid = false
+            } else if (!passwordText.text.any { it.isUpperCase() } || !passwordText.text.any { it.isLowerCase() }) {
+                passwordError = "$passwordLabelText $mustContainUppercaseLowercaseText"
+                isValid = false
+            } else {
+                passwordError = ""
+            }
+        } else {
+            passwordError = ""
+        }
+        
+        // Confirm password validation
+        if (confirmPasswordText.text.isBlank()) {
+            confirmPasswordError = "$confirmPasswordLabelText $isRequiredText"
+            isValid = false
+        } else if (passwordText.text != confirmPasswordText.text) {
+            confirmPasswordError = passwordsNotEqualText
+            isValid = false
+        } else {
+            confirmPasswordError = ""
+        }
+        
+        // Confirmation code validation
+        if (emailConfirmationCodeText.text.isBlank()) {
+            confirmationCodeError = "$confirmationCodeLabelText $isRequiredText"
+            isValid = false
+        } else if (!IS_DEVELOPMENT_MODE && emailConfirmationCodeText.text.length != 6) {
+            confirmationCodeError = "$confirmationCodeLabelText $mustBeAtLeast6DigitsText"
+            isValid = false
+        } else {
+            confirmationCodeError = ""
+        }
+        
+        return isValid
+    }
+
+    // Clear errors when user starts typing
+    LaunchedEffect(usernameText.text) {
+        if (usernameError.isNotEmpty() && usernameText.text.isNotBlank()) {
+            usernameError = ""
+        }
+    }
+    
+    LaunchedEffect(passwordText.text) {
+        if (passwordError.isNotEmpty() && passwordText.text.isNotBlank()) {
+            passwordError = ""
+        }
+    }
+    
+    LaunchedEffect(confirmPasswordText.text) {
+        if (confirmPasswordError.isNotEmpty() && confirmPasswordText.text.isNotBlank()) {
+            confirmPasswordError = ""
+        }
+    }
+    
+    LaunchedEffect(emailConfirmationCodeText.text) {
+        if (confirmationCodeError.isNotEmpty() && emailConfirmationCodeText.text.isNotBlank()) {
+            confirmationCodeError = ""
+        }
+    }
 
 
     AppPage(
@@ -218,7 +320,7 @@ fun SignUpScreen(
                                 singleLine = true,
                                 value = usernameText,
                                 onValueChange = { usernameText = it },
-                                label = { Text(text = stringResource(id = R.string.username)) },
+                                label = { Text(text = usernameLabelText) },
                                 leadingIcon = {
                                     Icon(
                                         imageVector = Icons.Outlined.Person,
@@ -235,7 +337,11 @@ fun SignUpScreen(
                                     onNext = { fPasswordFocusRequester.requestFocus() }
                                 ),
                                 shape = RoundedCornerShape(12.dp), // Consistent rounded corners
-                                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
+                                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
+                                isError = usernameError.isNotEmpty(),
+                                supportingText = if (usernameError.isNotEmpty()) {
+                                    { Text(text = usernameError, color = MaterialTheme.colorScheme.error) }
+                                } else null
                             )
 
                             OutlinedTextField(
@@ -247,7 +353,7 @@ fun SignUpScreen(
                                     passwordsMismatch =
                                         it.text != confirmPasswordText.text && confirmPasswordText.text.isNotBlank()
                                 },
-                                label = { Text(text = stringResource(id = R.string.password)) },
+                                label = { Text(text = passwordLabelText) },
                                 leadingIcon = {
                                     Icon(
                                         imageVector = Icons.Outlined.Lock,
@@ -281,7 +387,11 @@ fun SignUpScreen(
                                     onNext = { sPasswordFocusRequester.requestFocus() }
                                 ),
                                 shape = RoundedCornerShape(12.dp),
-                                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
+                                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
+                                isError = passwordError.isNotEmpty(),
+                                supportingText = if (passwordError.isNotEmpty()) {
+                                    { Text(text = passwordError, color = MaterialTheme.colorScheme.error) }
+                                } else null
                             )
 
                             OutlinedTextField(
@@ -291,7 +401,7 @@ fun SignUpScreen(
                                     confirmPasswordText = it
                                     passwordsMismatch = passwordText.text != it.text
                                 },
-                                label = { Text(text = stringResource(R.string.confirm_password)) },
+                                label = { Text(text = confirmPasswordLabelText) },
                                 leadingIcon = {
                                     Icon(
                                         imageVector = Icons.Outlined.Lock,
@@ -312,10 +422,10 @@ fun SignUpScreen(
                                         )
                                     }
                                 },
-                                isError = passwordsMismatch, // Show error if passwords don't match
+                                isError = confirmPasswordError.isNotEmpty() || passwordsMismatch,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(bottom = if (passwordsMismatch) 4.dp else 16.dp) // Adjust padding for error message
+                                    .padding(bottom = 16.dp)
                                     .focusRequester(sPasswordFocusRequester),
                                 visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                                 keyboardOptions = KeyboardOptions.Default.copy(
@@ -326,26 +436,17 @@ fun SignUpScreen(
                                     onNext = { confirmationCodeFocusRequester.requestFocus() }
                                 ),
                                 shape = RoundedCornerShape(12.dp),
-                                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
+                                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
+                                supportingText = if (confirmPasswordError.isNotEmpty()) {
+                                    { Text(text = confirmPasswordError, color = MaterialTheme.colorScheme.error) }
+                                } else null
                             )
-                            if (passwordsMismatch) {
-                                Text(
-                                    text = stringResource(R.string.passwords_are_not_equal),
-                                    color = MaterialTheme.colorScheme.error,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 24.dp)
-                                        .padding(bottom = 8.dp)
-                                )
-                            }
-
 
                             OutlinedTextField(
                                 singleLine = true,
                                 value = emailConfirmationCodeText,
                                 onValueChange = { emailConfirmationCodeText = it },
-                                label = { Text(text = stringResource(R.string.email_confirmation_code)) },
+                                label = { Text(text = confirmationCodeLabelText) },
                                 leadingIcon = {
                                     Icon(
                                         painter = painterResource(id = R.drawable.key), // New icon for key
@@ -367,7 +468,11 @@ fun SignUpScreen(
                                     }
                                 ),
                                 shape = RoundedCornerShape(12.dp),
-                                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
+                                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
+                                isError = confirmationCodeError.isNotEmpty(),
+                                supportingText = if (confirmationCodeError.isNotEmpty()) {
+                                    { Text(text = confirmationCodeError, color = MaterialTheme.colorScheme.error) }
+                                } else null
                             )
                         } else {
                             // Email confirmation form
@@ -443,30 +548,13 @@ fun SignUpScreen(
                                     ).show()
                                 }
                             } else { // Second stage: Sign Up
-                                if (passwordText.text != confirmPasswordText.text) {
-                                    passwordsMismatch = true
-                                    Toast.makeText(
-                                        mContext,
-                                        mContext.getString(R.string.passwords_are_not_equal),
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                    return@Button
-                                }
-                                passwordsMismatch = false // Reset error state if they match
-
-                                if (usernameText.text.isNotBlank() && emailText.text.isNotBlank() && passwordText.text.isNotBlank() && emailConfirmationCodeText.text.isNotBlank()) {
+                                if (validateFields()) {
                                     authViewModel.signUp(
                                         emailText.text,
                                         passwordText.text,
                                         usernameText.text,
                                         emailConfirmationCodeText.text
                                     )
-                                } else {
-                                    Toast.makeText(
-                                        mContext,
-                                        mContext.getString(R.string.please_fill_all_fields_for_signup),
-                                        Toast.LENGTH_SHORT
-                                    ).show()
                                 }
                             }
                         },

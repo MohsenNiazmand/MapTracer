@@ -63,6 +63,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mohsenniazmand.maptracer.R
+import com.mohsenniazmand.maptracer.data.IS_DEVELOPMENT_MODE
 import com.mohsenniazmand.maptracer.data.model.LoginResponse
 import com.mohsenniazmand.maptracer.presentation.ui.modal.PrivacyPolicyModal
 import com.mohsenniazmand.maptracer.presentation.ui.modal.TermsAndConditionsModal
@@ -91,6 +92,10 @@ fun LoginScreen(
     var usernameText by remember { mutableStateOf(TextFieldValue("")) }
     var passwordText by remember { mutableStateOf(TextFieldValue("")) }
 
+    // Add validation state variables
+    var usernameError by remember { mutableStateOf("") }
+    var passwordError by remember { mutableStateOf("") }
+
     val passwordFocusRequester = FocusRequester()
     val focusManager = LocalFocusManager.current
 
@@ -103,6 +108,53 @@ fun LoginScreen(
         usernameText = TextFieldValue("")
         passwordText = TextFieldValue("")
         authViewModel.clearStates() // Clear any previous login states
+    }
+
+    // Clear errors when user starts typing
+    LaunchedEffect(usernameText.text) {
+        if (usernameError.isNotEmpty() && usernameText.text.isNotBlank()) {
+            usernameError = ""
+        }
+    }
+    
+    LaunchedEffect(passwordText.text) {
+        if (passwordError.isNotEmpty() && passwordText.text.isNotBlank()) {
+            passwordError = ""
+        }
+    }
+
+    // Get string resources for validation
+    val usernameOrEmailText = stringResource(id = R.string.username_or_email)
+    val passwordLabelText = stringResource(id = R.string.password)
+    val isRequiredText = stringResource(id = R.string.is_required)
+    val mustBeAtLeast3CharactersText = stringResource(id = R.string.must_be_at_least_3_characters)
+    val mustBeAtLeast8CharactersText = stringResource(id = R.string.must_be_at_least_8_characters)
+
+    // Validation function
+    fun validateFields(): Boolean {
+        var isValid = true
+        
+        if (usernameText.text.isBlank()) {
+            usernameError = "$usernameOrEmailText $isRequiredText"
+            isValid = false
+        } else if (!IS_DEVELOPMENT_MODE && usernameText.text.length < 3) {
+            usernameError = "$usernameOrEmailText $mustBeAtLeast3CharactersText"
+            isValid = false
+        } else {
+            usernameError = ""
+        }
+        
+        if (passwordText.text.isBlank()) {
+            passwordError = "$passwordLabelText $isRequiredText"
+            isValid = false
+        } else if (!IS_DEVELOPMENT_MODE && passwordText.text.length < 8) {
+            passwordError = "$passwordLabelText $mustBeAtLeast8CharactersText"
+            isValid = false
+        } else {
+            passwordError = ""
+        }
+        
+        return isValid
     }
 
     if (showTermsAndConditions) {
@@ -231,7 +283,11 @@ fun LoginScreen(
                             onNext = { passwordFocusRequester.requestFocus() }
                         ),
                         shape = RoundedCornerShape(12.dp), // Slightly more rounded corners
-                        textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
+                        textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
+                        isError = usernameError.isNotEmpty(),
+                        supportingText = if (usernameError.isNotEmpty()) {
+                            { Text(text = usernameError, color = MaterialTheme.colorScheme.error) }
+                        } else null
                     )
 
                     OutlinedTextField(
@@ -268,24 +324,22 @@ fun LoginScreen(
                         keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(
                             onDone = {
-                                if (usernameText.text.isNotBlank() && passwordText.text.isNotBlank()) {
+                                if (validateFields()) {
                                     authViewModel.login(
                                         usernameText.text,
                                         passwordText.text,
                                         mContext.getString(R.string.admin_users_are_not_allowed_to_log_in)
                                     )
-                                } else {
-                                    Toast.makeText(
-                                        mContext,
-                                        mContext.getString(R.string.registration_unsuccessful_please_fill_all_fields),
-                                        Toast.LENGTH_SHORT
-                                    ).show()
                                 }
                                 focusManager.clearFocus()
                             }
                         ),
                         shape = RoundedCornerShape(12.dp), // Slightly more rounded corners
-                        textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
+                        textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
+                        isError = passwordError.isNotEmpty(),
+                        supportingText = if (passwordError.isNotEmpty()) {
+                            { Text(text = passwordError, color = MaterialTheme.colorScheme.error) }
+                        } else null
                     )
 
                     Spacer(modifier = Modifier.height(32.dp)) // Space after password field
@@ -298,18 +352,12 @@ fun LoginScreen(
                 ) {
                     Button(
                         onClick = {
-                            if (usernameText.text.isNotBlank() && passwordText.text.isNotBlank()) {
+                            if (validateFields()) {
                                 authViewModel.login(
                                     usernameText.text,
                                     passwordText.text,
                                     mContext.getString(R.string.admin_users_are_not_allowed_to_log_in)
                                 )
-                            } else {
-                                Toast.makeText(
-                                    mContext,
-                                    mContext.getString(R.string.registration_unsuccessful_please_fill_all_fields),
-                                    Toast.LENGTH_SHORT
-                                ).show()
                             }
                         },
                         colors = ButtonDefaults.buttonColors(primaryBlue),
