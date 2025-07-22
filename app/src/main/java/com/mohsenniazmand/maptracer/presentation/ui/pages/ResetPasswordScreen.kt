@@ -52,6 +52,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.mohsenniazmand.maptracer.R
+import com.mohsenniazmand.maptracer.data.IS_DEVELOPMENT_MODE
 import com.mohsenniazmand.maptracer.presentation.ui.AppPage
 import com.mohsenniazmand.maptracer.presentation.ui.theme.primaryBlue
 import com.mohsenniazmand.maptracer.presentation.viewmodel.AuthViewModel
@@ -77,9 +78,90 @@ fun ResetPasswordScreen(
     var passwordsMismatch by remember { mutableStateOf(false) } // State for password mismatch error
     var isCodeError by remember { mutableStateOf(false) } // State for confirmation code error (if needed)
 
+    // Add validation state variables
+    var passwordError by remember { mutableStateOf("") }
+    var confirmPasswordError by remember { mutableStateOf("") }
+    var confirmationCodeError by remember { mutableStateOf("") }
+
     val focusManager = LocalFocusManager.current
     val fPasswordFocusRequester = remember { FocusRequester() }
     val sPasswordFocusRequester = remember { FocusRequester() }
+
+    // Get string resources for validation
+    val passwordLabelText = stringResource(id = R.string.new_password)
+    val confirmPasswordLabelText = stringResource(id = R.string.retype_new_password)
+    val confirmationCodeLabelText = stringResource(id = R.string.email_confirmation_code)
+    val isRequiredText = stringResource(id = R.string.is_required)
+    val mustBeAtLeast8CharactersText = stringResource(id = R.string.must_be_at_least_8_characters)
+    val mustBeAtLeast6DigitsText = stringResource(id = R.string.must_be_at_least_6_digits)
+    val mustContainUppercaseLowercaseText = stringResource(id = R.string.must_contain_uppercase_lowercase)
+    val passwordsNotEqualText = stringResource(id = R.string.passwords_are_not_equal)
+
+    // Validation function
+    fun validateFields(): Boolean {
+        var isValid = true
+        
+        // Password validation
+        if (passwordText.text.isBlank()) {
+            passwordError = "$passwordLabelText $isRequiredText"
+            isValid = false
+        } else if (!IS_DEVELOPMENT_MODE) {
+            if (passwordText.text.length < 8) {
+                passwordError = "$passwordLabelText $mustBeAtLeast8CharactersText"
+                isValid = false
+            } else if (!passwordText.text.any { it.isUpperCase() } || !passwordText.text.any { it.isLowerCase() }) {
+                passwordError = "$passwordLabelText $mustContainUppercaseLowercaseText"
+                isValid = false
+            } else {
+                passwordError = ""
+            }
+        } else {
+            passwordError = ""
+        }
+        
+        // Confirm password validation
+        if (confirmPasswordText.text.isBlank()) {
+            confirmPasswordError = "$confirmPasswordLabelText $isRequiredText"
+            isValid = false
+        } else if (passwordText.text != confirmPasswordText.text) {
+            confirmPasswordError = passwordsNotEqualText
+            isValid = false
+        } else {
+            confirmPasswordError = ""
+        }
+        
+        // Confirmation code validation
+        if (emailConfirmationCodeText.text.isBlank()) {
+            confirmationCodeError = "$confirmationCodeLabelText $isRequiredText"
+            isValid = false
+        } else if (!IS_DEVELOPMENT_MODE && emailConfirmationCodeText.text.length != 6) {
+            confirmationCodeError = "$confirmationCodeLabelText $mustBeAtLeast6DigitsText"
+            isValid = false
+        } else {
+            confirmationCodeError = ""
+        }
+        
+        return isValid
+    }
+
+    // Clear errors when user starts typing
+    LaunchedEffect(passwordText.text) {
+        if (passwordError.isNotEmpty() && passwordText.text.isNotBlank()) {
+            passwordError = ""
+        }
+    }
+    
+    LaunchedEffect(confirmPasswordText.text) {
+        if (confirmPasswordError.isNotEmpty() && confirmPasswordText.text.isNotBlank()) {
+            confirmPasswordError = ""
+        }
+    }
+    
+    LaunchedEffect(emailConfirmationCodeText.text) {
+        if (confirmationCodeError.isNotEmpty() && emailConfirmationCodeText.text.isNotBlank()) {
+            confirmationCodeError = ""
+        }
+    }
 
 
     AppPage(appBarTitle = stringResource(R.string.new_password)) {
@@ -150,7 +232,7 @@ fun ResetPasswordScreen(
                             modifier = Modifier.size(24.dp).padding(start = 8.dp)
                         )
                     },
-                    isError = isCodeError, // Enable error state for code
+                    isError = confirmationCodeError.isNotEmpty(),
                     placeholder = { Text(text = "123456") },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -163,7 +245,10 @@ fun ResetPasswordScreen(
                         onNext = { fPasswordFocusRequester.requestFocus() }
                     ),
                     shape = RoundedCornerShape(12.dp), // Consistent rounded corners
-                    textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
+                    textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
+                    supportingText = if (confirmationCodeError.isNotEmpty()) {
+                        { Text(text = confirmationCodeError, color = MaterialTheme.colorScheme.error) }
+                    } else null
                 )
                 // Optional: Add a Text for code error message if isCodeError is true
 
@@ -211,7 +296,11 @@ fun ResetPasswordScreen(
                         onNext = { sPasswordFocusRequester.requestFocus() }
                     ),
                     shape = RoundedCornerShape(12.dp), // Consistent rounded corners
-                    textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
+                    textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
+                    isError = passwordError.isNotEmpty(),
+                    supportingText = if (passwordError.isNotEmpty()) {
+                        { Text(text = passwordError, color = MaterialTheme.colorScheme.error) }
+                    } else null
                 )
 
                 // Re-type New Password Field
@@ -231,11 +320,11 @@ fun ResetPasswordScreen(
                         )
                     },
                     trailingIcon = {
-                        val image = if (passwordVisible)
+                        val image = if (confirmPasswordVisible)
                             R.drawable.visibility
                         else R.drawable.visibility_off
-                        val description = if (passwordVisible) "Hide password" else "Show password"
-                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                        val description = if (confirmPasswordVisible) "Hide password" else "Show password"
+                        IconButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
                             Icon(
                                 painter = painterResource(id = image),
                                 contentDescription = description,
@@ -243,11 +332,11 @@ fun ResetPasswordScreen(
                             )
                         }
                     },
-                    isError = passwordsMismatch, // Show error if passwords don't match
+                    isError = confirmPasswordError.isNotEmpty() || passwordsMismatch,
                     placeholder = { Text(text = "********") }, // Placeholder text
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = if (passwordsMismatch) 4.dp else 24.dp) // Adjust padding for error message
+                        .padding(bottom = 24.dp)
                         .focusRequester(sPasswordFocusRequester),
                     visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions.Default.copy(
@@ -261,46 +350,21 @@ fun ResetPasswordScreen(
                         }
                     ),
                     shape = RoundedCornerShape(12.dp), // Consistent rounded corners
-                    textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
+                    textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
+                    supportingText = if (confirmPasswordError.isNotEmpty()) {
+                        { Text(text = confirmPasswordError, color = MaterialTheme.colorScheme.error) }
+                    } else null
                 )
-                if (passwordsMismatch) {
-                    Text(
-                        text = stringResource(R.string.passwords_are_not_equal), // Reusing existing string for password mismatch
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 24.dp)
-                            .padding(bottom = 8.dp)
-                    )
-                }
 
                 Spacer(modifier = Modifier.height(48.dp)) // Space before the Confirm button
 
                 Button(
                     onClick = {
-                        if (passwordText.text != confirmPasswordText.text) {
-                            passwordsMismatch = true
-                            Toast.makeText(
-                                mContext,
-                                mContext.getString(R.string.passwords_are_not_equal), // Reusing string
-                                Toast.LENGTH_SHORT
-                            ).show()
-                            return@Button
-                        }
-                        passwordsMismatch = false // Reset error state if they match
-
-                        if (passwordText.text.isNotBlank() && confirmPasswordText.text.isNotBlank() && emailConfirmationCodeText.text.isNotBlank()) {
+                        if (validateFields()) {
                             authViewModel.resetPassword(
                                 confirmationCode = emailConfirmationCodeText.text,
                                 password = passwordText.text
                             )
-                        } else {
-                            Toast.makeText(
-                                mContext,
-                                mContext.getString(R.string.all_fields_are_required), // New string resource for all fields required
-                                Toast.LENGTH_SHORT
-                            ).show()
                         }
                     },
                     colors = ButtonDefaults.buttonColors(primaryBlue),

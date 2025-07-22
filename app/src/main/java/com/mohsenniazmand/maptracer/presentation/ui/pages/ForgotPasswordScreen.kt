@@ -67,7 +67,7 @@ fun ForgotPasswordScreen(
 
     var emailText by remember { mutableStateOf(TextFieldValue("")) }
     var isEmailError by remember { mutableStateOf(false) } // Renamed for clarity
-    val emailRegex = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")
+    val emailRegex = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
 
     val focusManager = LocalFocusManager.current
 

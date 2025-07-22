@@ -59,7 +59,7 @@
     <string name="t_and_c_4">We take reasonable technical and organizational measures to protect your personal information collected through this application. The information that is stored in our database is limited to your personal information and your traffic route or location is not continuously recorded or stored. Only if you are part of a group, your last location will be temporarily saved in your profile and this information will not be publicly visible.</string>
     <string name="t_and_c_5">We reserve the right to update, modify, or change these terms and conditions at any time without prior notice. Your continued use of the App after such modifications will constitute your acceptance of the updated terms.</string>
     <string name="t_and_c_6">We reserve the right to terminate or suspend your account and access to the App at our sole discretion, without prior notice or liability, for any reason.</string>
-    <string name="t_and_c_7">These terms and conditions are governed by and construed in accordance with the laws of [Your Jurisdiction]. Any disputes arising under or in connection with these terms shall be subject to the exclusive jurisdiction of the courts in [Your Jurisdiction].</string>
+    <string name="t_and_c_7">These terms and conditions are governed by and construed in accordance with your country\'s laws. Any disputes arising under or in connection with these terms shall be subject to the exclusive jurisdiction of the courts in your country.</string>
     <string name="t_and_c_8">If you have any questions or concerns regarding these terms and conditions, please contact us at</string>
     <string name="join_space">Join space</string>
     <string name="joined_the_space">Joined the space</string>
