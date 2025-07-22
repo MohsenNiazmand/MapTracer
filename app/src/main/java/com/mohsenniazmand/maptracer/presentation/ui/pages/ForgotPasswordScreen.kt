@@ -99,7 +99,6 @@ fun ForgotPasswordScreen(
                             mContext.getString(R.string.a_password_reset_link_has_been_sent_to_your_email),
                             Toast.LENGTH_SHORT
                         ).show()
-                        println("Email Text : " + emailText.text)
                         authViewModel.setResetEmail(emailText.text)
                         onSendClicked()
                     }

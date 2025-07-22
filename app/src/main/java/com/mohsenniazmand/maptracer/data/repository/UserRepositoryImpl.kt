@@ -65,7 +65,7 @@ class UserRepositoryImpl @Inject constructor(
         try {
             userDao.delete(userId)
         }catch (e:Throwable){
-            println(e.message)
+            // Log error silently in production
         }
     }
 

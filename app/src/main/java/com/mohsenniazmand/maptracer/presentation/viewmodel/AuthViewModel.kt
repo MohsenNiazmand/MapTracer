@@ -132,7 +132,6 @@ class AuthViewModel @Inject constructor(
     fun resetPassword(confirmationCode: String, password: String) {
         viewModelScope.launch {
             _resetPasswordState.value = ResultBody.Loading
-            println(resetEmail.value)
             if (resetEmail.value != null) {
                 _resetPasswordState.value =
                     resetPasswordUseCase((resetEmail.value ?: ""), confirmationCode, password)
