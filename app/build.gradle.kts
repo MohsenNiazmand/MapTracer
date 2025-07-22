@@ -1,3 +1,6 @@
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -8,13 +11,20 @@ plugins {
 
 }
 
+// Load key.properties file
+val keyPropertiesFile = rootProject.file("key.properties")
+val keyProperties = Properties()
+if (keyPropertiesFile.exists()) {
+    keyProperties.load(FileInputStream(keyPropertiesFile))
+}
+
 android {
     signingConfigs {
         create("release") {
-            storeFile = file("/mnt/D/projects/mine/MapTracer/key/releasekey.jks")
-            storePassword = "3020350980Mn!"
-            keyPassword = "moh1995SEN"
-            keyAlias = "eagleKey"
+            storeFile = file(keyProperties["storeFile"] as String)
+            storePassword = keyProperties["storePassword"] as String
+            keyPassword = keyProperties["keyPassword"] as String
+            keyAlias = keyProperties["keyAlias"] as String
         }
     }
     namespace = "com.mnz.maptracer"
