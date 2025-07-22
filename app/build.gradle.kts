@@ -17,11 +17,11 @@ android {
             keyAlias = "eagleKey"
         }
     }
-    namespace = "com.mohsenniazmand.maptracer"
+    namespace = "com.mnz.maptracer"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.mohsenniazmand.maptracer"
+        applicationId = "com.mnz.maptracer"
         minSdk = 23
         targetSdk = 35
         versionCode = 1
