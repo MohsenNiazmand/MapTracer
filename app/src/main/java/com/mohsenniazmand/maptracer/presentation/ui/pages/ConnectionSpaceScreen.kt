@@ -381,11 +381,13 @@ fun ConnectionSpaceScreen(
 
 @Composable
 fun SpaceItem(space: Space,onSpaceClick: () -> Unit) {
+
+    val isFull = (space.membersCount ?: 0) >= 10
     Card(
         shape = RoundedCornerShape(12.dp), // Consistent 12dp corner radius
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), // Use theme surface color
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp), // Consistent elevation
-        onClick = onSpaceClick,
+        onClick = if (isFull) { {} } else onSpaceClick,
         modifier = Modifier
             .fillMaxWidth()
             .height(80.dp) // Consistent height
@@ -406,8 +408,8 @@ fun SpaceItem(space: Space,onSpaceClick: () -> Unit) {
             )
 
             Text(
-                text = if(space.membersCount==5) stringResource(R.string.full_capacity) else stringResource(id = R.string.members_count) + " : ${space.membersCount}",
-                style = MaterialTheme.typography.bodyLarge.copy(color = if(space.membersCount==5) errorRed else MaterialTheme.colorScheme.onSurfaceVariant), // Use onSurfaceVariant for members count color
+                text = if(isFull) stringResource(R.string.full_capacity) else stringResource(id = R.string.members_count) + " : ${space.membersCount}",
+                style = MaterialTheme.typography.bodyLarge.copy(color = if(isFull) errorRed else MaterialTheme.colorScheme.onSurfaceVariant), // Use onSurfaceVariant for members count color
             )
         }
     }
