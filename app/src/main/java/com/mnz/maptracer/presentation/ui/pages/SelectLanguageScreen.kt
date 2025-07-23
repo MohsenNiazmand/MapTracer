@@ -1,8 +1,6 @@
 package com.mnz.maptracer.presentation.ui.pages
 
 import android.widget.Toast
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,15 +9,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -30,13 +30,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mnz.maptracer.R
-import com.mnz.maptracer.presentation.ui.AppPage
 import com.mnz.maptracer.presentation.ui.theme.primaryBlue
 import com.mnz.maptracer.presentation.viewmodel.UserViewModel
 import com.mnz.maptracer.util.LocaleManager
@@ -58,68 +55,9 @@ fun SelectLanguageScreen(
 
     val scrollController = rememberScrollState()
 
-    AppPage(appBarTitle = null) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 24.dp)
-                .verticalScroll(scrollController), // Scrollable for the whole content
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween // Distribute space evenly
-        ) {
-            // Text at the top
-            Text(
-                stringResource(id = R.string.selectLanguage),
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.padding(top = 80.dp) // Add some top padding if needed
-            )
-
-            // Language Selection Cards in the middle
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f), // Occupy available space
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center // Center the cards vertically
-            ) {
-                LanguageSelectionCard(
-                    flagResId = R.drawable.england_flag,
-                    languageText = "English",
-                    isSelected = selectedLanguage == Language.ENGLISH,
-                    onClick = {
-                        selectedLanguage = Language.ENGLISH
-                        userViewModel.changeLanguage("en")
-                        LocaleManager.updateLocale(mContext, "en")
-                    }
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-
-                LanguageSelectionCard(
-                    flagResId = R.drawable.iran_flag,
-                    languageText = "فارسی",
-                    isSelected = selectedLanguage == Language.PERSIAN,
-                    onClick = {
-                        selectedLanguage = Language.PERSIAN
-                        userViewModel.changeLanguage("fa")
-                        LocaleManager.updateLocale(mContext, "fa")
-                    }
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-
-                LanguageSelectionCard(
-                    flagResId = R.drawable.uae_flag,
-                    languageText = "العربیه",
-                    isSelected = selectedLanguage == Language.ARABIC,
-                    onClick = {
-                        selectedLanguage = Language.ARABIC
-                        userViewModel.changeLanguage("ar")
-                        LocaleManager.updateLocale(mContext, "ar")
-                    }
-                )
-            }
-
-            // Continue Button at the bottom
-            Button(
+    Scaffold(
+        floatingActionButton = {
+            FloatingActionButton(
                 onClick = {
                     if (selectedLanguage != null) {
                         onSelectLanguageToSignIn()
@@ -131,20 +69,68 @@ fun SelectLanguageScreen(
                         ).show()
                     }
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = primaryBlue),
+                // --- MODIFIED LINE (Improved disabled colors) ---
+                containerColor = if (selectedLanguage != null) primaryBlue else Color(0xFFCCCCCC), // Lighter gray for disabled
+                contentColor = if (selectedLanguage != null) Color.White else Color(0xFF666666), // Darker gray for disabled icon
+                // --- MODIFIED LINE ---
+                shape = RoundedCornerShape(50)
+            ) {
+                Icon(Icons.Filled.ArrowForward, contentDescription = "Continue")
+            }
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues) // Ensures content stays within Scaffold's bounds
+                .padding(horizontal = 24.dp, vertical = 24.dp)
+                .verticalScroll(scrollController),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                stringResource(id = R.string.selectLanguage),
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.padding(top = 80.dp)
+            )
+
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp),
-                shape = RoundedCornerShape(12.dp)
+                    .weight(1f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
             ) {
-                Text(
-                    text = when (currentLanguage) {
-                        "en" -> "Continue"
-                        "fa" -> "ادامه"
-                        "ar" -> "استمرار"
-                        else -> "Continue" // Fallback
-                    },
-                    style = MaterialTheme.typography.labelLarge.copy(color = Color.White)
+                LanguageSelectionCard(
+                    languageText = "English",
+                    isSelected = selectedLanguage == Language.ENGLISH,
+                    onClick = {
+                        selectedLanguage = Language.ENGLISH
+                        userViewModel.changeLanguage("en")
+                        LocaleManager.updateLocale(mContext, "en")
+                    }
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+
+                LanguageSelectionCard(
+                    languageText = "فارسی",
+                    isSelected = selectedLanguage == Language.PERSIAN,
+                    onClick = {
+                        selectedLanguage = Language.PERSIAN
+                        userViewModel.changeLanguage("fa")
+                        LocaleManager.updateLocale(mContext, "fa")
+                    }
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+
+                LanguageSelectionCard(
+                    languageText = "العربیه",
+                    isSelected = selectedLanguage == Language.ARABIC,
+                    onClick = {
+                        selectedLanguage = Language.ARABIC
+                        userViewModel.changeLanguage("ar")
+                        LocaleManager.updateLocale(mContext, "ar")
+                    }
                 )
             }
         }
@@ -154,7 +140,6 @@ fun SelectLanguageScreen(
 
 @Composable
 fun LanguageSelectionCard(
-    flagResId: Int,
     languageText: String,
     isSelected: Boolean,
     onClick: () -> Unit,
@@ -163,28 +148,20 @@ fun LanguageSelectionCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .height(110.dp)
+            .height(64.dp)
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 6.dp else 2.dp),
-        border = if (isSelected) BorderStroke(3.dp, primaryBlue) else null,
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        colors = CardDefaults.cardColors(containerColor = if (isSelected) primaryBlue else Color.White)
     ) {
         Column(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Image(
-                painter = painterResource(id = flagResId),
-                contentDescription = null,
-                modifier = Modifier.size(40.dp),
-                contentScale = ContentScale.Crop
-            )
-            Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = languageText,
-                style = MaterialTheme.typography.headlineSmall
+                style = MaterialTheme.typography.bodyLarge.copy(color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface)
             )
         }
     }

@@ -91,9 +91,9 @@ import com.mnz.maptracer.util.supportWideScreen
 import com.yalantis.ucrop.UCrop
 
 val languages = listOf(
-    Language(name = "English", code = "en", flagRes = R.drawable.england_flag),
-    Language(name = "فارسی", code = "fa", flagRes = R.drawable.iran_flag),
-    Language(name = "العربیه", code = "ar", flagRes = R.drawable.uae_flag)
+    Language(name = "English", code = "en"),
+    Language(name = "فارسی", code = "fa"),
+    Language(name = "العربیه", code = "ar")
 )
 
 @SuppressLint("ContextCastToActivity")
@@ -520,9 +520,7 @@ fun ProfileScreen(
                             onLanguageSelected = { lng ->
                                 if (currentLanguage != lng) {
                                     userViewModel.changeLanguage(lng)
-                                    (mContext as? Activity)?.let { activity ->
-                                        activity.recreate()
-                                    }
+                                    (mContext as? Activity)?.recreate()
                                 }
                             }
                         )

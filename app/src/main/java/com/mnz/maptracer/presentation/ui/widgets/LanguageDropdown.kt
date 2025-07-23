@@ -1,16 +1,12 @@
 package com.mnz.maptracer.presentation.ui.widgets
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.ExposedDropdownMenuBox
@@ -25,8 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -67,13 +61,13 @@ fun LanguageDropdown(
                 Text(text = stringResource(id = R.string.language))
                 selectedLanguage?.let { language ->
                     Row {
-                        Image(
-                            painter = painterResource(id = language.flagRes),
-                            contentDescription = null,
-                            modifier = Modifier.size(24.dp),
-                            contentScale = ContentScale.Crop
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
+//                        Image(
+//                            painter = painterResource(id = language.flagRes),
+//                            contentDescription = null,
+//                            modifier = Modifier.size(24.dp),
+//                            contentScale = ContentScale.Crop
+//                        )
+//                        Spacer(modifier = Modifier.width(8.dp))
                         Text(text = language.name, fontSize = 18.sp, color = Color.Black)
                     }
 
@@ -92,13 +86,13 @@ fun LanguageDropdown(
                         Row(
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Image(
-                                painter = painterResource(id = language.flagRes),
-                                contentDescription = null,
-                                modifier = Modifier.size(24.dp),
-                                contentScale = ContentScale.Crop
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
+//                            Image(
+//                                painter = painterResource(id = language.flagRes),
+//                                contentDescription = null,
+//                                modifier = Modifier.size(24.dp),
+//                                contentScale = ContentScale.Crop
+//                            )
+//                            Spacer(modifier = Modifier.width(8.dp))
                             Text(text = language.name, fontSize = 16.sp, color = Color.Black)
                         }
                     },

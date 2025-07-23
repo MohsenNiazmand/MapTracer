@@ -132,7 +132,7 @@
     <string name="please_enter_correct_info">Please enter correct information</string>
     <string name="sign_in_to_your_account">Sign In To Your Account</string>
     <string name="language">Language</string>
-    <string name="selectLanguage">Select Language</string>
+    <string name="selectLanguage">Select a preferred language</string>
     <string name="english">English</string>
     <string name="persian">Persian</string>
     <string name="ctinue">Continue</string>

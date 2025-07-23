@@ -131,7 +131,7 @@
     <string name="please_enter_correct_info">يرجى إدخال معلومات صحيحة</string>
     <string name="sign_in_to_your_account">تسجيل الدخول إلى حسابك</string>
     <string name="language">اللغة</string>
-    <string name="selectLanguage">اختر اللغة</string>
+    <string name="selectLanguage">اختر اللغة المفضلة</string>
     <string name="english">الإنجليزية</string>
     <string name="persian">الفارسية</string>
     <string name="ctinue">استمر</string>
