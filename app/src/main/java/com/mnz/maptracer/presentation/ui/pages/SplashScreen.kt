@@ -37,10 +37,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import com.mnz.maptracer.BuildConfig
 import com.mnz.maptracer.R
 import com.mnz.maptracer.data.APP_VERSION
+import com.mnz.maptracer.data.model.AppVersion
 import com.mnz.maptracer.data.model.User
+import com.mnz.maptracer.presentation.ui.components.UpdateDialog
 import com.mnz.maptracer.presentation.ui.theme.darkAccent
 import com.mnz.maptracer.presentation.viewmodel.AuthViewModel
 import com.mnz.maptracer.presentation.viewmodel.SpaceViewModel
@@ -62,8 +64,11 @@ fun SplashPage(
     val tokenState by authViewModel.token.collectAsState()
     val userState by userViewModel.user.collectAsState()
     val errorState by userViewModel.errorState.collectAsState()
+    val checkVersionState by authViewModel.checkVersionState.collectAsState()
     val mContext = LocalContext.current;
     var errorHappen by remember { mutableStateOf(false) }
+    var showUpdateDialog by remember { mutableStateOf(false) }
+    var currentAppVersion by remember { mutableStateOf<AppVersion?>(null) }
 
     when (errorState) {
         is Throwable -> {
@@ -83,13 +88,50 @@ fun SplashPage(
 
     LaunchedEffect(Unit) {
         delay(1000)
+        // اگر کاربر لاگین است، چک کردن نسخه
         if (tokenState?.isNotBlank() == true) {
-            userViewModel.fetchUserFromServer()
+            authViewModel.checkVersion()
         } else {
+            // اگر لاگین نیست، مستقیماً به صفحه انتخاب زبان
             onSplashToSelectLanguage()
-
         }
     }
+
+    // تابع برای ادامه روند عادی
+    fun continueToNextStep() {
+        userViewModel.fetchUserFromServer()
+    }
+
+    // مدیریت نتیجه چک کردن نسخه
+    LaunchedEffect(checkVersionState) {
+        when (checkVersionState) {
+            is ResultBody.Success -> {
+                val appVersion = (checkVersionState as ResultBody.Success<AppVersion>).data
+                currentAppVersion = appVersion
+                
+                // مقایسه با نسخه فعلی اپ
+                val currentVersionCode = BuildConfig.VERSION_CODE
+                if (appVersion.versionCode > currentVersionCode) {
+                    showUpdateDialog = true
+                } else {
+                    // اگر آپدیت نیاز نیست، ادامه روند عادی
+                    continueToNextStep()
+                }
+            }
+            is ResultBody.Error -> {
+                // اگر خطا در چک کردن نسخه، ادامه روند عادی
+                continueToNextStep()
+            }
+            is ResultBody.Loading -> {
+                // در حال چک کردن نسخه
+            }
+            null -> {
+                // initial state
+            }
+        }
+    }
+
+
 
     when (userState) {
         is ResultBody.Loading -> {
@@ -134,6 +176,30 @@ fun SplashPage(
         .clickable {
 
         }) {
+        
+        // نمایش Dialog آپدیت
+        if (showUpdateDialog && currentAppVersion != null) {
+            UpdateDialog(
+                appVersion = currentAppVersion!!,
+                onUpdateClick = {
+                    // باز کردن لینک دانلود
+                    val intent = android.content.Intent(android.content.Intent.ACTION_VIEW).apply {
+                        data = android.net.Uri.parse(currentAppVersion!!.downloadLink)
+                    }
+                    mContext.startActivity(intent)
+                    
+                    // اگر force update نباشد، دیالوگ بسته می‌شود
+                    if (!currentAppVersion!!.force) {
+                        showUpdateDialog = false
+                        continueToNextStep()
+                    }
+                },
+                onDismiss = {
+                    showUpdateDialog = false
+                    continueToNextStep()
+                }
+            )
+        }
         Column(
             modifier = Modifier
                 .fillMaxWidth(),

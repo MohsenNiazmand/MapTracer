@@ -1,5 +1,6 @@
 package com.mnz.maptracer.domain.usecase
 
+import com.mnz.maptracer.data.model.AppVersion
 import com.mnz.maptracer.data.model.CommonResponse
 import com.mnz.maptracer.data.model.ConfirmationCodeResponse
 import com.mnz.maptracer.data.model.ForgotPasswordResponse
@@ -66,5 +67,11 @@ class RemoveTokensUseCase @Inject constructor(private val repository: AuthReposi
 class DeleteAccountUseCase @Inject constructor(private val repository: AuthRepository) {
     suspend operator fun invoke(): ResultBody<CommonResponse> {
         return repository.deleteAccount()
+    }
+}
+
+class CheckVersionUseCase @Inject constructor(private val repository: AuthRepository) {
+    suspend operator fun invoke(): ResultBody<AppVersion> {
+        return repository.checkVersion()
     }
 }

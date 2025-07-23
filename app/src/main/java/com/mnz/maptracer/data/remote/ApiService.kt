@@ -15,6 +15,7 @@ import com.mnz.maptracer.data.model.PaginatedResponse
 import com.mnz.maptracer.data.model.RefreshTokenResponse
 import com.mnz.maptracer.data.model.ResetPasswordRequest
 import com.mnz.maptracer.data.model.ResetPasswordResponse
+import com.mnz.maptracer.data.model.AppVersion
 import com.mnz.maptracer.data.model.SignInRequest
 import com.mnz.maptracer.data.model.SignUpRequest
 import com.mnz.maptracer.data.model.Space
@@ -113,4 +114,7 @@ interface ApiService {
 
     @GET("spaces/get-last-locations")
     suspend fun getLastLocations(@Query("spaceId") spaceId: Int) : Response<List<User>?>
+
+    @GET("app-version")
+    suspend fun checkVersion(): Response<AppVersion>
 }

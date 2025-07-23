@@ -98,6 +98,12 @@
     <string name="verification">التحقق</string>
     <string name="new_password">كلمة مرور جديدة</string>
     <string name="gallery">المعرض</string>
+    <string name="update_available_message">إصدار جديد من التطبيق متاح. يرجى التحديث للحصول على أحدث الميزات والتحسينات.</string>
+    <string name="version_info">الإصدار: %1$s</string>
+    <string name="file_size">حجم الملف: %1$s</string>
+    <string name="update_now">تحديث</string>
+    <string name="later">لاحقًا</string>
+    <string name="retry">إعادة المحاولة</string>
     <string name="camera">الكاميرا</string>
     <string name="leave">ترك</string>
     <string name="new_join_request">طلب انضمام جديد</string>
@@ -152,7 +158,6 @@
     <string name="the_owner_of_space_removed_that">قام صاحب الفضاء بإزالة ذلك</string>
     <string name="left_the_space">غادر الفضاء</string>
     <string name="removed">تمت ازالته</string>
-    <string name="retry">إعادة المحاولة</string>
     <string name="full_capacity">القدرة الكاملة</string>
     <string name="admin_users_are_not_allowed_to_log_in">"لا يُسمح لمستخدمي الإدارة بتسجيل الدخول."</string>
     <string name="retype_new_password">"أعد كتابة كلمة المرور الجديدة"</string>

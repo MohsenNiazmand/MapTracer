@@ -1,5 +1,6 @@
 package com.mnz.maptracer.domain.repository
 
+import com.mnz.maptracer.data.model.AppVersion
 import com.mnz.maptracer.data.model.CommonResponse
 import com.mnz.maptracer.data.model.ConfirmationCodeResponse
 import com.mnz.maptracer.data.model.ForgotPasswordResponse
@@ -32,4 +33,5 @@ interface AuthRepository {
     suspend fun removeTokens()
     suspend fun deleteAccount(): ResultBody<CommonResponse>
     suspend fun insertUser(user: User)
+    suspend fun checkVersion(): ResultBody<AppVersion>
 }

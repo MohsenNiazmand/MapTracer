@@ -98,6 +98,12 @@
     <string name="verification">Verification</string>
     <string name="new_password">New Password</string>
     <string name="gallery">Gallery</string>
+    <string name="update_available_message">A new version of the app is available. Please update to get the latest features and improvements.</string>
+    <string name="version_info">Version: %1$s</string>
+    <string name="file_size">File Size: %1$s</string>
+    <string name="update_now">Update</string>
+    <string name="later">Later</string>
+    <string name="retry">Retry</string>
     <string name="camera">Camera</string>
     <string name="leave">Leave</string>
     <string name="new_join_request">New Join Request</string>
@@ -153,7 +159,6 @@
     <string name="the_owner_of_space_removed_that">The owner of space removed that</string>
     <string name="left_the_space">left the space</string>
     <string name="removed">removed</string>
-    <string name="retry">Retry</string>
     <string name="full_capacity">Full capacity</string>
     <string name="admin_users_are_not_allowed_to_log_in">"Admin users are not allowed to log in."</string>
     <string name="retype_new_password">"Re-type new password"</string>

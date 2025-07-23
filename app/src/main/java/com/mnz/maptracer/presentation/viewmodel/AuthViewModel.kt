@@ -2,11 +2,13 @@ package com.mnz.maptracer.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mnz.maptracer.data.model.AppVersion
 import com.mnz.maptracer.data.model.CommonResponse
 import com.mnz.maptracer.data.model.ConfirmationCodeResponse
 import com.mnz.maptracer.data.model.ForgotPasswordResponse
 import com.mnz.maptracer.data.model.LoginResponse
 import com.mnz.maptracer.data.model.ResetPasswordResponse
+import com.mnz.maptracer.domain.usecase.CheckVersionUseCase
 import com.mnz.maptracer.domain.usecase.DeleteAccountUseCase
 import com.mnz.maptracer.domain.usecase.ForgotPasswordUseCase
 import com.mnz.maptracer.domain.usecase.GetRefreshTokenUseCase
@@ -37,7 +39,8 @@ class AuthViewModel @Inject constructor(
     private val removeTokensUseCase: RemoveTokensUseCase,
     private val logoutUseCase: LogoutUseCase,
     private val deleteAccountUseCase: DeleteAccountUseCase,
-    private  val secureStorage: SecureStorage,
+    private val checkVersionUseCase: CheckVersionUseCase,
+    private val secureStorage: SecureStorage,
 
 
 
@@ -66,6 +69,8 @@ class AuthViewModel @Inject constructor(
     private val _resetPasswordState = MutableStateFlow<ResultBody<ResetPasswordResponse>?>(null)
     val resetPasswordState: StateFlow<ResultBody<ResetPasswordResponse>?> get() = _resetPasswordState
 
+    private val _checkVersionState = MutableStateFlow<ResultBody<AppVersion>?>(null)
+    val checkVersionState: StateFlow<ResultBody<AppVersion>?> get() = _checkVersionState
 
     private val _token = MutableStateFlow<String?>(null)
     val token: StateFlow<String?> = _token
@@ -159,6 +164,13 @@ class AuthViewModel @Inject constructor(
         }
     }
 
+    fun checkVersion() {
+        viewModelScope.launch {
+            _checkVersionState.value = ResultBody.Loading
+            _checkVersionState.value = checkVersionUseCase()
+        }
+    }
+
     fun clearStates() {
         _loginState.value = null
         _logoutState.value = null
@@ -167,5 +179,6 @@ class AuthViewModel @Inject constructor(
         _signUpState.value = null
         _forgotPasswordState.value = null
         _resetPasswordState.value = null
+        _checkVersionState.value = null
     }
 }

@@ -7,6 +7,7 @@ import com.mnz.maptracer.data.model.ConfirmationCodeResponse
 import com.mnz.maptracer.data.model.ForgotPasswordRequest
 import com.mnz.maptracer.data.model.ForgotPasswordResponse
 import com.mnz.maptracer.data.model.LoginResponse
+import com.mnz.maptracer.data.model.AppVersion
 import com.mnz.maptracer.data.model.ResetPasswordRequest
 import com.mnz.maptracer.data.model.ResetPasswordResponse
 import com.mnz.maptracer.data.model.SignInRequest
@@ -124,6 +125,15 @@ class AuthRepositoryImpl @Inject constructor(
     override suspend fun forgotPassword(email: String): ResultBody<ForgotPasswordResponse> {
         return try {
             val response = apiService.forgotPassword(ForgotPasswordRequest(email))
+            ErrorHandler.handle(response)
+        } catch (e: Throwable) {
+            ErrorHandler.handle(e)
+        }
+    }
+
+    override suspend fun checkVersion(): ResultBody<AppVersion> {
+        return try {
+            val response = apiService.checkVersion()
             ErrorHandler.handle(response)
         } catch (e: Throwable) {
             ErrorHandler.handle(e)

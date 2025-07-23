@@ -114,6 +114,7 @@ fun MainNavigationComposable(
 
         composable(SelectLanguage.route) {
             SelectLanguageScreen(
+                authViewModel=authViewModel,
                 userViewModel = userViewModel,
                 onSelectLanguageToSignIn = {
                     navController.navigate(Login.route) {

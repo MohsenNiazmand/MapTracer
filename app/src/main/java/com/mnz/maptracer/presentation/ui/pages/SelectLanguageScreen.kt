@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,10 +34,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.mnz.maptracer.BuildConfig
 import com.mnz.maptracer.R
+import com.mnz.maptracer.data.model.AppVersion
+import com.mnz.maptracer.presentation.ui.components.UpdateDialog
 import com.mnz.maptracer.presentation.ui.theme.primaryBlue
+import com.mnz.maptracer.presentation.viewmodel.AuthViewModel
 import com.mnz.maptracer.presentation.viewmodel.UserViewModel
 import com.mnz.maptracer.util.LocaleManager
+import com.mnz.maptracer.util.ResultBody
 
 
 enum class Language {
@@ -47,20 +53,56 @@ enum class Language {
 fun SelectLanguageScreen(
     onSelectLanguageToSignIn: () -> Unit = {},
     userViewModel: UserViewModel,
+    authViewModel: AuthViewModel,
 ) {
     val mContext = LocalContext.current
     val currentLanguage by userViewModel.currentLanguage.collectAsState()
+    val checkVersionState by authViewModel.checkVersionState.collectAsState()
 
     var selectedLanguage by remember { mutableStateOf<Language?>(null) }
+    var showUpdateDialog by remember { mutableStateOf(false) }
+    var currentAppVersion by remember { mutableStateOf<AppVersion?>(null) }
+    var languageSelected by remember { mutableStateOf(false) }
 
     val scrollController = rememberScrollState()
+
+    // مدیریت نتیجه چک کردن نسخه
+    LaunchedEffect(checkVersionState) {
+        when (checkVersionState) {
+            is ResultBody.Success -> {
+                val appVersion = (checkVersionState as ResultBody.Success<AppVersion>).data
+                currentAppVersion = appVersion
+                
+                // مقایسه با نسخه فعلی اپ
+                val currentVersionCode = BuildConfig.VERSION_CODE
+                if (appVersion.versionCode > currentVersionCode) {
+                    showUpdateDialog = true
+                } else {
+                    // اگر آپدیت نیاز نیست، ادامه روند عادی
+                    onSelectLanguageToSignIn()
+                }
+            }
+            is ResultBody.Error -> {
+                // اگر خطا در چک کردن نسخه، ادامه روند عادی
+                onSelectLanguageToSignIn()
+            }
+            is ResultBody.Loading -> {
+                // در حال چک کردن نسخه
+            }
+            null -> {
+                // initial state
+            }
+        }
+    }
 
     Scaffold(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
                     if (selectedLanguage != null) {
-                        onSelectLanguageToSignIn()
+                        languageSelected = true
+                        // ابتدا چک کردن نسخه
+                        authViewModel.checkVersion()
                     } else {
                         Toast.makeText(
                             mContext,
@@ -79,6 +121,31 @@ fun SelectLanguageScreen(
             }
         }
     ) { paddingValues ->
+        
+        // نمایش Dialog آپدیت
+        if (showUpdateDialog && currentAppVersion != null) {
+            UpdateDialog(
+                appVersion = currentAppVersion!!,
+                onUpdateClick = {
+                    // باز کردن لینک دانلود
+                    val intent = android.content.Intent(android.content.Intent.ACTION_VIEW).apply {
+                        data = android.net.Uri.parse(currentAppVersion!!.downloadLink)
+                    }
+                    mContext.startActivity(intent)
+                    
+                    // اگر force update نباشد، دیالوگ بسته می‌شود
+                    if (!currentAppVersion!!.force) {
+                        showUpdateDialog = false
+                        onSelectLanguageToSignIn()
+                    }
+                },
+                onDismiss = {
+                    showUpdateDialog = false
+                    onSelectLanguageToSignIn()
+                }
+            )
+        }
+        
         Column(
             modifier = Modifier
                 .fillMaxSize()
