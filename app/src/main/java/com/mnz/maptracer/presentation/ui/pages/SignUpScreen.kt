@@ -410,11 +410,11 @@ fun SignUpScreen(
                                     )
                                 },
                                 trailingIcon = {
-                                    val image = if (passwordVisible)
+                                    val image = if (confirmPasswordVisible)
                                         R.drawable.visibility
                                     else R.drawable.visibility_off
-                                    val description = if (passwordVisible) "Hide password" else "Show password"
-                                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                                    val description = if (confirmPasswordVisible) "Hide password" else "Show password"
+                                    IconButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
                                         Icon(
                                             painter = painterResource(id = image),
                                             contentDescription = description,

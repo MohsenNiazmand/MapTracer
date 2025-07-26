@@ -1,12 +1,13 @@
 package com.mnz.maptracer.data
 
 const val TAG = "ForegroundWorker"
-const val IS_LOCAL_SERVER = true
-const val IS_DEVELOPMENT_MODE = true
+const val IS_LOCAL_SERVER = false
+const val IS_DEVELOPMENT_MODE = false
 
-//const val BASE_URL = "https://maptracer.liara.run/"
+const val BASE_URL = "https://maptracer.liara.run/"
+
 const val COMPANY_EMAIL = "map.tracer.co@gmail.com"
-const val BASE_URL = "https://192.168.216.229:3000/"
+//const val BASE_URL = "https://192.168.216.229:3000/"
 
 object SocketEvents {
     const val LOCATION_UPDATE = "locationUpdate"
