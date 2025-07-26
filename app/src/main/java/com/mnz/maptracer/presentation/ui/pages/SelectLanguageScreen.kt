@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -16,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -64,30 +66,27 @@ fun SelectLanguageScreen(
     var currentAppVersion by remember { mutableStateOf<AppVersion?>(null) }
     var languageSelected by remember { mutableStateOf(false) }
 
-    val scrollController = rememberScrollState()
+    val isLoading = checkVersionState is ResultBody.Loading
+    val isFabEnabled = selectedLanguage != null && !isLoading
 
-    // مدیریت نتیجه چک کردن نسخه
     LaunchedEffect(checkVersionState) {
         when (checkVersionState) {
             is ResultBody.Success -> {
                 val appVersion = (checkVersionState as ResultBody.Success<AppVersion>).data
                 currentAppVersion = appVersion
-                
-                // مقایسه با نسخه فعلی اپ
+
                 val currentVersionCode = BuildConfig.VERSION_CODE
                 if (appVersion.versionCode > currentVersionCode) {
                     showUpdateDialog = true
                 } else {
-                    // اگر آپدیت نیاز نیست، ادامه روند عادی
                     onSelectLanguageToSignIn()
                 }
             }
             is ResultBody.Error -> {
-                // اگر خطا در چک کردن نسخه، ادامه روند عادی
                 onSelectLanguageToSignIn()
             }
             is ResultBody.Loading -> {
-                // در حال چک کردن نسخه
+                // Handled by isLoading flag, no direct action here
             }
             null -> {
                 // initial state
@@ -99,11 +98,10 @@ fun SelectLanguageScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
-                    if (selectedLanguage != null) {
+                    if (selectedLanguage != null && !isLoading) {
                         languageSelected = true
-                        // ابتدا چک کردن نسخه
                         authViewModel.checkVersion()
-                    } else {
+                    } else if (selectedLanguage == null) {
                         Toast.makeText(
                             mContext,
                             mContext.getString(R.string.please_choose_your_language),
@@ -111,29 +109,32 @@ fun SelectLanguageScreen(
                         ).show()
                     }
                 },
-                // --- MODIFIED LINE (Improved disabled colors) ---
-                containerColor = if (selectedLanguage != null) primaryBlue else Color(0xFFCCCCCC), // Lighter gray for disabled
-                contentColor = if (selectedLanguage != null) Color.White else Color(0xFF666666), // Darker gray for disabled icon
-                // --- MODIFIED LINE ---
+                containerColor = if (isFabEnabled) primaryBlue else Color(0xFFCCCCCC),
+                contentColor = if (isFabEnabled) Color.White else Color(0xFF666666),
                 shape = RoundedCornerShape(50)
             ) {
-                Icon(Icons.Filled.ArrowForward, contentDescription = "Continue")
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Icon(Icons.Filled.ArrowForward, contentDescription = "Continue")
+                }
             }
         }
     ) { paddingValues ->
-        
-        // نمایش Dialog آپدیت
+
         if (showUpdateDialog && currentAppVersion != null) {
             UpdateDialog(
                 appVersion = currentAppVersion!!,
                 onUpdateClick = {
-                    // باز کردن لینک دانلود
                     val intent = android.content.Intent(android.content.Intent.ACTION_VIEW).apply {
                         data = android.net.Uri.parse(currentAppVersion!!.downloadLink)
                     }
                     mContext.startActivity(intent)
-                    
-                    // اگر force update نباشد، دیالوگ بسته می‌شود
+
                     if (!currentAppVersion!!.force) {
                         showUpdateDialog = false
                         onSelectLanguageToSignIn()
@@ -145,13 +146,13 @@ fun SelectLanguageScreen(
                 }
             )
         }
-        
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues) // Ensures content stays within Scaffold's bounds
+                .padding(paddingValues)
                 .padding(horizontal = 24.dp, vertical = 24.dp)
-                .verticalScroll(scrollController),
+                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
