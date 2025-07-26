@@ -11,6 +11,7 @@ import com.mnz.maptracer.data.model.ConnectionStatus
 import com.mnz.maptracer.data.model.DeleteSpaceResponse
 import com.mnz.maptracer.data.model.LeaveSpaceResponse
 import com.mnz.maptracer.data.model.ManageSpaceResponse
+import com.mnz.maptracer.data.model.ForceLogoutEvent
 import com.mnz.maptracer.data.model.ManageUserSpaceResponse
 import com.mnz.maptracer.data.model.NewJoinRequest
 import com.mnz.maptracer.data.model.PaginatedResponse
@@ -97,6 +98,7 @@ class SpaceViewModel @Inject constructor(
     var declineMemberResponse: StateFlow<ManageSpaceResponse?> = socketManager.declineMemberResponse
     var removeMemberResponse: StateFlow<ManageSpaceResponse?> = socketManager.removeMemberResponse
     var activeUsers: StateFlow<List<Int>?> = socketManager.activeUsers
+    var forceLogoutEvent: StateFlow<ForceLogoutEvent?> = socketManager.forceLogoutEvent
 
     private val _locationUpdates = MutableStateFlow<List<ReceivedLocationResponse>>(emptyList())
     val locationUpdates: StateFlow<List<ReceivedLocationResponse>> get() = _locationUpdates
@@ -110,8 +112,8 @@ class SpaceViewModel @Inject constructor(
     val token: StateFlow<String?> get() = _token
 
 
-    private val _performForceLogout = MutableStateFlow<Boolean>(false)
-    val performForceLogout: StateFlow<Boolean> get() = _performForceLogout
+    private val _performForceLogout = MutableStateFlow<ForceLogoutEvent?>(null)
+    val performForceLogout: StateFlow<ForceLogoutEvent?> get() = _performForceLogout
 
 
     init {
@@ -129,9 +131,9 @@ class SpaceViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            socketManager.forceLogoutEvent.collect { isForced ->
-                if (isForced) {
-                    _performForceLogout.value = true
+            socketManager.forceLogoutEvent.collect { forceLogoutEvent ->
+                forceLogoutEvent?.let {
+                    _performForceLogout.value = it
                     performForcedLogout()
                 }
             }
@@ -228,7 +230,7 @@ class SpaceViewModel @Inject constructor(
     }
 
     fun acknowledgeForceLogout() {
-        _performForceLogout.value = false
+        _performForceLogout.value = null
     }
 
 

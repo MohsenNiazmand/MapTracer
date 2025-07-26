@@ -37,8 +37,8 @@ object RepositoryModule {
 
     @Provides
     @Singleton
-    fun provideSpaceRepository(apiService: ApiService) : SpaceRepository{
-        return SpaceRepositoryImpl(apiService)
+    fun provideSpaceRepository(apiService: ApiService,secureStorage: SecureStorage,) : SpaceRepository{
+        return SpaceRepositoryImpl(apiService,secureStorage)
     }
 
     @Provides

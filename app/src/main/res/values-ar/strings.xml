@@ -98,6 +98,9 @@
     <string name="verification">التحقق</string>
     <string name="new_password">كلمة مرور جديدة</string>
     <string name="gallery">المعرض</string>
+    <string name="force_logout_message">تم تسجيل خروجك لأسباب أمنية.</string>
+    <string name="new_login_force_logout_message">تم تسجيل خروجك لأنك سجلت الدخول على جهاز آخر.</string>
+    <string name="admin_deletion_force_logout_message">تم حذف حسابك من قبل المدير.</string>
     <string name="update_available_message">إصدار جديد من التطبيق متاح. يرجى التحديث للحصول على أحدث الميزات والتحسينات.</string>
     <string name="version_info">الإصدار: %1$s</string>
     <string name="file_size">حجم الملف: %1$s</string>
@@ -174,7 +177,6 @@
     <string name="please_fill_all_fields_for_signup">الرجاء ملء جميع الحقول للتسجيل.</string>
     <string name="enter_email_for_reset">أدخل عنوان بريدك الإلكتروني لتلقي رابط إعادة تعيين كلمة المرور.</string>
     <string name="password_reset_successful">تمت إعادة تعيين كلمة المرور بنجاح!</string>
-    <string name="force_logout_message">لقد سجلت الدخول من جهاز آخر. تم تسجيل خروجك من هذا الجهاز.</string>
     <string name="is_required">مطلوب</string>
     <string name="must_be_at_least_3_characters">يجب أن يكون على الأقل 3 أحرف</string>
     <string name="must_be_at_least_8_characters">يجب أن يكون على الأقل 8 أحرف</string>

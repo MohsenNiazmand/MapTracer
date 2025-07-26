@@ -12,10 +12,12 @@ import com.mnz.maptracer.data.remote.ApiService
 import com.mnz.maptracer.domain.repository.SpaceRepository
 import com.mnz.maptracer.util.ErrorHandler
 import com.mnz.maptracer.util.ResultBody
+import com.mnz.maptracer.util.SecureStorage
 import javax.inject.Inject
 
 class SpaceRepositoryImpl @Inject constructor(
-    private val apiService: ApiService
+    private val apiService: ApiService,
+    private val secureStorage: SecureStorage
     ) : SpaceRepository{
     override suspend fun createSpace(name: String, password:String): ResultBody<Space> {
         return try {
@@ -81,6 +83,9 @@ class SpaceRepositoryImpl @Inject constructor(
             if (response.isSuccessful && response.body() != null) {
                 ResultBody.Success(response.body()!!)
             } else {
+                if(response.code()==404){
+                    secureStorage.saveSpaceId(-1)
+                }
                 ErrorHandler.handle(response)
             }
         } catch (e: Throwable) {

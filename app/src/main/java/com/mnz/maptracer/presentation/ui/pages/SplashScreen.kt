@@ -39,7 +39,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.mnz.maptracer.BuildConfig
 import com.mnz.maptracer.R
-import com.mnz.maptracer.data.APP_VERSION
 import com.mnz.maptracer.data.model.AppVersion
 import com.mnz.maptracer.data.model.User
 import com.mnz.maptracer.presentation.ui.components.UpdateDialog
@@ -88,45 +87,36 @@ fun SplashPage(
 
     LaunchedEffect(Unit) {
         delay(1000)
-        // اگر کاربر لاگین است، چک کردن نسخه
         if (tokenState?.isNotBlank() == true) {
             authViewModel.checkVersion()
         } else {
-            // اگر لاگین نیست، مستقیماً به صفحه انتخاب زبان
             onSplashToSelectLanguage()
         }
     }
 
-    // تابع برای ادامه روند عادی
     fun continueToNextStep() {
         userViewModel.fetchUserFromServer()
     }
 
-    // مدیریت نتیجه چک کردن نسخه
     LaunchedEffect(checkVersionState) {
         when (checkVersionState) {
             is ResultBody.Success -> {
                 val appVersion = (checkVersionState as ResultBody.Success<AppVersion>).data
                 currentAppVersion = appVersion
                 
-                // مقایسه با نسخه فعلی اپ
                 val currentVersionCode = BuildConfig.VERSION_CODE
                 if (appVersion.versionCode > currentVersionCode) {
                     showUpdateDialog = true
                 } else {
-                    // اگر آپدیت نیاز نیست، ادامه روند عادی
                     continueToNextStep()
                 }
             }
             is ResultBody.Error -> {
-                // اگر خطا در چک کردن نسخه، ادامه روند عادی
                 continueToNextStep()
             }
             is ResultBody.Loading -> {
-                // در حال چک کردن نسخه
             }
             null -> {
-                // initial state
             }
         }
     }
@@ -135,12 +125,10 @@ fun SplashPage(
 
     when (userState) {
         is ResultBody.Loading -> {
-//                    LinearProgressIndicator(Modifier.fillMaxWidth())
 
         }
 
         is ResultBody.Success -> {
-//                    Text()
             LaunchedEffect(key1 = userState) {
                 val spaceId=(userState as ResultBody.Success<User>).data.spaceId
                 if(spaceId!=null){
@@ -177,18 +165,15 @@ fun SplashPage(
 
         }) {
         
-        // نمایش Dialog آپدیت
         if (showUpdateDialog && currentAppVersion != null) {
             UpdateDialog(
                 appVersion = currentAppVersion!!,
                 onUpdateClick = {
-                    // باز کردن لینک دانلود
                     val intent = android.content.Intent(android.content.Intent.ACTION_VIEW).apply {
                         data = android.net.Uri.parse(currentAppVersion!!.downloadLink)
                     }
                     mContext.startActivity(intent)
                     
-                    // اگر force update نباشد، دیالوگ بسته می‌شود
                     if (!currentAppVersion!!.force) {
                         showUpdateDialog = false
                         continueToNextStep()
@@ -245,7 +230,7 @@ fun SplashPage(
             }
 
 
-            Text(text= APP_VERSION, style = MaterialTheme.typography.bodyMedium)
+            Text(text= BuildConfig.VERSION_NAME, style = MaterialTheme.typography.bodyMedium)
             Spacer(modifier = Modifier.height(32.dp))
 
 

@@ -98,6 +98,9 @@
     <string name="verification">Verification</string>
     <string name="new_password">New Password</string>
     <string name="gallery">Gallery</string>
+    <string name="force_logout_message">You have been logged out due to security reasons.</string>
+    <string name="new_login_force_logout_message">You have been logged out because you logged in on another device.</string>
+    <string name="admin_deletion_force_logout_message">Your account has been deleted by the administrator.</string>
     <string name="update_available_message">A new version of the app is available. Please update to get the latest features and improvements.</string>
     <string name="version_info">Version: %1$s</string>
     <string name="file_size">File Size: %1$s</string>
@@ -175,7 +178,6 @@
     <string name="please_fill_all_fields_for_signup">Please fill all fields to sign up.</string>
     <string name="enter_email_for_reset">Enter your email address to receive a password reset link.</string>
     <string name="password_reset_successful">Password has been reset successfully!</string>
-    <string name="force_logout_message">You\'ve logged in from another device. You have been logged out from this device.</string>
     <string name="is_required">is required</string>
     <string name="must_be_at_least_3_characters">must be at least 3 characters</string>
     <string name="must_be_at_least_8_characters">must be at least 8 characters</string>

@@ -5,6 +5,7 @@ import com.mnz.maptracer.data.BASE_URL
 import com.mnz.maptracer.data.SocketEvents
 import com.mnz.maptracer.data.model.ConnectionStatus
 import com.mnz.maptracer.data.model.DeleteSpaceResponse
+import com.mnz.maptracer.data.model.ForceLogoutEvent
 import com.mnz.maptracer.data.model.LeaveSpaceResponse
 import com.mnz.maptracer.data.model.ManageSpaceResponse
 import com.mnz.maptracer.data.model.NewJoinRequest
@@ -70,8 +71,8 @@ class SocketManager @Inject constructor(
     private val _activeUsers = MutableStateFlow<List<Int>>(emptyList())
     val activeUsers: StateFlow<List<Int>> = _activeUsers.asStateFlow()
 
-    private val _forceLogoutEvent = MutableStateFlow<Boolean>(false)
-    val forceLogoutEvent: StateFlow<Boolean> = _forceLogoutEvent.asStateFlow()
+    private val _forceLogoutEvent = MutableStateFlow<ForceLogoutEvent?>(null)
+    val forceLogoutEvent: StateFlow<ForceLogoutEvent?> = _forceLogoutEvent.asStateFlow()
 
     // پرچم listenersSet باید همیشه به همراه socket=null ریست شود.
     private var listenersSet = false
@@ -119,7 +120,7 @@ class SocketManager @Inject constructor(
 
         // 4. بازنشانی پرچم‌های مربوط به وضعیت اتصال و forceLogout
         _connectionStatus.value = ConnectionStatus.DISCONNECTED
-        _forceLogoutEvent.value = false // ⭐️ مهمترین قسمت: این پرچم را ریست می‌کند تا رویداد forceLogout دوباره قابل دریافت باشد
+        _forceLogoutEvent.value = null // ⭐️ مهمترین قسمت: این پرچم را ریست می‌کند تا رویداد forceLogout دوباره قابل دریافت باشد
 
         // 5. مقداردهی اولیه مجدد سوکت
         initializeSocket()
@@ -230,7 +231,7 @@ class SocketManager @Inject constructor(
                 _connectionStatus.update { ConnectionStatus.CONNECTED }
                 reconnectAttempts = 0
                 isIntentionalDisconnect = false
-                _forceLogoutEvent.value = false // بازنشانی پرچم forceLogout در صورت اتصال موفق
+                _forceLogoutEvent.value = null // بازنشانی پرچم forceLogout در صورت اتصال موفق
             }
 
             socket.on(Socket.EVENT_DISCONNECT) { args ->
@@ -498,9 +499,12 @@ class SocketManager @Inject constructor(
 
     fun listenForceLogout() {
         socket?.on(SocketEvents.FORCE_LOGOUT) { args ->
-            Logger.info(message = "Received forceLogout event from server.")
+            val response = args[0] as JSONObject
+            val reason = response.getString("reason")
+            
+            Logger.info(message = "Received forceLogout event from server with reason: $reason")
             isIntentionalDisconnect = true
-            _forceLogoutEvent.value = true
+            _forceLogoutEvent.value = ForceLogoutEvent(reason = reason)
         }
     }
 

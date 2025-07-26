@@ -98,6 +98,9 @@
     <string name="enter_new_password">رمز عبور جدید را وارد کنید</string>
     <string name="at_least_8_digits">حداقل 8 رقم</string>
     <string name="forgot_password">رمز عبور را فراموش کرده‌اید</string>
+    <string name="force_logout_message">شما به دلایل امنیتی از سیستم خارج شده‌اید.</string>
+    <string name="new_login_force_logout_message">شما از سیستم خارج شده‌اید زیرا در دستگاه دیگری وارد شده‌اید.</string>
+    <string name="admin_deletion_force_logout_message">حساب کاربری شما توسط مدیر سیستم حذف شده است.</string>
     <string name="verification">تأیید</string>
     <string name="new_password">رمز عبور جدید</string>
     <string name="gallery">گالری</string>
@@ -178,7 +181,6 @@
     <string name="please_fill_all_fields_for_signup">لطفاً برای ثبت نام، تمام فیلدها را پر کنید.</string>
     <string name="enter_email_for_reset">ایمیل خود را وارد کنید تا لینک بازیابی رمز عبور برایتان ارسال شود.</string>
     <string name="password_reset_successful">رمز عبور با موفقیت بازنشانی شد!</string>
-    <string name="force_logout_message">شما از دستگاه دیگری وارد شدید. از این دستگاه خارج شدید.</string>
     <string name="is_required">الزامی است</string>
     <string name="must_be_at_least_3_characters">باید حداقل 3 کاراکتر باشد</string>
     <string name="must_be_at_least_8_characters">باید حداقل 8 کاراکتر باشد</string>

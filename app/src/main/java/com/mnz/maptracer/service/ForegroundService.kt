@@ -505,10 +505,11 @@ class ForegroundService : Service() {
     private fun observeForceLogoutEvent() {
         serviceScope.launch {
             try {
-                socketManager.forceLogoutEvent.collect { forceLogout ->
-                    if (forceLogout) {
-                        Logger.info(message = "Force logout received, stopping service")
+                socketManager.forceLogoutEvent.collect { forceLogoutEvent ->
+                    forceLogoutEvent?.let {
+                        Logger.info(message = "Force logout received, stopping service. Reason: ${it.reason}")
                         secureStorage.saveSpaceId(-1)
+                        // Optionally, you can show a notification or log different messages based on reason
                         stopSelf()
                     }
                 }

@@ -305,10 +305,16 @@ fun MaterialPage(
     }
 
     LaunchedEffect(performForceLogout) {
-        if (performForceLogout) {
+        performForceLogout?.let { forceLogoutEvent ->
+            val message = when (forceLogoutEvent.reason) {
+                "new_login" -> mContext.getString(R.string.new_login_force_logout_message)
+                "admin_deletion" -> mContext.getString(R.string.admin_deletion_force_logout_message)
+                else -> mContext.getString(R.string.force_logout_message)
+            }
+            
             Toast.makeText(
                 mContext,
-                mContext.getString(R.string.force_logout_message), // You'll need to define this string resource
+                message,
                 Toast.LENGTH_LONG
             ).show()
             userViewModel.userId?.let { userViewModel.deleteUserFromDb(it) }
