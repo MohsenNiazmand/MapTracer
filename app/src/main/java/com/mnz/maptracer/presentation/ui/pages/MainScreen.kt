@@ -43,9 +43,11 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.mnz.maptracer.R
+import com.mnz.maptracer.data.model.JoinRequest
 import com.mnz.maptracer.data.model.ManageUserSpaceResponse
 import com.mnz.maptracer.data.model.User
 import com.mnz.maptracer.presentation.ui.dialogs.NewJoinRequestDialog
+import com.mnz.maptracer.presentation.ui.dialogs.PendingJoinRequestsDialog
 import com.mnz.maptracer.presentation.ui.navigation.ConnectedSpace
 import com.mnz.maptracer.presentation.ui.navigation.ConnectionSpace
 import com.mnz.maptracer.presentation.ui.navigation.HomeNavigationComposable
@@ -221,6 +223,8 @@ fun MaterialPage(
     }
 
     val (ownerResponseDialog, setOwnerResponseDialogVisible) = remember { mutableStateOf(false) }
+    val (pendingRequestsDialog, setPendingRequestsDialogVisible) = remember { mutableStateOf(false) }
+    val (processingRequests, setProcessingRequests) = remember { mutableStateOf(setOf<Int>()) }
 
     val userState by userViewModel.user.collectAsState()
     val leaveSpaceStateSocket by spaceViewModel.leaveSpaceResponse.collectAsState()
@@ -229,6 +233,7 @@ fun MaterialPage(
     val deleteSpaceStateSocket by spaceViewModel.deleteSpaceResponse.collectAsState()
     val manageStateApi by spaceViewModel.manageState.collectAsState()
     val acceptMemberState by spaceViewModel.acceptMemberResponse.collectAsState()
+    val pendingJoinRequestsState by spaceViewModel.pendingJoinRequestsState.collectAsState()
 
     val performForceLogout by spaceViewModel.performForceLogout.collectAsState()
 
@@ -299,9 +304,30 @@ fun MaterialPage(
                 setOwnerResponseDialogVisible(true)
             }
         }
-//        newJoinRequest?.let {
-//
-//        }
+    }
+
+    // Check for pending join requests when user is owner and app starts
+    LaunchedEffect(Unit) {
+        val userRole = (userState as? ResultBody.Success<User>)?.data?.role
+        if (userRole == "owner" && spaceViewModel.spaceId.value != -1) {
+            spaceViewModel.getPendingJoinRequests()
+        }
+    }
+
+    // Show pending requests dialog when data is loaded
+    LaunchedEffect(pendingJoinRequestsState) {
+        when (pendingJoinRequestsState) {
+            is ResultBody.Success -> {
+                val requests = (pendingJoinRequestsState as ResultBody.Success<List<JoinRequest>>).data
+                if (requests.isNotEmpty()) {
+                    setPendingRequestsDialogVisible(true)
+                }
+            }
+            is ResultBody.Error -> {
+                // Handle error if needed
+            }
+            else -> {}
+        }
     }
 
     LaunchedEffect(performForceLogout) {
@@ -341,26 +367,49 @@ fun MaterialPage(
         is ResultBody.Success -> {
             LaunchedEffect(key1 = manageStateApi) {
                 val userRole = (userState as? ResultBody.Success<User>)?.data?.role
-                val action =
-                    (manageStateApi as ResultBody.Success<ManageUserSpaceResponse>).data.action
+                val action = (manageStateApi as ResultBody.Success<ManageUserSpaceResponse>).data.action
+                val userId = (manageStateApi as ResultBody.Success<ManageUserSpaceResponse>).data.userId
+                
+                // Remove from processing requests
+                setProcessingRequests(processingRequests - (userId ?: 0))
+                
+                // Handle owner response dialog
                 setOwnerResponseDialogVisible(false)
+                
+                // Handle pending requests dialog
+                if (pendingRequestsDialog) {
+                    // Refresh the pending requests list
+                    spaceViewModel.getPendingJoinRequests()
+                    
+                    // Check if this was the last request
+                    val currentRequests = when (pendingJoinRequestsState) {
+                        is ResultBody.Success -> (pendingJoinRequestsState as ResultBody.Success<List<JoinRequest>>).data
+                        else -> emptyList()
+                    }
+                    
+                    // If only one request was left and it was processed, close dialog
+                    if (currentRequests.size == 1 && currentRequests.firstOrNull()?.userId == (userId ?: 0)) {
+                        setPendingRequestsDialogVisible(false)
+                    }
+                }
+                
                 if (userRole == "owner" && action == "accept") {
                     spaceViewModel.getSpaceInfo()
                 }
                 spaceViewModel.clearSocketData()
-
-
             }
-
         }
 
         is ResultBody.Error -> {
             LaunchedEffect(key1 = manageStateApi) {
-//                        stateLoading = false
+                // Remove from processing requests on error
+                val errorMessage = (manageStateApi as ResultBody.Error).message
+                setProcessingRequests(emptySet()) // Clear all processing requests on error
+                
                 setOwnerResponseDialogVisible(false)
                 Toast.makeText(
                     mContext,
-                    "Error: ${(manageStateApi as ResultBody.Error).message}",
+                    "Error: $errorMessage",
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -602,6 +651,39 @@ fun MaterialPage(
         },
         userName = newJoinRequest?.username ?: storedUsername
     )
+
+    // Pending Join Requests Dialog
+    if (pendingRequestsDialog) {
+        val requests = when (pendingJoinRequestsState) {
+            is ResultBody.Success -> (pendingJoinRequestsState as ResultBody.Success<List<JoinRequest>>).data
+            else -> emptyList()
+        }
+        
+        PendingJoinRequestsDialog(
+            joinRequests = requests,
+            processingRequests = processingRequests,
+            onDismiss = {
+                setPendingRequestsDialogVisible(false)
+                setProcessingRequests(emptySet()) // Clear processing state when dialog is dismissed
+            },
+            onAccept = { request ->
+                setProcessingRequests(processingRequests + (request.userId ?: 0))
+                spaceViewModel.manageSpace(
+                    action = "accept",
+                    userId = request.userId ?: 0
+                )
+                // Don't close dialog here, let the API response handle it
+            },
+            onDecline = { request ->
+                setProcessingRequests(processingRequests + (request.userId ?: 0))
+                spaceViewModel.manageSpace(
+                    action = "decline",
+                    userId = request.userId ?: 0
+                )
+                // Don't close dialog here, let the API response handle it
+            }
+        )
+    }
 
 }
 

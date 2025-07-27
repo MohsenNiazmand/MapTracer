@@ -28,6 +28,7 @@ class TokenAuthenticator @Inject constructor(
     override fun authenticate(route: Route?, response: Response): Request? {
         synchronized(this) {
             val currentAccessToken = secureStorage.getToken()
+            println("Current Token : $currentAccessToken")
             val responseAccessToken =
                 response.request.header("Authorization")?.substringAfter("Bearer ")
 

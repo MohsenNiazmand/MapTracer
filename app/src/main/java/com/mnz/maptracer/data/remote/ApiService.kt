@@ -21,6 +21,7 @@ import com.mnz.maptracer.data.model.SignUpRequest
 import com.mnz.maptracer.data.model.Space
 import com.mnz.maptracer.data.model.UploadProfileResponse
 import com.mnz.maptracer.data.model.User
+import com.mnz.maptracer.data.model.JoinRequest
 import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.Body
@@ -114,6 +115,9 @@ interface ApiService {
 
     @GET("spaces/get-last-locations")
     suspend fun getLastLocations(@Query("spaceId") spaceId: Int) : Response<List<User>?>
+
+    @GET("spaces/{spaceId}/pending-join-requests")
+    suspend fun getPendingJoinRequests(@Path("spaceId") spaceId: Int): Response<List<JoinRequest>>
 
     @GET("app-version")
     suspend fun checkVersion(): Response<AppVersion>

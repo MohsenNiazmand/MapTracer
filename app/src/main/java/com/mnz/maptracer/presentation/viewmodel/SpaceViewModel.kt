@@ -12,6 +12,7 @@ import com.mnz.maptracer.data.model.DeleteSpaceResponse
 import com.mnz.maptracer.data.model.LeaveSpaceResponse
 import com.mnz.maptracer.data.model.ManageSpaceResponse
 import com.mnz.maptracer.data.model.ForceLogoutEvent
+import com.mnz.maptracer.data.model.JoinRequest
 import com.mnz.maptracer.data.model.ManageUserSpaceResponse
 import com.mnz.maptracer.data.model.NewJoinRequest
 import com.mnz.maptracer.data.model.PaginatedResponse
@@ -22,6 +23,7 @@ import com.mnz.maptracer.data.remote.SocketManager
 import com.mnz.maptracer.domain.usecase.CreateSpaceUseCase
 import com.mnz.maptracer.domain.usecase.DeleteSpaceUseCase
 import com.mnz.maptracer.domain.usecase.GetLastLocationsUseCase
+import com.mnz.maptracer.domain.usecase.GetPendingJoinRequestsUseCase
 import com.mnz.maptracer.domain.usecase.GetTokenUseCase
 import com.mnz.maptracer.domain.usecase.JoinSpaceUseCase
 import com.mnz.maptracer.domain.usecase.LeaveSpaceUseCase
@@ -51,6 +53,7 @@ class SpaceViewModel @Inject constructor(
     private val viewSpaceUseCase: ViewSpaceUseCase,
     private val listSpacesUseCase: ListSpacesUseCase, // write codes for implement this, suitable codes for paginate and show spaces in ui
     private val getLastLocationsUseCase: GetLastLocationsUseCase,
+    private val getPendingJoinRequestsUseCase: GetPendingJoinRequestsUseCase,
     private val getToken: GetTokenUseCase,
     private val socketManager: SocketManager,
     val secureStorage: SecureStorage,
@@ -114,6 +117,9 @@ class SpaceViewModel @Inject constructor(
 
     private val _performForceLogout = MutableStateFlow<ForceLogoutEvent?>(null)
     val performForceLogout: StateFlow<ForceLogoutEvent?> get() = _performForceLogout
+
+    private val _pendingJoinRequestsState = MutableStateFlow<ResultBody<List<JoinRequest>>?>(null)
+    val pendingJoinRequestsState: StateFlow<ResultBody<List<JoinRequest>>?> get() = _pendingJoinRequestsState
 
 
     init {
@@ -441,6 +447,15 @@ class SpaceViewModel @Inject constructor(
             }
 
 
+        }
+    }
+
+    fun getPendingJoinRequests() {
+        if (spaceId.value != -1) {
+            viewModelScope.launch {
+                _pendingJoinRequestsState.value = ResultBody.Loading
+                _pendingJoinRequestsState.value = getPendingJoinRequestsUseCase.invoke(spaceId.value)
+            }
         }
     }
 }

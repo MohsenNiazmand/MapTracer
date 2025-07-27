@@ -1,6 +1,7 @@
 package com.mnz.maptracer.domain.repository
 
 import com.mnz.maptracer.data.model.CommonResponse
+import com.mnz.maptracer.data.model.JoinRequest
 import com.mnz.maptracer.data.model.ManageUserSpaceResponse
 import com.mnz.maptracer.data.model.PaginatedResponse
 import com.mnz.maptracer.data.model.Space
@@ -17,4 +18,5 @@ interface SpaceRepository {
     suspend fun viewSpace(spaceId:Int): ResultBody<Space>
     suspend fun listSpaces(page:Int,perPage:Int,sortBy:String,order:String): ResultBody<PaginatedResponse<Space>>
     suspend fun getLastLocations(spaceId: Int): ResultBody<List<User>?>
+    suspend fun getPendingJoinRequests(spaceId: Int): ResultBody<List<JoinRequest>>
 }

@@ -182,7 +182,7 @@
     <string name="must_be_at_least_8_characters">يجب أن يكون على الأقل 8 أحرف</string>
     <string name="must_be_at_least_6_digits">يجب أن يكون بالضبط 6 أرقام</string>
     <string name="must_contain_uppercase_lowercase">يجب أن يحتوي على أحرف كبيرة وصغيرة</string>
-
-
+    <string name="pending_join_requests">طلبات الانضمام المعلقة</string>
+    <string name="no_pending_requests">لا توجد طلبات انضمام معلقة</string>
 
 </resources>

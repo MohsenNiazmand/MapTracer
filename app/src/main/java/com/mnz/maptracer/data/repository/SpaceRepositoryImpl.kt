@@ -2,6 +2,7 @@ package com.mnz.maptracer.data.repository
 
 import com.mnz.maptracer.data.model.CommonResponse
 import com.mnz.maptracer.data.model.CreateSpaceRequest
+import com.mnz.maptracer.data.model.JoinRequest
 import com.mnz.maptracer.data.model.JoinSpaceRequest
 import com.mnz.maptracer.data.model.ManageMembersBody
 import com.mnz.maptracer.data.model.ManageUserSpaceResponse
@@ -114,6 +115,19 @@ class SpaceRepositoryImpl @Inject constructor(
     override suspend fun getLastLocations(spaceId: Int): ResultBody<List<User>?> {
         return try {
             val response = apiService.getLastLocations(spaceId)
+            if (response.isSuccessful && response.body() != null) {
+                ResultBody.Success(response.body()!!)
+            } else {
+                ErrorHandler.handle(response)
+            }
+        } catch (e: Throwable) {
+            ErrorHandler.handle(e)
+        }
+    }
+
+    override suspend fun getPendingJoinRequests(spaceId: Int): ResultBody<List<JoinRequest>> {
+        return try {
+            val response = apiService.getPendingJoinRequests(spaceId)
             if (response.isSuccessful && response.body() != null) {
                 ResultBody.Success(response.body()!!)
             } else {

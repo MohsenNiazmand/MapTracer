@@ -1,6 +1,7 @@
 package com.mnz.maptracer.domain.usecase
 
 import com.mnz.maptracer.data.model.CommonResponse
+import com.mnz.maptracer.data.model.JoinRequest
 import com.mnz.maptracer.data.model.ManageUserSpaceResponse
 import com.mnz.maptracer.data.model.PaginatedResponse
 import com.mnz.maptracer.data.model.Space
@@ -55,6 +56,12 @@ class ManageSpaceUseCase @Inject constructor(private val repository: SpaceReposi
         spaceId: Int
     ): ResultBody<ManageUserSpaceResponse> {
         return repository.manageSpace(action, userId, spaceId)
+    }
+}
+
+class GetPendingJoinRequestsUseCase @Inject constructor(private val repository: SpaceRepository) {
+    suspend operator fun invoke(spaceId: Int): ResultBody<List<JoinRequest>> {
+        return repository.getPendingJoinRequests(spaceId)
     }
 }
 
