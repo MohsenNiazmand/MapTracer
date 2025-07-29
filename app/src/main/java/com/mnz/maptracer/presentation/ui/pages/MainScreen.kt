@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.PowerManager
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Share
@@ -509,6 +510,7 @@ fun MaterialPage(
         bottomBar = {
             Box(
                 modifier = Modifier
+                    .height(64.dp)
                     .shadow(
                         elevation = 20.dp, // Adjust the elevation for a stronger shadow
                         shape = RectangleShape, // You can use different shapes if needed
