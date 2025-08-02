@@ -45,11 +45,11 @@
 -keep class * implements com.google.gson.JsonDeserializer
 
 # Keep your data classes
--keep class com.mnz.maptracer.data.model.** { *; }
--keep class com.mnz.maptracer.data.remote.** { *; }
+-keep class com.mohsen.niazmand.maptracer.data.model.** { *; }
+-keep class com.mohsen.niazmand.maptracer.data.remote.** { *; }
 
 # Keep AppModule for localhost SSL configuration
--keep class com.mnz.maptracer.di.AppModule { *; }
+-keep class com.mohsen.niazmand.maptracer.di.AppModule { *; }
 
 # Keep all classes that might be used in reflection
 -keep class * {
