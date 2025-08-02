@@ -161,7 +161,7 @@ fun ProfileScreen(
             result.data?.let { intent ->
                 val resultUri = UCrop.getOutput(intent)
                 resultUri?.let { uri ->
-                    userViewModel.uploadImage(uri)
+                    userViewModel.uploadImage(uri, mContext)
                 }
             }
         } else if (result.resultCode == UCrop.RESULT_ERROR) {
@@ -482,7 +482,7 @@ fun ProfileScreen(
                     ProfilePicture(
                         loading = profileLoading,
                         imageUrl = profilePictureUrl,
-                        onClick = { showProfilePictureModalSheet = true }
+                        onClick = { showProfilePictureModalSheet = true },
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
@@ -693,8 +693,8 @@ fun ProfilePicture(imageUrl: String?, onClick: () -> Unit, loading: Boolean, siz
             CircularProgressIndicator(
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .size(actualSize * 0.8f),
-                color = MaterialTheme.colorScheme.onPrimary
+                    .size(actualSize),
+                color =if(imageUrl!=null) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
             )
     }
 }

@@ -98,6 +98,11 @@
     <string name="verification">Verification</string>
     <string name="new_password">New Password</string>
     <string name="gallery">Gallery</string>
+    <string name="camera">Camera</string>
+    <string name="upload_image_error">Error uploading image</string>
+    <string name="image_compression_error">Error compressing image</string>
+    <string name="file_too_large_error">File is too large. Maximum allowed size is 5 MB.</string>
+    <string name="user_id_not_available">User ID is not available</string>
     <string name="force_logout_message">You have been logged out due to security reasons.</string>
     <string name="new_login_force_logout_message">You have been logged out because you logged in on another device.</string>
     <string name="admin_deletion_force_logout_message">Your account has been deleted by the administrator.</string>
@@ -107,7 +112,6 @@
     <string name="update_now">Update</string>
     <string name="later">Later</string>
     <string name="retry">Retry</string>
-    <string name="camera">Camera</string>
     <string name="leave">Leave</string>
     <string name="new_join_request">New Join Request</string>
     <string name="accept">Accept</string>

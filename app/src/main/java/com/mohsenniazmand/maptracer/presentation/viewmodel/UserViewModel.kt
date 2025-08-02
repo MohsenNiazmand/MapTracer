@@ -3,12 +3,15 @@ package com.mohsenniazmand.maptracer.presentation.viewmodel
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Environment
 import androidx.activity.result.ActivityResultLauncher
 import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mohsenniazmand.maptracer.R
 import com.mohsenniazmand.maptracer.data.model.CommonResponse
 import com.mohsenniazmand.maptracer.data.model.UploadProfileResponse
 import com.mohsenniazmand.maptracer.data.model.User
@@ -31,6 +34,7 @@ import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
 import java.io.File
+import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -46,10 +50,9 @@ class UserViewModel @Inject constructor(
     private val fetchUserUseCase: FetchUserUseCase,
     private val uploadUserProfileUseCase: UploadUserProfileUseCase,
     private val deleteUserProfileUseCase: DeleteUserProfileUseCase,
-    private  val secureStorage: SecureStorage,
-    private val settingsRepository: SettingsRepository,
-
-    ) : ViewModel() {
+    private val secureStorage: SecureStorage,
+    private val settingsRepository: SettingsRepository
+) : ViewModel() {
 
     val currentLanguage: StateFlow<String> = settingsRepository.currentLanguage
 
@@ -71,7 +74,6 @@ class UserViewModel @Inject constructor(
 
     private val _uploadResult = MutableStateFlow<ResultBody<UploadProfileResponse>?>(null)
     val uploadResult: StateFlow<ResultBody<UploadProfileResponse>?> get() = _uploadResult
-
 
     private val _deleteResult = MutableStateFlow<ResultBody<CommonResponse>?>(null) // Add this line
     val deleteResult: StateFlow<ResultBody<CommonResponse>?> get() = _deleteResult
@@ -122,7 +124,12 @@ class UserViewModel @Inject constructor(
 
     fun onCropImage(uri: Uri, context: Activity) {
         val options = UCrop.Options().apply {
-            setCompressionQuality(90)
+            setCompressionQuality(85)
+            withAspectRatio(1f, 1f)
+            setFreeStyleCropEnabled(false)
+            setHideBottomControls(false)
+            setShowCropGrid(true)
+            setShowCropFrame(true)
         }
         
         val destinationUri = Uri.fromFile(createTempFile(context))
@@ -147,24 +154,84 @@ class UserViewModel @Inject constructor(
         return File.createTempFile("JPEG_${timeStamp}_", ".jpg", storageDir)
     }
 
-    fun uploadImage(uri: Uri) {
+    private fun compressImage(uri: Uri, context: Context): File? {
+        return try {
+            val inputStream = context.contentResolver.openInputStream(uri)
+            val originalBitmap = BitmapFactory.decodeStream(inputStream)
+            inputStream?.close()
+
+            val maxSize = 1024
+            val ratio = Math.min(
+                maxSize.toFloat() / originalBitmap.width,
+                maxSize.toFloat() / originalBitmap.height
+            )
+            
+            val newWidth = (originalBitmap.width * ratio).toInt()
+            val newHeight = (originalBitmap.height * ratio).toInt()
+
+            val resizedBitmap = Bitmap.createScaledBitmap(originalBitmap, newWidth, newHeight, true)
+            
+            val compressedFile = createTempFile(context)
+            val outputStream = FileOutputStream(compressedFile)
+            resizedBitmap.compress(Bitmap.CompressFormat.JPEG, 85, outputStream)
+            outputStream.close()
+            
+            originalBitmap.recycle()
+            resizedBitmap.recycle()
+            
+            compressedFile
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    fun uploadImage(uri: Uri, context: Context) {
         viewModelScope.launch {
             try {
                 _uploadResult.value = ResultBody.Loading
-                val file = File(uri.path!!)
-                val requestBody = file.asRequestBody("image/jpeg".toMediaTypeOrNull())
-                val part =
-                    MultipartBody.Part.createFormData("profilePicture", file.name, requestBody)
+                
+                val compressedFile = compressImage(uri, context)
+                if (compressedFile == null) {
+                    _uploadResult.value = ResultBody.Error(
+                        Throwable(context.getString(R.string.image_compression_error)),
+                        context.getString(R.string.image_compression_error),
+                        -1
+                    )
+                    return@launch
+                }
+                
+                val fileSizeInMB = compressedFile.length() / (1024 * 1024)
+                if (fileSizeInMB > 5) {
+                    _uploadResult.value = ResultBody.Error(
+                        Throwable(context.getString(R.string.file_too_large_error)),
+                        context.getString(R.string.file_too_large_error),
+                        -1
+                    )
+                    compressedFile.delete()
+                    return@launch
+                }
+                
+                val requestBody = compressedFile.asRequestBody("image/jpeg".toMediaTypeOrNull())
+                val part = MultipartBody.Part.createFormData("profilePicture", compressedFile.name, requestBody)
+                
                 userId?.let {
                     val response = uploadUserProfileUseCase(it, part)
                     _uploadResult.value = response
+                    compressedFile.delete()
                 } ?: run {
-                    _uploadResult.value =
-                        ResultBody.Error(Throwable(), "User ID is not available", -1)
+                    _uploadResult.value = ResultBody.Error(
+                        Throwable(context.getString(R.string.user_id_not_available)),
+                        context.getString(R.string.user_id_not_available),
+                        -1
+                    )
+                    compressedFile.delete()
                 }
             } catch (e: Exception) {
-                _uploadResult.value =
-                    ResultBody.Error(Throwable(), e.message.toString(), -1)
+                _uploadResult.value = ResultBody.Error(
+                    e,
+                    context.getString(R.string.upload_image_error) + ": ${e.message}",
+                    -1
+                )
             }
         }
     }
