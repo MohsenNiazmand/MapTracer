@@ -35,7 +35,7 @@ fun AppPage(
         topBar = {
             if(appBarTitle!=null)
             TopAppBar(
-                modifier = Modifier.height(72.dp),
+                modifier = Modifier.height(56.dp),
 
                 title = {
                     Box(

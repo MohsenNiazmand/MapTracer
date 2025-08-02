@@ -4,10 +4,13 @@ import android.annotation.SuppressLint
 import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,17 +18,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.IconButton
 import androidx.compose.material.LinearProgressIndicator
 import androidx.compose.material.TopAppBar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +53,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImagePainter
 import coil.compose.rememberAsyncImagePainter
@@ -65,11 +69,13 @@ import com.mohsen.niazmand.maptracer.data.model.User
 import com.mohsen.niazmand.maptracer.presentation.ui.dialogs.MapTracerWarningDialog
 import com.mohsen.niazmand.maptracer.presentation.ui.theme.cyanAccent
 import com.mohsen.niazmand.maptracer.presentation.ui.theme.offWhite
-import com.mohsen.niazmand.maptracer.presentation.ui.theme.softBlue
+import com.mohsen.niazmand.maptracer.presentation.ui.theme.successGreen
 import com.mohsen.niazmand.maptracer.presentation.viewmodel.SpaceViewModel
 import com.mohsen.niazmand.maptracer.presentation.viewmodel.UserViewModel
 import com.mohsen.niazmand.maptracer.util.ResultBody
 import com.mohsen.niazmand.maptracer.util.supportWideScreen
+import java.util.Locale
+
 
 @SuppressLint("SuspiciousIndentation")
 @Composable
@@ -107,10 +113,10 @@ fun ConnectedSpaceScreen(
         }
     }
     LaunchedEffect(key1 = removeMemberSpaceStateSocket?.timestamp) {
-        val userRole=(userState as? ResultBody.Success<User>)?.data?.role
+        val userRole = (userState as? ResultBody.Success<User>)?.data?.role
 
         removeMemberSpaceStateSocket?.let {
-            if ((removeMemberSpaceStateSocket?.userId != userViewModel.userId) && userRole!="owner") {
+            if ((removeMemberSpaceStateSocket?.userId != userViewModel.userId) && userRole != "owner") {
                 spaceViewModel.getSpaceInfo()
                 spaceViewModel.clearSocketData()
             }
@@ -267,56 +273,44 @@ fun ConnectedSpaceScreen(
     }
     Scaffold(
         topBar = {
-                TopAppBar(
-                    modifier = Modifier.height(72.dp),
-
-                    title = {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .height(90.dp),
+            TopAppBar(
+                modifier = Modifier.height(56.dp),
+                title = {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        IconButton(
+                            onClick = { setLeaveDialogVisible(true) },
+                            modifier = Modifier.size(56.dp)
                         ) {
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center
-
-                            ) {
-                                Row(modifier = Modifier.padding(16.dp)) {
-                                    Text(
-                                        text = stringResource(id = R.string.space_name) + " : ",
-                                        style = MaterialTheme.typography.titleLarge
-                                    )
-                                    Text(text = spaceName, style = MaterialTheme.typography.titleLarge)
-                                }
-
-                            }
-                                Box(
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentAlignment = Alignment.CenterStart
-                                ) {
-                                    IconButton(onClick = {
-                                        setLeaveDialogVisible(true)
-                                    }) {
-                                        Icon(
-                                            Icons.AutoMirrored.Filled.ExitToApp,
-                                            contentDescription = stringResource(R.string.item)
-                                        )
-                                    }
-                                }
-
-
+                            Icon(
+                                Icons.AutoMirrored.Filled.ExitToApp,
+                                contentDescription = stringResource(R.string.item),
+                                tint = MaterialTheme.colorScheme.onSurface
+                            )
                         }
 
-
-                    },
-                    backgroundColor = offWhite,
-                    elevation = 1.dp
-                )
+                        Text(
+                            text = spaceName,
+                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(end = 16.dp)
+                        )
+                    }
+                },
+                backgroundColor = offWhite,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                elevation = 1.dp,
+            )
         },
         content = { paddingValues ->
-            Surface(modifier = Modifier
-                .supportWideScreen()
-                .padding(paddingValues)) {
+            Surface(
+                modifier = Modifier
+                    .supportWideScreen()
+                    .padding(paddingValues)
+            ) {
                 Column(
 
                     modifier = Modifier
@@ -365,11 +359,6 @@ fun ConnectedSpaceScreen(
                     )
 
 
-
-
-
-
-
 //            Button(onClick = {
 //                spaceViewModel.connectSocket()
 //            }) {
@@ -386,18 +375,27 @@ fun ConnectedSpaceScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
 
-                    LazyColumn(
-                        modifier = Modifier.padding(16.dp, 16.dp, 16.dp, 16.dp).fillMaxSize()
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(3),
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        modifier = Modifier.fillMaxSize()
                     ) {
                         items(members.sortedByDescending { it.id == userViewModel.userId }) { member ->
-                            MemberRow(member, onClick = {}, isOnline = activeUsersList?.contains(member.id) ?: false, isCurrentUser = member.id == userViewModel.userId, onLongClick = {
-                                if ((userViewModel.userId == spaceViewModel.ownerId) && member.role != "owner" && member.role!="admin") {
-                                    selectedMember = member
-                                    setRemoveDialogVisible(true)
-                                } else
-                                    null
-
-                            })
+                            MemberGridItem(
+                                member = member,
+                                onClick = { /* TODO: Handle click for grid item */ },
+                                isOnline = activeUsersList?.contains(member.id) ?: false,
+                                isCurrentUser = member.id == userViewModel.userId,
+                                onLongClick = {
+                                    if ((userViewModel.userId == spaceViewModel.ownerId) && member.role != "owner" && member.role != "admin") {
+                                        selectedMember = member
+                                        setRemoveDialogVisible(true)
+                                    } else
+                                        null
+                                }
+                            )
                         }
                     }
 
@@ -411,84 +409,101 @@ fun ConnectedSpaceScreen(
 
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun MemberRow(
-    member: User, onClick: () -> Unit = {}, onLongClick: () -> Unit = {} , isOnline : Boolean, isCurrentUser: Boolean = false
+fun MemberGridItem(
+    member: User,
+    onClick: () -> Unit = {},
+    onLongClick: () -> Unit = {},
+    isOnline: Boolean,
+    isCurrentUser: Boolean = false
 ) {
-    Card(
-        shape = RoundedCornerShape(16.dp), // 16dp corner radius
-        colors = CardDefaults.cardColors(containerColor = if (isCurrentUser) softBlue else Color.White), // Blue background for current user
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp), // Add elevation
+    Box(
 
         modifier = Modifier
             .fillMaxWidth()
-            .padding(8.dp) // Padding around the card
+            .height(130.dp)
             .combinedClickable(
                 onClick = onClick,
-                onLongClick = onLongClick,
+                onLongClick = onLongClick
             )
     ) {
-        Row(modifier = Modifier.padding(16.dp)) {
-            Column(
-                modifier = Modifier
-                    .weight(1f),
-                verticalArrangement = Arrangement.Center
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Box(
+                modifier = Modifier.size(60.dp)
             ) {
-                Text(text = "${stringResource(R.string.name)} : ${member.username}",)
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(text = "${stringResource(R.string.role)} : ${member.role}", )
-
+                UserPicture(imageUrl = member.profilePicture, isOnline = isOnline)
             }
-            Box {
-                UserPicture(imageUrl = member.profilePicture)
-                if(!isOnline)
-                Image(
-                    painter = painterResource(id = R.drawable.no_wifi),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(24.dp)
-                        .align(Alignment.BottomEnd),
-                    contentScale = ContentScale.Crop
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                if (member.role == "owner")
+                    Image(
+                        painter = painterResource(R.drawable.admin),
+                        contentDescription = "Owner",
+                        modifier = Modifier.size(16.dp),
+                    )
+                Text(
+                    text = (member.username ?: "")
+                        .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }, // --- MODIFIED LINE ---
+                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                    color = if (isCurrentUser) successGreen else MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
+
         }
     }
 }
 
-
 @Composable
-fun UserPicture(imageUrl: String?) {
+fun UserPicture(imageUrl: String?, isOnline: Boolean) {
     val painter = rememberAsyncImagePainter(
         ImageRequest.Builder(LocalContext.current).data(data = imageUrl)
             .apply(block = fun ImageRequest.Builder.() {
                 transformations(CircleCropTransformation())
                 placeholder(R.drawable.profile_place_holder)
                 error(R.drawable.profile_place_holder)
-                diskCachePolicy(CachePolicy.ENABLED)  // Enable disk caching
-                memoryCachePolicy(CachePolicy.ENABLED)  // Enable memory caching
+                diskCachePolicy(CachePolicy.ENABLED)
+                memoryCachePolicy(CachePolicy.ENABLED)
             }).build()
     )
 
     val painterState = painter.state
 
     Box(
-        modifier = Modifier.size(80.dp)
-
+        modifier = Modifier
+            .size(60.dp)
+            .clip(CircleShape)
+            .background(Color.White)
+            .then(if (isOnline) Modifier.border(2.dp, successGreen, CircleShape) else Modifier)
     ) {
         Image(
             painter = painter,
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .size(140.dp)
-                .clip(CircleShape)
+            modifier = Modifier.fillMaxSize() // Image fills its parent Box
         )
 
         if ((painterState is AsyncImagePainter.State.Loading)) CircularProgressIndicator(
             modifier = Modifier
                 .align(Alignment.Center)
-                .size(140.dp), color = cyanAccent
+                .size(40.dp),
+            color = cyanAccent,
+            strokeWidth = 2.dp
         )
     }
 }

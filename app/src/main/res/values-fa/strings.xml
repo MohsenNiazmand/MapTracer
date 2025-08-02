@@ -113,8 +113,8 @@
     <string name="camera">دوربین</string>
     <string name="leave">ترک</string>
     <string name="new_join_request">درخواست پیوستن جدید</string>
-    <string name="accept">پذیرفتن</string>
-    <string name="decline">رد کردن</string>
+    <string name="accept">قبول</string>
+    <string name="decline">رد</string>
     <string name="join_request_accepted">درخواست پیوستن پذیرفته شد!</string>
     <string name="your_join_request_declined">درخواست عضویت شما رد شد!</string>
     <string name="requested_to_join_your_space">درخواست پیوستن به فضای شما را داده است</string>

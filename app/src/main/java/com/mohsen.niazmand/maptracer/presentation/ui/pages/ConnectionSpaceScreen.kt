@@ -271,7 +271,7 @@ fun ConnectionSpaceScreen(
         topBar = {
             if (spacesList.isNotEmpty())
             TopAppBar(
-                modifier = Modifier.height(72.dp),
+                modifier = Modifier.height(56.dp),
                 title = {
                     Box(
                         modifier = Modifier.fillMaxSize(), // Removed height, let TopAppBar handle it

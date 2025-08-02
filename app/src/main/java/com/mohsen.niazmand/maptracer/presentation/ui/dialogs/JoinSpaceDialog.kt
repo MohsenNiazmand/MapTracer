@@ -72,7 +72,7 @@ fun JoinSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,joinSp
     val spacePasswordLabel = stringResource(R.string.space_password)
     val isRequiredText = stringResource(R.string.is_required)
     val mustBeAtLeast3CharactersText = stringResource(R.string.must_be_at_least_3_characters)
-    val mustBeAtLeast4CharactersText = "must be at least 4 characters"
+    val mustBeAtLeast4CharactersText = stringResource(R.string.must_be_at_least_4_characters)
 
     fun validateFields(): Boolean {
         var isValid = true
