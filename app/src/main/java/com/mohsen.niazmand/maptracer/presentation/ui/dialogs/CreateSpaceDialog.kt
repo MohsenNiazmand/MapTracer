@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.mohsen.niazmand.maptracer.R
+import com.mohsen.niazmand.maptracer.data.IS_DEVELOPMENT_MODE
 import com.mohsen.niazmand.maptracer.presentation.ui.theme.darkAccent
 import com.mohsen.niazmand.maptracer.presentation.ui.theme.primaryBlue
 import com.mohsen.niazmand.maptracer.presentation.viewmodel.SpaceViewModel
@@ -77,7 +78,7 @@ fun CreateSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,) {
         if (spaceNameText.text.isBlank()) {
             spaceNameError = "$spaceNameLabel $isRequiredText"
             isValid = false
-        } else if (spaceNameText.text.length < 3) {
+        } else if (!IS_DEVELOPMENT_MODE && spaceNameText.text.length < 3) {
             spaceNameError = "$spaceNameLabel $mustBeAtLeast3CharactersText"
             isValid = false
         } else {
@@ -87,7 +88,7 @@ fun CreateSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,) {
         if (spacePasswordText.text.isBlank()) {
             spacePasswordError = "$spacePasswordLabel $isRequiredText"
             isValid = false
-        } else if (spacePasswordText.text.length < 4) {
+        } else if (!IS_DEVELOPMENT_MODE && spacePasswordText.text.length < 4) {
             spacePasswordError = "$spacePasswordLabel $mustBeAtLeast4CharactersText"
             isValid = false
         } else {
@@ -120,7 +121,7 @@ fun CreateSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,) {
             OutlinedTextField(
                 value = spaceNameText,
                 onValueChange = { 
-                    if (it.text.length <= 30) {
+                    if (IS_DEVELOPMENT_MODE || it.text.length <= 30) {
                         spaceNameText = it 
                     }
                 },
@@ -143,7 +144,7 @@ fun CreateSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,) {
             OutlinedTextField(
                 value = spacePasswordText,
                 onValueChange = { 
-                    if (it.text.length <= 20) {
+                    if (IS_DEVELOPMENT_MODE || it.text.length <= 20) {
                         spacePasswordText = it 
                     }
                 },
