@@ -14,6 +14,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -33,8 +34,6 @@ import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -202,7 +201,7 @@ fun ProfileScreen(
                     parentNav.navigate(Login.route) {
                         popUpTo(0)
                     }
-                }catch (e: Error){
+                } catch (e: Error) {
                     ErrorHandler.handle(e)
                 }
             }
@@ -447,9 +446,9 @@ fun ProfileScreen(
                     onDismiss = { setDeleteAccountDialog(false) },
                     onAccept = {
                         setDeleteAccountDialog(false)
-                        if(user?.role=="member"){
+                        if (user?.role == "member") {
                             spaceViewModel.leaveSpace()
-                        }else{
+                        } else {
                             spaceViewModel.deleteSpace()
                         }
                     },
@@ -501,94 +500,105 @@ fun ProfileScreen(
             }
 
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-            Column(modifier = Modifier.fillMaxWidth()) { // Use fillMaxWidth for this Column
-                Card(
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Button(
+                    colors = ButtonDefaults.buttonColors(neutral100),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(56.dp), // Consistent height for button-like cards
-                    shape = RoundedCornerShape(12.dp), // Consistent rounded corners
-                    colors = CardDefaults.cardColors(containerColor = neutral100),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                        .height(56.dp).padding(top = 2.dp),
+                    contentPadding =PaddingValues(all = 0.dp) ,
+                    shape = RoundedCornerShape(12.dp),
+                    onClick = {
+                    }
                 ) {
 
 
-                        LanguageDropdown(
-                            languages = languages,
-                            currentLanguageCode = currentLanguage,
-                            onLanguageSelected = { lng ->
-                                if (currentLanguage != lng) {
-                                    userViewModel.changeLanguage(lng)
-                                    (mContext as? Activity)?.recreate()
-                                }
+                    LanguageDropdown(
+                        languages = languages,
+                        currentLanguageCode = currentLanguage,
+                        onLanguageSelected = { lng ->
+                            if (currentLanguage != lng) {
+                                userViewModel.changeLanguage(lng)
+                                (mContext as? Activity)?.recreate()
                             }
-                        )
+                        }
+                    )
+
                 }
                 Spacer(modifier = Modifier.height(16.dp))
 
                 if (PowerManagementUtil.isAutoStartRequired(mContext)) {
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = CardDefaults.cardColors(containerColor = neutral100),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .clickable(onClick = { PowerManagementUtil.openAutostartSettings(mContext) })
-                                .padding(horizontal = 16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                text = stringResource(R.string.auto_start_settings),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Icon(Icons.Rounded.Settings, tint = darkAccent, contentDescription = ("auto_start_settings_icon_desc"))
-                        }
-                    }
-                    Text(
-                        text = stringResource(R.string.auto_start_warning),
-                        color = errorRed,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(start = 8.dp, top = 4.dp)
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                }
-
-                Card(
+                Button(
+                    colors = ButtonDefaults.buttonColors(neutral100),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp),
                     shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = neutral100),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                    onClick = {
+                        PowerManagementUtil.openAutostartSettings(
+                            mContext
+                        )
+                    },
                 ) {
                     Row(
                         modifier = Modifier
-                            .fillMaxSize()
-                            .clickable(onClick = {
-                                val emailUri = "mailto:$COMPANY_EMAIL"
-                                val intent = Intent(Intent.ACTION_SENDTO).apply {
-                                    data = emailUri.toUri()
-                                }
-                                mContext.startActivity(intent)
-                            })
-                            .padding(horizontal = 16.dp),
+                            .fillMaxSize(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = stringResource(R.string.auto_start_settings),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Icon(
+                            Icons.Rounded.Settings,
+                            tint = darkAccent,
+                            contentDescription = ("auto_start_settings_icon_desc")
+                        )
+                    }
+                }
+                Text(
+                    text = stringResource(R.string.auto_start_warning),
+                    color = errorRed,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(start = 8.dp, top = 8.dp, bottom = 8.dp)
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                }
+
+                Button(
+                    colors = ButtonDefaults.buttonColors(neutral100),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    onClick = {
+                        val emailUri = "mailto:$COMPANY_EMAIL"
+                        val intent = Intent(Intent.ACTION_SENDTO).apply {
+                            data = emailUri.toUri()
+                        }
+                        mContext.startActivity(intent)
+                    },
+
+                    ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             text = stringResource(R.string.contact_us),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        Icon(Icons.Rounded.Email, tint = darkAccent, contentDescription = ("contact_us_icon_desc"))
+                        Icon(
+                            Icons.Rounded.Email,
+                            tint = darkAccent,
+                            contentDescription = ("contact_us_icon_desc")
+                        )
                     }
                 }
                 Spacer(modifier = Modifier.height(16.dp))
@@ -607,7 +617,11 @@ fun ProfileScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(text = stringResource(R.string.delete_account), color = Color.White)
-                        Icon(Icons.Rounded.Delete, tint = Color.White, contentDescription = ("delete_account_icon_desc"))
+                        Icon(
+                            Icons.Rounded.Delete,
+                            tint = Color.White,
+                            contentDescription = ("delete_account_icon_desc")
+                        )
                     }
                 }
                 Spacer(modifier = Modifier.height(16.dp))
@@ -626,7 +640,11 @@ fun ProfileScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(text = stringResource(R.string.log_out), color = Color.White)
-                        Icon(Icons.AutoMirrored.Rounded.ExitToApp, tint = Color.White, contentDescription = ("log_out_icon_desc"))
+                        Icon(
+                            Icons.AutoMirrored.Rounded.ExitToApp,
+                            tint = Color.White,
+                            contentDescription = ("log_out_icon_desc")
+                        )
                     }
                 }
                 Spacer(modifier = Modifier.height(24.dp))
@@ -637,7 +655,7 @@ fun ProfileScreen(
 
 @Composable
 fun ProfilePicture(imageUrl: String?, onClick: () -> Unit, loading: Boolean, size: Dp? = null) {
-    val actualSize = size ?: 100.dp // Slightly reduced default size for balance
+    val actualSize = size ?: 100.dp
 
     val painter = rememberAsyncImagePainter(
         ImageRequest.Builder(LocalContext.current).data(data = imageUrl)
@@ -655,8 +673,8 @@ fun ProfilePicture(imageUrl: String?, onClick: () -> Unit, loading: Boolean, siz
     Box(
         modifier = Modifier
             .size(actualSize)
-            .clip(CircleShape) // Apply clip to Box for cleaner border control
-            .background(Color.White) // Add a white background to prevent transparent border issues
+            .clip(CircleShape)
+            .background(Color.White)
             .clickable(
                 onClick = onClick,
                 indication = ripple(bounded = false, radius = actualSize / 2),
@@ -668,15 +686,15 @@ fun ProfilePicture(imageUrl: String?, onClick: () -> Unit, loading: Boolean, siz
             contentDescription = ("profile_picture_content_desc"),
             contentScale = ContentScale.Crop,
             modifier = Modifier
-                .fillMaxSize() // Image fills the clipped Box
+                .fillMaxSize()
         )
 
         if ((painterState is AsyncImagePainter.State.Loading) || loading)
             CircularProgressIndicator(
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .size(actualSize * 0.8f), // Adjust size for better fit
-                color = MaterialTheme.colorScheme.onPrimary // Use onPrimary for contrast on blue background
+                    .size(actualSize * 0.8f),
+                color = MaterialTheme.colorScheme.onPrimary
             )
     }
 }
@@ -685,5 +703,5 @@ fun ProfilePicture(imageUrl: String?, onClick: () -> Unit, loading: Boolean, siz
 @Composable
 @Preview(showBackground = true, heightDp = 600)
 fun ProfilePreview() {
-    // Preview logic
+
 }

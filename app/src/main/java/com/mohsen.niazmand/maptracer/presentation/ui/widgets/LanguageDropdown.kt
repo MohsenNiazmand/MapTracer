@@ -48,26 +48,20 @@ fun LanguageDropdown(
         Card(
             modifier = Modifier.height(56.dp),
 
-            shape = RoundedCornerShape(16.dp)
+            shape = RoundedCornerShape(12.dp)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(color = neutral100)
                     .clickable { expanded = true }
-                    .padding(16.dp),
+                    .padding(vertical = 16.dp, horizontal = 24.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(text = stringResource(id = R.string.language))
                 selectedLanguage?.let { language ->
                     Row {
-//                        Image(
-//                            painter = painterResource(id = language.flagRes),
-//                            contentDescription = null,
-//                            modifier = Modifier.size(24.dp),
-//                            contentScale = ContentScale.Crop
-//                        )
-//                        Spacer(modifier = Modifier.width(8.dp))
+
                         Text(text = language.name, fontSize = 18.sp, color = Color.Black)
                     }
 
