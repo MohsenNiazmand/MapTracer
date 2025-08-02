@@ -4,7 +4,7 @@
     "type": "APK",
     "kind": "Directory"
   },
-  "applicationId": "com.mohsen.niazmand.maptracer",
+  "applicationId": "com.mohsenniazmand.maptracer",
   "variantName": "release",
   "elements": [
     {

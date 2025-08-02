@@ -27,12 +27,12 @@ android {
             keyAlias = keyProperties["keyAlias"] as String
         }
     }
-//    namespace = "com.mohsen.niazmand.maptracer"
-    namespace = "com.mohsen.niazmand.maptracer"
+//    namespace = "com.mohsenniazmand.maptracer"
+    namespace = "com.mohsenniazmand.maptracer"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.mohsen.niazmand.maptracer"
+        applicationId = "com.mohsenniazmand.maptracer"
         minSdk = 23
         targetSdk = 35
         versionCode = 1
