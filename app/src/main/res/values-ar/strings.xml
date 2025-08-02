@@ -179,6 +179,7 @@
     <string name="password_reset_successful">تمت إعادة تعيين كلمة المرور بنجاح!</string>
     <string name="is_required">مطلوب</string>
     <string name="must_be_at_least_3_characters">يجب أن يكون على الأقل 3 أحرف</string>
+    <string name="must_be_at_least_4_characters">يجب أن يكون على الأقل 4 أحرف</string>
     <string name="must_be_at_least_8_characters">يجب أن يكون على الأقل 8 أحرف</string>
     <string name="must_be_at_least_6_digits">يجب أن يكون بالضبط 6 أرقام</string>
     <string name="must_contain_uppercase_lowercase">يجب أن يحتوي على أحرف كبيرة وصغيرة</string>

@@ -50,8 +50,54 @@ fun JoinSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,joinSp
     rememberModalBottomSheetState()
     var spaceNameText by remember { mutableStateOf(TextFieldValue("")) }
     var spacePasswordText by remember { mutableStateOf(TextFieldValue("")) }
+    var spaceNameError by remember { mutableStateOf("") }
+    var spacePasswordError by remember { mutableStateOf("") }
     LocalFocusManager.current
-    val passwordFocusRequester = remember { FocusRequester() } // Initialized FocusRequester
+    val passwordFocusRequester = remember { FocusRequester() }
+
+    LaunchedEffect(spaceNameText.text) {
+        if (spaceNameError.isNotEmpty() && spaceNameText.text.isNotBlank()) {
+            spaceNameError = ""
+        }
+    }
+    
+    LaunchedEffect(spacePasswordText.text) {
+        if (spacePasswordError.isNotEmpty() && spacePasswordText.text.isNotBlank()) {
+            spacePasswordError = ""
+        }
+    }
+
+    val spaceNameLabel = stringResource(R.string.space_name)
+    val spacePasswordLabel = stringResource(R.string.space_password)
+    val isRequiredText = stringResource(R.string.is_required)
+    val mustBeAtLeast3CharactersText = stringResource(R.string.must_be_at_least_3_characters)
+    val mustBeAtLeast4CharactersText = "must be at least 4 characters"
+
+    fun validateFields(): Boolean {
+        var isValid = true
+        
+        if (spaceNameText.text.isBlank()) {
+            spaceNameError = "$spaceNameLabel $isRequiredText"
+            isValid = false
+        } else if (spaceNameText.text.length < 3) {
+            spaceNameError = "$spaceNameLabel $mustBeAtLeast3CharactersText"
+            isValid = false
+        } else {
+            spaceNameError = ""
+        }
+        
+        if (spacePasswordText.text.isBlank()) {
+            spacePasswordError = "$spacePasswordLabel $isRequiredText"
+            isValid = false
+        } else if (spacePasswordText.text.length < 4) {
+            spacePasswordError = "$spacePasswordLabel $mustBeAtLeast4CharactersText"
+            isValid = false
+        } else {
+            spacePasswordError = ""
+        }
+        
+        return isValid
+    }
 
     LaunchedEffect(joinSpaceName) {
         if(joinSpaceName!=null){
@@ -85,34 +131,46 @@ fun JoinSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,joinSp
 
             OutlinedTextField(
                 value = spaceNameText,
-                onValueChange = { spaceNameText = it },
+                onValueChange = { 
+                    if (it.text.length <= 30) {
+                        spaceNameText = it 
+                    }
+                },
                 label = { Text(text = stringResource(id = R.string.space_name)) },
                 singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 16.dp), // Consistent vertical padding
+                    .padding(bottom = 16.dp),
                 keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
                 keyboardActions = KeyboardActions(
                     onNext = { passwordFocusRequester.requestFocus() }
                 ),
-                shape = RoundedCornerShape(12.dp), // Consistent rounded corners
-                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
+                shape = RoundedCornerShape(12.dp),
+                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
+                isError = spaceNameError.isNotEmpty(),
+                supportingText = if (spaceNameError.isNotEmpty()) {
+                    { Text(text = spaceNameError, color = MaterialTheme.colorScheme.error) }
+                } else null
             )
             OutlinedTextField(
                 value = spacePasswordText,
-                onValueChange = { spacePasswordText = it },
+                onValueChange = { 
+                    if (it.text.length <= 20) {
+                        spacePasswordText = it 
+                    }
+                },
                 label = { Text(text = stringResource(id = R.string.space_password)) },
                 singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(passwordFocusRequester)
-                    .padding(bottom = 32.dp), // Adjusted padding for spacing before buttons
+                    .padding(bottom = 32.dp),
                 keyboardOptions = KeyboardOptions.Default.copy(
                     imeAction = ImeAction.Done
                 ),
                 keyboardActions = KeyboardActions(
                     onDone = {
-                        if (spaceNameText.text.isNotBlank() && spacePasswordText.text.isNotBlank()) {
+                        if (validateFields()) {
                             spaceViewModel.joinSpace(spaceNameText.text, spacePasswordText.text)
                             spaceNameText = TextFieldValue("")
                             spacePasswordText = TextFieldValue("")
@@ -121,8 +179,12 @@ fun JoinSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,joinSp
                         }
                     }
                 ),
-                shape = RoundedCornerShape(12.dp), // Consistent rounded corners
-                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
+                shape = RoundedCornerShape(12.dp),
+                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
+                isError = spacePasswordError.isNotEmpty(),
+                supportingText = if (spacePasswordError.isNotEmpty()) {
+                    { Text(text = spacePasswordError, color = MaterialTheme.colorScheme.error) }
+                } else null
             )
 
             Row(modifier = Modifier.fillMaxWidth()) {
@@ -146,7 +208,7 @@ fun JoinSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,joinSp
                 Spacer(modifier = Modifier.width(16.dp)) // Increased spacing between buttons
                 Button(
                     onClick = {
-                        if (spaceNameText.text.isNotBlank() && spacePasswordText.text.isNotBlank()) {
+                        if (validateFields()) {
                             spaceViewModel.joinSpace(spaceNameText.text, spacePasswordText.text)
                             spaceNameText = TextFieldValue("")
                             spacePasswordText = TextFieldValue("")

@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,9 +47,55 @@ import com.mohsen.niazmand.maptracer.presentation.viewmodel.SpaceViewModel
 fun CreateSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,) {
     var spaceNameText by remember { mutableStateOf(TextFieldValue("")) }
     var spacePasswordText by remember { mutableStateOf(TextFieldValue("")) }
+    var spaceNameError by remember { mutableStateOf("") }
+    var spacePasswordError by remember { mutableStateOf("") }
     val mContext = LocalContext.current
 
     val passwordFocusRequester = remember { FocusRequester() }
+
+    LaunchedEffect(spaceNameText.text) {
+        if (spaceNameError.isNotEmpty() && spaceNameText.text.isNotBlank()) {
+            spaceNameError = ""
+        }
+    }
+    
+    LaunchedEffect(spacePasswordText.text) {
+        if (spacePasswordError.isNotEmpty() && spacePasswordText.text.isNotBlank()) {
+            spacePasswordError = ""
+        }
+    }
+
+    val spaceNameLabel = stringResource(R.string.space_name)
+    val spacePasswordLabel = stringResource(R.string.space_password)
+    val isRequiredText = stringResource(R.string.is_required)
+    val mustBeAtLeast3CharactersText = stringResource(R.string.must_be_at_least_3_characters)
+    val mustBeAtLeast4CharactersText = stringResource(R.string.must_be_at_least_4_characters)
+
+    fun validateFields(): Boolean {
+        var isValid = true
+        
+        if (spaceNameText.text.isBlank()) {
+            spaceNameError = "$spaceNameLabel $isRequiredText"
+            isValid = false
+        } else if (spaceNameText.text.length < 3) {
+            spaceNameError = "$spaceNameLabel $mustBeAtLeast3CharactersText"
+            isValid = false
+        } else {
+            spaceNameError = ""
+        }
+        
+        if (spacePasswordText.text.isBlank()) {
+            spacePasswordError = "$spacePasswordLabel $isRequiredText"
+            isValid = false
+        } else if (spacePasswordText.text.length < 4) {
+            spacePasswordError = "$spacePasswordLabel $mustBeAtLeast4CharactersText"
+            isValid = false
+        } else {
+            spacePasswordError = ""
+        }
+        
+        return isValid
+    }
 
 
     Dialog(
@@ -72,49 +119,59 @@ fun CreateSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,) {
 
             OutlinedTextField(
                 value = spaceNameText,
-                onValueChange = { spaceNameText = it },
+                onValueChange = { 
+                    if (it.text.length <= 30) {
+                        spaceNameText = it 
+                    }
+                },
                 label = { Text(text = stringResource(R.string.space_name)) },
                 singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 16.dp), // Consistent vertical padding
+                    .padding(bottom = 16.dp),
                 keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
                 keyboardActions = KeyboardActions(
                     onNext = { passwordFocusRequester.requestFocus() }
                 ),
-                shape = RoundedCornerShape(12.dp), // Consistent rounded corners
-                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
+                shape = RoundedCornerShape(12.dp),
+                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
+                isError = spaceNameError.isNotEmpty(),
+                supportingText = if (spaceNameError.isNotEmpty()) {
+                    { Text(text = spaceNameError, color = MaterialTheme.colorScheme.error) }
+                } else null
             )
             OutlinedTextField(
                 value = spacePasswordText,
-                onValueChange = { spacePasswordText = it },
+                onValueChange = { 
+                    if (it.text.length <= 20) {
+                        spacePasswordText = it 
+                    }
+                },
                 label = { Text(text = stringResource(R.string.space_password)) },
                 singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(passwordFocusRequester)
-                    .padding(bottom = 32.dp), // Adjusted padding for spacing before buttons
+                    .padding(bottom = 32.dp),
                 keyboardOptions = KeyboardOptions.Default.copy(
                     imeAction = ImeAction.Done
                 ),
                 keyboardActions = KeyboardActions(
                     onDone = {
-                        if (spaceNameText.text.isNotBlank() && spacePasswordText.text.isNotBlank()) {
+                        if (validateFields()) {
                             spaceViewModel.createSpace(
                                 spaceNameText.text,
                                 spacePasswordText.text
                             )
-                        } else {
-                            Toast.makeText(
-                                mContext,
-                                mContext.getString(R.string.both_name_and_password_are_required_to_create_a_space),
-                                Toast.LENGTH_SHORT
-                            ).show()
                         }
                     }
                 ),
-                shape = RoundedCornerShape(12.dp), // Consistent rounded corners
-                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
+                shape = RoundedCornerShape(12.dp),
+                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
+                isError = spacePasswordError.isNotEmpty(),
+                supportingText = if (spacePasswordError.isNotEmpty()) {
+                    { Text(text = spacePasswordError, color = MaterialTheme.colorScheme.error) }
+                } else null
             )
 
             Row(modifier = Modifier.fillMaxWidth()) {
@@ -134,14 +191,8 @@ fun CreateSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,) {
                 Spacer(modifier = Modifier.width(16.dp)) // Increased spacing between buttons
                 Button(
                     onClick = {
-                        if (spaceNameText.text.isNotBlank() && spacePasswordText.text.isNotBlank()) {
+                        if (validateFields()) {
                             spaceViewModel.createSpace(spaceNameText.text, spacePasswordText.text)
-                        } else {
-                            Toast.makeText(
-                                mContext,
-                                mContext.getString(R.string.both_name_and_password_are_required_to_create_a_space),
-                                Toast.LENGTH_SHORT
-                            ).show()
                         }
                     },
                     colors = ButtonDefaults.buttonColors(primaryBlue),

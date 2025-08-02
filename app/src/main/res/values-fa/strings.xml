@@ -183,6 +183,7 @@
     <string name="password_reset_successful">رمز عبور با موفقیت بازنشانی شد!</string>
     <string name="is_required">الزامی است</string>
     <string name="must_be_at_least_3_characters">باید حداقل 3 کاراکتر باشد</string>
+    <string name="must_be_at_least_4_characters">باید حداقل 4 کاراکتر باشد</string>
     <string name="must_be_at_least_8_characters">باید حداقل 8 کاراکتر باشد</string>
     <string name="must_be_at_least_6_digits">باید دقیقاً 6 رقم باشد</string>
     <string name="must_contain_uppercase_lowercase">باید شامل حروف بزرگ و کوچک باشد</string>
