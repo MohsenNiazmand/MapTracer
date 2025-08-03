@@ -13,7 +13,7 @@ val darkBlue = Color(0xFF1E3A8A)
 val softBlue = Color(0xFFBBDEFB)
 
 // Neutral (Off-White)
-val offWhite = Color(0xFFFAFAFA)
+val offWhite = Color(0xFFFDFDFD)
 
 
 val neutral50 = Color(0xFFF5F5F5)

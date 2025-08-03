@@ -510,7 +510,7 @@ fun MaterialPage(
         bottomBar = {
             Box(
                 modifier = Modifier
-                    .height(64.dp)
+                    .height(72.dp)
                     .shadow(
                         elevation = 20.dp, // Adjust the elevation for a stronger shadow
                         shape = RectangleShape, // You can use different shapes if needed
