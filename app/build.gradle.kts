@@ -27,7 +27,6 @@ android {
             keyAlias = keyProperties["keyAlias"] as String
         }
     }
-//    namespace = "com.mohsenniazmand.maptracer"
     namespace = "com.mohsenniazmand.maptracer"
     compileSdk = 35
 
