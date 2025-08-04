@@ -446,11 +446,16 @@ fun ProfileScreen(
                     onDismiss = { setDeleteAccountDialog(false) },
                     onAccept = {
                         setDeleteAccountDialog(false)
-                        if (user?.role == "member") {
-                            spaceViewModel.leaveSpace()
-                        } else {
-                            spaceViewModel.deleteSpace()
+                        if(spaceViewModel.spaceId.value!=-1){
+                            if (user?.role == "member") {
+                                spaceViewModel.leaveSpace()
+                            } else {
+                                spaceViewModel.deleteSpace()
+                            }
+                        }else{
+                            authViewModel.deleteAccount()
                         }
+
                     },
                     onDecline = {
                         setDeleteAccountDialog(false)

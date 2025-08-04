@@ -109,22 +109,53 @@ fun MapScreen(
                     }
                 }
             ) {
+                // Create a map to store profile pictures for each user
+                val profilePictures = remember { mutableStateOf<Map<Int, Bitmap?>>(emptyMap()) }
+                
+                // Load profile pictures for all users at once
+                LaunchedEffect(locationUpdates) {
+                    val newProfilePictures = mutableMapOf<Int, Bitmap?>().apply {
+                        putAll(profilePictures.value)
+                    }
+                    
+                    // Remove profile pictures of users who are no longer in the location updates
+                    val currentUserIds = locationUpdates.map { it.userId ?: 0 }.toSet()
+                    newProfilePictures.keys.toList().forEach { userId ->
+                        if (!currentUserIds.contains(userId)) {
+                            newProfilePictures.remove(userId)
+                        }
+                    }
+                    
+                    // Load profile pictures for users that haven't been loaded yet
+                    locationUpdates.forEach { update ->
+                        if (update.userId != userViewModel.userId && 
+                            !update.profilePicture.isNullOrEmpty() &&
+                            !newProfilePictures.containsKey(update.userId)) {
+                            try {
+                                val bitmap = imageCache.getBitmap(update.profilePicture, 80)
+                                newProfilePictures[update.userId ?: 0] = bitmap
+                            } catch (e: Exception) {
+                                newProfilePictures[update.userId ?: 0] = null
+                            }
+                        }
+                    }
+                    
+                    profilePictures.value = newProfilePictures
+                }
+
                 locationUpdates.forEach { update ->
                     val position = LatLng(update.latitude ?: 0.0, update.longitude ?: 0.0)
-                    var bitmap by remember { mutableStateOf<Bitmap?>(null) }
 
                     if (update.userId != userViewModel.userId) {
-                        LaunchedEffect(update.profilePicture) {
-                            bitmap = imageCache.getBitmap(update.profilePicture, 80)
-                        }
-
                         val time = convertTimestampToString(update.timestamp ?: 0)
+                        val userBitmap = profilePictures.value[update.userId ?: 0]
+                        
                         Marker(
                             state = MarkerState(position = position),
                             snippet = time,
                             title = update.userName,
-                            icon = if (bitmap != null) {
-                                BitmapDescriptorFactory.fromBitmap(bitmap!!)
+                            icon = if (userBitmap != null) {
+                                BitmapDescriptorFactory.fromBitmap(userBitmap)
                             } else {
                                 BitmapDescriptorFactory.fromResource(R.drawable.gps)
                             }
