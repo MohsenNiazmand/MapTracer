@@ -92,6 +92,8 @@ fun ConnectionSpaceScreen(
     LaunchedEffect(spacesState) {
         when (val result = spacesState) {
             is ResultBody.Success -> {
+                stateLoading = false
+
                 result.data.let { data ->
                     if (data.currentPage == 1) {
                         spacesList.clear()
@@ -102,11 +104,11 @@ fun ConnectionSpaceScreen(
             }
 
             is ResultBody.Error -> {
-                // Handle the error
+                stateLoading = false
             }
 
             is ResultBody.Loading -> {
-                // Show loading indicator
+                stateLoading = true
             }
 
             null ->{}

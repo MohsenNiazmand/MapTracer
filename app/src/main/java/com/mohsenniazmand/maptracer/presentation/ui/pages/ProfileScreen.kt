@@ -212,7 +212,7 @@ fun ProfileScreen(
                 profileLoading = false
                 Toast.makeText(
                     mContext,
-                    "Error: ${(logoutState as ResultBody.Error).exception.message}",
+                    "Error: ${(logoutState as ResultBody.Error).message}",
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -250,7 +250,7 @@ fun ProfileScreen(
                 profileLoading = false
                 Toast.makeText(
                     mContext,
-                    "Error: ${(deleteAccountState as ResultBody.Error).exception.message}",
+                    "Error: ${(deleteAccountState as ResultBody.Error).message}",
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -338,7 +338,7 @@ fun ProfileScreen(
                 profileLoading = false
                 Toast.makeText(
                     mContext,
-                    "Error: ${(uploadResult as ResultBody.Error).exception.message}",
+                    "Error: ${(uploadResult as ResultBody.Error).message}",
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -366,7 +366,7 @@ fun ProfileScreen(
                 profileLoading = false
                 Toast.makeText(
                     mContext,
-                    "Error: ${(deleteProfilePictureResult as ResultBody.Error).exception.message}",
+                    "Error: ${(deleteProfilePictureResult as ResultBody.Error).message}",
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -385,7 +385,7 @@ fun ProfileScreen(
         is ResultBody.Success -> {
 
             LaunchedEffect(Unit) {
-                user = (userProfileState as ResultBody.Success<User>).data
+                user = (userProfileState as ResultBody.Success).data
                 usernameText = user?.username.toString()
                 emailText = user?.email.toString()
                 profilePictureUrl = user?.profilePicture

@@ -109,13 +109,14 @@ fun SignUpScreen(
     val mustBeAtLeast3CharactersText = stringResource(id = R.string.must_be_at_least_3_characters)
     val mustBeAtLeast8CharactersText = stringResource(id = R.string.must_be_at_least_8_characters)
     val mustBeAtLeast6DigitsText = stringResource(id = R.string.must_be_at_least_6_digits)
-    val mustContainUppercaseLowercaseText = stringResource(id = R.string.must_contain_uppercase_lowercase)
+    val mustContainUppercaseLowercaseText =
+        stringResource(id = R.string.must_contain_uppercase_lowercase)
     val passwordsNotEqualText = stringResource(id = R.string.passwords_are_not_equal)
 
     // Validation function
     fun validateFields(): Boolean {
         var isValid = true
-        
+
         // Username validation
         if (usernameText.text.isBlank()) {
             usernameError = "$usernameLabelText $isRequiredText"
@@ -126,7 +127,7 @@ fun SignUpScreen(
         } else {
             usernameError = ""
         }
-        
+
         // Password validation
         if (passwordText.text.isBlank()) {
             passwordError = "$passwordLabelText $isRequiredText"
@@ -144,7 +145,7 @@ fun SignUpScreen(
         } else {
             passwordError = ""
         }
-        
+
         // Confirm password validation
         if (confirmPasswordText.text.isBlank()) {
             confirmPasswordError = "$confirmPasswordLabelText $isRequiredText"
@@ -155,7 +156,7 @@ fun SignUpScreen(
         } else {
             confirmPasswordError = ""
         }
-        
+
         // Confirmation code validation
         if (emailConfirmationCodeText.text.isBlank()) {
             confirmationCodeError = "$confirmationCodeLabelText $isRequiredText"
@@ -166,7 +167,7 @@ fun SignUpScreen(
         } else {
             confirmationCodeError = ""
         }
-        
+
         return isValid
     }
 
@@ -176,19 +177,19 @@ fun SignUpScreen(
             usernameError = ""
         }
     }
-    
+
     LaunchedEffect(passwordText.text) {
         if (passwordError.isNotEmpty() && passwordText.text.isNotBlank()) {
             passwordError = ""
         }
     }
-    
+
     LaunchedEffect(confirmPasswordText.text) {
         if (confirmPasswordError.isNotEmpty() && confirmPasswordText.text.isNotBlank()) {
             confirmPasswordError = ""
         }
     }
-    
+
     LaunchedEffect(emailConfirmationCodeText.text) {
         if (confirmationCodeError.isNotEmpty() && emailConfirmationCodeText.text.isNotBlank()) {
             confirmationCodeError = ""
@@ -234,7 +235,7 @@ fun SignUpScreen(
                         LaunchedEffect(Unit) {
                             Toast.makeText(
                                 mContext,
-                                "${(sendConfirmationCodeState as ResultBody.Error).exception.message}",
+                                (sendConfirmationCodeState as ResultBody.Error).message,
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
@@ -271,7 +272,7 @@ fun SignUpScreen(
                         LaunchedEffect(Unit) {
                             Toast.makeText(
                                 mContext,
-                                "${(signUpState as ResultBody.Error).exception.message}",
+                                (signUpState as ResultBody.Error).message,
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
@@ -340,7 +341,12 @@ fun SignUpScreen(
                                 textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
                                 isError = usernameError.isNotEmpty(),
                                 supportingText = if (usernameError.isNotEmpty()) {
-                                    { Text(text = usernameError, color = MaterialTheme.colorScheme.error) }
+                                    {
+                                        Text(
+                                            text = usernameError,
+                                            color = MaterialTheme.colorScheme.error
+                                        )
+                                    }
                                 } else null
                             )
 
@@ -365,7 +371,8 @@ fun SignUpScreen(
                                     val image = if (passwordVisible)
                                         R.drawable.visibility
                                     else R.drawable.visibility_off
-                                    val description = if (passwordVisible) "Hide password" else "Show password"
+                                    val description =
+                                        if (passwordVisible) "Hide password" else "Show password"
                                     IconButton(onClick = { passwordVisible = !passwordVisible }) {
                                         Icon(
                                             painter = painterResource(id = image),
@@ -390,7 +397,12 @@ fun SignUpScreen(
                                 textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
                                 isError = passwordError.isNotEmpty(),
                                 supportingText = if (passwordError.isNotEmpty()) {
-                                    { Text(text = passwordError, color = MaterialTheme.colorScheme.error) }
+                                    {
+                                        Text(
+                                            text = passwordError,
+                                            color = MaterialTheme.colorScheme.error
+                                        )
+                                    }
                                 } else null
                             )
 
@@ -413,8 +425,11 @@ fun SignUpScreen(
                                     val image = if (confirmPasswordVisible)
                                         R.drawable.visibility
                                     else R.drawable.visibility_off
-                                    val description = if (confirmPasswordVisible) "Hide password" else "Show password"
-                                    IconButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
+                                    val description =
+                                        if (confirmPasswordVisible) "Hide password" else "Show password"
+                                    IconButton(onClick = {
+                                        confirmPasswordVisible = !confirmPasswordVisible
+                                    }) {
                                         Icon(
                                             painter = painterResource(id = image),
                                             contentDescription = description,
@@ -438,20 +453,31 @@ fun SignUpScreen(
                                 shape = RoundedCornerShape(12.dp),
                                 textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
                                 supportingText = if (confirmPasswordError.isNotEmpty()) {
-                                    { Text(text = confirmPasswordError, color = MaterialTheme.colorScheme.error) }
+                                    {
+                                        Text(
+                                            text = confirmPasswordError,
+                                            color = MaterialTheme.colorScheme.error
+                                        )
+                                    }
                                 } else null
                             )
 
                             OutlinedTextField(
                                 singleLine = true,
                                 value = emailConfirmationCodeText,
-                                onValueChange = { emailConfirmationCodeText = it },
+                                onValueChange = { newValue ->
+                                    if (newValue.text.length <= 6) {
+                                        emailConfirmationCodeText = newValue
+                                    }
+                                },
                                 label = { Text(text = confirmationCodeLabelText) },
                                 leadingIcon = {
                                     Icon(
                                         painter = painterResource(id = R.drawable.key), // New icon for key
                                         contentDescription = "Confirmation Code Icon",
-                                        modifier = Modifier.size(24.dp).padding(start = 8.dp)
+                                        modifier = Modifier
+                                            .size(24.dp)
+                                            .padding(start = 8.dp)
                                     )
                                 },
                                 modifier = Modifier
@@ -471,7 +497,12 @@ fun SignUpScreen(
                                 textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
                                 isError = confirmationCodeError.isNotEmpty(),
                                 supportingText = if (confirmationCodeError.isNotEmpty()) {
-                                    { Text(text = confirmationCodeError, color = MaterialTheme.colorScheme.error) }
+                                    {
+                                        Text(
+                                            text = confirmationCodeError,
+                                            color = MaterialTheme.colorScheme.error
+                                        )
+                                    }
                                 } else null
                             )
                         } else {
