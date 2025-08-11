@@ -247,18 +247,13 @@ fun MaterialPage(
     }
 
     fun navigateToConnectionSpace() {
-//        navController.navigate(ConnectionSpace.route) {
-//            popUpTo(navController.graph.findStartDestination().id) {
-//                saveState = true
-//            }
-//            launchSingleTop = true
-//            restoreState = true
-//
-//        }
         navController.navigate(ConnectionSpace.route) {
-            popUpTo(ConnectedSpace.route) {
-                inclusive = true
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = false
             }
+            launchSingleTop = true
+            restoreState = false
+
         }
     }
 
