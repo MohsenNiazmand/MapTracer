@@ -59,9 +59,12 @@ import com.mohsenniazmand.maptracer.presentation.ui.theme.cyanAccent
 import com.mohsenniazmand.maptracer.presentation.ui.theme.darkBlue
 import com.mohsenniazmand.maptracer.presentation.ui.theme.softBlue
 import com.mohsenniazmand.maptracer.presentation.viewmodel.AuthViewModel
+import com.mohsenniazmand.maptracer.presentation.viewmodel.LocationServiceViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.SpaceViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
 import com.mohsenniazmand.maptracer.service.ForegroundService.Companion.NOTIFICATION_ID_NEW_JOIN_REQUEST
+import com.mohsenniazmand.maptracer.util.LocationServicesChecker
+import com.mohsenniazmand.maptracer.util.LocationServicesWarningDialog
 import com.mohsenniazmand.maptracer.util.PermissionBox
 import com.mohsenniazmand.maptracer.util.PowerManagementUtil
 import com.mohsenniazmand.maptracer.util.ResultBody
@@ -71,7 +74,8 @@ fun MainScreen(
     parentNav: NavHostController,
     spaceViewModel: SpaceViewModel,
     userViewModel: UserViewModel,
-    authViewModel: AuthViewModel
+    authViewModel: AuthViewModel,
+    locationServicesViewModel: LocationServiceViewModel
 ) {
     val mContext = LocalContext.current
     var showPowerManagementDialog by remember { mutableStateOf(false) }
@@ -160,7 +164,8 @@ fun MainScreen(
                                 parentNav = parentNav,
                                 spaceViewModel = spaceViewModel,
                                 userViewModel = userViewModel,
-                                authViewModel = authViewModel
+                                authViewModel = authViewModel,
+                                locationServicesViewModel = locationServicesViewModel // Pass a new instance
                             )
                         }
                     } else {
@@ -168,7 +173,8 @@ fun MainScreen(
                             parentNav = parentNav,
                             spaceViewModel = spaceViewModel,
                             userViewModel = userViewModel,
-                            authViewModel = authViewModel
+                            authViewModel = authViewModel,
+                            locationServicesViewModel = locationServicesViewModel // Pass a new instance
                         )
                     }
                 }
@@ -179,7 +185,8 @@ fun MainScreen(
                             parentNav = parentNav,
                             spaceViewModel = spaceViewModel,
                             userViewModel = userViewModel,
-                            authViewModel = authViewModel
+                            authViewModel = authViewModel,
+                            locationServicesViewModel = locationServicesViewModel // Pass a new instance
                         )
                     }
                 } else {
@@ -187,7 +194,8 @@ fun MainScreen(
                         parentNav = parentNav,
                         spaceViewModel = spaceViewModel,
                         userViewModel = userViewModel,
-                        authViewModel = authViewModel
+                        authViewModel = authViewModel,
+                        locationServicesViewModel = locationServicesViewModel // Pass a new instance
                     )
                 }
             }
@@ -203,10 +211,25 @@ fun MaterialPage(
     parentNav: NavHostController,
     spaceViewModel: SpaceViewModel,
     userViewModel: UserViewModel,
-    authViewModel: AuthViewModel
+    authViewModel: AuthViewModel,
+    locationServicesViewModel: LocationServiceViewModel
 ) {
     val mContext = LocalContext.current
     val sharedPref = mContext.getSharedPreferences("NotificationPreferences", Context.MODE_PRIVATE)
+    
+    // Location service status from ViewModel (continuously monitored)
+    val isLocationEnabled by locationServicesViewModel.isLocationEnabled.collectAsState()
+    var showLocationWarningDialog by remember { mutableStateOf(false) }
+    
+    // Show location warning dialog when location service is disabled
+    LaunchedEffect(isLocationEnabled) {
+        if (!isLocationEnabled) {
+            showLocationWarningDialog = true
+        } else {
+            showLocationWarningDialog = false
+        }
+    }
+    
     // Read stored data
     val storedUserId = sharedPref.getInt("newJoinRequestUserId", -1)
     val storedUsername = sharedPref.getString("newJoinRequestUsername", "") ?: ""
@@ -216,6 +239,18 @@ fun MaterialPage(
         spaceViewModel.clearSocketData()
     }
 
+    // Location Service Warning Dialog
+    if (showLocationWarningDialog) {
+        LocationServicesWarningDialog(
+            onDismiss = {
+                showLocationWarningDialog = false
+            },
+            onOpenSettings = {
+                LocationServicesChecker.openLocationSettings(mContext)
+                showLocationWarningDialog = false
+            }
+        )
+    }
 
 
     fun cancelNewJoinRequestNotification() {

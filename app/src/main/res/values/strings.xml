@@ -197,5 +197,8 @@
     <string name="allow">Allow</string>
     <string name="deny">Deny</string>
     <string name="camera_permission_rationale">To take a photo, the app needs access to your camera. Please allow.</string>
+    <string name="gps_required_title">Location Service Required</string>
+    <string name="gps_required_message">Location service is required for location tracking. Please enable location service to use this app.</string>
+    <string name="open_settings">Open Settings</string>
 
 </resources>

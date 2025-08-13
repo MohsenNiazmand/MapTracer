@@ -13,6 +13,7 @@ import com.mohsenniazmand.maptracer.data.remote.SocketManager
 import com.mohsenniazmand.maptracer.util.ConnectivityObserver
 import com.mohsenniazmand.maptracer.util.ErrorHandler
 import com.mohsenniazmand.maptracer.util.LanguageInterceptor
+import com.mohsenniazmand.maptracer.util.LocationServiceObserver
 import com.mohsenniazmand.maptracer.util.SecureStorage
 import com.mohsenniazmand.maptracer.util.TokenAuthenticator
 import dagger.Module
@@ -176,8 +177,20 @@ object AppModule {
 
     @Provides
     @Singleton
+    fun provideLocationManager(@ApplicationContext context: Context): android.location.LocationManager {
+        return context.getSystemService(Context.LOCATION_SERVICE) as android.location.LocationManager
+    }
+
+    @Provides
+    @Singleton
     fun provideConnectivityObserver(@ApplicationContext context: Context): ConnectivityObserver {
         return ConnectivityObserver(context)
+    }
+
+    @Provides
+    @Singleton
+    fun provideLocationServicesObserver(@ApplicationContext context: Context): LocationServiceObserver {
+        return LocationServiceObserver(context)
     }
 
     @Provides

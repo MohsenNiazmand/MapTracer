@@ -24,6 +24,7 @@ import com.mohsenniazmand.maptracer.presentation.ui.navigation.MainNavigationCom
 import com.mohsenniazmand.maptracer.presentation.ui.theme.MapTracerTheme
 import com.mohsenniazmand.maptracer.presentation.ui.widgets.InternetWarning
 import com.mohsenniazmand.maptracer.presentation.viewmodel.ConnectivityViewModel
+import com.mohsenniazmand.maptracer.presentation.viewmodel.LocationServiceViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
 import com.mohsenniazmand.maptracer.util.LocaleManager
 import com.mohsenniazmand.maptracer.util.forceLayoutDirection
@@ -36,6 +37,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val userViewModel: UserViewModel = hiltViewModel()
             val connectivityViewModel: ConnectivityViewModel = hiltViewModel()
+            val locationServicesViewModel: LocationServiceViewModel = hiltViewModel()
             val context = LocalContext.current
 
             val currentLanguage by userViewModel.currentLanguage.collectAsState()
@@ -78,7 +80,8 @@ class MainActivity : ComponentActivity() {
                             .weight(1f)) {
                             MainNavigationComposable(
                                 navController=navController,
-                                userViewModel=userViewModel
+                                userViewModel=userViewModel,
+                                locationServicesViewModel=locationServicesViewModel
                             )
                         }
                     }

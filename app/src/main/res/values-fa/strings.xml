@@ -200,5 +200,8 @@
     <string name="allow">اجازه دادن</string>
     <string name="deny">رد کردن</string>
     <string name="camera_permission_rationale">برای گرفتن عکس، برنامه نیاز به دسترسی به دوربین شما دارد. لطفاً اجازه دهید.</string>
+    <string name="gps_required_title">سرویس موقعیت مکانی مورد نیاز است</string>
+    <string name="gps_required_message">سرویس موقعیت مکانی برای ردیابی موقعیت ضروری است. لطفاً سرویس موقعیت مکانی را فعال کنید تا بتوانید از این اپلیکیشن استفاده کنید.</string>
+    <string name="open_settings">باز کردن تنظیمات</string>
 
 </resources>

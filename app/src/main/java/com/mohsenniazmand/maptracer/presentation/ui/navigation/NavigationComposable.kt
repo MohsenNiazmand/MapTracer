@@ -21,13 +21,15 @@ import com.mohsenniazmand.maptracer.presentation.ui.pages.SelectLanguageScreen
 import com.mohsenniazmand.maptracer.presentation.ui.pages.SignUpScreen
 import com.mohsenniazmand.maptracer.presentation.ui.pages.SplashPage
 import com.mohsenniazmand.maptracer.presentation.viewmodel.AuthViewModel
+import com.mohsenniazmand.maptracer.presentation.viewmodel.LocationServiceViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.SpaceViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
 
 @Composable
 fun MainNavigationComposable(
     navController: NavHostController,
-    userViewModel: UserViewModel
+    userViewModel: UserViewModel,
+    locationServicesViewModel: LocationServiceViewModel
 ) {
     val spaceViewModel: SpaceViewModel = hiltViewModel()
     val authViewModel: AuthViewModel = hiltViewModel()
@@ -56,7 +58,8 @@ fun MainNavigationComposable(
                 parentNav = navController,
                 spaceViewModel = spaceViewModel,
                 userViewModel = userViewModel,
-                authViewModel = authViewModel
+                authViewModel = authViewModel,
+                locationServicesViewModel = locationServicesViewModel
             )
         }
         composable(Login.route) {
