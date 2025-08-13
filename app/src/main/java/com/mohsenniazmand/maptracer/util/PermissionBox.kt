@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -34,11 +35,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.mohsenniazmand.maptracer.R
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.MultiplePermissionsState
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
+import com.mohsenniazmand.maptracer.R
+import com.mohsenniazmand.maptracer.presentation.ui.theme.offWhite
 
 
 @Composable
@@ -92,7 +94,7 @@ fun PermissionBox(
 
     Box(
         modifier = Modifier
-            .fillMaxSize()
+            .fillMaxSize().background(color = offWhite)
             .then(modifier),
         contentAlignment = if (allRequiredPermissionsGranted) {
             contentAlignment

@@ -185,6 +185,13 @@
     <string name="must_contain_uppercase_lowercase">يجب أن يحتوي على أحرف كبيرة وصغيرة</string>
     <string name="pending_join_requests">طلبات الانضمام المعلقة</string>
     <string name="no_pending_requests">لا توجد طلبات انضمام معلقة</string>
+    <string name="permission_permanently_denied">تم رفض الإذن نهائياً</string>
+    <string name="permission_required">الإذن مطلوب</string>
+    <string name="permission_permanently_denied_message">تم رفض هذا الإذن نهائياً. لاستخدام هذه الميزة، يرجى تمكين الإذن من خلال إعدادات النظام.</string>
+    <string name="go_to_settings">اذهب إلى الإعدادات</string>
+    <string name="allow">السماح</string>
+    <string name="deny">رفض</string>
+    <string name="camera_permission_rationale">لتأخذ صورة، يحتاج التطبيق إلى الوصول إلى كاميرتك. يرجى السماح.</string>
     <string name="upload_image_error">خطأ في تحميل الصورة</string>
     <string name="image_compression_error">خطأ في ضغط الصورة</string>
     <string name="file_too_large_error">الملف كبير جدًا. الحد الأقصى المسموح به هو 5 ميجابايت.</string>

@@ -190,5 +190,12 @@
     <string name="must_contain_uppercase_lowercase">must contain uppercase and lowercase letters</string>
     <string name="pending_join_requests">Pending Join Requests</string>
     <string name="no_pending_requests">No pending requests</string>
+    <string name="permission_permanently_denied">Permission Permanently Denied</string>
+    <string name="permission_required">Permission Required</string>
+    <string name="permission_permanently_denied_message">This permission has been permanently denied. To use this feature, please enable the permission through system settings.</string>
+    <string name="go_to_settings">Go to Settings</string>
+    <string name="allow">Allow</string>
+    <string name="deny">Deny</string>
+    <string name="camera_permission_rationale">To take a photo, the app needs access to your camera. Please allow.</string>
 
 </resources>

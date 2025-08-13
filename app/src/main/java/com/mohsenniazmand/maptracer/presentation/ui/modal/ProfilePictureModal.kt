@@ -1,5 +1,6 @@
 package com.mohsenniazmand.maptracer.presentation.ui.modal
 
+import android.Manifest
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,6 +35,7 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import com.mohsenniazmand.maptracer.R
 import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
+import com.mohsenniazmand.maptracer.util.rememberPermissionRequester
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,6 +43,19 @@ fun ProfilePictureModal(userViewModel: UserViewModel, hasProfile: Boolean, onDis
     val modalBottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var chooseSource by remember { mutableStateOf(false) }
     val mContext = LocalContext.current
+    val requestCameraPermission = rememberPermissionRequester(
+        permission = Manifest.permission.CAMERA,
+        rationaleText = stringResource(R.string.camera_permission_rationale),
+        onPermissionGranted = {
+
+            onDismiss()
+            val photoUri = userViewModel.createImageUri(mContext)
+            userViewModel._pickedImageUri.value = photoUri
+            userViewModel.onTakePicture(photoUri)
+
+        }
+    )
+
 
     ModalBottomSheet(
         onDismissRequest = { onDismiss() },
@@ -166,10 +181,7 @@ fun ProfilePictureModal(userViewModel: UserViewModel, hasProfile: Boolean, onDis
                         .weight(1f)
                         .height(80.dp),
                     onClick = {
-                        onDismiss()
-                        val photoUri = userViewModel.createImageUri(mContext)
-                        userViewModel._pickedImageUri.value = photoUri
-                        userViewModel.onTakePicture(photoUri)
+                        requestCameraPermission()
                     },
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.outlinedButtonColors(

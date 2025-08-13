@@ -1,6 +1,8 @@
 package com.mohsenniazmand.maptracer.presentation.ui.pages
 
+import android.Manifest
 import android.annotation.SuppressLint
+import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,7 +26,6 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -56,14 +57,82 @@ import com.mohsenniazmand.maptracer.presentation.ui.theme.offWhite
 import com.mohsenniazmand.maptracer.presentation.ui.theme.primaryBlue
 import com.mohsenniazmand.maptracer.presentation.viewmodel.SpaceViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
+import com.mohsenniazmand.maptracer.util.PermissionBox
 import com.mohsenniazmand.maptracer.util.ResultBody
 import com.mohsenniazmand.maptracer.util.supportWideScreen
 
 
-@SuppressLint("SuspiciousIndentation")
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConnectionSpaceScreen(
+    onJoinDone: () -> Unit = {},
+    spaceViewModel: SpaceViewModel = hiltViewModel(),
+    userViewModel: UserViewModel
+){
+    val highApiPermission = listOf(
+        Manifest.permission.POST_NOTIFICATIONS,
+        Manifest.permission.FOREGROUND_SERVICE,
+        Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+    )
+
+    PermissionBox(
+        permissions =
+            (
+                    listOf(
+                        Manifest.permission.ACCESS_COARSE_LOCATION,
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    ) ) +
+                    (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
+        requiredPermissions =
+            (
+                    listOf(
+                        Manifest.permission.ACCESS_COARSE_LOCATION,
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    ) ) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
+        onGranted = {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                PermissionBox(permissions =listOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION)) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                        PermissionBox(permissions =  listOf(Manifest.permission.FOREGROUND_SERVICE_LOCATION)) {
+                            ConnectionSpaceUi(
+                                onJoinDone = onJoinDone,
+                                spaceViewModel = spaceViewModel,
+                                userViewModel= userViewModel,
+                            )
+                        }
+                    } else {
+                        ConnectionSpaceUi(
+                            onJoinDone = onJoinDone,
+                            spaceViewModel = spaceViewModel,
+                            userViewModel= userViewModel,
+                        )
+                    }
+                }
+            } else {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    PermissionBox(permissions =  listOf(Manifest.permission.FOREGROUND_SERVICE_LOCATION) ) {
+                        ConnectionSpaceUi(
+                            onJoinDone = onJoinDone,
+                            spaceViewModel = spaceViewModel,
+                            userViewModel= userViewModel,
+                        )
+                    }
+                } else {
+                    ConnectionSpaceUi(
+                        onJoinDone = onJoinDone,
+                        spaceViewModel = spaceViewModel,
+                        userViewModel= userViewModel,
+                    )
+                }
+            }
+        },
+    )
+}
+
+@SuppressLint("SuspiciousIndentation")
+@Composable
+fun ConnectionSpaceUi(
     onJoinDone: () -> Unit = {},
     spaceViewModel: SpaceViewModel = hiltViewModel(),
     userViewModel: UserViewModel

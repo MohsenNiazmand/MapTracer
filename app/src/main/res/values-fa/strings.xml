@@ -193,5 +193,12 @@
     <string name="must_contain_uppercase_lowercase">باید شامل حروف بزرگ و کوچک باشد</string>
     <string name="pending_join_requests">درخواست‌های عضویت در انتظار</string>
     <string name="no_pending_requests">هیچ درخواست عضویتی در انتظار نیست</string>
+    <string name="permission_permanently_denied">مجوز برای همیشه رد شد</string>
+    <string name="permission_required">مجوز مورد نیاز</string>
+    <string name="permission_permanently_denied_message">این مجوز به طور دائم رد شده است. برای استفاده از این قابلیت، لطفاً از طریق تنظیمات سیستم مجوز را فعال کنید.</string>
+    <string name="go_to_settings">برو به تنظیمات</string>
+    <string name="allow">اجازه دادن</string>
+    <string name="deny">رد کردن</string>
+    <string name="camera_permission_rationale">برای گرفتن عکس، برنامه نیاز به دسترسی به دوربین شما دارد. لطفاً اجازه دهید.</string>
 
 </resources>

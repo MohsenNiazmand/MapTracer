@@ -85,6 +85,8 @@ fun MainScreen(
         }
     }
 
+    val spaceId by spaceViewModel.spaceId.collectAsState()
+
     if (showPowerManagementDialog) {
         AlertDialog(
             onDismissRequest = {
@@ -121,32 +123,39 @@ fun MainScreen(
         )
     }
 
-    val highApiPermission = listOf<String>(
+    val highApiPermission = if (spaceId != -1) listOf(
         Manifest.permission.POST_NOTIFICATIONS,
         Manifest.permission.FOREGROUND_SERVICE,
         Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-    )
+    ) else listOf()
 
     PermissionBox(
         permissions =
-            listOf(
+            (if (spaceId != -1)
+                listOf(
+                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                ) else listOf(
                 Manifest.permission.ACCESS_COARSE_LOCATION,
                 Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.CAMERA,
-                Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-            ) +
+                )) +
                     (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
-        requiredPermissions = listOf(
-            Manifest.permission.ACCESS_COARSE_LOCATION,
-            Manifest.permission.ACCESS_FINE_LOCATION,
-            Manifest.permission.CAMERA,
-            Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-        ) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
+        requiredPermissions =
+            (if (spaceId != -1)
+                listOf(
+                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                ) else listOf(
+                Manifest.permission.ACCESS_COARSE_LOCATION,
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                )) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
         onGranted = {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                PermissionBox(permissions = listOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION)) {
+                PermissionBox(permissions = if (spaceId != -1) listOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION) else listOf()) {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                        PermissionBox(permissions = listOf(Manifest.permission.FOREGROUND_SERVICE_LOCATION)) {
+                        PermissionBox(permissions = if (spaceId != -1) listOf(Manifest.permission.FOREGROUND_SERVICE_LOCATION) else listOf()) {
                             MaterialPage(
                                 parentNav = parentNav,
                                 spaceViewModel = spaceViewModel,
@@ -165,7 +174,7 @@ fun MainScreen(
                 }
             } else {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                    PermissionBox(permissions = listOf(Manifest.permission.FOREGROUND_SERVICE_LOCATION)) {
+                    PermissionBox(permissions = if (spaceId != -1) listOf(Manifest.permission.FOREGROUND_SERVICE_LOCATION) else listOf()) {
                         MaterialPage(
                             parentNav = parentNav,
                             spaceViewModel = spaceViewModel,
@@ -314,14 +323,17 @@ fun MaterialPage(
     LaunchedEffect(pendingJoinRequestsState) {
         when (pendingJoinRequestsState) {
             is ResultBody.Success -> {
-                val requests = (pendingJoinRequestsState as ResultBody.Success<List<JoinRequest>>).data
+                val requests =
+                    (pendingJoinRequestsState as ResultBody.Success<List<JoinRequest>>).data
                 if (requests.isNotEmpty()) {
                     setPendingRequestsDialogVisible(true)
                 }
             }
+
             is ResultBody.Error -> {
                 // Handle error if needed
             }
+
             else -> {}
         }
     }
@@ -333,7 +345,7 @@ fun MaterialPage(
                 "admin_deletion" -> mContext.getString(R.string.admin_deletion_force_logout_message)
                 else -> mContext.getString(R.string.force_logout_message)
             }
-            
+
             Toast.makeText(
                 mContext,
                 message,
@@ -363,32 +375,36 @@ fun MaterialPage(
         is ResultBody.Success -> {
             LaunchedEffect(key1 = manageStateApi) {
                 val userRole = (userState as? ResultBody.Success<User>)?.data?.role
-                val action = (manageStateApi as ResultBody.Success<ManageUserSpaceResponse>).data.action
-                val userId = (manageStateApi as ResultBody.Success<ManageUserSpaceResponse>).data.userId
-                
+                val action =
+                    (manageStateApi as ResultBody.Success<ManageUserSpaceResponse>).data.action
+                val userId =
+                    (manageStateApi as ResultBody.Success<ManageUserSpaceResponse>).data.userId
+
                 // Remove from processing requests
                 setProcessingRequests(processingRequests - (userId ?: 0))
-                
+
                 // Handle owner response dialog
                 setOwnerResponseDialogVisible(false)
-                
+
                 // Handle pending requests dialog
                 if (pendingRequestsDialog) {
                     // Refresh the pending requests list
                     spaceViewModel.getPendingJoinRequests()
-                    
+
                     // Check if this was the last request
                     val currentRequests = when (pendingJoinRequestsState) {
                         is ResultBody.Success -> (pendingJoinRequestsState as ResultBody.Success<List<JoinRequest>>).data
                         else -> emptyList()
                     }
-                    
+
                     // If only one request was left and it was processed, close dialog
-                    if (currentRequests.size == 1 && currentRequests.firstOrNull()?.userId == (userId ?: 0)) {
+                    if (currentRequests.size == 1 && currentRequests.firstOrNull()?.userId == (userId
+                            ?: 0)
+                    ) {
                         setPendingRequestsDialogVisible(false)
                     }
                 }
-                
+
                 if (userRole == "owner" && action == "accept") {
                     spaceViewModel.getSpaceInfo()
                 }
@@ -401,7 +417,7 @@ fun MaterialPage(
                 // Remove from processing requests on error
                 val errorMessage = (manageStateApi as ResultBody.Error).message
                 setProcessingRequests(emptySet()) // Clear all processing requests on error
-                
+
                 setOwnerResponseDialogVisible(false)
                 Toast.makeText(
                     mContext,
@@ -550,7 +566,7 @@ fun MaterialPage(
                         onClick = {
                             // Update spaceId from storage before checking
                             spaceViewModel.setSpaceId(spaceViewModel.secureStorage.getSpaceId())
-                            
+
                             if (spaceViewModel.spaceId.value == -1) {
                                 spaceViewModel.fetchSpaces()
 
@@ -655,7 +671,7 @@ fun MaterialPage(
             is ResultBody.Success -> (pendingJoinRequestsState as ResultBody.Success<List<JoinRequest>>).data
             else -> emptyList()
         }
-        
+
         PendingJoinRequestsDialog(
             joinRequests = requests,
             processingRequests = processingRequests,
