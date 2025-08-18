@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "750455366114",
+    "project_id": "maptracer-e4929",
+    "storage_bucket": "maptracer-e4929.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:750455366114:android:0faf56639a03fe7b5959bb",
+        "android_client_info": {
+          "package_name": "com.mohsenniazmand.maptracer"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCytHbXlsAGggeWlyNl5E1E09fZ_Ug2N_g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

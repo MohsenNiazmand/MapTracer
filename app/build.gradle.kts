@@ -8,6 +8,7 @@ plugins {
     id("com.google.dagger.hilt.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
+    id("com.google.gms.google-services")
 
 }
 
@@ -129,6 +130,12 @@ dependencies {
     implementation ("androidx.room:room-ktx:2.7.1") // Replace with the latest version
     ksp("androidx.room:room-compiler:2.7.1")
 
+
+
+    //firebase
+    implementation("com.google.firebase:firebase-messaging:25.0.0")
+    // Add the Firebase BOM (Bill of Materials) to manage your Firebase versions
+    implementation (platform("com.google.firebase:firebase-bom:34.1.0"))
 
 
 
