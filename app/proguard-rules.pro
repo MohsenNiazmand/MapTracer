@@ -107,6 +107,10 @@
 -keep interface io.socket.** { *; }
 -dontwarn io.socket.**
 
+# Suppress WorkSource warnings from Google Play Services
+-dontwarn android.os.WorkSource
+-dontwarn com.google.android.gms.common.util.WorkSourceUtil
+
 # Keep JSON classes
 -keep class org.json.** { *; }
 -keep interface org.json.** { *; }

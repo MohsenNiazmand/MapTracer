@@ -131,7 +131,9 @@ fun MainScreen(
         Manifest.permission.POST_NOTIFICATIONS,
         Manifest.permission.FOREGROUND_SERVICE,
         Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-    ) else listOf()
+    ) else listOf(
+        Manifest.permission.POST_NOTIFICATIONS,
+    )
 
     PermissionBox(
         permissions =

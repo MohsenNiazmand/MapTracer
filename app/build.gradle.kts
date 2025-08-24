@@ -134,6 +134,7 @@ dependencies {
 
     //firebase
     implementation("com.google.firebase:firebase-messaging:25.0.0")
+    implementation("com.google.firebase:firebase-analytics:23.0.0")
     // Add the Firebase BOM (Bill of Materials) to manage your Firebase versions
     implementation (platform("com.google.firebase:firebase-bom:34.1.0"))
 
