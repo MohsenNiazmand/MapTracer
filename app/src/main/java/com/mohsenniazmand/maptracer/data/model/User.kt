@@ -10,8 +10,9 @@ data class User(
     val id: Int = 0,
     val spaceId: Int?,
     val username: String?,
+    val role: String?,
     val email: String?,
     val profilePicture: String?,
-    val role: String?,
     val lastLocation: LastLocation?,
+    val points: String? = null,
 ) : Serializable
