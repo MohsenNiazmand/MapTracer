@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -27,14 +26,17 @@ import com.google.android.gms.maps.GoogleMapOptions
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.PolyUtil
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.MapUiSettings
 import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerState
+import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.mohsenniazmand.maptracer.R
 import com.mohsenniazmand.maptracer.presentation.ui.state.LocationState
+import com.mohsenniazmand.maptracer.presentation.ui.theme.successGreen
 import com.mohsenniazmand.maptracer.presentation.viewmodel.SpaceViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
 import com.mohsenniazmand.maptracer.util.ImageCache
@@ -55,23 +57,55 @@ fun MapScreen(
 
     var locationState by remember { mutableStateOf<LocationState>(LocationState.Loading) }
 
-    val kerman = LatLng(30.2514, 57.0655)
+    val iran = LatLng(32.00, 53.00)
     val cameraPositionState = rememberCameraPositionState {
-        position = CameraPosition.fromLatLngZoom(kerman, 10f)
+        position = CameraPosition.fromLatLngZoom(iran, 10f)
     }
 
-    val markers = remember { mutableStateListOf<MarkerState>() }
     val locationUpdates by spaceViewModel.locationUpdates.collectAsState()
     val leaveSpaceStateSocket by spaceViewModel.leaveSpaceResponse.collectAsState()
 
-    // Handle location updates
+    // State to store the selected user's ID. This is the most robust approach.
+    var selectedUserId by remember { mutableStateOf<Int?>(null) }
+
+    // State to hold the final list of points. Using `mutableStateOf<List>` for atomic updates.
+    var polylinePoints by remember { mutableStateOf<List<LatLng>>(emptyList()) }
+
+    // This effect atomically updates the polyline points when the selection changes.
+    LaunchedEffect(selectedUserId, locationUpdates) {
+        val userId = selectedUserId
+        if (userId == null) {
+            // If no user is selected, the list of points must be empty.
+            polylinePoints = emptyList()
+        } else {
+            // Find the location update corresponding to the selected user.
+            val selectedUpdate = locationUpdates.find { it.userId == userId }
+
+            // Create the new list of points from the decoded string.
+            val newPoints = selectedUpdate?.points?.let { encodedPolyline ->
+                if (encodedPolyline.isNotBlank()) {
+                    try {
+                        PolyUtil.decode(encodedPolyline)
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                        emptyList<LatLng>() // Return an empty list on decoding error.
+                    }
+                } else {
+                    emptyList<LatLng>() // Return an empty list if the string is blank.
+                }
+            } ?: emptyList() // Return an empty list if the update or points are null.
+
+            // This triggers a single, correct recomposition.
+            polylinePoints = newPoints
+        }
+    }
+
     LaunchedEffect(leaveSpaceStateSocket?.timestamp) {
         leaveSpaceStateSocket?.let {
             spaceViewModel.removeLocationUpdateByUserId(leaveSpaceStateSocket!!.userId ?: 0)
         }
     }
 
-    // Initialize socket connection
     LaunchedEffect(Unit) {
         if (spaceViewModel.spaceId.value != -1) {
             spaceViewModel.connectSocket()
@@ -96,7 +130,6 @@ fun MapScreen(
                     zoomControlsEnabled = false
                 ),
                 onMapLoaded = {
-                    // Get current location after map is loaded
                     getCurrentLocation(mContext) { location ->
                         locationState = LocationState.Success(location.latitude, location.longitude)
                         coroutineScope.launch {
@@ -107,30 +140,28 @@ fun MapScreen(
                             )
                         }
                     }
+                },
+                onMapClick = {
+                    selectedUserId = null
                 }
             ) {
-                // Create a map to store profile pictures for each user
                 val profilePictures = remember { mutableStateOf<Map<Int, Bitmap?>>(emptyMap()) }
-                
-                // Load profile pictures for all users at once
+
                 LaunchedEffect(locationUpdates) {
                     val newProfilePictures = mutableMapOf<Int, Bitmap?>().apply {
                         putAll(profilePictures.value)
                     }
-                    
-                    // Remove profile pictures of users who are no longer in the location updates
                     val currentUserIds = locationUpdates.map { it.userId ?: 0 }.toSet()
                     newProfilePictures.keys.toList().forEach { userId ->
                         if (!currentUserIds.contains(userId)) {
                             newProfilePictures.remove(userId)
                         }
                     }
-                    
-                    // Load profile pictures for users that haven't been loaded yet
                     locationUpdates.forEach { update ->
-                        if (update.userId != userViewModel.userId && 
+                        if (update.userId != userViewModel.userId &&
                             !update.profilePicture.isNullOrEmpty() &&
-                            !newProfilePictures.containsKey(update.userId)) {
+                            !newProfilePictures.containsKey(update.userId)
+                        ) {
                             try {
                                 val bitmap = imageCache.getBitmap(update.profilePicture, 80)
                                 newProfilePictures[update.userId ?: 0] = bitmap
@@ -139,17 +170,15 @@ fun MapScreen(
                             }
                         }
                     }
-                    
                     profilePictures.value = newProfilePictures
                 }
 
                 locationUpdates.forEach { update ->
-                    val position = LatLng(update.latitude ?: 0.0, update.longitude ?: 0.0)
-
                     if (update.userId != userViewModel.userId) {
+                        val position = LatLng(update.latitude ?: 0.0, update.longitude ?: 0.0)
                         val time = convertTimestampToString(update.timestamp ?: 0)
                         val userBitmap = profilePictures.value[update.userId ?: 0]
-                        
+
                         Marker(
                             state = MarkerState(position = position),
                             snippet = time,
@@ -158,9 +187,25 @@ fun MapScreen(
                                 BitmapDescriptorFactory.fromBitmap(userBitmap)
                             } else {
                                 BitmapDescriptorFactory.fromResource(R.drawable.gps)
+                            },
+                            onClick = {
+                                selectedUserId = if (selectedUserId == update.userId) {
+                                    null // Deselect if clicking the same marker.
+                                } else {
+                                    update.userId // Select the new marker.
+                                }
+                                false // Return false to also show the info window.
                             }
                         )
                     }
+                }
+
+                if (polylinePoints.isNotEmpty()) {
+                    Polyline(
+                        points = polylinePoints,
+                        color = successGreen,
+                        width = 8f
+                    )
                 }
             }
 
@@ -191,4 +236,3 @@ private fun convertTimestampToString(timestamp: Long): String {
     val format = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
     return format.format(date)
 }
-

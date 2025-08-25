@@ -36,7 +36,8 @@ data class ReceivedLocationResponse(
     val profilePicture: String?,
     val latitude: Double?,
     val longitude: Double?,
-    val timestamp: Long?
+    val timestamp: Long?,
+    val points: String?,
 )
 
 enum class ConnectionStatus {

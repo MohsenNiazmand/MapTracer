@@ -9,10 +9,10 @@ import androidx.lifecycle.viewModelScope
 import com.mohsenniazmand.maptracer.data.model.CommonResponse
 import com.mohsenniazmand.maptracer.data.model.ConnectionStatus
 import com.mohsenniazmand.maptracer.data.model.DeleteSpaceResponse
-import com.mohsenniazmand.maptracer.data.model.LeaveSpaceResponse
-import com.mohsenniazmand.maptracer.data.model.ManageSpaceResponse
 import com.mohsenniazmand.maptracer.data.model.ForceLogoutEvent
 import com.mohsenniazmand.maptracer.data.model.JoinRequest
+import com.mohsenniazmand.maptracer.data.model.LeaveSpaceResponse
+import com.mohsenniazmand.maptracer.data.model.ManageSpaceResponse
 import com.mohsenniazmand.maptracer.data.model.ManageUserSpaceResponse
 import com.mohsenniazmand.maptracer.data.model.NewJoinRequest
 import com.mohsenniazmand.maptracer.data.model.PaginatedResponse
@@ -188,9 +188,11 @@ class SpaceViewModel @Inject constructor(
                             userId = user.id,
                             userName = user.username,
                             profilePicture = user.profilePicture,
+                            points = user.points,
                             latitude = user.lastLocation?.latitude,
                             longitude = user.lastLocation?.longitude,
                             timestamp = user.lastLocation?.timestamp
+
                         )
 
                         // Update the location list with the new location data

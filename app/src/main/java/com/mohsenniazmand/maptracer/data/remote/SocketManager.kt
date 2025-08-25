@@ -82,7 +82,6 @@ class SocketManager @Inject constructor(
     private var isIntentionalDisconnect = false
 
 
-
     // این تابع فقط برای پاکسازی داده‌های مربوط به Session است، نه پرچم forceLogout
     fun clearSocketData() {
         _newJoinRequest.value = null
@@ -120,7 +119,8 @@ class SocketManager @Inject constructor(
 
         // 4. بازنشانی پرچم‌های مربوط به وضعیت اتصال و forceLogout
         _connectionStatus.value = ConnectionStatus.DISCONNECTED
-        _forceLogoutEvent.value = null // ⭐️ مهمترین قسمت: این پرچم را ریست می‌کند تا رویداد forceLogout دوباره قابل دریافت باشد
+        _forceLogoutEvent.value =
+            null // ⭐️ مهمترین قسمت: این پرچم را ریست می‌کند تا رویداد forceLogout دوباره قابل دریافت باشد
 
         // 5. مقداردهی اولیه مجدد سوکت
         initializeSocket()
@@ -159,8 +159,7 @@ class SocketManager @Inject constructor(
             }
         } catch (e: URISyntaxException) {
             Logger.error(
-                message = "Socket initialization error",
-                throwable = e
+                message = "Socket initialization error", throwable = e
             )
         }
     }
@@ -171,7 +170,6 @@ class SocketManager @Inject constructor(
         // بنابراین، اینجا نیازی به initializeSocket() نیست.
         // initializeSocket() // این خط حذف شد
     }
-
 
 
     fun connectSocket() {
@@ -218,7 +216,6 @@ class SocketManager @Inject constructor(
     }
 
 
-
     private fun setSocketListeners() {
         // NEW CODE START
         // همیشه شنونده‌های قبلی را حذف کنید تا از تکرار جلوگیری شود.
@@ -261,17 +258,16 @@ class SocketManager @Inject constructor(
 
             listenForceLogout()
 
-            if(secureStorage.getSpaceId()!=-1){
+            if (secureStorage.getSpaceId() != -1) {
                 listenSpaceEvents()
             }
-
 
 
         }
     }
 
 
-    fun listenSpaceEvents(){
+    fun listenSpaceEvents() {
         listenNewJoinRequest()
         listenRemoveMemberEvent()
         listenDeleteSpaceEvent()
@@ -281,7 +277,7 @@ class SocketManager @Inject constructor(
         listenDeclineMemberEvent()
     }
 
-    fun stopSpaceEvents(){
+    fun stopSpaceEvents() {
         stopListenNewJoinRequest()
         stopListenRemoveMemberEvent()
         stopListenDeleteSpaceEvent()
@@ -336,10 +332,7 @@ class SocketManager @Inject constructor(
 
             _newJoinRequest.update {
                 NewJoinRequest(
-                    spaceId = spaceId,
-                    userId = userId,
-                    username = username,
-                    timestamp = timestamp
+                    spaceId = spaceId, userId = userId, username = username, timestamp = timestamp
                 )
             }
         }
@@ -359,10 +352,13 @@ class SocketManager @Inject constructor(
             val longitude = location.getDouble("longitude")
             val timestamp = data.getLong("timestamp")
             val activeUsersJsonArray = data.getJSONArray("activeUsers")
+            val points = data.getString("points")
+
             val activeUsersList = mutableListOf<Int>()
             for (i in 0 until activeUsersJsonArray.length()) {
                 activeUsersList.add(activeUsersJsonArray.getInt(i))
             }
+
 
             _activeUsers.value = activeUsersList
 
@@ -373,11 +369,10 @@ class SocketManager @Inject constructor(
                 userName = username,
                 profilePicture = profilePicture,
                 latitude = latitude,
-                longitude = longitude, timestamp = timestamp
+                longitude = longitude, timestamp = timestamp, points = points,
             )
         }
     }
-
 
 
     fun listenRemoveMemberEvent() {
@@ -416,9 +411,7 @@ class SocketManager @Inject constructor(
 
             _deleteSpaceResponse.update {
                 DeleteSpaceResponse(
-                    spaceId = spaceId,
-                    message = message,
-                    timestamp = timestamp
+                    spaceId = spaceId, message = message, timestamp = timestamp
                 )
             }
         }
@@ -501,7 +494,7 @@ class SocketManager @Inject constructor(
         socket?.on(SocketEvents.FORCE_LOGOUT) { args ->
             val response = args[0] as JSONObject
             val reason = response.getString("reason")
-            
+
             Logger.info(message = "Received forceLogout event from server with reason: $reason")
             isIntentionalDisconnect = true
             _forceLogoutEvent.value = ForceLogoutEvent(reason = reason)
@@ -522,8 +515,7 @@ class SocketManager @Inject constructor(
                 }
             } catch (e: Exception) {
                 Logger.error(
-                    message = "Reconnection attempt failed",
-                    throwable = e
+                    message = "Reconnection attempt failed", throwable = e
                 )
             }
         } else {
