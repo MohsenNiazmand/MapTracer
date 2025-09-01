@@ -1,14 +1,22 @@
 package com.mohsenniazmand.maptracer.presentation.ui.pages
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -19,8 +27,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMapOptions
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
@@ -30,11 +42,12 @@ import com.google.maps.android.PolyUtil
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.MapUiSettings
-import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.MarkerInfoWindow
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.mohsenniazmand.maptracer.R
+import com.mohsenniazmand.maptracer.data.model.ReceivedLocationResponse
 import com.mohsenniazmand.maptracer.presentation.ui.state.LocationState
 import com.mohsenniazmand.maptracer.presentation.ui.theme.successGreen
 import com.mohsenniazmand.maptracer.presentation.viewmodel.SpaceViewModel
@@ -57,45 +70,35 @@ fun MapScreen(
 
     var locationState by remember { mutableStateOf<LocationState>(LocationState.Loading) }
 
-    val iran = LatLng(32.00, 53.00)
+    val azadiSquare = LatLng(35.699717, 51.337724)
     val cameraPositionState = rememberCameraPositionState {
-        position = CameraPosition.fromLatLngZoom(iran, 10f)
+        position = CameraPosition.fromLatLngZoom(azadiSquare, 10f)
     }
 
     val locationUpdates by spaceViewModel.locationUpdates.collectAsState()
     val leaveSpaceStateSocket by spaceViewModel.leaveSpaceResponse.collectAsState()
 
-    // State to store the selected user's ID. This is the most robust approach.
     var selectedUserId by remember { mutableStateOf<Int?>(null) }
-
-    // State to hold the final list of points. Using `mutableStateOf<List>` for atomic updates.
     var polylinePoints by remember { mutableStateOf<List<LatLng>>(emptyList()) }
 
-    // This effect atomically updates the polyline points when the selection changes.
     LaunchedEffect(selectedUserId, locationUpdates) {
         val userId = selectedUserId
         if (userId == null) {
-            // If no user is selected, the list of points must be empty.
             polylinePoints = emptyList()
         } else {
-            // Find the location update corresponding to the selected user.
             val selectedUpdate = locationUpdates.find { it.userId == userId }
-
-            // Create the new list of points from the decoded string.
             val newPoints = selectedUpdate?.points?.let { encodedPolyline ->
                 if (encodedPolyline.isNotBlank()) {
                     try {
                         PolyUtil.decode(encodedPolyline)
                     } catch (e: Exception) {
                         e.printStackTrace()
-                        emptyList<LatLng>() // Return an empty list on decoding error.
+                        emptyList()
                     }
                 } else {
-                    emptyList<LatLng>() // Return an empty list if the string is blank.
+                    emptyList()
                 }
-            } ?: emptyList() // Return an empty list if the update or points are null.
-
-            // This triggers a single, correct recomposition.
+            } ?: emptyList()
             polylinePoints = newPoints
         }
     }
@@ -176,13 +179,10 @@ fun MapScreen(
                 locationUpdates.forEach { update ->
                     if (update.userId != userViewModel.userId) {
                         val position = LatLng(update.latitude ?: 0.0, update.longitude ?: 0.0)
-                        val time = convertTimestampToString(update.timestamp ?: 0)
                         val userBitmap = profilePictures.value[update.userId ?: 0]
 
-                        Marker(
+                        MarkerInfoWindow(
                             state = MarkerState(position = position),
-                            snippet = time,
-                            title = update.userName,
                             icon = if (userBitmap != null) {
                                 BitmapDescriptorFactory.fromBitmap(userBitmap)
                             } else {
@@ -190,13 +190,17 @@ fun MapScreen(
                             },
                             onClick = {
                                 selectedUserId = if (selectedUserId == update.userId) {
-                                    null // Deselect if clicking the same marker.
+                                    null
                                 } else {
-                                    update.userId // Select the new marker.
+                                    update.userId
                                 }
-                                false // Return false to also show the info window.
+                                false
                             }
-                        )
+                        ) {
+                            if (selectedUserId == update.userId) {
+                                CustomInfoWindow(update = update)
+                            }
+                        }
                     }
                 }
 
@@ -231,8 +235,48 @@ fun MapScreen(
     }
 }
 
+@Composable
+fun CustomInfoWindow(update: ReceivedLocationResponse) {
+    val time = convertTimestampToString(update.timestamp ?: 0)
+    // Assuming averageSpeed is in meters/second, convert to km/h
+    val speedKmh = (update.averageSpeed ?: 0.0)
+
+    Card(
+        shape = RoundedCornerShape(8.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = (update.userName ?: "")
+                    .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() },
+                fontWeight = FontWeight.Bold,
+                fontSize = 16.sp,
+                color = Color.Black
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.last_update) + ": $time",
+                fontSize = 14.sp,
+                color = Color.Gray
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            if(speedKmh!=0.0)
+            Text(
+                text = stringResource(R.string.avg_speed) + ": ${"%.1f".format(speedKmh)} " + stringResource(R.string.km_h),
+                fontSize = 14.sp,
+                color = Color.DarkGray
+            )
+        }
+    }
+}
+
+
 private fun convertTimestampToString(timestamp: Long): String {
     val date = Date(timestamp)
-    val format = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+    val format = SimpleDateFormat("MM-dd HH:mm", Locale.getDefault())
     return format.format(date)
 }

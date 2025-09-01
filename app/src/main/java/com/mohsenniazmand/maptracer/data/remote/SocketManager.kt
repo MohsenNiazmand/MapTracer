@@ -353,7 +353,7 @@ class SocketManager @Inject constructor(
             val timestamp = data.getLong("timestamp")
             val activeUsersJsonArray = data.getJSONArray("activeUsers")
             val points = data.getString("points")
-
+            val averageSpeed = data.getDouble("averageSpeed")
             val activeUsersList = mutableListOf<Int>()
             for (i in 0 until activeUsersJsonArray.length()) {
                 activeUsersList.add(activeUsersJsonArray.getInt(i))
@@ -362,14 +362,17 @@ class SocketManager @Inject constructor(
 
             _activeUsers.value = activeUsersList
 
-            Logger.info(message = "${username} : ${location}")
+            Logger.info(message = "$username : $location")
 
             _locationUpdates.value = ReceivedLocationResponse(
                 userId = userId,
                 userName = username,
                 profilePicture = profilePicture,
                 latitude = latitude,
-                longitude = longitude, timestamp = timestamp, points = points,
+                longitude = longitude,
+                timestamp = timestamp,
+                points = points,
+                averageSpeed = averageSpeed,
             )
         }
     }

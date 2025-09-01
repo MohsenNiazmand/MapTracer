@@ -38,6 +38,7 @@ data class ReceivedLocationResponse(
     val longitude: Double?,
     val timestamp: Long?,
     val points: String?,
+    val averageSpeed: Double?,
 )
 
 enum class ConnectionStatus {

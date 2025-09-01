@@ -15,4 +15,5 @@ data class User(
     val profilePicture: String?,
     val lastLocation: LastLocation?,
     val points: String? = null,
+    val averageSpeed: Double?,
 ) : Serializable

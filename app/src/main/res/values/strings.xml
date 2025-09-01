@@ -201,4 +201,8 @@
     <string name="gps_required_message">Location service is required for location tracking. Please enable location service to use this app.</string>
     <string name="open_settings">Open Settings</string>
 
+    <!-- CustomInfoWindow Strings -->
+    <string name="last_update">Last update</string>
+    <string name="avg_speed">Avg Speed</string>
+    <string name="km_h">km/h</string>
 </resources>

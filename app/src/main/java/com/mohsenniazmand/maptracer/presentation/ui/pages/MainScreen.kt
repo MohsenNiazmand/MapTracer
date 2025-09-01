@@ -330,7 +330,7 @@ fun MaterialPage(
     LaunchedEffect(storedUserId, storedUsername) {
         if (storedUserId != -1 && storedUsername.isNotBlank()) {
             if ((userState as? ResultBody.Success<User>)?.data?.role == "owner") {
-                setOwnerResponseDialogVisible(true)
+//                setOwnerResponseDialogVisible(true)
                 cancelNewJoinRequestNotification()
             }
             // Clear stored data

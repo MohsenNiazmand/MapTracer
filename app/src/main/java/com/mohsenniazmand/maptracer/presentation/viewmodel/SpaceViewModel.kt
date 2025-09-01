@@ -191,7 +191,8 @@ class SpaceViewModel @Inject constructor(
                             points = user.points,
                             latitude = user.lastLocation?.latitude,
                             longitude = user.lastLocation?.longitude,
-                            timestamp = user.lastLocation?.timestamp
+                            timestamp = user.lastLocation?.timestamp,
+                            averageSpeed = user.averageSpeed,
 
                         )
 

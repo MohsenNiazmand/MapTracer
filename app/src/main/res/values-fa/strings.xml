@@ -204,4 +204,8 @@
     <string name="gps_required_message">سرویس موقعیت مکانی برای ردیابی موقعیت ضروری است. لطفاً سرویس موقعیت مکانی را فعال کنید تا بتوانید از این اپلیکیشن استفاده کنید.</string>
     <string name="open_settings">باز کردن تنظیمات</string>
 
+    <!-- CustomInfoWindow Strings -->
+    <string name="last_update">آخرین به‌روزرسانی</string>
+    <string name="avg_speed">میانگین سرعت</string>
+    <string name="km_h">کیلومتر بر ساعت</string>
 </resources>
