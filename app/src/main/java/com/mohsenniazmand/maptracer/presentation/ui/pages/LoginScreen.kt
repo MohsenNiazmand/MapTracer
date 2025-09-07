@@ -266,7 +266,11 @@ fun LoginScreen(
                     OutlinedTextField(
                         singleLine = true,
                         value = usernameText,
-                        onValueChange = { usernameText = it },
+                        onValueChange = { newValue ->
+                            // Remove spaces from input
+                            val filteredValue = newValue.text.replace(" ", "")
+                            usernameText = newValue.copy(text = filteredValue)
+                        },
                         label = { Text(text = stringResource(id = R.string.username_or_email)) },
                         leadingIcon = {
                             Icon(
@@ -293,7 +297,11 @@ fun LoginScreen(
                     OutlinedTextField(
                         singleLine = true,
                         value = passwordText,
-                        onValueChange = { passwordText = it },
+                        onValueChange = { newValue ->
+                            // Remove spaces from input
+                            val filteredValue = newValue.text.replace(" ", "")
+                            passwordText = newValue.copy(text = filteredValue)
+                        },
                         label = { Text(text = stringResource(id = R.string.password)) },
                         leadingIcon = {
                             Icon(

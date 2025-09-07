@@ -148,9 +148,12 @@ fun ForgotPasswordScreen(
                     singleLine = true,
                     value = emailText,
                     shape = RoundedCornerShape(12.dp), // Consistent rounded corners
-                    onValueChange = { newText ->
-                        emailText = newText
-                        isEmailError = !emailRegex.matches(newText.text) && newText.text.isNotEmpty()
+                    onValueChange = { newValue ->
+                        // Remove spaces from input
+                        val filteredValue = newValue.text.replace(" ", "")
+                        val updatedValue = newValue.copy(text = filteredValue)
+                        emailText = updatedValue
+                        isEmailError = !emailRegex.matches(filteredValue) && filteredValue.isNotEmpty()
                     },
                     leadingIcon = {
                         Icon(

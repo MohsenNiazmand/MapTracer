@@ -320,7 +320,11 @@ fun SignUpScreen(
                             OutlinedTextField(
                                 singleLine = true,
                                 value = usernameText,
-                                onValueChange = { usernameText = it },
+                                onValueChange = { newValue ->
+                                    // Remove spaces from input
+                                    val filteredValue = newValue.text.replace(" ", "")
+                                    usernameText = newValue.copy(text = filteredValue)
+                                },
                                 label = { Text(text = usernameLabelText) },
                                 leadingIcon = {
                                     Icon(
@@ -353,11 +357,14 @@ fun SignUpScreen(
                             OutlinedTextField(
                                 singleLine = true,
                                 value = passwordText,
-                                onValueChange = {
-                                    passwordText = it
+                                onValueChange = { newValue ->
+                                    // Remove spaces from input
+                                    val filteredValue = newValue.text.replace(" ", "")
+                                    val updatedValue = newValue.copy(text = filteredValue)
+                                    passwordText = updatedValue
                                     // Update passwordsMismatch only if confirmPasswordText is not blank
                                     passwordsMismatch =
-                                        it.text != confirmPasswordText.text && confirmPasswordText.text.isNotBlank()
+                                        filteredValue != confirmPasswordText.text && confirmPasswordText.text.isNotBlank()
                                 },
                                 label = { Text(text = passwordLabelText) },
                                 leadingIcon = {
@@ -409,9 +416,12 @@ fun SignUpScreen(
                             OutlinedTextField(
                                 singleLine = true,
                                 value = confirmPasswordText,
-                                onValueChange = {
-                                    confirmPasswordText = it
-                                    passwordsMismatch = passwordText.text != it.text
+                                onValueChange = { newValue ->
+                                    // Remove spaces from input
+                                    val filteredValue = newValue.text.replace(" ", "")
+                                    val updatedValue = newValue.copy(text = filteredValue)
+                                    confirmPasswordText = updatedValue
+                                    passwordsMismatch = passwordText.text != filteredValue
                                 },
                                 label = { Text(text = confirmPasswordLabelText) },
                                 leadingIcon = {
@@ -466,8 +476,10 @@ fun SignUpScreen(
                                 singleLine = true,
                                 value = emailConfirmationCodeText,
                                 onValueChange = { newValue ->
-                                    if (newValue.text.length <= 6) {
-                                        emailConfirmationCodeText = newValue
+                                    // Remove spaces from input
+                                    val filteredValue = newValue.text.replace(" ", "")
+                                    if (filteredValue.length <= 6) {
+                                        emailConfirmationCodeText = newValue.copy(text = filteredValue)
                                     }
                                 },
                                 label = { Text(text = confirmationCodeLabelText) },
@@ -511,11 +523,13 @@ fun SignUpScreen(
                                 singleLine = true,
                                 value = emailText,
                                 isError = isEmailError,
-                                onValueChange = {
-                                    emailText = it
+                                onValueChange = { newValue ->
+                                    // Remove spaces from input
+                                    val filteredValue = newValue.text.replace(" ", "")
+                                    val updatedValue = newValue.copy(text = filteredValue)
+                                    emailText = updatedValue
                                     isEmailError =
-                                        !emailRegex.matches(it.text) && it.text.isNotEmpty()
-
+                                        !emailRegex.matches(filteredValue) && filteredValue.isNotEmpty()
                                 },
                                 leadingIcon = {
                                     Icon(

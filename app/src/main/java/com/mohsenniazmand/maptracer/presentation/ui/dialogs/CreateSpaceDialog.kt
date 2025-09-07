@@ -120,9 +120,11 @@ fun CreateSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,) {
 
             OutlinedTextField(
                 value = spaceNameText,
-                onValueChange = { 
-                    if (IS_DEVELOPMENT_MODE || it.text.length <= 30) {
-                        spaceNameText = it 
+                onValueChange = { newValue ->
+                    // Remove spaces from input
+                    val filteredValue = newValue.text.replace(" ", "")
+                    if (IS_DEVELOPMENT_MODE || filteredValue.length <= 30) {
+                        spaceNameText = newValue.copy(text = filteredValue)
                     }
                 },
                 label = { Text(text = stringResource(R.string.space_name)) },
@@ -143,9 +145,11 @@ fun CreateSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,) {
             )
             OutlinedTextField(
                 value = spacePasswordText,
-                onValueChange = { 
-                    if (IS_DEVELOPMENT_MODE || it.text.length <= 20) {
-                        spacePasswordText = it 
+                onValueChange = { newValue ->
+                    // Remove spaces from input
+                    val filteredValue = newValue.text.replace(" ", "")
+                    if (IS_DEVELOPMENT_MODE || filteredValue.length <= 20) {
+                        spacePasswordText = newValue.copy(text = filteredValue)
                     }
                 },
                 label = { Text(text = stringResource(R.string.space_password)) },

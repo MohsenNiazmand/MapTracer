@@ -284,7 +284,11 @@ fun CustomInfoWindow(update: ReceivedLocationResponse) {
             if (distanceInKm > 0.01) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = stringResource(R.string.distance_traveled) + ": ${"%.1f".format(distanceInKm)} " + stringResource(R.string.km),
+                    text = stringResource(R.string.distance_traveled) + ": ${
+                        "%.1f".format(
+                            distanceInKm
+                        )
+                    } " + stringResource(R.string.km),
                     fontSize = 14.sp,
                     color = Color.LightGray
                 )

@@ -223,7 +223,11 @@ fun ResetPasswordScreen(
                 OutlinedTextField(
                     singleLine = true,
                     value = emailConfirmationCodeText,
-                    onValueChange = { emailConfirmationCodeText = it },
+                    onValueChange = { newValue ->
+                        // Remove spaces from input
+                        val filteredValue = newValue.text.replace(" ", "")
+                        emailConfirmationCodeText = newValue.copy(text = filteredValue)
+                    },
                     label = { Text(text = stringResource(id = R.string.email_confirmation_code)) }, // Use label
                     leadingIcon = {
                         Icon(
@@ -256,10 +260,13 @@ fun ResetPasswordScreen(
                 OutlinedTextField(
                     singleLine = true,
                     value = passwordText,
-                    onValueChange = {
-                        passwordText = it
+                    onValueChange = { newValue ->
+                        // Remove spaces from input
+                        val filteredValue = newValue.text.replace(" ", "")
+                        val updatedValue = newValue.copy(text = filteredValue)
+                        passwordText = updatedValue
                         passwordsMismatch =
-                            it.text != confirmPasswordText.text && confirmPasswordText.text.isNotBlank()
+                            filteredValue != confirmPasswordText.text && confirmPasswordText.text.isNotBlank()
                     },
                     label = { Text(text = stringResource(id = R.string.new_password)) }, // Use label
                     leadingIcon = {
@@ -307,9 +314,12 @@ fun ResetPasswordScreen(
                 OutlinedTextField(
                     singleLine = true,
                     value = confirmPasswordText,
-                    onValueChange = {
-                        confirmPasswordText = it
-                        passwordsMismatch = passwordText.text != it.text
+                    onValueChange = { newValue ->
+                        // Remove spaces from input
+                        val filteredValue = newValue.text.replace(" ", "")
+                        val updatedValue = newValue.copy(text = filteredValue)
+                        confirmPasswordText = updatedValue
+                        passwordsMismatch = passwordText.text != filteredValue
                     },
                     label = { Text(text = stringResource(R.string.retype_new_password)) }, // Use label
                     leadingIcon = {
