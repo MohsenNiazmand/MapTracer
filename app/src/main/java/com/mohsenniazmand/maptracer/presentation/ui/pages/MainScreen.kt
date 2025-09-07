@@ -598,7 +598,7 @@ fun MaterialPage(
                     )
                     NavigationBarItem(
                         icon = { Icon(Icons.Filled.Share, contentDescription = "item") },
-                        label = { Text(stringResource(R.string.connections)) },
+                        label = { Text(stringResource(R.string.spaces)) },
                         selected = currentDestination?.hierarchy?.any { it.route == ConnectionSpace.route || it.route == ConnectedSpace.route } == true,
                         onClick = {
                             // Update spaceId from storage before checking

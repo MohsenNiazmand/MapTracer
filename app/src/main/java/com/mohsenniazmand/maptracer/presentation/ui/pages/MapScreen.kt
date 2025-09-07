@@ -1,6 +1,7 @@
 package com.mohsenniazmand.maptracer.presentation.ui.pages
 
 import android.graphics.Bitmap
+import android.location.Location
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -235,16 +236,22 @@ fun MapScreen(
     }
 }
 
+
 @Composable
 fun CustomInfoWindow(update: ReceivedLocationResponse) {
     val time = convertTimestampToString(update.timestamp ?: 0)
-    // Assuming averageSpeed is in meters/second, convert to km/h
     val speedKmh = (update.averageSpeed ?: 0.0)
 
+    val encodedPolyline = update.points ?: ""
+    val distanceInMeters = calculatePolylineLength(encodedPolyline)
+    val distanceInKm = distanceInMeters / 1000f
+
     Card(
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(12.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        colors = CardDefaults.cardColors(
+            containerColor = Color.Black.copy(alpha = 0.65f)
+        )
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -254,29 +261,75 @@ fun CustomInfoWindow(update: ReceivedLocationResponse) {
                 text = (update.userName ?: "")
                     .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() },
                 fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                color = Color.Black
+                fontSize = 18.sp,
+                color = Color.White
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = stringResource(R.string.last_update) + ": $time",
                 fontSize = 14.sp,
-                color = Color.Gray
+                color = Color.LightGray
             )
             Spacer(modifier = Modifier.height(4.dp))
-            if(speedKmh!=0.0)
-            Text(
-                text = stringResource(R.string.avg_speed) + ": ${"%.1f".format(speedKmh)} " + stringResource(R.string.km_h),
-                fontSize = 14.sp,
-                color = Color.DarkGray
-            )
+            if (speedKmh != 0.0) {
+                Text(
+                    text = stringResource(R.string.avg_speed) + ": ${"%.1f".format(speedKmh)} " + stringResource(
+                        R.string.km_h
+                    ),
+                    fontSize = 14.sp,
+                    color = Color.LightGray
+                )
+            }
+
+            if (distanceInKm > 0.01) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.distance_traveled) + ": ${"%.1f".format(distanceInKm)} " + stringResource(R.string.km),
+                    fontSize = 14.sp,
+                    color = Color.LightGray
+                )
+            }
         }
     }
 }
-
 
 private fun convertTimestampToString(timestamp: Long): String {
     val date = Date(timestamp)
     val format = SimpleDateFormat("MM-dd HH:mm", Locale.getDefault())
     return format.format(date)
+}
+
+
+fun calculatePolylineLength(encodedPolyline: String): Float {
+    val points: List<LatLng> = try {
+        PolyUtil.decode(encodedPolyline)
+    } catch (e: Exception) {
+        e.printStackTrace()
+        emptyList()
+    }
+
+    if (points.size < 2) {
+        return 0f
+    }
+
+    var totalDistance = 0f
+
+    for (i in 0 until points.size - 1) {
+        val startPoint = points[i]
+        val endPoint = points[i + 1]
+
+        val startLocation = Location("startPoint").apply {
+            latitude = startPoint.latitude
+            longitude = startPoint.longitude
+        }
+
+        val endLocation = Location("endPoint").apply {
+            latitude = endPoint.latitude
+            longitude = endPoint.longitude
+        }
+
+        totalDistance += startLocation.distanceTo(endLocation)
+    }
+
+    return totalDistance
 }

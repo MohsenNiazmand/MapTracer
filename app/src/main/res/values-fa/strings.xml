@@ -208,4 +208,7 @@
     <string name="last_update">آخرین به‌روزرسانی</string>
     <string name="avg_speed">میانگین سرعت</string>
     <string name="km_h">کیلومتر بر ساعت</string>
+    <string name="distance_traveled">مسافت</string>
+    <string name="km">کیلومتر</string>
+    <string name="spaces">فضاها</string>
 </resources>

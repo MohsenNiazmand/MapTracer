@@ -205,4 +205,7 @@
     <string name="last_update">Last update</string>
     <string name="avg_speed">Avg Speed</string>
     <string name="km_h">km/h</string>
+    <string name="distance_traveled">Distance</string>
+    <string name="km">km</string>
+    <string name="spaces">Spaces</string>
 </resources>

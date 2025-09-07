@@ -103,6 +103,8 @@
     <string name="last_update">آخر تحديث</string>
     <string name="avg_speed">متوسط السرعة</string>
     <string name="km_h">كم/ساعة</string>
+    <string name="distance_traveled">المسافة</string>
+    <string name="km">كم</string>
     <string name="force_logout_message">تم تسجيل خروجك لأسباب أمنية.</string>
     <string name="new_login_force_logout_message">تم تسجيل خروجك لأنك سجلت الدخول على جهاز آخر.</string>
     <string name="admin_deletion_force_logout_message">تم حذف حسابك من قبل المدير.</string>
@@ -204,5 +206,6 @@
     <string name="image_compression_error">خطأ في ضغط الصورة</string>
     <string name="file_too_large_error">الملف كبير جدًا. الحد الأقصى المسموح به هو 5 ميجابايت.</string>
     <string name="user_id_not_available">معرف المستخدم غير متاح</string>
+    <string name="spaces">مساحات</string>
 
 </resources>
