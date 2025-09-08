@@ -319,7 +319,7 @@ fun MaterialPage(
 
     LaunchedEffect(storedUserId, storedUsername) {
         if (storedUserId != -1 && storedUsername.isNotBlank()) {
-            if ((userState as ResultBody.Success<User?>).data?.role == "owner") {
+            if ((userState as? ResultBody.Success<User?>)?.data?.role == "owner") {
 //                setOwnerResponseDialogVisible(true)
                 cancelNewJoinRequestNotification()
             }
@@ -330,7 +330,7 @@ fun MaterialPage(
 
 
     LaunchedEffect(key1 = newJoinRequest?.timestamp) {
-        val userRole = (userState as ResultBody.Success<User?>).data?.role
+        val userRole = (userState as? ResultBody.Success<User?>)?.data?.role
         if (newJoinRequest?.username != null && newJoinRequest?.userId != null) {
             if (userRole == "owner") {
                 setOwnerResponseDialogVisible(true)
@@ -340,7 +340,7 @@ fun MaterialPage(
 
     // Check for pending join requests when user is owner and app starts
     LaunchedEffect(Unit) {
-        val userRole = (userState as ResultBody.Success<User?>).data?.role
+        val userRole = (userState as? ResultBody.Success<User?>)?.data?.role
         if (userRole == "owner" && spaceViewModel.spaceId.value != -1) {
             spaceViewModel.getPendingJoinRequests()
         }
@@ -398,7 +398,7 @@ fun MaterialPage(
 
         is ResultBody.Success -> {
             LaunchedEffect(key1 = manageStateApi) {
-                val userRole = (userState as ResultBody.Success<User?>).data?.role
+                val userRole = (userState as? ResultBody.Success<User?>)?.data?.role
                 val action =
                     (manageStateApi as ResultBody.Success<ManageUserSpaceResponse>).data.action
                 val userId =
@@ -484,7 +484,7 @@ fun MaterialPage(
     }
 
     LaunchedEffect(key1 = deleteSpaceStateSocket?.timestamp) {
-        val userRole = (userState as ResultBody.Success<User?>).data?.role
+        val userRole = (userState as? ResultBody.Success<User?>)?.data?.role
         deleteSpaceStateSocket?.let {
             if (userRole == "member") {
                 Toast.makeText(
