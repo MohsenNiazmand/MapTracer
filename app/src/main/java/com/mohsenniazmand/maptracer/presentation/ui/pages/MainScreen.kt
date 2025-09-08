@@ -108,8 +108,7 @@ fun MainScreen(
                         PowerManagementUtil.requestIgnoreBatteryOptimization(mContext)
                         PowerManagementUtil.openAutostartSettings(mContext)
                         showPowerManagementDialog = false
-                    }
-                ) {
+                    }) {
                     Text(stringResource(R.string.power_management_positive))
                 }
             },
@@ -119,12 +118,10 @@ fun MainScreen(
                         sharedPref.edit() { putBoolean("hasShownPowerDialog", true) }
 
                         showPowerManagementDialog = false
-                    }
-                ) {
+                    }) {
                     Text(stringResource(R.string.power_management_negative))
                 }
-            }
-        )
+            })
     }
 
     val highApiPermission = if (spaceId != -1) listOf(
@@ -136,27 +133,22 @@ fun MainScreen(
     )
 
     PermissionBox(
-        permissions =
-            (if (spaceId != -1)
-                listOf(
-                    Manifest.permission.ACCESS_COARSE_LOCATION,
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                ) else listOf(
-                Manifest.permission.ACCESS_COARSE_LOCATION,
-                Manifest.permission.ACCESS_FINE_LOCATION,
-                )) +
-                    (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
-        requiredPermissions =
-            (if (spaceId != -1)
-                listOf(
-                    Manifest.permission.ACCESS_COARSE_LOCATION,
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                ) else listOf(
-                Manifest.permission.ACCESS_COARSE_LOCATION,
-                Manifest.permission.ACCESS_FINE_LOCATION,
-                )) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
+        permissions = (if (spaceId != -1) listOf(
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+        ) else listOf(
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+        )) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
+        requiredPermissions = (if (spaceId != -1) listOf(
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+        ) else listOf(
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+        )) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
         onGranted = {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 PermissionBox(permissions = if (spaceId != -1) listOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION) else listOf()) {
@@ -218,11 +210,11 @@ fun MaterialPage(
 ) {
     val mContext = LocalContext.current
     val sharedPref = mContext.getSharedPreferences("NotificationPreferences", Context.MODE_PRIVATE)
-    
+
     // Location service status from ViewModel (continuously monitored)
     val isLocationEnabled by locationServicesViewModel.isLocationEnabled.collectAsState()
     var showLocationWarningDialog by remember { mutableStateOf(false) }
-    
+
     // Show location warning dialog when location service is disabled
     LaunchedEffect(isLocationEnabled) {
         if (!isLocationEnabled) {
@@ -231,7 +223,7 @@ fun MaterialPage(
             showLocationWarningDialog = false
         }
     }
-    
+
     // Read stored data
     val storedUserId = sharedPref.getInt("newJoinRequestUserId", -1)
     val storedUsername = sharedPref.getString("newJoinRequestUsername", "") ?: ""
@@ -243,15 +235,12 @@ fun MaterialPage(
 
     // Location Service Warning Dialog
     if (showLocationWarningDialog) {
-        LocationServicesWarningDialog(
-            onDismiss = {
-                showLocationWarningDialog = false
-            },
-            onOpenSettings = {
-                LocationServicesChecker.openLocationSettings(mContext)
-                showLocationWarningDialog = false
-            }
-        )
+        LocationServicesWarningDialog(onDismiss = {
+            showLocationWarningDialog = false
+        }, onOpenSettings = {
+            LocationServicesChecker.openLocationSettings(mContext)
+            showLocationWarningDialog = false
+        })
     }
 
 
@@ -293,12 +282,13 @@ fun MaterialPage(
     }
 
     fun navigateToConnectionSpace() {
-        navController.navigate(ConnectionSpace.route) {
-            popUpTo(navController.graph.findStartDestination().id) {
-                saveState = false
+        if (currentDestination?.hierarchy?.any { it.route == ConnectionSpace.route || it.route == ConnectedSpace.route } == true) {
+            navController.navigate(ConnectionSpace.route) {
+                popUpTo(ConnectedSpace.route) {
+                    inclusive = true
+                }
             }
-            launchSingleTop = true
-            restoreState = false
+
 
         }
     }
@@ -329,7 +319,7 @@ fun MaterialPage(
 
     LaunchedEffect(storedUserId, storedUsername) {
         if (storedUserId != -1 && storedUsername.isNotBlank()) {
-            if ((userState as? ResultBody.Success<User>)?.data?.role == "owner") {
+            if ((userState as ResultBody.Success<User?>).data?.role == "owner") {
 //                setOwnerResponseDialogVisible(true)
                 cancelNewJoinRequestNotification()
             }
@@ -340,7 +330,7 @@ fun MaterialPage(
 
 
     LaunchedEffect(key1 = newJoinRequest?.timestamp) {
-        val userRole = (userState as? ResultBody.Success<User>)?.data?.role
+        val userRole = (userState as ResultBody.Success<User?>).data?.role
         if (newJoinRequest?.username != null && newJoinRequest?.userId != null) {
             if (userRole == "owner") {
                 setOwnerResponseDialogVisible(true)
@@ -350,7 +340,7 @@ fun MaterialPage(
 
     // Check for pending join requests when user is owner and app starts
     LaunchedEffect(Unit) {
-        val userRole = (userState as? ResultBody.Success<User>)?.data?.role
+        val userRole = (userState as ResultBody.Success<User?>).data?.role
         if (userRole == "owner" && spaceViewModel.spaceId.value != -1) {
             spaceViewModel.getPendingJoinRequests()
         }
@@ -384,9 +374,7 @@ fun MaterialPage(
             }
 
             Toast.makeText(
-                mContext,
-                message,
-                Toast.LENGTH_LONG
+                mContext, message, Toast.LENGTH_LONG
             ).show()
             userViewModel.userId?.let { userViewModel.deleteUserFromDb(it) }
             userViewModel.clearUserState()
@@ -405,13 +393,12 @@ fun MaterialPage(
 
     when (manageStateApi) {
         is ResultBody.Loading -> {
-            LaunchedEffect(key1 = manageStateApi) {
-            }
+            LaunchedEffect(key1 = manageStateApi) {}
         }
 
         is ResultBody.Success -> {
             LaunchedEffect(key1 = manageStateApi) {
-                val userRole = (userState as? ResultBody.Success<User>)?.data?.role
+                val userRole = (userState as ResultBody.Success<User?>).data?.role
                 val action =
                     (manageStateApi as ResultBody.Success<ManageUserSpaceResponse>).data.action
                 val userId =
@@ -457,9 +444,7 @@ fun MaterialPage(
 
                 setOwnerResponseDialogVisible(false)
                 Toast.makeText(
-                    mContext,
-                    "Error: $errorMessage",
-                    Toast.LENGTH_SHORT
+                    mContext, "Error: $errorMessage", Toast.LENGTH_SHORT
                 ).show()
             }
         }
@@ -473,8 +458,9 @@ fun MaterialPage(
         removeMemberSpaceStateSocket?.let { response ->
             Toast.makeText(
                 mContext,
-                if (userViewModel.userId != response.userId)
-                    response.userName + " " + mContext.getString(R.string.removed) else mContext.getString(
+                if (userViewModel.userId != response.userId) response.userName + " " + mContext.getString(
+                    R.string.removed
+                ) else mContext.getString(
                     R.string.the_owner_of
                 ) + " ${response.spaceName} " + mContext.getString(R.string.removed_you_from_the_space),
                 Toast.LENGTH_SHORT
@@ -498,7 +484,7 @@ fun MaterialPage(
     }
 
     LaunchedEffect(key1 = deleteSpaceStateSocket?.timestamp) {
-        val userRole = (userState as? ResultBody.Success<User>)?.data?.role
+        val userRole = (userState as ResultBody.Success<User?>).data?.role
         deleteSpaceStateSocket?.let {
             if (userRole == "member") {
                 Toast.makeText(
@@ -509,7 +495,9 @@ fun MaterialPage(
             }
 
             spaceViewModel.stopListenSpaceEvents(mContext)
-            navigateToConnectionSpace()
+            if (userRole != "owner") {
+                navigateToConnectionSpace()
+            }
             spaceViewModel.fetchSpaces()
         }
 
@@ -597,7 +585,12 @@ fun MaterialPage(
 
                     )
                     NavigationBarItem(
-                        icon = { Icon(Icons.Filled.Share, contentDescription = "item") },
+                        icon = {
+                            Icon(
+                                Icons.Filled.Share,
+                                contentDescription = "item"
+                            )
+                        },
                         label = { Text(stringResource(R.string.spaces)) },
                         selected = currentDestination?.hierarchy?.any { it.route == ConnectionSpace.route || it.route == ConnectedSpace.route } == true,
                         onClick = {
@@ -633,7 +626,12 @@ fun MaterialPage(
 
                     )
                     NavigationBarItem(
-                        icon = { Icon(Icons.Rounded.Settings, contentDescription = "item") },
+                        icon = {
+                            Icon(
+                                Icons.Rounded.Settings,
+                                contentDescription = "item"
+                            )
+                        },
                         label = { Text(stringResource(R.string.profile)) },
                         selected = currentDestination?.hierarchy?.any { it.route == Profile.route } == true,
                         onClick = {
@@ -676,8 +674,7 @@ fun MaterialPage(
             spaceViewModel.clearSocketData()
 
 
-        },
-        onDecline = {
+        }, onDecline = {
             setOwnerResponseDialogVisible(false)
             spaceViewModel.manageSpace(
                 action = "decline", userId = newJoinRequest?.userId ?: storedUserId
@@ -686,20 +683,17 @@ fun MaterialPage(
             spaceViewModel.clearSocketData()
 
 
-        },
-        onAccept = {
+        }, onAccept = {
             setOwnerResponseDialogVisible(false)
             spaceViewModel.manageSpace(
-                action = "accept",
-                userId = newJoinRequest?.userId ?: storedUserId
+                action = "accept", userId = newJoinRequest?.userId ?: storedUserId
             )
             spaceViewModel.clearSocketData()
             spaceViewModel.getLocationsFromSocket()
             clearStoredData()
 
 
-        },
-        userName = newJoinRequest?.username ?: storedUsername
+        }, userName = newJoinRequest?.username ?: storedUsername
     )
 
     // Pending Join Requests Dialog
@@ -719,20 +713,17 @@ fun MaterialPage(
             onAccept = { request ->
                 setProcessingRequests(processingRequests + (request.userId ?: 0))
                 spaceViewModel.manageSpace(
-                    action = "accept",
-                    userId = request.userId ?: 0
+                    action = "accept", userId = request.userId ?: 0
                 )
                 // Don't close dialog here, let the API response handle it
             },
             onDecline = { request ->
                 setProcessingRequests(processingRequests + (request.userId ?: 0))
                 spaceViewModel.manageSpace(
-                    action = "decline",
-                    userId = request.userId ?: 0
+                    action = "decline", userId = request.userId ?: 0
                 )
                 // Don't close dialog here, let the API response handle it
-            }
-        )
+            })
     }
 
 }

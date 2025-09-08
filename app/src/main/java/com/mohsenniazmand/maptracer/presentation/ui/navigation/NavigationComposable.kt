@@ -8,7 +8,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
 import com.mohsenniazmand.maptracer.presentation.ui.pages.ConnectedSpaceScreen
 import com.mohsenniazmand.maptracer.presentation.ui.pages.ConnectionSpaceScreen
 import com.mohsenniazmand.maptracer.presentation.ui.pages.ForgotPasswordScreen
@@ -117,7 +116,7 @@ fun MainNavigationComposable(
 
         composable(SelectLanguage.route) {
             SelectLanguageScreen(
-                authViewModel=authViewModel,
+                authViewModel = authViewModel,
                 userViewModel = userViewModel,
                 onSelectLanguageToSignIn = {
                     navController.navigate(Login.route) {
@@ -144,8 +143,20 @@ fun HomeNavigationComposable(
         composable(MapPage.route) {
             MapScreen(spaceViewModel = spaceViewModel, userViewModel = userViewModel)
         }
+
         composable(ConnectionSpace.route) {
-            ConnectionSpaceNavGraph(spaceViewModel = spaceViewModel, userViewModel = userViewModel)
+            ConnectionSpaceScreen(
+                spaceViewModel = spaceViewModel,
+
+                userViewModel = userViewModel,
+                onJoinDone = {
+                    navController.navigate(ConnectedSpace.route) {
+                        popUpTo(ConnectionSpace.route) {
+                            inclusive = true
+                        }
+                    }
+                }
+            )
         }
 
         composable(Profile.route) {
@@ -171,42 +182,3 @@ fun HomeNavigationComposable(
     }
 }
 
-@Composable
-fun ConnectionSpaceNavGraph(
-    spaceViewModel: SpaceViewModel,
-    userViewModel: UserViewModel
-) {
-    val nestedNavController = rememberNavController()
-
-    NavHost(
-        navController = nestedNavController,
-        startDestination = ConnectionSpace.route
-    ) {
-        composable(ConnectionSpace.route) {
-            ConnectionSpaceScreen(
-                spaceViewModel = spaceViewModel,
-
-                userViewModel = userViewModel,
-                onJoinDone = {
-                    nestedNavController.navigate(ConnectedSpace.route) {
-                        popUpTo(ConnectionSpace.route) {
-                            inclusive = true
-                        }
-                    }
-                }
-            )
-        }
-        composable(ConnectedSpace.route) {
-            ConnectedSpaceScreen(
-                spaceViewModel = spaceViewModel,
-                userViewModel = userViewModel,
-                onLeaveSpace = {
-                    nestedNavController.navigate(ConnectionSpace.route) {
-                        popUpTo(ConnectedSpace.route) {
-                            inclusive = true
-                        }
-                    }
-                })
-        }
-    }
-}

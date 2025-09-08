@@ -113,7 +113,7 @@ fun ConnectedSpaceScreen(
         }
     }
     LaunchedEffect(key1 = removeMemberSpaceStateSocket?.timestamp) {
-        val userRole = (userState as? ResultBody.Success<User>)?.data?.role
+        val userRole = (userState as ResultBody.Success<User?>).data?.role
 
         removeMemberSpaceStateSocket?.let {
             if ((removeMemberSpaceStateSocket?.userId != userViewModel.userId) && userRole != "owner") {
@@ -134,6 +134,7 @@ fun ConnectedSpaceScreen(
             LaunchedEffect(key1 = deleteSpaceStateApi) {
 
                 spaceViewModel.stopListenSpaceEvents(mContext);
+                onLeaveSpace()
                 stateLoading = false
             }
 
@@ -299,7 +300,7 @@ fun ConnectedSpaceScreen(
                             IconButton(
                                 onClick = {
                                     spaceViewModel.getSpaceInfo()
-                                    val userRole = (userState as? ResultBody.Success<User>)?.data?.role
+                                    val userRole = (userState as ResultBody.Success<User?>).data?.role
                                     if (userRole == "owner") {
                                         spaceViewModel.getPendingJoinRequests()
                                     }

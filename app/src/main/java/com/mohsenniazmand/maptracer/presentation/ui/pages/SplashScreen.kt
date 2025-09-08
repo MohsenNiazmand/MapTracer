@@ -130,7 +130,7 @@ fun SplashPage(
 
         is ResultBody.Success -> {
             LaunchedEffect(key1 = userState) {
-                val spaceId=(userState as ResultBody.Success<User>).data.spaceId
+                val spaceId=(userState as ResultBody.Success<User?>).data?.spaceId
                 if(spaceId!=null){
                     spaceViewModel.setSpaceId(spaceId)
                     spaceViewModel.getLastLocations()
