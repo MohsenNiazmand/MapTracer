@@ -208,4 +208,6 @@
     <string name="distance_traveled">Distance</string>
     <string name="km">km</string>
     <string name="spaces">Spaces</string>
+    <string name="your_info">Your info</string>
+    <string name="nothing_recorded_yet">Nothing recorded yet!</string>
 </resources>

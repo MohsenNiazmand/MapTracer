@@ -207,5 +207,7 @@
     <string name="file_too_large_error">الملف كبير جدًا. الحد الأقصى المسموح به هو 5 ميجابايت.</string>
     <string name="user_id_not_available">معرف المستخدم غير متاح</string>
     <string name="spaces">مساحات</string>
+    <string name="your_info">معلوماتك</string>
+    <string name="nothing_recorded_yet">لم يتم تسجيل أي شيء بعد!</string>
 
 </resources>

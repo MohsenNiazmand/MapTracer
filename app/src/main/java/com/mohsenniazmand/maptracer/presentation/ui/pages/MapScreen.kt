@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FloatingActionButton
@@ -50,11 +52,13 @@ import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.mohsenniazmand.maptracer.R
 import com.mohsenniazmand.maptracer.data.model.ReceivedLocationResponse
+import com.mohsenniazmand.maptracer.data.model.User
 import com.mohsenniazmand.maptracer.presentation.ui.state.LocationState
 import com.mohsenniazmand.maptracer.presentation.ui.theme.successGreen
 import com.mohsenniazmand.maptracer.presentation.viewmodel.SpaceViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
 import com.mohsenniazmand.maptracer.util.ImageCache
+import com.mohsenniazmand.maptracer.util.ResultBody
 import com.mohsenniazmand.maptracer.util.getCurrentLocation
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -82,35 +86,81 @@ fun MapScreen(
 
     var selectedUserId by remember { mutableStateOf<Int?>(null) }
     var polylinePoints by remember { mutableStateOf<List<LatLng>>(emptyList()) }
+    
+    val currentUser by userViewModel.user.collectAsState()
+    val spaceId by spaceViewModel.spaceId.collectAsState()
 
-    LaunchedEffect(selectedUserId, locationUpdates) {
+    // Handle polyline display based on selected user
+    LaunchedEffect(selectedUserId, locationUpdates, currentUser) {
         val userId = selectedUserId
         if (userId == null) {
             polylinePoints = emptyList()
         } else {
-            val selectedUpdate = locationUpdates.find { it.userId == userId }
-            val newPoints = selectedUpdate?.points?.let { encodedPolyline ->
-                if (encodedPolyline.isNotBlank()) {
-                    try {
-                        PolyUtil.decode(encodedPolyline)
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                        emptyList()
+            when (currentUser) {
+                is ResultBody.Success -> {
+                    val user = (currentUser as ResultBody.Success<User?>).data
+                    if (user?.id == userId) {
+                        // Show current user's polyline from user.points
+                        val newPoints = user.points?.let { encodedPolyline ->
+                            if (encodedPolyline.isNotBlank()) {
+                                try {
+                                    PolyUtil.decode(encodedPolyline)
+                                } catch (e: Exception) {
+                                    e.printStackTrace()
+                                    emptyList()
+                                }
+                            } else {
+                                emptyList()
+                            }
+                        } ?: emptyList()
+                        polylinePoints = newPoints
+                    } else {
+                        // Show other users' polyline from locationUpdates
+                        val selectedUpdate = locationUpdates.find { it.userId == userId }
+                        val newPoints = selectedUpdate?.points?.let { encodedPolyline ->
+                            if (encodedPolyline.isNotBlank()) {
+                                try {
+                                    PolyUtil.decode(encodedPolyline)
+                                } catch (e: Exception) {
+                                    e.printStackTrace()
+                                    emptyList()
+                                }
+                            } else {
+                                emptyList()
+                            }
+                        } ?: emptyList()
+                        polylinePoints = newPoints
                     }
-                } else {
-                    emptyList()
                 }
-            } ?: emptyList()
-            polylinePoints = newPoints
+                else -> {
+                    // Show other users' polyline from locationUpdates
+                    val selectedUpdate = locationUpdates.find { it.userId == userId }
+                    val newPoints = selectedUpdate?.points?.let { encodedPolyline ->
+                        if (encodedPolyline.isNotBlank()) {
+                            try {
+                                PolyUtil.decode(encodedPolyline)
+                            } catch (e: Exception) {
+                                e.printStackTrace()
+                                emptyList()
+                            }
+                        } else {
+                            emptyList()
+                        }
+                    } ?: emptyList()
+                    polylinePoints = newPoints
+                }
+            }
         }
     }
 
+    // Remove user from location updates when they leave space
     LaunchedEffect(leaveSpaceStateSocket?.timestamp) {
         leaveSpaceStateSocket?.let {
             spaceViewModel.removeLocationUpdateByUserId(leaveSpaceStateSocket!!.userId ?: 0)
         }
     }
 
+    // Initialize socket connection and location service
     LaunchedEffect(Unit) {
         if (spaceViewModel.spaceId.value != -1) {
             spaceViewModel.connectSocket()
@@ -152,6 +202,7 @@ fun MapScreen(
             ) {
                 val profilePictures = remember { mutableStateOf<Map<Int, Bitmap?>>(emptyMap()) }
 
+                // Load and cache profile pictures for other users
                 LaunchedEffect(locationUpdates) {
                     val newProfilePictures = mutableMapOf<Int, Bitmap?>().apply {
                         putAll(profilePictures.value)
@@ -178,6 +229,8 @@ fun MapScreen(
                     profilePictures.value = newProfilePictures
                 }
 
+
+                // Display markers for other users
                 locationUpdates.forEach { update ->
                     if (update.userId != userViewModel.userId) {
                         val position = LatLng(update.latitude ?: 0.0, update.longitude ?: 0.0)
@@ -206,6 +259,7 @@ fun MapScreen(
                     }
                 }
 
+                // Display polyline for selected user
                 if (polylinePoints.isNotEmpty()) {
                     Polyline(
                         points = polylinePoints,
@@ -215,6 +269,54 @@ fun MapScreen(
                 }
             }
 
+            // Show CustomInfoWindow for current user (outside GoogleMap)
+            if (selectedUserId != null) {
+                when (currentUser) {
+                    is ResultBody.Success -> {
+                        val user = (currentUser as ResultBody.Success<User?>).data
+                        if (user?.id == selectedUserId) {
+                                user?.let { userData ->
+                                    Box(
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        CustomInfoWindowForCurrentUser(user = userData)
+                                    }
+                                }
+                        }
+                    }
+                    else -> {}
+                }
+            }
+
+            if(spaceId!=-1)
+            // My Info button - shows current user's information
+            FloatingActionButton(
+                onClick = {
+                    when (currentUser) {
+                        is ResultBody.Success -> {
+                            selectedUserId = (currentUser as ResultBody.Success<User?>).data?.id
+                        }
+                        else -> {
+                            userViewModel.getUser()
+                        }
+                    }
+                },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 16.dp, bottom = 128.dp),
+                containerColor = Color.White,
+                contentColor = Color.Black,
+                shape = CircleShape
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Info,
+                    contentDescription = "My Info",
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+
+            // Current location button - zooms to user's current location
             FloatingActionButton(
                 onClick = {
                     getCurrentLocation(mContext) { location ->
@@ -246,6 +348,78 @@ fun MapScreen(
 
 
 @Composable
+fun CustomInfoWindowForCurrentUser(user: User) {
+    val time = user.lastLocation?.timestamp?.let { convertTimestampToString(it) } ?: ""
+    val speedKmh = user.averageSpeed ?: 0.0
+
+    val encodedPolyline = user.points ?: ""
+    val distanceInMeters = calculatePolylineLength(encodedPolyline)
+    val distanceInKm = distanceInMeters / 1000f
+
+    Card(
+        shape = RoundedCornerShape(12.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.Black.copy(alpha = 0.65f)
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = stringResource(R.string.your_info),
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp,
+                color = Color.White
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+
+            if(time.isEmpty() && speedKmh==0.0 && distanceInKm<=0.01){
+                Text(
+                    text = stringResource(R.string.nothing_recorded_yet),
+                    fontSize = 14.sp,
+                    color = Color.LightGray
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+            }
+
+            if (time.isNotEmpty()) {
+                Text(
+                    text = stringResource(R.string.last_update) + ": $time",
+                    fontSize = 14.sp,
+                    color = Color.LightGray
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+            }
+            if (speedKmh != 0.0) {
+                Text(
+                    text = stringResource(R.string.avg_speed) + ": ${"%.1f".format(speedKmh)} " + stringResource(
+                        R.string.km_h
+                    ),
+                    fontSize = 14.sp,
+                    color = Color.LightGray
+                )
+            }
+
+            if (distanceInKm > 0.01) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.distance_traveled) + ": ${
+                        "%.1f".format(
+                            distanceInKm
+                        )
+                    } " + stringResource(R.string.km),
+                    fontSize = 14.sp,
+                    color = Color.LightGray
+                )
+            }
+        }
+    }
+}
+
+@Composable
 fun CustomInfoWindow(update: ReceivedLocationResponse) {
     val time = convertTimestampToString(update.timestamp ?: 0)
     val speedKmh = (update.averageSpeed ?: 0.0)
@@ -263,7 +437,8 @@ fun CustomInfoWindow(update: ReceivedLocationResponse) {
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
                 text = (update.userName ?: "")
