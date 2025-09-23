@@ -82,12 +82,15 @@ import com.mohsenniazmand.maptracer.presentation.ui.widgets.LanguageDropdown
 import com.mohsenniazmand.maptracer.presentation.viewmodel.AuthViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.SpaceViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
+import com.mohsenniazmand.maptracer.util.AppLocaleManager
 import com.mohsenniazmand.maptracer.util.ErrorHandler
 import com.mohsenniazmand.maptracer.util.PowerManagementUtil
 import com.mohsenniazmand.maptracer.util.PreferencesManager
 import com.mohsenniazmand.maptracer.util.ResultBody
 import com.mohsenniazmand.maptracer.util.supportWideScreen
 import com.yalantis.ucrop.UCrop
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 val languages = listOf(
     Language(name = "English", code = "en"),
@@ -526,7 +529,8 @@ fun ProfileScreen(
                         onLanguageSelected = { lng ->
                             if (currentLanguage != lng) {
                                 userViewModel.changeLanguage(lng)
-                                (mContext as? Activity)?.recreate()
+                                val appLocaleManager = AppLocaleManager()
+                                appLocaleManager.changeLanguage(mContext, lng)
                             }
                         }
                     )

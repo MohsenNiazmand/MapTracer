@@ -63,8 +63,6 @@ android {
     }
     buildFeatures {
         buildConfig = true
-    }
-    buildFeatures {
         compose = true
     }
     composeOptions {
@@ -97,6 +95,7 @@ dependencies {
     //Hilt
     implementation("com.google.dagger:hilt-android:2.56.2")
     implementation("androidx.lifecycle:lifecycle-process:2.9.0")
+    implementation("androidx.appcompat:appcompat:1.7.1")
     ksp("com.google.dagger:hilt-android-compiler:2.56.2")
     ksp("com.google.dagger:hilt-compiler:2.56.2")
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")

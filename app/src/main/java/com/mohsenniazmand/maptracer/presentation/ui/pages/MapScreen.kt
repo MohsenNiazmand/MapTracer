@@ -1,5 +1,6 @@
 package com.mohsenniazmand.maptracer.presentation.ui.pages
 
+import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.location.Location
 import androidx.compose.foundation.layout.Arrangement
@@ -60,11 +61,14 @@ import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
 import com.mohsenniazmand.maptracer.util.ImageCache
 import com.mohsenniazmand.maptracer.util.ResultBody
 import com.mohsenniazmand.maptracer.util.getCurrentLocation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.roundToInt
 
+@SuppressLint("SuspiciousIndentation")
 @Composable
 fun MapScreen(
     spaceViewModel: SpaceViewModel,
@@ -86,7 +90,9 @@ fun MapScreen(
 
     var selectedUserId by remember { mutableStateOf<Int?>(null) }
     var polylinePoints by remember { mutableStateOf<List<LatLng>>(emptyList()) }
-    
+    var profilePictures by remember { mutableStateOf<Map<Int, Bitmap?>>(emptyMap()) }
+    var retryCount by remember { mutableStateOf<Map<Int, Int>>(emptyMap()) }
+
     val currentUser by userViewModel.user.collectAsState()
     val spaceId by spaceViewModel.spaceId.collectAsState()
 
@@ -153,10 +159,67 @@ fun MapScreen(
         }
     }
 
+    // Load and cache profile pictures for other users
+    LaunchedEffect(locationUpdates) {
+        val newProfilePictures = mutableMapOf<Int, Bitmap?>().apply {
+            putAll(profilePictures)
+        }
+        val currentUserIds = locationUpdates.map { it.userId ?: 0 }.toSet()
+
+        // Remove users who are no longer in location updates
+        newProfilePictures.keys.toList().forEach { userId ->
+            if (!currentUserIds.contains(userId)) {
+                newProfilePictures.remove(userId)
+            }
+        }
+
+        // Load profile pictures for new users or retry failed ones
+        locationUpdates.forEach { update ->
+            if (update.userId != userViewModel.userId &&
+                !update.profilePicture.isNullOrEmpty()
+            ) {
+                val userId = update.userId ?: 0
+                val currentBitmap = newProfilePictures[userId]
+                val currentRetryCount = retryCount[userId] ?: 0
+
+                // Only load if not already loaded successfully and retry count is less than 3
+                if (currentBitmap == null && currentRetryCount < 3) {
+                    // Add delay for retries to avoid overwhelming the server
+                    if (currentRetryCount > 0) {
+                        delay(1000L * currentRetryCount) // 1s, 2s, 3s delays
+                    }
+
+                    try {
+                        val bitmap = imageCache.getBitmap(update.profilePicture, 80)
+                        newProfilePictures[userId] = bitmap
+                        // Reset retry count on success
+                        retryCount = retryCount.toMutableMap().apply { remove(userId) }
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                        // Increment retry count on failure
+                        retryCount = retryCount.toMutableMap().apply {
+                            put(userId, currentRetryCount + 1)
+                        }
+                        newProfilePictures[userId] = null
+                    }
+                }
+            }
+        }
+        profilePictures = newProfilePictures
+    }
+
     // Remove user from location updates when they leave space
     LaunchedEffect(leaveSpaceStateSocket?.timestamp) {
         leaveSpaceStateSocket?.let {
             spaceViewModel.removeLocationUpdateByUserId(leaveSpaceStateSocket!!.userId ?: 0)
+        }
+    }
+
+    // Clear profile pictures cache when space changes
+    LaunchedEffect(spaceId) {
+        if (spaceId == -1) {
+            profilePictures = emptyMap()
+            retryCount = emptyMap()
         }
     }
 
@@ -200,41 +263,11 @@ fun MapScreen(
                     selectedUserId = null
                 }
             ) {
-                val profilePictures = remember { mutableStateOf<Map<Int, Bitmap?>>(emptyMap()) }
-
-                // Load and cache profile pictures for other users
-                LaunchedEffect(locationUpdates) {
-                    val newProfilePictures = mutableMapOf<Int, Bitmap?>().apply {
-                        putAll(profilePictures.value)
-                    }
-                    val currentUserIds = locationUpdates.map { it.userId ?: 0 }.toSet()
-                    newProfilePictures.keys.toList().forEach { userId ->
-                        if (!currentUserIds.contains(userId)) {
-                            newProfilePictures.remove(userId)
-                        }
-                    }
-                    locationUpdates.forEach { update ->
-                        if (update.userId != userViewModel.userId &&
-                            !update.profilePicture.isNullOrEmpty() &&
-                            !newProfilePictures.containsKey(update.userId)
-                        ) {
-                            try {
-                                val bitmap = imageCache.getBitmap(update.profilePicture, 80)
-                                newProfilePictures[update.userId ?: 0] = bitmap
-                            } catch (e: Exception) {
-                                newProfilePictures[update.userId ?: 0] = null
-                            }
-                        }
-                    }
-                    profilePictures.value = newProfilePictures
-                }
-
-
                 // Display markers for other users
                 locationUpdates.forEach { update ->
                     if (update.userId != userViewModel.userId) {
                         val position = LatLng(update.latitude ?: 0.0, update.longitude ?: 0.0)
-                        val userBitmap = profilePictures.value[update.userId ?: 0]
+                        val userBitmap = profilePictures[update.userId ?: 0]
 
                         MarkerInfoWindow(
                             state = MarkerState(position = position),
@@ -350,7 +383,7 @@ fun MapScreen(
 @Composable
 fun CustomInfoWindowForCurrentUser(user: User) {
     val time = user.lastLocation?.timestamp?.let { convertTimestampToString(it) } ?: ""
-    val speedKmh = user.averageSpeed ?: 0.0
+    val speedKmh = (user.averageSpeed ?: 0.0).roundToInt()
 
     val encodedPolyline = user.points ?: ""
     val distanceInMeters = calculatePolylineLength(encodedPolyline)
@@ -376,7 +409,7 @@ fun CustomInfoWindowForCurrentUser(user: User) {
             )
             Spacer(modifier = Modifier.height(8.dp))
 
-            if(time.isEmpty() && speedKmh==0.0 && distanceInKm<=0.01){
+            if(time.isEmpty() && speedKmh==0 && distanceInKm<=0.01){
                 Text(
                     text = stringResource(R.string.nothing_recorded_yet),
                     fontSize = 14.sp,
@@ -393,9 +426,9 @@ fun CustomInfoWindowForCurrentUser(user: User) {
                 )
                 Spacer(modifier = Modifier.height(4.dp))
             }
-            if (speedKmh != 0.0) {
+            if (speedKmh != 0) {
                 Text(
-                    text = stringResource(R.string.avg_speed) + ": ${"%.1f".format(speedKmh)} " + stringResource(
+                    text = stringResource(R.string.avg_speed) + ": $speedKmh " + stringResource(
                         R.string.km_h
                     ),
                     fontSize = 14.sp,
@@ -422,7 +455,7 @@ fun CustomInfoWindowForCurrentUser(user: User) {
 @Composable
 fun CustomInfoWindow(update: ReceivedLocationResponse) {
     val time = convertTimestampToString(update.timestamp ?: 0)
-    val speedKmh = (update.averageSpeed ?: 0.0)
+    val speedKmh = (update.averageSpeed ?: 0.0).roundToInt()
 
     val encodedPolyline = update.points ?: ""
     val distanceInMeters = calculatePolylineLength(encodedPolyline)
@@ -454,9 +487,9 @@ fun CustomInfoWindow(update: ReceivedLocationResponse) {
                 color = Color.LightGray
             )
             Spacer(modifier = Modifier.height(4.dp))
-            if (speedKmh != 0.0) {
+            if (speedKmh != 0) {
                 Text(
-                    text = stringResource(R.string.avg_speed) + ": ${"%.1f".format(speedKmh)} " + stringResource(
+                    text = stringResource(R.string.avg_speed) + ": $speedKmh " + stringResource(
                         R.string.km_h
                     ),
                     fontSize = 14.sp,

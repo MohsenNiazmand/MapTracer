@@ -102,9 +102,9 @@
     <!-- CustomInfoWindow Strings -->
     <string name="last_update">آخر تحديث</string>
     <string name="avg_speed">متوسط السرعة</string>
-    <string name="km_h">كم/ساعة</string>
+    <string name="km_h">km/h</string>
     <string name="distance_traveled">المسافة</string>
-    <string name="km">كم</string>
+    <string name="km">km</string>
     <string name="force_logout_message">تم تسجيل خروجك لأسباب أمنية.</string>
     <string name="new_login_force_logout_message">تم تسجيل خروجك لأنك سجلت الدخول على جهاز آخر.</string>
     <string name="admin_deletion_force_logout_message">تم حذف حسابك من قبل المدير.</string>

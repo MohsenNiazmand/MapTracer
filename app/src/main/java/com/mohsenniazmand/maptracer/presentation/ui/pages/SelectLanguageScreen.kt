@@ -43,7 +43,7 @@ import com.mohsenniazmand.maptracer.presentation.ui.components.UpdateDialog
 import com.mohsenniazmand.maptracer.presentation.ui.theme.primaryBlue
 import com.mohsenniazmand.maptracer.presentation.viewmodel.AuthViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
-import com.mohsenniazmand.maptracer.util.LocaleManager
+import com.mohsenniazmand.maptracer.util.AppLocaleManager
 import com.mohsenniazmand.maptracer.util.ResultBody
 
 
@@ -69,6 +69,16 @@ fun SelectLanguageScreen(
     val isLoading = checkVersionState is ResultBody.Loading
     val isFabEnabled = selectedLanguage != null && !isLoading
 
+    // Initialize selectedLanguage based on currentLanguage
+    LaunchedEffect(currentLanguage) {
+        selectedLanguage = when (currentLanguage) {
+            "en" -> Language.ENGLISH
+            "fa" -> Language.PERSIAN
+            "ar" -> Language.ARABIC
+            else -> Language.ENGLISH
+        }
+    }
+
     LaunchedEffect(checkVersionState) {
         when (checkVersionState) {
             is ResultBody.Success -> {
@@ -93,6 +103,7 @@ fun SelectLanguageScreen(
             }
         }
     }
+    val appLocaleManager = AppLocaleManager()
 
     Scaffold(
         floatingActionButton = {
@@ -175,7 +186,7 @@ fun SelectLanguageScreen(
                     onClick = {
                         selectedLanguage = Language.ENGLISH
                         userViewModel.changeLanguage("en")
-                        LocaleManager.updateLocale(mContext, "en")
+                        appLocaleManager.changeLanguage(mContext, "en")
                     }
                 )
                 Spacer(modifier = Modifier.height(16.dp))
@@ -186,7 +197,7 @@ fun SelectLanguageScreen(
                     onClick = {
                         selectedLanguage = Language.PERSIAN
                         userViewModel.changeLanguage("fa")
-                        LocaleManager.updateLocale(mContext, "fa")
+                        appLocaleManager.changeLanguage(mContext, "fa")
                     }
                 )
                 Spacer(modifier = Modifier.height(16.dp))
@@ -197,7 +208,7 @@ fun SelectLanguageScreen(
                     onClick = {
                         selectedLanguage = Language.ARABIC
                         userViewModel.changeLanguage("ar")
-                        LocaleManager.updateLocale(mContext, "ar")
+                        appLocaleManager.changeLanguage(mContext, "ar")
                     }
                 )
             }

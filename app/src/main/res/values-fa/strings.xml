@@ -207,9 +207,9 @@
     <!-- CustomInfoWindow Strings -->
     <string name="last_update">آخرین به‌روزرسانی</string>
     <string name="avg_speed">میانگین سرعت</string>
-    <string name="km_h">کیلومتر بر ساعت</string>
+    <string name="km_h">km/h</string>
     <string name="distance_traveled">مسافت</string>
-    <string name="km">کیلومتر</string>
+    <string name="km">km</string>
     <string name="spaces">فضاها</string>
     <string name="your_info">اطلاعات شما</string>
     <string name="nothing_recorded_yet">هنوز چیزی ثبت نشده!</string>

@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.MapTracer" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Theme.MapTracer" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:navigationBarColor">#263238</item>
-
+        <item name="colorPrimary">#FF42A5F5</item>
+        <item name="colorPrimaryDark">#FF1E3A8A</item>
+        <item name="colorAccent">#FF00BCD4</item>
+        <item name="android:colorBackground">@android:color/white</item>
+        <item name="android:textColorPrimary">@android:color/black</item>
+        <item name="android:textColorSecondary">@android:color/black</item>
     </style>
 </resources>
