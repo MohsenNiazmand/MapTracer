@@ -91,6 +91,7 @@ fun MapScreen(
     var selectedUserId by remember { mutableStateOf<Int?>(null) }
     var polylinePoints by remember { mutableStateOf<List<LatLng>>(emptyList()) }
     var profilePictures by remember { mutableStateOf<Map<Int, Bitmap?>>(emptyMap()) }
+    var profilePictureUrls by remember { mutableStateOf<Map<Int, String>>(emptyMap()) }
     var retryCount by remember { mutableStateOf<Map<Int, Int>>(emptyMap()) }
     var isGettingUser by remember { mutableStateOf(false) }
     var lastGetUserTime by remember { mutableStateOf(0L) }
@@ -161,31 +162,46 @@ fun MapScreen(
         }
     }
 
-    // Load and cache profile pictures for other users
+    // Load and cache profile pictures for other users with debounce
     LaunchedEffect(locationUpdates) {
-        val newProfilePictures = mutableMapOf<Int, Bitmap?>().apply {
-            putAll(profilePictures)
-        }
+        // Debounce: wait 500ms before processing to avoid excessive calls
+        delay(500)
         val currentUserIds = locationUpdates.map { it.userId ?: 0 }.toSet()
+        val newProfilePictures = profilePictures.toMutableMap()
+        val newProfilePictureUrls = profilePictureUrls.toMutableMap()
 
         // Remove users who are no longer in location updates
-        newProfilePictures.keys.toList().forEach { userId ->
-            if (!currentUserIds.contains(userId)) {
-                newProfilePictures.remove(userId)
-            }
+        val usersToRemove = newProfilePictures.keys.filter { userId ->
+            !currentUserIds.contains(userId)
+        }
+        usersToRemove.forEach { userId ->
+            newProfilePictures.remove(userId)
+            newProfilePictureUrls.remove(userId)
+            retryCount = retryCount.toMutableMap().apply { remove(userId) }
         }
 
-        // Load profile pictures for new users or retry failed ones
-        locationUpdates.forEach { update ->
-            if (update.userId != userViewModel.userId &&
-                !update.profilePicture.isNullOrEmpty()
-            ) {
+        // Process new users or users with updated profile pictures
+        val usersToProcess = locationUpdates.filter { update ->
+            update.userId != userViewModel.userId &&
+            !update.profilePicture.isNullOrEmpty()
+        }.filter { update ->
+            val userId = update.userId ?: 0
+            val currentBitmap = newProfilePictures[userId]
+            val currentProfilePictureUrl = update.profilePicture ?: ""
+            
+            // Check if user is new or profile picture has changed
+            currentBitmap == null || 
+            (currentBitmap != null && !isProfilePictureSame(currentProfilePictureUrl, userId, newProfilePictureUrls))
+        }
+
+        // Process users in batches to avoid overwhelming the system
+        usersToProcess.chunked(3).forEach { batch ->
+            batch.forEach { update ->
                 val userId = update.userId ?: 0
-                val currentBitmap = newProfilePictures[userId]
                 val currentRetryCount = retryCount[userId] ?: 0
 
-                // Only load if not already loaded successfully and retry count is less than 3
-                if (currentBitmap == null && currentRetryCount < 3) {
+                // Only load if retry count is less than 3
+                if (currentRetryCount < 3) {
                     // Add delay for retries to avoid overwhelming the server
                     if (currentRetryCount > 0) {
                         delay(1000L * currentRetryCount) // 1s, 2s, 3s delays
@@ -194,6 +210,7 @@ fun MapScreen(
                     try {
                         val bitmap = imageCache.getBitmap(update.profilePicture, 80)
                         newProfilePictures[userId] = bitmap
+                        newProfilePictureUrls[userId] = update.profilePicture ?: ""
                         // Reset retry count on success
                         retryCount = retryCount.toMutableMap().apply { remove(userId) }
                     } catch (e: Exception) {
@@ -206,8 +223,12 @@ fun MapScreen(
                     }
                 }
             }
+            // Small delay between batches
+            delay(100)
         }
+        
         profilePictures = newProfilePictures
+        profilePictureUrls = newProfilePictureUrls
     }
 
     // Remove user from location updates when they leave space
@@ -221,6 +242,7 @@ fun MapScreen(
     LaunchedEffect(spaceId) {
         if (spaceId == -1) {
             profilePictures = emptyMap()
+            profilePictureUrls = emptyMap()
             retryCount = emptyMap()
         }
     }
@@ -579,4 +601,9 @@ fun calculatePolylineLength(encodedPolyline: String): Float {
     }
 
     return totalDistance
+}
+
+private fun isProfilePictureSame(newUrl: String, userId: Int, profilePictureUrls: Map<Int, String>): Boolean {
+    val currentUrl = profilePictureUrls[userId]
+    return currentUrl == newUrl
 }
