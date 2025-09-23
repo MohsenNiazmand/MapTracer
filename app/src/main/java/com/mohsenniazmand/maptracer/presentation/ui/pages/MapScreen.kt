@@ -2,25 +2,16 @@ package com.mohsenniazmand.maptracer.presentation.ui.pages
 
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
-import android.location.Location
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -34,10 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMapOptions
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
@@ -52,21 +40,20 @@ import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.mohsenniazmand.maptracer.R
-import com.mohsenniazmand.maptracer.data.model.ReceivedLocationResponse
 import com.mohsenniazmand.maptracer.data.model.User
+import com.mohsenniazmand.maptracer.presentation.ui.components.CustomInfoWindow
+import com.mohsenniazmand.maptracer.presentation.ui.components.CustomInfoWindowForCurrentUser
 import com.mohsenniazmand.maptracer.presentation.ui.state.LocationState
 import com.mohsenniazmand.maptracer.presentation.ui.theme.successGreen
+import com.mohsenniazmand.maptracer.presentation.ui.utils.isProfilePictureSame
 import com.mohsenniazmand.maptracer.presentation.viewmodel.SpaceViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
 import com.mohsenniazmand.maptracer.util.ImageCache
+import com.mohsenniazmand.maptracer.util.Logger
 import com.mohsenniazmand.maptracer.util.ResultBody
 import com.mohsenniazmand.maptracer.util.getCurrentLocation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import kotlin.math.roundToInt
 
 @SuppressLint("SuspiciousIndentation")
 @Composable
@@ -115,7 +102,7 @@ fun MapScreen(
                                 try {
                                     PolyUtil.decode(encodedPolyline)
                                 } catch (e: Exception) {
-                                    e.printStackTrace()
+                                    Logger.error(tag = "MapScreen", message = "Failed to decode polyline for current user: ${e.message}", throwable = e)
                                     emptyList()
                                 }
                             } else {
@@ -131,7 +118,7 @@ fun MapScreen(
                                 try {
                                     PolyUtil.decode(encodedPolyline)
                                 } catch (e: Exception) {
-                                    e.printStackTrace()
+                                    Logger.error(tag = "MapScreen", message = "Failed to decode polyline for user ${selectedUpdate.userId}: ${e.message}", throwable = e)
                                     emptyList()
                                 }
                             } else {
@@ -149,7 +136,7 @@ fun MapScreen(
                             try {
                                 PolyUtil.decode(encodedPolyline)
                             } catch (e: Exception) {
-                                e.printStackTrace()
+                                Logger.error(tag = "MapScreen", message = "Failed to decode polyline for user ${selectedUpdate.userId}: ${e.message}", throwable = e)
                                 emptyList()
                             }
                         } else {
@@ -214,7 +201,7 @@ fun MapScreen(
                         // Reset retry count on success
                         retryCount = retryCount.toMutableMap().apply { remove(userId) }
                     } catch (e: Exception) {
-                        e.printStackTrace()
+                        Logger.warning(tag = "MapScreen", message = "Failed to load profile picture for user $userId (attempt ${currentRetryCount + 1}): ${e.message}", throwable = e)
                         // Increment retry count on failure
                         retryCount = retryCount.toMutableMap().apply {
                             put(userId, currentRetryCount + 1)
@@ -275,11 +262,15 @@ fun MapScreen(
                     getCurrentLocation(mContext) { location ->
                         locationState = LocationState.Success(location.latitude, location.longitude)
                         coroutineScope.launch {
-                            cameraPositionState.animate(
-                                update = CameraUpdateFactory.newCameraPosition(
-                                    CameraPosition(location, 14f, 0f, 0f)
-                                ), 2000
-                            )
+                            try {
+                                cameraPositionState.animate(
+                                    update = CameraUpdateFactory.newCameraPosition(
+                                        CameraPosition(location, 14f, 0f, 0f)
+                                    ), 2000
+                                )
+                            } catch (e: Exception) {
+                                Logger.error(tag = "MapScreen", message = "Failed to animate camera to current location: ${e.message}", throwable = e)
+                            }
                         }
                     }
                 },
@@ -367,11 +358,15 @@ fun MapScreen(
                         selectedUserId = userViewModel.userId
                         getCurrentLocation(mContext) { location ->
                             coroutineScope.launch {
-                                cameraPositionState.animate(
-                                    update = CameraUpdateFactory.newCameraPosition(
-                                        CameraPosition(location, 16f, 0f, 0f)
-                                    ), 500
-                                )
+                                try {
+                                    cameraPositionState.animate(
+                                        update = CameraUpdateFactory.newCameraPosition(
+                                            CameraPosition(location, 16f, 0f, 0f)
+                                        ), 500
+                                    )
+                                } catch (e: Exception) {
+                                    Logger.error(tag = "MapScreen", message = "Failed to animate camera to my location: ${e.message}", throwable = e)
+                                }
                             }
                         }
                         // Check if not currently loading and 5 seconds have passed since last call
@@ -404,11 +399,15 @@ fun MapScreen(
                 onClick = {
                     getCurrentLocation(mContext) { location ->
                         coroutineScope.launch {
-                            cameraPositionState.animate(
-                                update = CameraUpdateFactory.newCameraPosition(
-                                    CameraPosition(location, 16f, 0f, 0f)
-                                ), 1500
-                            )
+                            try {
+                                cameraPositionState.animate(
+                                    update = CameraUpdateFactory.newCameraPosition(
+                                        CameraPosition(location, 16f, 0f, 0f)
+                                    ), 1500
+                                )
+                            } catch (e: Exception) {
+                                Logger.error(tag = "MapScreen", message = "Failed to animate camera to current location: ${e.message}", throwable = e)
+                            }
                         }
                     }
                 },
@@ -429,181 +428,3 @@ fun MapScreen(
     }
 }
 
-
-@Composable
-fun CustomInfoWindowForCurrentUser(user: User) {
-    val time = user.lastLocation?.timestamp?.let { convertTimestampToString(it) } ?: ""
-    val speedKmh = (user.averageSpeed ?: 0.0).roundToInt()
-
-    val encodedPolyline = user.points ?: ""
-    val distanceInMeters = calculatePolylineLength(encodedPolyline)
-    val distanceInKm = distanceInMeters / 1000f
-
-    Card(
-        shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.Black.copy(alpha = 0.65f)
-        )
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = stringResource(R.string.your_info),
-                fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
-                color = Color.White
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-
-            if(time.isEmpty() && speedKmh==0 && distanceInKm<=0.01){
-                Text(
-                    text = stringResource(R.string.nothing_recorded_yet),
-                    fontSize = 14.sp,
-                    color = Color.LightGray
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-            }
-
-            if (time.isNotEmpty()) {
-                Text(
-                    text = stringResource(R.string.last_update) + ": $time",
-                    fontSize = 14.sp,
-                    color = Color.LightGray
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-            }
-            if (speedKmh != 0) {
-                Text(
-                    text = stringResource(R.string.avg_speed) + ": $speedKmh " + stringResource(
-                        R.string.km_h
-                    ),
-                    fontSize = 14.sp,
-                    color = Color.LightGray
-                )
-            }
-
-            if (distanceInKm > 0.01) {
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.distance_traveled) + ": ${
-                        "%.1f".format(
-                            distanceInKm
-                        )
-                    } " + stringResource(R.string.km),
-                    fontSize = 14.sp,
-                    color = Color.LightGray
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun CustomInfoWindow(update: ReceivedLocationResponse) {
-    val time = convertTimestampToString(update.timestamp ?: 0)
-    val speedKmh = (update.averageSpeed ?: 0.0).roundToInt()
-
-    val encodedPolyline = update.points ?: ""
-    val distanceInMeters = calculatePolylineLength(encodedPolyline)
-    val distanceInKm = distanceInMeters / 1000f
-
-    Card(
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.Black.copy(alpha = 0.65f)
-        )
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = (update.userName ?: "")
-                    .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() },
-                fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
-                color = Color.White
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.last_update) + ": $time",
-                fontSize = 14.sp,
-                color = Color.LightGray
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            if (speedKmh != 0) {
-                Text(
-                    text = stringResource(R.string.avg_speed) + ": $speedKmh " + stringResource(
-                        R.string.km_h
-                    ),
-                    fontSize = 14.sp,
-                    color = Color.LightGray
-                )
-            }
-
-            if (distanceInKm > 0.01) {
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.distance_traveled) + ": ${
-                        "%.1f".format(
-                            distanceInKm
-                        )
-                    } " + stringResource(R.string.km),
-                    fontSize = 14.sp,
-                    color = Color.LightGray
-                )
-            }
-        }
-    }
-}
-
-private fun convertTimestampToString(timestamp: Long): String {
-    val date = Date(timestamp)
-    val format = SimpleDateFormat("MM-dd HH:mm", Locale.getDefault())
-    return format.format(date)
-}
-
-
-fun calculatePolylineLength(encodedPolyline: String): Float {
-    val points: List<LatLng> = try {
-        PolyUtil.decode(encodedPolyline)
-    } catch (e: Exception) {
-        e.printStackTrace()
-        emptyList()
-    }
-
-    if (points.size < 2) {
-        return 0f
-    }
-
-    var totalDistance = 0f
-
-    for (i in 0 until points.size - 1) {
-        val startPoint = points[i]
-        val endPoint = points[i + 1]
-
-        val startLocation = Location("startPoint").apply {
-            latitude = startPoint.latitude
-            longitude = startPoint.longitude
-        }
-
-        val endLocation = Location("endPoint").apply {
-            latitude = endPoint.latitude
-            longitude = endPoint.longitude
-        }
-
-        totalDistance += startLocation.distanceTo(endLocation)
-    }
-
-    return totalDistance
-}
-
-private fun isProfilePictureSame(newUrl: String, userId: Int, profilePictureUrls: Map<Int, String>): Boolean {
-    val currentUrl = profilePictureUrls[userId]
-    return currentUrl == newUrl
-}
