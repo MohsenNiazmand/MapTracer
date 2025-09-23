@@ -89,8 +89,6 @@ import com.mohsenniazmand.maptracer.util.PreferencesManager
 import com.mohsenniazmand.maptracer.util.ResultBody
 import com.mohsenniazmand.maptracer.util.supportWideScreen
 import com.yalantis.ucrop.UCrop
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 val languages = listOf(
     Language(name = "English", code = "en"),
@@ -125,6 +123,7 @@ fun ProfileScreen(
 
     val (logoutDialog, setLogoutDialogVisible) = remember { mutableStateOf(false) }
     val (deleteAccountDialog, setDeleteAccountDialog) = remember { mutableStateOf(false) }
+    val appLocaleManager = AppLocaleManager()
 
     var showProfilePictureModalSheet by remember { mutableStateOf(false) }
     if (showProfilePictureModalSheet) {
@@ -529,7 +528,6 @@ fun ProfileScreen(
                         onLanguageSelected = { lng ->
                             if (currentLanguage != lng) {
                                 userViewModel.changeLanguage(lng)
-                                val appLocaleManager = AppLocaleManager()
                                 appLocaleManager.changeLanguage(mContext, lng)
                             }
                         }
