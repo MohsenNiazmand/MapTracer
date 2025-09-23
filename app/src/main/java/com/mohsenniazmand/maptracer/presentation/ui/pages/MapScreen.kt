@@ -47,7 +47,7 @@ import com.google.maps.android.PolyUtil
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.MapUiSettings
-import com.google.maps.android.compose.MarkerInfoWindow
+import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
@@ -92,6 +92,8 @@ fun MapScreen(
     var polylinePoints by remember { mutableStateOf<List<LatLng>>(emptyList()) }
     var profilePictures by remember { mutableStateOf<Map<Int, Bitmap?>>(emptyMap()) }
     var retryCount by remember { mutableStateOf<Map<Int, Int>>(emptyMap()) }
+    var isGettingUser by remember { mutableStateOf(false) }
+    var lastGetUserTime by remember { mutableStateOf(0L) }
 
     val currentUser by userViewModel.user.collectAsState()
     val spaceId by spaceViewModel.spaceId.collectAsState()
@@ -269,7 +271,7 @@ fun MapScreen(
                         val position = LatLng(update.latitude ?: 0.0, update.longitude ?: 0.0)
                         val userBitmap = profilePictures[update.userId ?: 0]
 
-                        MarkerInfoWindow(
+                        Marker(
                             state = MarkerState(position = position),
                             icon = if (userBitmap != null) {
                                 BitmapDescriptorFactory.fromBitmap(userBitmap)
@@ -277,18 +279,10 @@ fun MapScreen(
                                 BitmapDescriptorFactory.fromResource(R.drawable.gps)
                             },
                             onClick = {
-                                selectedUserId = if (selectedUserId == update.userId) {
-                                    null
-                                } else {
-                                    update.userId
-                                }
+                                selectedUserId = update.userId
                                 false
                             }
-                        ) {
-                            if (selectedUserId == update.userId) {
-                                CustomInfoWindow(update = update)
-                            }
-                        }
+                        )
                     }
                 }
 
@@ -302,52 +296,86 @@ fun MapScreen(
                 }
             }
 
-            // Show CustomInfoWindow for current user (outside GoogleMap)
+            // Show CustomInfoWindow for selected user (outside GoogleMap)
             if (selectedUserId != null) {
                 when (currentUser) {
                     is ResultBody.Success -> {
                         val user = (currentUser as ResultBody.Success<User?>).data
                         if (user?.id == selectedUserId) {
-                                user?.let { userData ->
-                                    Box(
-                                        modifier = Modifier.fillMaxSize(),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        CustomInfoWindowForCurrentUser(user = userData)
-                                    }
+                            user?.let { userData ->
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    CustomInfoWindowForCurrentUser(user = userData)
                                 }
+                            }
+                        } else {
+                            val selectedUpdate = locationUpdates.find { it.userId == selectedUserId }
+                            if(selectedUpdate != null){
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    CustomInfoWindow(update = selectedUpdate)
+                                }
+                            }
                         }
                     }
-                    else -> {}
+                    else -> {
+                        val selectedUpdate = locationUpdates.find { it.userId == selectedUserId }
+                        if(selectedUpdate != null){
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CustomInfoWindow(update = selectedUpdate)
+                            }
+                        }
+                    }
                 }
             }
 
             if(spaceId!=-1)
             // My Info button - shows current user's information
-            FloatingActionButton(
-                onClick = {
-                    when (currentUser) {
-                        is ResultBody.Success -> {
-                            selectedUserId = (currentUser as ResultBody.Success<User?>).data?.id
+                FloatingActionButton(
+                    onClick = {
+                        val currentTime = System.currentTimeMillis()
+                        val timeSinceLastCall = currentTime - lastGetUserTime
+                        selectedUserId = userViewModel.userId
+                        getCurrentLocation(mContext) { location ->
+                            coroutineScope.launch {
+                                cameraPositionState.animate(
+                                    update = CameraUpdateFactory.newCameraPosition(
+                                        CameraPosition(location, 16f, 0f, 0f)
+                                    ), 500
+                                )
+                            }
                         }
-                        else -> {
+                        // Check if not currently loading and 5 seconds have passed since last call
+                        if (!isGettingUser && timeSinceLastCall >= 5000) {
+                            isGettingUser = true
+                            lastGetUserTime = currentTime
                             userViewModel.getUser()
+                            coroutineScope.launch {
+                                delay(1000)
+                                isGettingUser = false
+                            }
                         }
-                    }
-                },
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = 16.dp, bottom = 128.dp),
-                containerColor = Color.White,
-                contentColor = Color.Black,
-                shape = CircleShape
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Info,
-                    contentDescription = "My Info",
-                    modifier = Modifier.size(24.dp)
-                )
-            }
+                    },
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 16.dp, bottom = 128.dp),
+                    containerColor = Color.White,
+                    contentColor = Color.Black,
+                    shape = CircleShape
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Info,
+                        contentDescription = "My Info",
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
 
             // Current location button - zooms to user's current location
             FloatingActionButton(
@@ -463,7 +491,6 @@ fun CustomInfoWindow(update: ReceivedLocationResponse) {
 
     Card(
         shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         colors = CardDefaults.cardColors(
             containerColor = Color.Black.copy(alpha = 0.65f)
         )
