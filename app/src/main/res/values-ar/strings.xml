@@ -209,5 +209,10 @@
     <string name="spaces">مساحات</string>
     <string name="your_info">معلوماتك</string>
     <string name="nothing_recorded_yet">لم يتم تسجيل أي شيء بعد!</string>
+    
+    <!-- Activity Recognition Strings -->
+    <string name="activity_driving">القيادة</string>
+    <string name="activity_walking">المشي</string>
+    <string name="activity_bicycle">ركوب الدراجات</string>
 
 </resources>

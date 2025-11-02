@@ -128,6 +128,7 @@ fun MainScreen(
         Manifest.permission.POST_NOTIFICATIONS,
         Manifest.permission.FOREGROUND_SERVICE,
         Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+        Manifest.permission.ACTIVITY_RECOGNITION,
     ) else listOf(
         Manifest.permission.POST_NOTIFICATIONS,
     )
@@ -145,6 +146,7 @@ fun MainScreen(
             Manifest.permission.ACCESS_COARSE_LOCATION,
             Manifest.permission.ACCESS_FINE_LOCATION,
             Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+            Manifest.permission.ACTIVITY_RECOGNITION,
         ) else listOf(
             Manifest.permission.ACCESS_COARSE_LOCATION,
             Manifest.permission.ACCESS_FINE_LOCATION,

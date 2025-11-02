@@ -213,4 +213,9 @@
     <string name="spaces">فضاها</string>
     <string name="your_info">اطلاعات شما</string>
     <string name="nothing_recorded_yet">هنوز چیزی ثبت نشده!</string>
+    
+    <!-- Activity Recognition Strings -->
+    <string name="activity_driving">رانندگی</string>
+    <string name="activity_walking">پیاده‌روی</string>
+    <string name="activity_bicycle">دوچرخه‌سواری</string>
 </resources>

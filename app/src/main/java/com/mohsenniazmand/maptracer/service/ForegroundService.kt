@@ -21,6 +21,9 @@ import androidx.core.text.layoutDirection
 import androidx.work.BackoffPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
+import com.google.android.gms.common.ConnectionResult
+import com.google.android.gms.common.GoogleApiAvailability
+import com.google.android.gms.location.ActivityRecognition
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -31,6 +34,11 @@ import com.mohsenniazmand.maptracer.MyApp
 import com.mohsenniazmand.maptracer.R
 import com.mohsenniazmand.maptracer.data.remote.SocketManager
 import com.mohsenniazmand.maptracer.presentation.MainActivity
+import com.mohsenniazmand.maptracer.service.activity_recognition.ActivityLabel
+import com.mohsenniazmand.maptracer.service.activity_recognition.ActivityTransitionReceiver
+import com.mohsenniazmand.maptracer.service.activity_recognition.ActivityTransitionsUtil
+import com.mohsenniazmand.maptracer.service.activity_recognition.FusionManager
+import com.mohsenniazmand.maptracer.service.activity_recognition.SpeedBus
 import com.mohsenniazmand.maptracer.util.Logger
 import com.mohsenniazmand.maptracer.util.SecureStorage
 import com.mohsenniazmand.maptracer.util.ServiceError
@@ -40,6 +48,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -58,12 +68,15 @@ class ForegroundService : Service() {
     private lateinit var locationCallback: LocationCallback
     private lateinit var wakeLock: PowerManager.WakeLock
     private lateinit var wifiLock: WifiManager.WifiLock
+    private var activityRecognitionPendingIntent: PendingIntent? = null
+    private var activityNotificationJob: Job? = null
     private val serviceJob = Job()
     private val serviceScope = CoroutineScope(Dispatchers.IO + serviceJob)
 
     companion object {
         const val NOTIFICATION_ID = 1
         const val NOTIFICATION_ID_NEW_JOIN_REQUEST = 2
+        const val REQUEST_CODE_INTENT_ACTIVITY_TRANSITION = 122
 
         fun startService(context: Context) {
             val startIntent = Intent(context, ForegroundService::class.java)
@@ -140,6 +153,8 @@ class ForegroundService : Service() {
 
             fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
             setupLocationUpdates()
+            setupActivityRecognition()
+            observeActivityAndSpeed()
             socketManager.listenLocationUpdates()
             Logger.info(message = "Location updates and socket listening started")
 
@@ -222,6 +237,10 @@ class ForegroundService : Service() {
             ).logError()
         }
 
+        // Cancel activity notification observation
+        activityNotificationJob?.cancel()
+        activityNotificationJob = null
+
         // Cancel all coroutines
         serviceJob.cancel()
         MyApp.appVisibility.removeObserver { handleAppStateChange(it) }
@@ -254,6 +273,54 @@ class ForegroundService : Service() {
             )
             ServiceError.UnknownError(
                 message = "Failed to release WifiLock",
+                cause = e
+            ).logError()
+        }
+
+        // Cleanup Activity Recognition
+        try {
+            activityRecognitionPendingIntent?.let { pendingIntent ->
+                // Check permission before removing updates
+                val hasPermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    checkSelfPermission(Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED
+                } else {
+                    true // Permission not required for API < 29
+                }
+                
+                if (hasPermission) {
+                    val client = ActivityRecognition.getClient(this)
+                    try {
+                        client.removeActivityTransitionUpdates(pendingIntent)
+                            .addOnSuccessListener {
+                                pendingIntent.cancel()
+                                Logger.info(message = "Activity Recognition updates removed")
+                            }
+                            .addOnFailureListener { e ->
+                                Logger.error(
+                                    message = "Failed to remove Activity Recognition updates",
+                                    throwable = e
+                                )
+                            }
+                        // Also remove continuous updates if any
+                        try {
+                            client.removeActivityUpdates(pendingIntent)
+                        } catch (se: SecurityException) {
+                            Logger.warning(message = "Security exception while removing activity updates")
+                        }
+                    } catch (se: SecurityException) {
+                        Logger.warning(message = "Security exception while removing activity transition updates")
+                    }
+                } else {
+                    Logger.warning(message = "Activity Recognition permission not granted, skipping cleanup")
+                }
+            }
+        } catch (e: Exception) {
+            Logger.error(
+                message = "Failed to cleanup Activity Recognition",
+                throwable = e
+            )
+            ServiceError.UnknownError(
+                message = "Failed to cleanup Activity Recognition",
                 cause = e
             ).logError()
         }
@@ -315,6 +382,13 @@ class ForegroundService : Service() {
         locationCallback = object : LocationCallback() {
             override fun onLocationResult(p0: LocationResult) {
                 for (location in p0.locations) {
+                    // Update speed for Activity Recognition
+                    if (location.hasSpeed()) {
+                        val speedKmh = location.speed * 3.6
+                        SpeedBus.update(speedKmh)
+                        FusionManager.onSpeedKmh(System.currentTimeMillis(), speedKmh)
+                    }
+                    
                     serviceScope.launch {
                         try {
                             sendLocationToServer(location.latitude, location.longitude)
@@ -390,25 +464,74 @@ class ForegroundService : Service() {
         }
     }
 
-    private fun createLocationServiceNotification(): Notification {
+    private fun createLocationServiceNotification(contentText: String? = null): Notification {
         val notificationIntent = Intent(this, MainActivity::class.java)
         val pendingIntent: PendingIntent = PendingIntent.getActivity(
             this, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE
         )
 
-        return NotificationCompat.Builder(this, MyApp.CHANNEL_ID_LOCATION_SERVICE)
+        val builder = NotificationCompat.Builder(this, MyApp.CHANNEL_ID_LOCATION_SERVICE)
             .setContentTitle(getString(R.string.tracer_service))
             .setSmallIcon(R.drawable.ic_new)
             .setContentIntent(pendingIntent)
-//            .setContentText(contentText)
-            .build()
+            .setOngoing(true) // Keep notification persistent
+            .setOnlyAlertOnce(true) // Only alert on first notification, silent updates afterward
+            .setPriority(NotificationCompat.PRIORITY_LOW) // Low priority to prevent jumping to top
+            .setShowWhen(false) // Don't show timestamp
+        
+        contentText?.let {
+            builder.setContentText(it)
+        }
+        
+        return builder.build()
     }
 
-//    private fun updateLocationServiceNotification(contentText: String) {
-//        val notification = createLocationServiceNotification(contentText)
-//        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-//        notificationManager.notify(NOTIFICATION_ID, notification)
-//    }
+    private fun updateLocationServiceNotification(contentText: String) {
+        val notification = createLocationServiceNotification(contentText)
+        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        notificationManager.notify(NOTIFICATION_ID, notification)
+    }
+
+    private fun observeActivityAndSpeed() {
+        activityNotificationJob?.cancel()
+        activityNotificationJob = serviceScope.launch(Dispatchers.Main) {
+            try {
+                combine(
+                    FusionManager.finalLabel,
+                    SpeedBus.speedKmh
+                ) { activityLabel, speedKmh ->
+                    Pair(activityLabel, speedKmh)
+                }.collectLatest { (activityLabel, speedKmh) ->
+                    val activityText = getActivityLabelText(activityLabel)
+                    val contentText = if (activityText != null && speedKmh > 0) {
+                        "$activityText | ${String.format("%.1f", speedKmh)} km/h"
+                    } else activityText
+                        ?:
+                        ""
+                    updateLocationServiceNotification(contentText)
+                }
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) {
+                    Logger.info(message = "Activity notification observation cancelled")
+                } else {
+                    Logger.error(
+                        message = "Failed to observe activity and speed",
+                        throwable = e
+                    )
+                }
+            }
+        }
+    }
+
+    private fun getActivityLabelText(activityLabel: ActivityLabel): String? {
+        return when (activityLabel) {
+            ActivityLabel.DRIVING -> getString(R.string.activity_driving)
+            ActivityLabel.WALKING -> getString(R.string.activity_walking)
+            ActivityLabel.BICYCLE -> getString(R.string.activity_bicycle)
+            ActivityLabel.IDLE,
+            ActivityLabel.UNKNOWN -> null
+        }
+    }
 
     private fun handleAppStateChange(visible: Boolean) {
         if (visible) {
@@ -612,5 +735,90 @@ class ForegroundService : Service() {
                 ).logError()
             }
         }
+    }
+
+    private fun setupActivityRecognition() {
+        try {
+            val client = ActivityRecognition.getClient(this)
+            
+            // Check Google Play Services availability
+            val gmsStatus = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(this)
+            if (gmsStatus != ConnectionResult.SUCCESS) {
+                Logger.warning(message = "Google Play Services not available: ${GoogleApiAvailability.getInstance().getErrorString(gmsStatus)}")
+                return
+            }
+
+            val pendingIntent = getActivityRecognitionPendingIntent()
+            activityRecognitionPendingIntent = pendingIntent
+
+            client.requestActivityTransitionUpdates(
+                ActivityTransitionsUtil.getActivityTransitionRequest(),
+                pendingIntent
+            ).addOnSuccessListener {
+                Logger.info(message = "Activity Recognition transition updates requested successfully")
+            }.addOnFailureListener { e ->
+                Logger.error(
+                    message = "Failed to request Activity Recognition transition updates",
+                    throwable = e
+                )
+                // Fallback: use continuous activity updates
+                try {
+                    client.requestActivityUpdates(
+                        5000,
+                        pendingIntent
+                    ).addOnSuccessListener {
+                        Logger.info(message = "Activity Recognition continuous updates requested successfully (fallback)")
+                    }.addOnFailureListener { fallbackError ->
+                        Logger.error(
+                            message = "Failed to request Activity Recognition continuous updates (fallback)",
+                            throwable = fallbackError
+                        )
+                    }
+                } catch (se: SecurityException) {
+                    Logger.error(
+                        message = "Security exception in Activity Recognition fallback",
+                        throwable = se
+                    )
+                }
+            }
+        } catch (se: SecurityException) {
+            Logger.error(
+                message = "Security exception in Activity Recognition setup",
+                throwable = se
+            )
+            ServiceError.PermissionError(
+                message = "Security exception in Activity Recognition setup",
+                cause = se
+            ).logError()
+        } catch (e: Exception) {
+            Logger.error(
+                message = "Failed to setup Activity Recognition",
+                throwable = e
+            )
+            ServiceError.UnknownError(
+                message = "Failed to setup Activity Recognition",
+                cause = e
+            ).logError()
+        }
+    }
+
+    private fun getActivityRecognitionPendingIntent(): PendingIntent {
+        val intent = Intent(this, ActivityTransitionReceiver::class.java)
+            .setAction("action.TRANSITIONS_DATA")
+        
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or (
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                PendingIntent.FLAG_MUTABLE
+            } else {
+                0
+            }
+        )
+        
+        return PendingIntent.getBroadcast(
+            this,
+            REQUEST_CODE_INTENT_ACTIVITY_TRANSITION,
+            intent,
+            flags
+        )
     }
 }

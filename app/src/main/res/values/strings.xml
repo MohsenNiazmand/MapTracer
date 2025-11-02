@@ -210,4 +210,9 @@
     <string name="spaces">Spaces</string>
     <string name="your_info">Your info</string>
     <string name="nothing_recorded_yet">Nothing recorded yet!</string>
+    
+    <!-- Activity Recognition Strings -->
+    <string name="activity_driving">Driving</string>
+    <string name="activity_walking">Walking</string>
+    <string name="activity_bicycle">Bicycle</string>
 </resources>
