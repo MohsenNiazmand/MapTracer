@@ -34,6 +34,13 @@ class SessionManager @Inject constructor(
         private val STOPPED_DURATION_THRESHOLD_MS = if (IS_DEVELOPMENT_MODE) 7_000L else 60_000L // 3 seconds for dev, 60 seconds for prod
         private val FLUSH_POINT_INTERVAL = if (IS_DEVELOPMENT_MODE) 1 else 10
         private val MIN_SYNC_INTERVAL_MS = if (IS_DEVELOPMENT_MODE) 10_000L else 60_000L // 10 seconds for dev, 1 minute for prod
+        
+        // Validation thresholds for session quality
+        private val MIN_SESSION_DURATION_MS =if (IS_DEVELOPMENT_MODE) 30_000L else 60_000L // 1 minute
+        private const val MIN_SESSION_POINTS = 4 // Minimum 4 points
+        private const val MIN_SESSION_DISTANCE_METERS = 100.0 // Minimum 100 meters
+        // If points exceed this threshold, skip distance calculation (session is definitely valid)
+        private const val SKIP_DISTANCE_CALCULATION_THRESHOLD = 10 // Skip distance check if points >= 10
     }
 
     private val mutex = Mutex()
@@ -81,6 +88,32 @@ class SessionManager @Inject constructor(
 
     private fun encodePoints(): String {
         return PolyUtil.encode(currentPoints)
+    }
+    
+    private fun calculateSessionDistance(points: List<LatLng>): Float {
+        if (points.size < 2) {
+            return 0f
+        }
+        
+        var totalDistance = 0f
+        for (i in 0 until points.size - 1) {
+            val point1 = points[i]
+            val point2 = points[i + 1]
+            
+            // Create Location objects for distance calculation
+            val location1 = Location("").apply {
+                latitude = point1.latitude
+                longitude = point1.longitude
+            }
+            val location2 = Location("").apply {
+                latitude = point2.latitude
+                longitude = point2.longitude
+            }
+            
+            totalDistance += location1.distanceTo(location2)
+        }
+        
+        return totalDistance
     }
     
     private fun calculateSpeed(location: Location, now: Long): Double {
@@ -162,26 +195,61 @@ class SessionManager @Inject constructor(
 
             if (currentPoints.isNotEmpty()) {
                 val completedSession = session.copy(points = encodePoints(), endTime = endTime)
-                val pending = PendingSession(
-                    id = completedSession.id,
-                    session = completedSession,
-                    createdAt = completedSession.startTime,
-                    isCurrent = false
-                )
-                pendingSessionDao.insert(pending)
-
-                // Sync completed session immediately (no throttle for completed sessions)
-                // SpaceRepositoryImpl will handle combining with pending sessions
-                sessionScope.launch {
-                    try {
-                        Logger.error("SESSION MANAGER", "Syncing completed session ${completedSession.id} to server")
-                        syncSessionsUseCase(completedSession)
-                        lastSyncTime = System.currentTimeMillis()
-                    } catch (e: Exception) {
-                        Logger.error("SESSION MANAGER", "Sync failed for session ${completedSession.id}: ${e.message}", e)
-                        lastSyncTime = System.currentTimeMillis()
-                    }
+                
+                // Validate session quality
+                val duration = endTime - completedSession.startTime
+                val pointCount = currentPoints.size
+                
+                // Skip distance calculation if points exceed threshold (session is definitely valid)
+                val isValidSession = if (pointCount >= SKIP_DISTANCE_CALCULATION_THRESHOLD) {
+                    // If points are many, skip distance calculation (session is definitely valid)
+                    duration >= MIN_SESSION_DURATION_MS && pointCount >= MIN_SESSION_POINTS
+                } else {
+                    // For smaller sessions, calculate distance
+                    val distance = calculateSessionDistance(currentPoints)
+                    duration >= MIN_SESSION_DURATION_MS && 
+                    pointCount >= MIN_SESSION_POINTS && 
+                    distance >= MIN_SESSION_DISTANCE_METERS
                 }
+                
+                if (isValidSession) {
+                    // Valid session: save and sync
+                    val pending = PendingSession(
+                        id = completedSession.id,
+                        session = completedSession,
+                        createdAt = completedSession.startTime,
+                        isCurrent = false
+                    )
+                    pendingSessionDao.insert(pending)
+
+                    // Sync completed session immediately (no throttle for completed sessions)
+                    // SpaceRepositoryImpl will handle combining with pending sessions
+                    sessionScope.launch {
+                        try {
+                            Logger.error("SESSION MANAGER", "Syncing completed session ${completedSession.id} to server")
+                            syncSessionsUseCase(completedSession)
+                            lastSyncTime = System.currentTimeMillis()
+                        } catch (e: Exception) {
+                            Logger.error("SESSION MANAGER", "Sync failed for session ${completedSession.id}: ${e.message}", e)
+                            lastSyncTime = System.currentTimeMillis()
+                        }
+                    }
+                } else {
+                    // Invalid session: delete from database and don't sync
+                    val distanceInfo = if (pointCount >= SKIP_DISTANCE_CALCULATION_THRESHOLD) {
+                        "skipped (points=$pointCount)"
+                    } else {
+                        val distance = calculateSessionDistance(currentPoints)
+                        "${String.format("%.2f", distance)}m"
+                    }
+                    Logger.error("SESSION MANAGER", "Invalid session ${completedSession.id}: duration=${duration}ms, points=$pointCount, distance=$distanceInfo - deleting from database")
+                    pendingSessionDao.deleteById(completedSession.id)
+                    // Don't sync to server
+                }
+            } else {
+                // No points: just delete from database if exists
+                Logger.error("SESSION MANAGER", "Session ${session.id} has no points - deleting from database")
+                pendingSessionDao.deleteById(session.id)
             }
 
             currentPoints.clear()

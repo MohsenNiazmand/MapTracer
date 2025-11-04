@@ -375,6 +375,17 @@ class SocketManager @Inject constructor(
 
             _activeUsers.value = activeUsersList
 
+            // Parse currentSpeed if available (from top level or from lastLocation)
+            val currentSpeed = try {
+                if (data.has("currentSpeed")) {
+                    data.getDouble("currentSpeed")
+                } else {
+                    null
+                }
+            } catch (e: Exception) {
+                null
+            }
+
             Logger.info(message = "$username location update received : id:$userId - profilePic:$profilePicture - timeStamp:$timestamp - lastLocation:$lastLocation")
 
             _locationUpdates.value = ReceivedLocationResponse(
@@ -383,8 +394,8 @@ class SocketManager @Inject constructor(
                 profilePicture = profilePicture,
                 timestamp = timestamp,
                 lastLocation = lastLocation,
-                activeUsers= activeUsersList,
-
+                activeUsers = activeUsersList,
+                currentSpeed = currentSpeed
             )
         }
     }

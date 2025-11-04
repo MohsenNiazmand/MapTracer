@@ -320,20 +320,50 @@ class ForegroundService : Service() {
     }
 
     private fun setupLocationUpdates() {
+        // Previous settings (balanced power/accuracy trade-off):
+        // - Priority: PRIORITY_BALANCED_POWER_ACCURACY (medium accuracy, medium battery)
+        // - Interval: 30000ms (30 seconds)
+        // - MinUpdateInterval: 20000ms (20 seconds)
+        // - WaitForAccurateLocation: false
+        //
+        // val locationRequest = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        //     LocationRequest.Builder(
+        //         Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+        //         30000L
+        //     ).apply {
+        //         setMinUpdateIntervalMillis(20000L)
+        //         setWaitForAccurateLocation(false)
+        //     }.build()
+        // } else {
+        //     @Suppress("DEPRECATION")
+        //     LocationRequest.create().apply {
+        //         priority = LocationRequest.PRIORITY_BALANCED_POWER_ACCURACY
+        //         interval = 30000
+        //         fastestInterval = 20000
+        //     }
+        // }
+
+        // New settings (higher accuracy with reasonable battery consumption):
+        // - Priority: PRIORITY_HIGH_ACCURACY (GPS priority, better accuracy 5-15m)
+        // - Interval: 20000ms (20 seconds) - 3 updates per minute
+        // - MinUpdateInterval: 15000ms (15 seconds) - minimum gap between updates
+        // - WaitForAccurateLocation: false - don't wait, get location quickly
+        // - MaxUpdateDelay: 30000ms (30 seconds) - maximum delay if location unavailable
         val locationRequest = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             LocationRequest.Builder(
-                Priority.PRIORITY_BALANCED_POWER_ACCURACY,
-                30000L
+                Priority.PRIORITY_HIGH_ACCURACY,
+                20000L
             ).apply {
-                setMinUpdateIntervalMillis(20000L)
+                setMinUpdateIntervalMillis(15000L)
                 setWaitForAccurateLocation(false)
+                setMaxUpdateDelayMillis(30000L)
             }.build()
         } else {
             @Suppress("DEPRECATION")
             LocationRequest.create().apply {
-                priority = LocationRequest.PRIORITY_BALANCED_POWER_ACCURACY
-                interval = 30000
-                fastestInterval = 20000
+                priority = LocationRequest.PRIORITY_HIGH_ACCURACY
+                interval = 20000
+                fastestInterval = 15000
             }
         }
 

@@ -37,6 +37,7 @@ data class ReceivedLocationResponse(
     val timestamp: Long?,
     val lastLocation: LastLocation?,
     val activeUsers: List<Int>?,
+    val currentSpeed: Double? = null,
 )
 
 enum class ConnectionStatus {
