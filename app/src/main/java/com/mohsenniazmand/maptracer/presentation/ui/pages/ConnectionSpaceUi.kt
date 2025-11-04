@@ -59,6 +59,7 @@ import com.mohsenniazmand.maptracer.presentation.viewmodel.SpaceViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
 import com.mohsenniazmand.maptracer.util.PermissionBox
 import com.mohsenniazmand.maptracer.util.ResultBody
+import com.mohsenniazmand.maptracer.util.getCurrentLocation
 import com.mohsenniazmand.maptracer.util.supportWideScreen
 
 
@@ -72,7 +73,6 @@ fun ConnectionSpaceScreen(
         Manifest.permission.POST_NOTIFICATIONS,
         Manifest.permission.FOREGROUND_SERVICE,
         Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-        Manifest.permission.ACTIVITY_RECOGNITION,
 
     )
 
@@ -91,7 +91,6 @@ fun ConnectionSpaceScreen(
                         Manifest.permission.ACCESS_COARSE_LOCATION,
                         Manifest.permission.ACCESS_FINE_LOCATION,
                         Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                        Manifest.permission.ACTIVITY_RECOGNITION,
 
                     ) ) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
         onGranted = {
@@ -322,6 +321,7 @@ fun ConnectionSpaceUi(
                 userViewModel.fetchUserFromServer()
                 spaceViewModel.getSpaceInfo()
                 spaceViewModel.listenSpaceEvents()
+                getCurrentLocation(mContext){}
                 spaceViewModel.startLocationService(mContext.applicationContext)
             }
         }

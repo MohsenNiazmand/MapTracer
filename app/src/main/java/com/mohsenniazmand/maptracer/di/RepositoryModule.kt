@@ -1,6 +1,7 @@
 package com.mohsenniazmand.maptracer.di
 
 import android.content.Context
+import com.mohsenniazmand.maptracer.data.dao.PendingSessionDao
 import com.mohsenniazmand.maptracer.data.dao.UserDao
 import com.mohsenniazmand.maptracer.data.remote.ApiService
 import com.mohsenniazmand.maptracer.data.repository.AuthRepositoryImpl
@@ -37,8 +38,12 @@ object RepositoryModule {
 
     @Provides
     @Singleton
-    fun provideSpaceRepository(apiService: ApiService,secureStorage: SecureStorage,) : SpaceRepository{
-        return SpaceRepositoryImpl(apiService,secureStorage)
+    fun provideSpaceRepository(
+        apiService: ApiService,
+        secureStorage: SecureStorage,
+        pendingSessionDao: PendingSessionDao
+    ) : SpaceRepository{
+        return SpaceRepositoryImpl(apiService, secureStorage, pendingSessionDao)
     }
 
     @Provides

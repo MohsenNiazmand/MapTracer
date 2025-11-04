@@ -13,7 +13,6 @@ data class User(
     val role: String?,
     val email: String?,
     val profilePicture: String?,
-    val lastLocation: LastLocation?,
-    val points: String? = null,
-    val averageSpeed: Double?,
+    val lastLocation: LastLocation? = null,
+    val sessions: List<MovementSession>? = null
 ) : Serializable

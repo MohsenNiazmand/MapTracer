@@ -1,10 +1,13 @@
 package com.mohsenniazmand.maptracer.domain.usecase
 
 import com.mohsenniazmand.maptracer.data.model.CommonResponse
+import com.mohsenniazmand.maptracer.data.model.GetSessionsResponse
 import com.mohsenniazmand.maptracer.data.model.JoinRequest
 import com.mohsenniazmand.maptracer.data.model.ManageUserSpaceResponse
+import com.mohsenniazmand.maptracer.data.model.MovementSession
 import com.mohsenniazmand.maptracer.data.model.PaginatedResponse
 import com.mohsenniazmand.maptracer.data.model.Space
+import com.mohsenniazmand.maptracer.data.model.SyncSessionsResponse
 import com.mohsenniazmand.maptracer.data.model.User
 import com.mohsenniazmand.maptracer.domain.repository.SpaceRepository
 import com.mohsenniazmand.maptracer.util.ResultBody
@@ -81,5 +84,29 @@ class  ListSpacesUseCase @Inject constructor(private val repository: SpaceReposi
 class  GetLastLocationsUseCase @Inject constructor(private val repository: SpaceRepository){
     suspend operator fun invoke(spaceId: Int):ResultBody<List<User>?>{
         return  repository.getLastLocations(spaceId)
+    }
+}
+
+class GetMySessionsUseCase @Inject constructor(private val repository: SpaceRepository) {
+    suspend operator fun invoke(): ResultBody<GetSessionsResponse> {
+        return repository.getMySessions()
+    }
+}
+
+class GetUserSessionsUseCase @Inject constructor(private val repository: SpaceRepository) {
+    suspend operator fun invoke(userId: Int): ResultBody<GetSessionsResponse> {
+        return repository.getUserSessions(userId)
+    }
+}
+
+class SyncSessionsUseCase @Inject constructor(private val repository: SpaceRepository) {
+    suspend operator fun invoke(session: MovementSession): ResultBody<SyncSessionsResponse> {
+        return repository.syncSessions(session)
+    }
+}
+
+class DeleteAllSessionsUseCase @Inject constructor(private val repository: SpaceRepository) {
+    suspend operator fun invoke() {
+        return repository.deleteAllSessions()
     }
 }

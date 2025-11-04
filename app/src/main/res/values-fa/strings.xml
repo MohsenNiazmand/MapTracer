@@ -218,4 +218,5 @@
     <string name="activity_driving">رانندگی</string>
     <string name="activity_walking">پیاده‌روی</string>
     <string name="activity_bicycle">دوچرخه‌سواری</string>
+    <string name="activity_type">نوع فعالیت</string>
 </resources>
