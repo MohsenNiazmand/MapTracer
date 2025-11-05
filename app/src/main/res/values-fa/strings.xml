@@ -219,4 +219,27 @@
     <string name="activity_walking">پیاده‌روی</string>
     <string name="activity_bicycle">دوچرخه‌سواری</string>
     <string name="activity_type">نوع فعالیت</string>
+    
+    <!-- Route Info Card Strings -->
+    <string name="session">مسیر</string>
+    <string name="start">شروع</string>
+    <string name="end">پایان</string>
+    <string name="distance">مسافت</string>
+    <string name="duration">مدت زمان</string>
+    <string name="previous_session">مسیر قبلی</string>
+    <string name="next_session">مسیر بعدی</string>
+    <string name="close_icon">بستن</string>
+    
+    <!-- UserInfoTopModal Strings -->
+    <string name="no_sessions_found">مسیری پیدا نشد</string>
+    <string name="error_loading_sessions">خطا در بارگذاری مسیرها: %1$s</string>
+    <string name="load_sessions">بارگذاری مسیرها</string>
+    
+    <!-- MapScreen Strings -->
+    <string name="my_info">اطلاعات من</string>
+    <string name="pending_sessions">مسیرهای در انتظار</string>
+    <string name="pending_sessions_count">مسیرهای در انتظار (%1$d)</string>
+    <string name="no_pending_sessions">مسیر در انتظاری وجود ندارد</string>
+    <string name="copy">کپی</string>
+    <string name="current_location">موقعیت فعلی</string>
 </resources>

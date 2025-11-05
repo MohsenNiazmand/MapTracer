@@ -3,19 +3,27 @@ package com.mohsenniazmand.maptracer.presentation.ui.pages
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -23,15 +31,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMapOptions
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
-import com.google.maps.android.PolyUtil
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.MapUiSettings
@@ -40,9 +50,12 @@ import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.mohsenniazmand.maptracer.R
+import com.mohsenniazmand.maptracer.data.model.GetSessionsResponse
+import com.mohsenniazmand.maptracer.data.model.PendingSession
 import com.mohsenniazmand.maptracer.data.model.User
-import com.mohsenniazmand.maptracer.presentation.ui.components.CustomInfoWindow
-import com.mohsenniazmand.maptracer.presentation.ui.components.CustomInfoWindowForCurrentUser
+import com.mohsenniazmand.maptracer.di.PendingSessionDaoEntryPoint
+import com.mohsenniazmand.maptracer.presentation.ui.components.SessionInfoCard
+import com.mohsenniazmand.maptracer.presentation.ui.components.UserInfoTopModal
 import com.mohsenniazmand.maptracer.presentation.ui.state.LocationState
 import com.mohsenniazmand.maptracer.presentation.ui.theme.successGreen
 import com.mohsenniazmand.maptracer.presentation.ui.utils.isProfilePictureSame
@@ -52,6 +65,7 @@ import com.mohsenniazmand.maptracer.util.ImageCache
 import com.mohsenniazmand.maptracer.util.Logger
 import com.mohsenniazmand.maptracer.util.ResultBody
 import com.mohsenniazmand.maptracer.util.getCurrentLocation
+import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -76,75 +90,86 @@ fun MapScreen(
     val leaveSpaceStateSocket by spaceViewModel.leaveSpaceResponse.collectAsState()
 
     var selectedUserId by remember { mutableStateOf<Int?>(null) }
+    var selectedSession by remember {
+        mutableStateOf<com.mohsenniazmand.maptracer.data.model.MovementSession?>(
+            null
+        )
+    }
     var polylinePoints by remember { mutableStateOf<List<LatLng>>(emptyList()) }
     var profilePictures by remember { mutableStateOf<Map<Int, Bitmap?>>(emptyMap()) }
     var profilePictureUrls by remember { mutableStateOf<Map<Int, String>>(emptyMap()) }
     var retryCount by remember { mutableStateOf<Map<Int, Int>>(emptyMap()) }
     var isGettingUser by remember { mutableStateOf(false) }
-    var lastGetUserTime by remember { mutableStateOf(0L) }
+    var lastGetUserTime by remember { mutableLongStateOf(0L) }
 
     val currentUser by userViewModel.user.collectAsState()
     val spaceId by spaceViewModel.spaceId.collectAsState()
+    var showPendingSessionsDialog by remember { mutableStateOf(false) }
+    var pendingSessions by remember { mutableStateOf<List<PendingSession>>(emptyList()) }
+    val clipboardManager = LocalClipboardManager.current
 
-    // Handle polyline display based on selected user
-    LaunchedEffect(selectedUserId, locationUpdates, currentUser) {
-        val userId = selectedUserId
-        if (userId == null) {
-            polylinePoints = emptyList()
-        } else {
-            when (currentUser) {
-                is ResultBody.Success -> {
-                    val user = (currentUser as ResultBody.Success<User?>).data
-                    if (user?.id == userId) {
-                        // Show current user's polyline from user.points
-                        val newPoints = user.points?.let { encodedPolyline ->
-                            if (encodedPolyline.isNotBlank()) {
-                                try {
-                                    PolyUtil.decode(encodedPolyline)
-                                } catch (e: Exception) {
-                                    Logger.error(tag = "MapScreen", message = "Failed to decode polyline for current user: ${e.message}", throwable = e)
-                                    emptyList()
-                                }
-                            } else {
-                                emptyList()
-                            }
-                        } ?: emptyList()
-                        polylinePoints = newPoints
-                    } else {
-                        // Show other users' polyline from locationUpdates
-                        val selectedUpdate = locationUpdates.find { it.userId == userId }
-                        val newPoints = selectedUpdate?.points?.let { encodedPolyline ->
-                            if (encodedPolyline.isNotBlank()) {
-                                try {
-                                    PolyUtil.decode(encodedPolyline)
-                                } catch (e: Exception) {
-                                    Logger.error(tag = "MapScreen", message = "Failed to decode polyline for user ${selectedUpdate.userId}: ${e.message}", throwable = e)
-                                    emptyList()
-                                }
-                            } else {
-                                emptyList()
-                            }
-                        } ?: emptyList()
-                        polylinePoints = newPoints
+    // Get sessions for navigation
+    val mySessionsState by spaceViewModel.mySessionsState.collectAsState()
+    val sessions = when (mySessionsState) {
+        is ResultBody.Success -> (mySessionsState as ResultBody.Success<GetSessionsResponse>).data.sessions
+
+        else -> emptyList()
+    }
+
+    // Find current session index
+    val currentSessionIndex = selectedSession?.let { session ->
+        sessions.indexOfFirst { it.id == session.id }
+    } ?: -1
+
+    // Handle polyline display and load sessions when a session is selected
+    LaunchedEffect(selectedSession) {
+        if (selectedSession != null) {
+            // Load sessions if empty
+            if (sessions.isEmpty()) {
+                spaceViewModel.getMySessions()
+            }
+
+            // Handle polyline display
+            val session = selectedSession
+            if (session?.points?.isNotEmpty() ?: false) {
+                try {
+                    val decodedPoints = com.google.maps.android.PolyUtil.decode(session.points)
+                    polylinePoints = decodedPoints.map {
+                        LatLng(it.latitude, it.longitude)
                     }
-                }
-                else -> {
-                    // Show other users' polyline from locationUpdates
-                    val selectedUpdate = locationUpdates.find { it.userId == userId }
-                    val newPoints = selectedUpdate?.points?.let { encodedPolyline ->
-                        if (encodedPolyline.isNotBlank()) {
+
+                    // Animate camera to show the polyline
+                    if (decodedPoints.isNotEmpty()) {
+                        val firstPoint = decodedPoints.first()
+                        coroutineScope.launch {
                             try {
-                                PolyUtil.decode(encodedPolyline)
+                                cameraPositionState.animate(
+                                    update = CameraUpdateFactory.newCameraPosition(
+                                        CameraPosition(
+                                            LatLng(firstPoint.latitude, firstPoint.longitude),
+                                            14f, 0f, 0f
+                                        )
+                                    ), 1000
+                                )
                             } catch (e: Exception) {
-                                Logger.error(tag = "MapScreen", message = "Failed to decode polyline for user ${selectedUpdate.userId}: ${e.message}", throwable = e)
-                                emptyList()
+                                Logger.error(
+                                    tag = "MapScreen",
+                                    message = "Failed to animate camera to session: ${e.message}",
+                                    throwable = e
+                                )
                             }
-                        } else {
-                            emptyList()
                         }
-                    } ?: emptyList()
-                    polylinePoints = newPoints
+                    }
+                } catch (e: Exception) {
+                    Logger.error(
+                        tag = "MapScreen",
+                        message = "Failed to decode session points: ${e.message}",
+                        throwable = e
+                    )
+                    polylinePoints = emptyList()
                 }
+            } else {
+                polylinePoints = emptyList()
             }
         }
     }
@@ -170,15 +195,19 @@ fun MapScreen(
         // Process new users or users with updated profile pictures
         val usersToProcess = locationUpdates.filter { update ->
             update.userId != userViewModel.userId &&
-            !update.profilePicture.isNullOrEmpty()
+                    !update.profilePicture.isNullOrEmpty()
         }.filter { update ->
             val userId = update.userId ?: 0
             val currentBitmap = newProfilePictures[userId]
             val currentProfilePictureUrl = update.profilePicture ?: ""
-            
+
             // Check if user is new or profile picture has changed
-            currentBitmap == null || 
-            (currentBitmap != null && !isProfilePictureSame(currentProfilePictureUrl, userId, newProfilePictureUrls))
+            currentBitmap == null ||
+                    (currentBitmap != null && !isProfilePictureSame(
+                        currentProfilePictureUrl,
+                        userId,
+                        newProfilePictureUrls
+                    ))
         }
 
         // Process users in batches to avoid overwhelming the system
@@ -201,7 +230,11 @@ fun MapScreen(
                         // Reset retry count on success
                         retryCount = retryCount.toMutableMap().apply { remove(userId) }
                     } catch (e: Exception) {
-                        Logger.warning(tag = "MapScreen", message = "Failed to load profile picture for user $userId (attempt ${currentRetryCount + 1}): ${e.message}", throwable = e)
+                        Logger.warning(
+                            tag = "MapScreen",
+                            message = "Failed to load profile picture for user $userId (attempt ${currentRetryCount + 1}): ${e.message}",
+                            throwable = e
+                        )
                         // Increment retry count on failure
                         retryCount = retryCount.toMutableMap().apply {
                             put(userId, currentRetryCount + 1)
@@ -213,7 +246,7 @@ fun MapScreen(
             // Small delay between batches
             delay(100)
         }
-        
+
         profilePictures = newProfilePictures
         profilePictureUrls = newProfilePictureUrls
     }
@@ -269,7 +302,11 @@ fun MapScreen(
                                     ), 2000
                                 )
                             } catch (e: Exception) {
-                                Logger.error(tag = "MapScreen", message = "Failed to animate camera to current location: ${e.message}", throwable = e)
+                                Logger.error(
+                                    tag = "MapScreen",
+                                    message = "Failed to animate camera to current location: ${e.message}",
+                                    throwable = e
+                                )
                             }
                         }
                     }
@@ -281,7 +318,10 @@ fun MapScreen(
                 // Display markers for other users
                 locationUpdates.forEach { update ->
                     if (update.userId != userViewModel.userId) {
-                        val position = LatLng(update.latitude ?: 0.0, update.longitude ?: 0.0)
+                        val position = LatLng(
+                            update.lastLocation?.latitude ?: 0.0,
+                            update.lastLocation?.longitude ?: 0.0
+                        )
                         val userBitmap = profilePictures[update.userId ?: 0]
 
                         Marker(
@@ -299,7 +339,7 @@ fun MapScreen(
                     }
                 }
 
-                // Display polyline for selected user
+                // Display polyline for selected session
                 if (polylinePoints.isNotEmpty()) {
                     Polyline(
                         points = polylinePoints,
@@ -309,48 +349,103 @@ fun MapScreen(
                 }
             }
 
-            // Show CustomInfoWindow for selected user (outside GoogleMap)
+            // Display session info card when a session is selected
+            selectedSession?.let { session ->
+                if (session.points.isNotEmpty() && polylinePoints.isNotEmpty()) {
+                    SessionInfoCard(
+                        session = session,
+                        polylinePoints = polylinePoints,
+                        currentSessionIndex = currentSessionIndex,
+                        sessionsCount = sessions.size,
+                        onPreviousSession = {
+                            if (currentSessionIndex > 0) {
+                                selectedSession = sessions[currentSessionIndex - 1]
+                            }
+                        },
+                        onNextSession = {
+                            if (currentSessionIndex >= 0 && currentSessionIndex < sessions.size - 1) {
+                                selectedSession = sessions[currentSessionIndex + 1]
+                            }
+                        },
+                        onClose = { selectedSession = null },
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(16.dp)
+                            .fillMaxWidth()
+                    )
+                }
+            }
+
+            // Show UserInfoTopModal for selected user (outside GoogleMap)
             if (selectedUserId != null) {
                 when (currentUser) {
                     is ResultBody.Success -> {
                         val user = (currentUser as ResultBody.Success<User?>).data
                         if (user?.id == selectedUserId) {
+                            // Show current user's info
                             user?.let { userData ->
-                                Box(
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    CustomInfoWindowForCurrentUser(user = userData)
-                                }
+                                UserInfoTopModal(
+                                    user = userData,
+                                    socketData = null,
+                                    spaceViewModel = spaceViewModel,
+                                    selectedSession = selectedSession,
+                                    onDismiss = {
+                                        selectedUserId = null
+                                        // Don't clear selectedSession here - keep it for session info card
+                                    },
+                                    onSessionSelected = { session ->
+                                        selectedSession = session
+                                        selectedUserId = null // Close modal after session selection
+                                    }
+                                )
                             }
                         } else {
-                            val selectedUpdate = locationUpdates.find { it.userId == selectedUserId }
-                            if(selectedUpdate != null){
-                                Box(
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    CustomInfoWindow(update = selectedUpdate)
-                                }
+                            // Show other user's info from socket data
+                            val selectedUpdate =
+                                locationUpdates.find { it.userId == selectedUserId }
+                            if (selectedUpdate != null) {
+                                UserInfoTopModal(
+                                    user = null,
+                                    socketData = selectedUpdate,
+                                    spaceViewModel = spaceViewModel,
+                                    selectedSession = selectedSession,
+                                    onDismiss = {
+                                        selectedUserId = null
+                                        // Don't clear selectedSession here - keep it for session info card
+                                    },
+                                    onSessionSelected = { session ->
+                                        selectedSession = session
+                                        selectedUserId = null // Close modal after session selection
+                                    }
+                                )
                             }
                         }
                     }
+
                     else -> {
+                        // Show other user's info from socket data
                         val selectedUpdate = locationUpdates.find { it.userId == selectedUserId }
-                        if(selectedUpdate != null){
-                            Box(
-                                modifier = Modifier.fillMaxSize(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                CustomInfoWindow(update = selectedUpdate)
-                            }
+                        if (selectedUpdate != null) {
+                            UserInfoTopModal(
+                                user = null,
+                                socketData = selectedUpdate,
+                                spaceViewModel = spaceViewModel,
+                                selectedSession = selectedSession,
+                                onDismiss = {
+                                    selectedUserId = null
+                                    selectedSession = null
+                                },
+                                onSessionSelected = { session ->
+                                    selectedSession = session
+                                }
+                            )
                         }
                     }
                 }
             }
 
-            if(spaceId!=-1)
-            // My Info button - shows current user's information
+            if (spaceId != -1 && selectedSession == null) {
+                // My Info button - shows current user's information
                 FloatingActionButton(
                     onClick = {
                         val currentTime = System.currentTimeMillis()
@@ -365,7 +460,11 @@ fun MapScreen(
                                         ), 500
                                     )
                                 } catch (e: Exception) {
-                                    Logger.error(tag = "MapScreen", message = "Failed to animate camera to my location: ${e.message}", throwable = e)
+                                    Logger.error(
+                                        tag = "MapScreen",
+                                        message = "Failed to animate camera to my location: ${e.message}",
+                                        throwable = e
+                                    )
                                 }
                             }
                         }
@@ -389,40 +488,127 @@ fun MapScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Info,
-                        contentDescription = "My Info",
+                        contentDescription = stringResource(R.string.my_info),
                         modifier = Modifier.size(24.dp)
                     )
                 }
+            }
 
-            // Current location button - zooms to user's current location
-            FloatingActionButton(
-                onClick = {
-                    getCurrentLocation(mContext) { location ->
-                        coroutineScope.launch {
-                            try {
-                                cameraPositionState.animate(
-                                    update = CameraUpdateFactory.newCameraPosition(
-                                        CameraPosition(location, 16f, 0f, 0f)
-                                    ), 1500
-                                )
-                            } catch (e: Exception) {
-                                Logger.error(tag = "MapScreen", message = "Failed to animate camera to current location: ${e.message}", throwable = e)
+            // Pending sessions button
+            if (selectedSession == null) {
+                FloatingActionButton(
+                    onClick = {
+                        showPendingSessionsDialog = true
+                    },
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 16.dp, bottom = 200.dp),
+                    containerColor = Color.White,
+                    contentColor = Color.Black,
+                    shape = CircleShape
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.gps),
+                        contentDescription = stringResource(R.string.pending_sessions),
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            }
+
+            // Pending sessions dialog
+            if (showPendingSessionsDialog) {
+                // Load sessions once when dialog opens
+                LaunchedEffect(Unit) {
+                    try {
+
+
+                        val entryPoint = EntryPointAccessors.fromApplication(
+                            mContext,
+                            PendingSessionDaoEntryPoint::class.java
+                        )
+                        val dao = entryPoint.pendingSessionDao()
+                        pendingSessions = dao.getAllPendingSessions()
+                    } catch (e: Exception) {
+                        Logger.error(
+                            tag = "MapScreen",
+                            message = "Failed to load pending sessions: ${e.message}",
+                            throwable = e
+                        )
+                        pendingSessions = emptyList()
+                    }
+                }
+
+                AlertDialog(
+                    onDismissRequest = { showPendingSessionsDialog = false },
+                    confirmButton = {
+                        TextButton(onClick = { showPendingSessionsDialog = false }) {
+                            Text(text = stringResource(R.string.close))
+                        }
+                    },
+                    title = { Text(text = stringResource(R.string.pending_sessions_count, pendingSessions.size)) },
+                    text = {
+                        if (pendingSessions.isEmpty()) {
+                            Text(text = stringResource(R.string.no_pending_sessions))
+                        } else {
+                            LazyColumn(modifier = Modifier.padding(8.dp)) {
+                                items(pendingSessions) { pending ->
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .padding(8.dp)
+                                    ) {
+                                        Text(
+                                            text = pending.session.points,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        TextButton(onClick = {
+                                            clipboardManager.setText(AnnotatedString(pending.session.points))
+                                        }) {
+                                            Text(text = stringResource(R.string.copy))
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
-                },
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = 16.dp, bottom = 64.dp),
-                containerColor = Color.White,
-                contentColor = Color.Black,
-                shape = CircleShape
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.my_location),
-                    contentDescription = "Current Location",
-                    modifier = Modifier.size(24.dp)
                 )
+            }
+
+            // Current location button - zooms to user's current location
+            if (selectedSession == null) {
+                FloatingActionButton(
+                    onClick = {
+                        getCurrentLocation(mContext) { location ->
+                            coroutineScope.launch {
+                                try {
+                                    cameraPositionState.animate(
+                                        update = CameraUpdateFactory.newCameraPosition(
+                                            CameraPosition(location, 16f, 0f, 0f)
+                                        ), 1500
+                                    )
+                                } catch (e: Exception) {
+                                    Logger.error(
+                                        tag = "MapScreen",
+                                        message = "Failed to animate camera to current location: ${e.message}",
+                                        throwable = e
+                                    )
+                                }
+                            }
+                        }
+                    },
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 16.dp, bottom = 64.dp),
+                    containerColor = Color.White,
+                    contentColor = Color.Black,
+                    shape = CircleShape
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.my_location),
+                        contentDescription = stringResource(R.string.current_location),
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
             }
         }
     }

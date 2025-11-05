@@ -29,7 +29,7 @@ class SessionManager @Inject constructor(
         // Development mode: optimized for emulator testing with minimal thresholds
         // Production mode: realistic thresholds for real-world usage
         private val MAX_POINTS_IN_MEMORY = if (IS_DEVELOPMENT_MODE) 50 else 3000
-        private val MIN_SPEED_THRESHOLD = if (IS_DEVELOPMENT_MODE) 0.5 else 2.0 // km/h
+        private val MIN_SPEED_THRESHOLD = if (IS_DEVELOPMENT_MODE) 0.5 else 2.0 // km/h - changed from 0.0 to prevent sessions starting with speed=0
         private val GPS_NOISE_THRESHOLD = if (IS_DEVELOPMENT_MODE) 0.3 else 0.8 // km/h
         private val STOPPED_DURATION_THRESHOLD_MS = if (IS_DEVELOPMENT_MODE) 7_000L else 60_000L // 3 seconds for dev, 60 seconds for prod
         private val FLUSH_POINT_INTERVAL = if (IS_DEVELOPMENT_MODE) 1 else 10
@@ -116,6 +116,39 @@ class SessionManager @Inject constructor(
         return totalDistance
     }
     
+    /**
+     * Validates if a session meets quality criteria before syncing
+     * @param session The session to validate
+     * @param points The points list (for distance calculation)
+     * @return true if session is valid, false otherwise
+     */
+    private fun isValidSessionForSync(session: MovementSession, points: List<LatLng>): Boolean {
+        val now = System.currentTimeMillis()
+        val endTime = session.endTime ?: now
+        val duration = endTime - session.startTime
+        val pointCount = points.size
+        
+        // Must have minimum points
+        if (pointCount < MIN_SESSION_POINTS) {
+            return false
+        }
+        
+        // Must have minimum duration
+        if (duration < MIN_SESSION_DURATION_MS) {
+            return false
+        }
+        
+        // For smaller sessions, check distance
+        if (pointCount < SKIP_DISTANCE_CALCULATION_THRESHOLD) {
+            val distance = calculateSessionDistance(points)
+            if (distance < MIN_SESSION_DISTANCE_METERS) {
+                return false
+            }
+        }
+        
+        return true
+    }
+    
     private fun calculateSpeed(location: Location, now: Long): Double {
         // First try to use location.speed if available and valid
         if (location.hasSpeed() && location.speed >= 0) {
@@ -158,9 +191,14 @@ class SessionManager @Inject constructor(
                 pendingSessionDao.insert(pending)
                 lastFlushPointCount = currentPoints.size
                 
-                // Sync current session to server asynchronously
+                // Only sync if session is valid (prevents syncing invalid sessions)
                 // SpaceRepositoryImpl will handle combining with pending sessions
-                syncCurrentSessionAsync(updatedSession)
+                if (isValidSessionForSync(updatedSession, currentPoints)) {
+                    syncCurrentSessionAsync(updatedSession)
+                } else {
+                    // Session is not valid yet, don't sync (will be validated on close)
+                    Logger.error("SESSION MANAGER", "Skipping sync for session ${updatedSession.id}: not valid yet (points=${currentPoints.size}, duration=${endTime - updatedSession.startTime}ms)")
+                }
             }
         }
     }
@@ -169,12 +207,32 @@ class SessionManager @Inject constructor(
         val now = System.currentTimeMillis()
         val timeSinceLastSync = now - lastSyncTime
         
-        // If less than 1 minute has passed, skip sync
+        // If less than minimum interval has passed, skip sync
         if (timeSinceLastSync < MIN_SYNC_INTERVAL_MS) {
             return
         }
         
-        // Enough time has passed, sync now
+        // Decode points for validation
+        val points = try {
+            if (session.points.isNotEmpty()) {
+                PolyUtil.decode(session.points)
+            } else {
+                emptyList()
+            }
+        } catch (e: Exception) {
+            Logger.error("SESSION MANAGER", "Failed to decode points for validation in session ${session.id}", e)
+            emptyList()
+        }
+        
+        // Validate session before syncing (prevents syncing invalid sessions)
+        if (!isValidSessionForSync(session, points)) {
+            val endTime = session.endTime ?: now
+            val duration = endTime - session.startTime
+            Logger.error("SESSION MANAGER", "Skipping sync for invalid session ${session.id}: duration=${duration}ms, points=${points.size}")
+            return
+        }
+        
+        // Enough time has passed and session is valid, sync now
         sessionScope.launch {
             try {
                 Logger.error("SESSION MANAGER", "Syncing session ${session.id} to server")
