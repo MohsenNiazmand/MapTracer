@@ -1,40 +1,53 @@
 package com.mohsenniazmand.maptracer.presentation.ui.components
 
+import android.annotation.SuppressLint
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.google.android.gms.maps.model.LatLng
 import com.mohsenniazmand.maptracer.R
 import com.mohsenniazmand.maptracer.data.model.MovementSession
+import com.mohsenniazmand.maptracer.presentation.ui.theme.MapTracerTheme
+import com.mohsenniazmand.maptracer.presentation.ui.theme.darkAccent
 import com.mohsenniazmand.maptracer.util.SessionUtils
+import kotlin.math.abs
 
+@SuppressLint("DefaultLocale")
 @Composable
 fun SessionInfoCard(
     session: MovementSession,
@@ -48,130 +61,199 @@ fun SessionInfoCard(
 ) {
     val distance = SessionUtils.calculatePolylineDistance(polylinePoints)
     val duration = if (session.endTime != null) {
-        (session.endTime - session.startTime) / 1000.0 // seconds
+        (session.endTime - session.startTime) / 1000.0
     } else {
-        (System.currentTimeMillis() - session.startTime) / 1000.0 // seconds
+        (System.currentTimeMillis() - session.startTime) / 1000.0
     }
     val averageSpeed = if (duration > 0) {
-        (distance / 1000.0) / (duration / 3600.0) // km/h
-    } else {
-        0.0
-    }
+        (distance / 1000.0) / (duration / 3600.0)
+    } else 0.0
+    val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
+    val isRtl = layoutDirection == LayoutDirection.Rtl
+    val swipeThresholdPx = with(density) { 80.dp.toPx() }
 
-    Card(
-        modifier = modifier,
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White.copy(alpha = 0.95f)
-        )
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
-        ) {
-            // Header: Session number in center
-            Text(
-                text = stringResource(R.string.session) + " ${if (currentSessionIndex >= 0) currentSessionIndex + 1 else ""}",
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                color = Color.Black,
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center
-            )
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .pointerInput(currentSessionIndex, sessionsCount, isRtl) {
+                detectHorizontalDragGestures { _, dragAmount ->
+                    if (abs(dragAmount) > swipeThresholdPx / 10) {
+                        // Handle swipe gestures respecting layout direction
+                        val shouldGoNext = if (isRtl) dragAmount > 0 else dragAmount < 0
+                        val shouldGoPrevious = if (isRtl) dragAmount < 0 else dragAmount > 0
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Session info content
-            Column(
-                modifier = Modifier.padding(horizontal = 16.dp)
-            ) {
-                Text(
-                    text = "${stringResource(R.string.start)}: ${SessionUtils.convertTimestampToString(session.startTime)}",
-                    fontSize = 12.sp,
-                    color = Color.Black
-                )
-                if (session.endTime != null) {
-                    Text(
-                        text = "${stringResource(R.string.end)}: ${SessionUtils.convertTimestampToString(session.endTime)}",
-                        fontSize = 12.sp,
-                        color = Color.Black
-                    )
-                }
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "${stringResource(R.string.distance)}: ${String.format("%.2f", distance / 1000.0)} ${stringResource(R.string.km)}",
-                    fontSize = 12.sp,
-                    color = Color.Black
-                )
-                if (duration > 0) {
-                    val durationText = if (duration < 60) {
-                        "${duration.toInt()}s"
-                    } else if (duration < 3600) {
-                        "${(duration / 60).toInt()}m ${(duration % 60).toInt()}s"
-                    } else {
-                        "${(duration / 3600).toInt()}h ${((duration % 3600) / 60).toInt()}m"
+                        if (shouldGoNext) {
+                            if (currentSessionIndex < sessionsCount - 1) onNextSession()
+                        } else if (shouldGoPrevious) {
+                            if (currentSessionIndex > 0) onPreviousSession()
+                        }
                     }
-                    Text(
-                        text = "${stringResource(R.string.duration)}: $durationText",
-                        fontSize = 12.sp,
-                        color = Color.Black
-                    )
-                    Text(
-                        text = "${stringResource(R.string.avg_speed)}: ${String.format("%.2f", averageSpeed)} ${stringResource(R.string.km_h)}",
-                        fontSize = 12.sp,
-                        color = Color.Black
-                    )
                 }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Footer: Navigation buttons
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth(0.95f)
+                .padding(horizontal = 8.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = Color.White.copy(alpha = 0.95f)
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+        ) {
+            Column(
+                modifier = Modifier.padding(vertical = 16.dp, horizontal = 40.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
             ) {
-                // Previous session button
-                Button(
-                    onClick = onPreviousSession,
-                    enabled = currentSessionIndex > 0
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.ArrowBack,
-                        contentDescription = stringResource(R.string.previous_session),
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-
-                // Close button (center)
-                OutlinedButton(
-                    onClick = onClose,
-                    modifier = Modifier.height(56.dp),
-                    shape = RoundedCornerShape(12.dp)
+                // ---- Session Title (Centered) ----
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Start,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = stringResource(id = R.string.close)
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Icon(
-                        imageVector = Icons.Rounded.Close,
-                        contentDescription = stringResource(R.string.close_icon),
-                        modifier = Modifier.size(20.dp)
+                        text = "${stringResource(R.string.session)} ${currentSessionIndex + 1}",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = Color.Black,
+                        textAlign = TextAlign.Center
                     )
                 }
 
-                // Next session button
-                Button(
-                    onClick = onNextSession,
-                    enabled = currentSessionIndex >= 0 && currentSessionIndex < sessionsCount - 1
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.ArrowForward,
-                        contentDescription = stringResource(R.string.next_session),
-                        modifier = Modifier.size(20.dp)
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // ---- Start ----
+                InfoText(
+                    label = stringResource(R.string.start),
+                    value = SessionUtils.convertTimestampToString(session.startTime)
+                )
+
+                // ---- End ----
+                if (session.endTime != null) {
+                    InfoText(
+                        label = stringResource(R.string.end),
+                        value = SessionUtils.convertTimestampToString(session.endTime)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                // ---- Distance ----
+                InfoText(
+                    label = stringResource(R.string.distance),
+                    value = String.format("%.2f", distance / 1000.0) + " " + stringResource(R.string.km)
+                )
+
+                // ---- Duration & Avg Speed ----
+                if (duration > 0) {
+                    val durationText = when {
+                        duration < 60 -> "${duration.toInt()}s"
+                        duration < 3600 -> "${(duration / 60).toInt()}m ${(duration % 60).toInt()}s"
+                        else -> "${(duration / 3600).toInt()}h ${((duration % 3600) / 60).toInt()}m"
+                    }
+
+                    InfoText(
+                        label = stringResource(R.string.duration),
+                        value = durationText
+                    )
+
+                    InfoText(
+                        label = stringResource(R.string.avg_speed),
+                        value = String.format("%.2f", averageSpeed) + " " + stringResource(R.string.km_h)
                     )
                 }
             }
         }
+
+        IconButton(
+            onClick = onClose,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .offset(x = (-24).dp, y = 8.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Close,
+                contentDescription = stringResource(R.string.close),
+                modifier = Modifier.size(24.dp),
+                tint = Color.Black,
+            )
+        }
+
+        // ---- Navigation Buttons ----
+        Button(
+            onClick = onPreviousSession,
+            enabled = currentSessionIndex > 0,
+            shape = CircleShape,
+            colors = ButtonDefaults.buttonColors(darkAccent),
+            contentPadding = PaddingValues(0.dp),
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp),
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .offset(x =  (-5).dp)
+                .size(48.dp)
+        ) {
+            Icon(
+                imageVector = if (isRtl) Icons.Rounded.ArrowForward else Icons.Rounded.ArrowBack,
+                contentDescription = stringResource(R.string.previous_session),
+                tint = Color.White,
+                modifier = Modifier.size(22.dp)
+            )
+        }
+
+        Button(
+            onClick = onNextSession,
+            enabled = currentSessionIndex < sessionsCount - 1,
+            shape = CircleShape,
+            colors = ButtonDefaults.buttonColors(darkAccent),
+            contentPadding = PaddingValues(0.dp),
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp),
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .offset(x =  (5).dp)
+                .size(48.dp)
+        ) {
+            Icon(
+                imageVector = if (isRtl) Icons.Rounded.ArrowBack else Icons.Rounded.ArrowForward,
+                contentDescription = stringResource(R.string.next_session),
+                tint = Color.White,
+                modifier = Modifier.size(22.dp)
+            )
+        }
     }
 }
 
+
+
+@Preview(showBackground = true)
+@Composable
+fun SessionInfoCardPreview() {
+    val dummySession = MovementSession(
+        id = "1",
+        startTime = System.currentTimeMillis() - (2 * 3600 * 1000) - (30 * 60 * 1000),
+        endTime = System.currentTimeMillis(),
+        points = "gfaq@_@_@{CaD_A_Ay@_@a@",
+    )
+
+    val dummyPolylinePoints = listOf(
+        LatLng(35.699717, 51.337724),
+        LatLng(35.699000, 51.340000),
+        LatLng(35.700000, 51.342000)
+    )
+
+    val currentSessionIndex = 1
+    val sessionsCount = 5
+
+    MapTracerTheme {
+        SessionInfoCard(
+            session = dummySession,
+            polylinePoints = dummyPolylinePoints,
+            currentSessionIndex = currentSessionIndex,
+            sessionsCount = sessionsCount,
+            onPreviousSession = { /* No-op for preview */ },
+            onNextSession = { /* No-op for preview */ },
+            onClose = { /* No-op for preview */ }
+        )
+    }
+}

@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -53,7 +54,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -471,7 +474,7 @@ fun ProfileScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(200.dp)
+                    .height(140.dp)
                     .clip(shape = RoundedCornerShape(16.dp))
                     .background(
                         brush = Brush.verticalGradient(
@@ -479,30 +482,45 @@ fun ProfileScreen(
                         )
                     ),
             ) {
-                Column(
+                Image(
+                    // Replace 'painterResource' with your actual Drawable/Vector resource for the streets
+                    painter = painterResource(id = R.drawable.profile_banner),
+                    contentDescription = null, // Descriptive text not needed for background graphics
+                    contentScale = ContentScale.Crop, // Ensures the map fills the area nicely
+                    // Use a semi-transparent color filter or alpha to ensure the text remains legible
+//                    colorFilter = ColorFilter.tint(Color.Black.copy(alpha = 0.1f)), // Example: Very light, subtle black overlay
+                    alpha = 0.3f, // Control the overall transparency of the street drawing
+                    modifier = Modifier.fillMaxSize() // Make sure the image covers the entire Box area
+                )
+                Row(
                     modifier = Modifier
                         .fillMaxSize()
+                        .padding(horizontal = 16.dp)
                         .fillMaxWidth(),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     ProfilePicture(
                         loading = profileLoading,
                         imageUrl = profilePictureUrl,
                         onClick = { showProfilePictureModalSheet = true },
                     )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = usernameText,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = Color.White
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = emailText,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = Color.White
-                    )
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Column (modifier= Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start){
+                        Text(
+                            text = usernameText,
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color.White
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = emailText,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = Color.White
+                        )
+                    }
+
                 }
             }
 

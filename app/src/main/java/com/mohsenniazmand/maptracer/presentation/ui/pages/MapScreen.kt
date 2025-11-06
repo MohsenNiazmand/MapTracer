@@ -90,6 +90,7 @@ fun MapScreen(
     val leaveSpaceStateSocket by spaceViewModel.leaveSpaceResponse.collectAsState()
 
     var selectedUserId by remember { mutableStateOf<Int?>(null) }
+    var selectedSessionUserId by remember { mutableStateOf<Int?>(null) } // Track which user's sessions we're viewing
     var selectedSession by remember {
         mutableStateOf<com.mohsenniazmand.maptracer.data.model.MovementSession?>(
             null
@@ -108,12 +109,23 @@ fun MapScreen(
     var pendingSessions by remember { mutableStateOf<List<PendingSession>>(emptyList()) }
     val clipboardManager = LocalClipboardManager.current
 
-    // Get sessions for navigation
+    // Get sessions for navigation - use appropriate state based on selected user
     val mySessionsState by spaceViewModel.mySessionsState.collectAsState()
-    val sessions = when (mySessionsState) {
-        is ResultBody.Success -> (mySessionsState as ResultBody.Success<GetSessionsResponse>).data.sessions
-
-        else -> emptyList()
+    val userSessionsState by spaceViewModel.userSessionsState.collectAsState()
+    
+    // Determine which sessions to use based on selectedSessionUserId
+    val isViewingCurrentUserSessions = selectedSessionUserId == userViewModel.userId || selectedSessionUserId == null
+    
+    val sessions = if (isViewingCurrentUserSessions) {
+        when (mySessionsState) {
+            is ResultBody.Success -> (mySessionsState as ResultBody.Success<GetSessionsResponse>).data?.sessions ?: emptyList()
+            else -> emptyList()
+        }
+    } else {
+        when (userSessionsState) {
+            is ResultBody.Success -> (userSessionsState as ResultBody.Success<GetSessionsResponse>).data?.sessions ?: emptyList()
+            else -> emptyList()
+        }
     }
 
     // Find current session index
@@ -122,11 +134,15 @@ fun MapScreen(
     } ?: -1
 
     // Handle polyline display and load sessions when a session is selected
-    LaunchedEffect(selectedSession) {
+    LaunchedEffect(selectedSession, selectedSessionUserId) {
         if (selectedSession != null) {
-            // Load sessions if empty
+            // Load sessions if empty - use appropriate method based on selectedSessionUserId
             if (sessions.isEmpty()) {
-                spaceViewModel.getMySessions()
+                if (selectedSessionUserId == userViewModel.userId || selectedSessionUserId == null) {
+                    spaceViewModel.getMySessions()
+                } else {
+                    selectedSessionUserId?.let { spaceViewModel.getUserSessions(it) }
+                }
             }
 
             // Handle polyline display
@@ -313,6 +329,8 @@ fun MapScreen(
                 },
                 onMapClick = {
                     selectedUserId = null
+                    selectedSession = null
+                    selectedSessionUserId = null
                 }
             ) {
                 // Display markers for other users
@@ -367,7 +385,10 @@ fun MapScreen(
                                 selectedSession = sessions[currentSessionIndex + 1]
                             }
                         },
-                        onClose = { selectedSession = null },
+                        onClose = { 
+                            selectedSession = null
+                            selectedSessionUserId = null
+                        },
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .padding(16.dp)
@@ -395,6 +416,7 @@ fun MapScreen(
                                     },
                                     onSessionSelected = { session ->
                                         selectedSession = session
+                                        selectedSessionUserId = userViewModel.userId // Track that we're viewing current user's sessions
                                         selectedUserId = null // Close modal after session selection
                                     }
                                 )
@@ -415,6 +437,7 @@ fun MapScreen(
                                     },
                                     onSessionSelected = { session ->
                                         selectedSession = session
+                                        selectedSessionUserId = selectedUserId // Track which user's sessions we're viewing
                                         selectedUserId = null // Close modal after session selection
                                     }
                                 )
@@ -437,6 +460,8 @@ fun MapScreen(
                                 },
                                 onSessionSelected = { session ->
                                     selectedSession = session
+                                    selectedSessionUserId = selectedUserId // Track which user's sessions we're viewing
+                                    selectedUserId = null // Close modal after session selection
                                 }
                             )
                         }
@@ -495,25 +520,25 @@ fun MapScreen(
             }
 
             // Pending sessions button
-            if (selectedSession == null) {
-                FloatingActionButton(
-                    onClick = {
-                        showPendingSessionsDialog = true
-                    },
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(end = 16.dp, bottom = 200.dp),
-                    containerColor = Color.White,
-                    contentColor = Color.Black,
-                    shape = CircleShape
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.gps),
-                        contentDescription = stringResource(R.string.pending_sessions),
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-            }
+//            if (selectedSession == null) {
+//                FloatingActionButton(
+//                    onClick = {
+//                        showPendingSessionsDialog = true
+//                    },
+//                    modifier = Modifier
+//                        .align(Alignment.BottomEnd)
+//                        .padding(end = 16.dp, bottom = 200.dp),
+//                    containerColor = Color.White,
+//                    contentColor = Color.Black,
+//                    shape = CircleShape
+//                ) {
+//                    Icon(
+//                        painter = painterResource(id = R.drawable.gps),
+//                        contentDescription = stringResource(R.string.pending_sessions),
+//                        modifier = Modifier.size(24.dp)
+//                    )
+//                }
+//            }
 
             // Pending sessions dialog
             if (showPendingSessionsDialog) {

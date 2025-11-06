@@ -32,6 +32,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -85,10 +86,10 @@ fun UserInfoTopModal(
     // Get sessions state
     val mySessionsState by spaceViewModel.mySessionsState.collectAsState()
     val userSessionsState by spaceViewModel.userSessionsState.collectAsState()
-    
+
     val sessionsState = if (isCurrentUser) mySessionsState else userSessionsState
     val sessions = when (sessionsState) {
-        is ResultBody.Success -> sessionsState.data?.sessions ?: emptyList()
+        is ResultBody.Success -> sessionsState.data.sessions
         else -> emptyList()
     }
 
@@ -104,7 +105,7 @@ fun UserInfoTopModal(
     }
 
     BackHandler(onBack = onDismiss)
-    
+
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
@@ -177,13 +178,15 @@ fun UserInfoTopModal(
                                     stringResource(R.string.your_info)
                                 } else {
                                     (userName ?: "")
-                                        .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
+                                        .replaceFirstChar {
+                                            if (it.isLowerCase()) it.titlecase(
+                                                Locale.getDefault()
+                                            ) else it.toString()
+                                        }
                                 },
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 18.sp,
-                                color = Color.Black
+                                style = MaterialTheme.typography.titleLarge,
                             )
-                            
+
                             // Load Sessions Button
                             IconButton(
                                 onClick = {
@@ -214,11 +217,8 @@ fun UserInfoTopModal(
 
                         // Last update time
                         if (time.isNotEmpty()) {
-                            Text(
-                                text = stringResource(R.string.last_update) + ": $time",
-                                fontSize = 14.sp,
-                                color = Color.Black
-                            )
+                            InfoText(stringResource(R.string.last_update), time)
+
                             Spacer(modifier = Modifier.height(8.dp))
                         }
 
@@ -246,6 +246,7 @@ fun UserInfoTopModal(
                                     CircularProgressIndicator()
                                 }
                             }
+
                             is ResultBody.Success -> {
                                 if (sessions.isEmpty()) {
                                     Text(
@@ -277,14 +278,19 @@ fun UserInfoTopModal(
                                     }
                                 }
                             }
+
                             is ResultBody.Error -> {
                                 Text(
-                                    text = stringResource(R.string.error_loading_sessions, sessionsState.message ?: ""),
+                                    text = stringResource(
+                                        R.string.error_loading_sessions,
+                                        sessionsState.message
+                                    ),
                                     fontSize = 14.sp,
                                     color = Color.Red,
                                     modifier = Modifier.padding(vertical = 16.dp)
                                 )
                             }
+
                             else -> {}
                         }
                     }
