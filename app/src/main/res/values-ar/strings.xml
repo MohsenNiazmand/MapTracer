@@ -125,6 +125,7 @@
     <string name="recently_created">تم إنشاؤه مؤخرًا</string>
     <string name="space">مساحة</string>
     <string name="members_count">عدد الأعضاء</string>
+    <string name="member">عضو</string>
     <string name="members">أعضاء</string>
     <string name="request_sent_successfully">تم إرسال الطلب بنجاح</string>
     <string name="passwords_are_not_equal">كلمات المرور غير متطابقة</string>

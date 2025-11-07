@@ -122,6 +122,7 @@
     <string name="recently_created">Recently created</string>
     <string name="space">Space</string>
     <string name="members_count">Members count</string>
+    <string name="member">Member</string>
     <string name="members">Members</string>
     <string name="request_sent_successfully">Request Sent Successfully</string>
     <string name="passwords_are_not_equal">Passwords are not equal</string>

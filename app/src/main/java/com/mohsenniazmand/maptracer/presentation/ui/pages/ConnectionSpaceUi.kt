@@ -485,7 +485,7 @@ fun SpaceItem(space: Space,onSpaceClick: () -> Unit) {
             // First Line: Space Name
             Text(
                 text = "${space.name}",
-                style = MaterialTheme.typography.titleLarge, // Slightly larger font for name
+                style = MaterialTheme.typography.titleMedium, // Slightly larger font for name
                 color = MaterialTheme.colorScheme.onSurface, // Consistent text color
                 textAlign = TextAlign.Center,
                 maxLines = 1 // Ensure name stays on one line
@@ -495,7 +495,7 @@ fun SpaceItem(space: Space,onSpaceClick: () -> Unit) {
 
             // Second Line: Members Count
             Text(
-                text = if(isFull) stringResource(R.string.full_capacity) else  "${space.membersCount} "+stringResource(id = R.string.members),
+                text = if(isFull) stringResource(R.string.full_capacity) else  "${space.membersCount} "+if(space.membersCount==1) stringResource(id = R.string.member) else stringResource(id = R.string.members),
                 style = MaterialTheme.typography.bodyMedium.copy(
                     color = if(isFull) errorRed else MaterialTheme.colorScheme.onSurfaceVariant // Use errorRed if full
                 ),
