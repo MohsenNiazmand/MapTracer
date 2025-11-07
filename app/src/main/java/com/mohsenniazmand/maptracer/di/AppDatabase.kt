@@ -54,12 +54,12 @@ abstract class AppDatabase : RoomDatabase() {
                     CREATE TABLE IF NOT EXISTS pending_sessions (
                         id TEXT NOT NULL PRIMARY KEY,
                         session TEXT NOT NULL,
-                        createdAt INTEGER NOT NULL DEFAULT 0
+                        createdAt INTEGER NOT NULL,
+                        isCurrent INTEGER NOT NULL DEFAULT 0
                     )
                 """.trimIndent())
             }
         }
-
 
     }
 
@@ -74,7 +74,7 @@ abstract class AppDatabase : RoomDatabase() {
                 AppDatabase::class.java,
                 "app_database"
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, )
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
 
 
             if (IS_DEVELOPMENT_MODE) {
