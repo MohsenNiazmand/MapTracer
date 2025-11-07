@@ -39,8 +39,6 @@ class SessionManager @Inject constructor(
         private val MIN_SESSION_DURATION_MS =if (IS_DEVELOPMENT_MODE) 30_000L else 60_000L // 1 minute
         private const val MIN_SESSION_POINTS = 4 // Minimum 4 points
         private const val MIN_SESSION_DISTANCE_METERS = 100.0 // Minimum 100 meters
-        // If points exceed this threshold, skip distance calculation (session is definitely valid)
-        private const val SKIP_DISTANCE_CALCULATION_THRESHOLD = 10 // Skip distance check if points >= 10
     }
 
     private val mutex = Mutex()
@@ -138,12 +136,11 @@ class SessionManager @Inject constructor(
             return false
         }
         
-        // For smaller sessions, check distance
-        if (pointCount < SKIP_DISTANCE_CALCULATION_THRESHOLD) {
-            val distance = calculateSessionDistance(points)
-            if (distance < MIN_SESSION_DISTANCE_METERS) {
-                return false
-            }
+        // Always check distance to ensure session quality
+        // Even if point count is high, points might be close together (e.g., user standing still)
+        val distance = calculateSessionDistance(points)
+        if (distance < MIN_SESSION_DISTANCE_METERS) {
+            return false
         }
         
         return true
@@ -254,21 +251,14 @@ class SessionManager @Inject constructor(
             if (currentPoints.isNotEmpty()) {
                 val completedSession = session.copy(points = encodePoints(), endTime = endTime)
                 
-                // Validate session quality
+                // Validate session quality - always check all criteria including distance
                 val duration = endTime - completedSession.startTime
                 val pointCount = currentPoints.size
+                val distance = calculateSessionDistance(currentPoints)
                 
-                // Skip distance calculation if points exceed threshold (session is definitely valid)
-                val isValidSession = if (pointCount >= SKIP_DISTANCE_CALCULATION_THRESHOLD) {
-                    // If points are many, skip distance calculation (session is definitely valid)
-                    duration >= MIN_SESSION_DURATION_MS && pointCount >= MIN_SESSION_POINTS
-                } else {
-                    // For smaller sessions, calculate distance
-                    val distance = calculateSessionDistance(currentPoints)
-                    duration >= MIN_SESSION_DURATION_MS && 
+                val isValidSession = duration >= MIN_SESSION_DURATION_MS && 
                     pointCount >= MIN_SESSION_POINTS && 
                     distance >= MIN_SESSION_DISTANCE_METERS
-                }
                 
                 if (isValidSession) {
                     // Valid session: save and sync
@@ -294,13 +284,7 @@ class SessionManager @Inject constructor(
                     }
                 } else {
                     // Invalid session: delete from database and don't sync
-                    val distanceInfo = if (pointCount >= SKIP_DISTANCE_CALCULATION_THRESHOLD) {
-                        "skipped (points=$pointCount)"
-                    } else {
-                        val distance = calculateSessionDistance(currentPoints)
-                        "${String.format("%.2f", distance)}m"
-                    }
-                    Logger.error("SESSION MANAGER", "Invalid session ${completedSession.id}: duration=${duration}ms, points=$pointCount, distance=$distanceInfo - deleting from database")
+                    Logger.error("SESSION MANAGER", "Invalid session ${completedSession.id}: duration=${duration}ms, points=$pointCount, distance=${String.format("%.2f", distance)}m - deleting from database")
                     pendingSessionDao.deleteById(completedSession.id)
                     // Don't sync to server
                 }

@@ -66,6 +66,7 @@ import com.mohsenniazmand.maptracer.util.Logger
 import com.mohsenniazmand.maptracer.util.ResultBody
 import com.mohsenniazmand.maptracer.util.getCurrentLocation
 import dagger.hilt.android.EntryPointAccessors
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -157,23 +158,24 @@ fun MapScreen(
                     // Animate camera to show the polyline
                     if (decodedPoints.isNotEmpty()) {
                         val firstPoint = decodedPoints.first()
-                        coroutineScope.launch {
-                            try {
-                                cameraPositionState.animate(
-                                    update = CameraUpdateFactory.newCameraPosition(
-                                        CameraPosition(
-                                            LatLng(firstPoint.latitude, firstPoint.longitude),
-                                            14f, 0f, 0f
-                                        )
-                                    ), 1000
-                                )
-                            } catch (e: Exception) {
-                                Logger.error(
-                                    tag = "MapScreen",
-                                    message = "Failed to animate camera to session: ${e.message}",
-                                    throwable = e
-                                )
-                            }
+                        try {
+                            cameraPositionState.animate(
+                                update = CameraUpdateFactory.newCameraPosition(
+                                    CameraPosition(
+                                        LatLng(firstPoint.latitude, firstPoint.longitude),
+                                        14f, 0f, 0f
+                                    )
+                                ), 1000
+                            )
+                        } catch (e: CancellationException) {
+                            // Animation was cancelled (e.g., user switched sessions quickly)
+                            // This is expected behavior, no need to log as error
+                        } catch (e: Exception) {
+                            Logger.error(
+                                tag = "MapScreen",
+                                message = "Failed to animate camera to session: ${e.message}",
+                                throwable = e
+                            )
                         }
                     }
                 } catch (e: Exception) {
