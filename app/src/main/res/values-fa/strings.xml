@@ -125,6 +125,7 @@
     <string name="recently_created">به تازگی ایجاد شده</string>
     <string name="space">فضا</string>
     <string name="members_count">تعداد اعضا</string>
+    <string name="members">عضو</string>
     <string name="request_sent_successfully">درخواست با موفقیت ارسال شد</string>
     <string name="passwords_are_not_equal">رمزهای عبور یکسان نیستند</string>
     <string name="successfully_registered">ثبت‌نام با موفقیت انجام شد</string>
