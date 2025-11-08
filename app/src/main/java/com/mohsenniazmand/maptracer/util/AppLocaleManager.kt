@@ -1,9 +1,11 @@
 package com.mohsenniazmand.maptracer.util
 
+import android.app.Activity
 import android.app.LocaleManager
 import android.content.Context
 import android.os.Build
 import android.os.LocaleList
+import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 
@@ -20,12 +22,16 @@ val appLanguages = listOf(
 
 class AppLocaleManager {
 
-    fun changeLanguage(context: Context, languageCode: String) {
+    fun changeLanguage(context: Context, languageCode: String, activity: Activity? = null) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             context.getSystemService(LocaleManager::class.java).applicationLocales =
                 LocaleList.forLanguageTags(languageCode)
         } else {
             AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(languageCode))
+            // در اندرویدهای قدیمی‌تر، نیاز به recreate کردن Activity داریم
+            if (activity != null && activity is AppCompatActivity) {
+                activity.recreate()
+            }
         }
     }
       

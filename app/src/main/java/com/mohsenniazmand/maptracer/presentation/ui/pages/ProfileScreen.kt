@@ -546,7 +546,7 @@ fun ProfileScreen(
                         onLanguageSelected = { lng ->
                             if (currentLanguage != lng) {
                                 userViewModel.changeLanguage(lng)
-                                appLocaleManager.changeLanguage(mContext, lng)
+                                appLocaleManager.changeLanguage(mContext, lng, activity)
                             }
                         }
                     )
