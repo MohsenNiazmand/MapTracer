@@ -1,6 +1,8 @@
 package com.mohsenniazmand.maptracer.presentation.ui.components
 
 import android.annotation.SuppressLint
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,6 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -44,6 +47,7 @@ import com.mohsenniazmand.maptracer.R
 import com.mohsenniazmand.maptracer.data.model.MovementSession
 import com.mohsenniazmand.maptracer.presentation.ui.theme.MapTracerTheme
 import com.mohsenniazmand.maptracer.presentation.ui.theme.darkAccent
+import com.mohsenniazmand.maptracer.presentation.ui.theme.neutral50
 import com.mohsenniazmand.maptracer.util.SessionUtils
 import kotlin.math.abs
 
@@ -122,47 +126,79 @@ fun SessionInfoCard(
                     )
                 }
 
+
+
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // ---- Start ----
-                InfoText(
-                    label = stringResource(R.string.start),
-                    value = SessionUtils.convertTimestampToString(session.startTime)
-                )
+                Row (
 
-                // ---- End ----
-                if (session.endTime != null) {
-                    InfoText(
-                        label = stringResource(R.string.end),
-                        value = SessionUtils.convertTimestampToString(session.endTime)
-                    )
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ){
+                    Column(Modifier.weight(1.5f)) {
+                        // ---- Start ----
+                        InfoText(
+                            label = stringResource(R.string.start),
+                            value = SessionUtils.convertTimestampToString(session.startTime)
+                        )
+
+                        // ---- End ----
+                        if (session.endTime != null) {
+                            InfoText(
+                                label = stringResource(R.string.end),
+                                value = SessionUtils.convertTimestampToString(session.endTime)
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(4.dp))
+
+                        // ---- Distance ----
+                        InfoText(
+                            label = stringResource(R.string.distance),
+                            value = String.format("%.2f", distance / 1000.0) + " " + stringResource(R.string.km)
+                        )
+
+                        // ---- Duration & Avg Speed ----
+                        if (duration > 0) {
+                            val durationText = when {
+                                duration < 60 -> "${duration.toInt()}s"
+                                duration < 3600 -> "${(duration / 60).toInt()}m ${(duration % 60).toInt()}s"
+                                else -> "${(duration / 3600).toInt()}h ${((duration % 3600) / 60).toInt()}m"
+                            }
+
+                            InfoText(
+                                label = stringResource(R.string.duration),
+                                value = durationText
+                            )
+
+                            InfoText(
+                                label = stringResource(R.string.avg_speed),
+                                value = String.format("%.2f", averageSpeed) + " " + stringResource(R.string.km_h)
+                            )
+                    }
                 }
 
-                Spacer(modifier = Modifier.height(4.dp))
 
-                // ---- Distance ----
-                InfoText(
-                    label = stringResource(R.string.distance),
-                    value = String.format("%.2f", distance / 1000.0) + " " + stringResource(R.string.km)
-                )
 
-                // ---- Duration & Avg Speed ----
-                if (duration > 0) {
-                    val durationText = when {
-                        duration < 60 -> "${duration.toInt()}s"
-                        duration < 3600 -> "${(duration / 60).toInt()}m ${(duration % 60).toInt()}s"
-                        else -> "${(duration / 3600).toInt()}h ${((duration % 3600) / 60).toInt()}m"
+                    val iconRes = getMovementIconRes(averageSpeed)
+                    Box(
+                        modifier = Modifier
+                            .size(72.dp) // overall container size
+                            .background(
+                                color = neutral50, // light gray
+                                shape = RoundedCornerShape(16.dp)
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            painter = painterResource(id = iconRes),
+                            contentDescription = "Movement Type",
+                            tint = Color.Unspecified, // keeps original icon colors
+                            modifier = Modifier.size(48.dp)
+                        )
                     }
 
-                    InfoText(
-                        label = stringResource(R.string.duration),
-                        value = durationText
-                    )
-
-                    InfoText(
-                        label = stringResource(R.string.avg_speed),
-                        value = String.format("%.2f", averageSpeed) + " " + stringResource(R.string.km_h)
-                    )
                 }
             }
         }
@@ -224,6 +260,19 @@ fun SessionInfoCard(
     }
 }
 
+@DrawableRes
+fun getMovementIconRes(averageSpeed: Double): Int {
+    return when {
+        averageSpeed < 1 -> R.drawable.walking          // almost stationary or slow walking
+        averageSpeed < 6 -> R.drawable.walking          // normal walking
+        averageSpeed < 12 -> R.drawable.running         // running
+        averageSpeed < 30 -> R.drawable.bicycle         // cycling
+        averageSpeed < 130 -> R.drawable.driving        // normal driving
+        averageSpeed < 300 -> R.drawable.fast_driving   // high-speed driving (train or highway)
+        else -> R.drawable.flying                       // airplane
+    }
+}
+
 
 
 @Preview(showBackground = true)
@@ -231,7 +280,7 @@ fun SessionInfoCard(
 fun SessionInfoCardPreview() {
     val dummySession = MovementSession(
         id = "1",
-        startTime = System.currentTimeMillis() - (2 * 3600 * 1000) - (30 * 60 * 1000),
+        startTime = System.currentTimeMillis() - (1000000),
         endTime = System.currentTimeMillis(),
         points = "gfaq@_@_@{CaD_A_Ay@_@a@",
     )

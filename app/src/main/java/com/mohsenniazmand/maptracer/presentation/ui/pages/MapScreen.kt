@@ -57,7 +57,7 @@ import com.mohsenniazmand.maptracer.di.PendingSessionDaoEntryPoint
 import com.mohsenniazmand.maptracer.presentation.ui.components.SessionInfoCard
 import com.mohsenniazmand.maptracer.presentation.ui.components.UserInfoTopModal
 import com.mohsenniazmand.maptracer.presentation.ui.state.LocationState
-import com.mohsenniazmand.maptracer.presentation.ui.theme.successGreen
+import com.mohsenniazmand.maptracer.presentation.ui.theme.cyanAccent
 import com.mohsenniazmand.maptracer.presentation.ui.utils.isProfilePictureSame
 import com.mohsenniazmand.maptracer.presentation.viewmodel.SpaceViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
@@ -352,6 +352,8 @@ fun MapScreen(
                                 BitmapDescriptorFactory.fromResource(R.drawable.gps)
                             },
                             onClick = {
+                                selectedSession = null
+                                selectedSessionUserId = null
                                 selectedUserId = update.userId
                                 false
                             }
@@ -363,8 +365,8 @@ fun MapScreen(
                 if (polylinePoints.isNotEmpty()) {
                     Polyline(
                         points = polylinePoints,
-                        color = successGreen,
-                        width = 8f
+                        color = cyanAccent,
+                        width = 10f
                     )
                 }
             }

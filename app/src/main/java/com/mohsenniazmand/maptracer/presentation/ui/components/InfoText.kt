@@ -1,6 +1,5 @@
 package com.mohsenniazmand.maptracer.presentation.ui.components
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,7 +33,7 @@ fun InfoText(
         },
         fontSize = 12.sp,
         color = Color.Black,
-        modifier = modifier.fillMaxWidth()
+//        modifier = modifier.fillMaxWidth()
     )
 }
 
