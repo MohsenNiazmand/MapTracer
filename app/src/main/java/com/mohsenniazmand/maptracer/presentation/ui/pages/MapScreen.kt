@@ -3,22 +3,16 @@ package com.mohsenniazmand.maptracer.presentation.ui.pages
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -35,7 +29,6 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMapOptions
@@ -53,7 +46,6 @@ import com.mohsenniazmand.maptracer.R
 import com.mohsenniazmand.maptracer.data.model.GetSessionsResponse
 import com.mohsenniazmand.maptracer.data.model.PendingSession
 import com.mohsenniazmand.maptracer.data.model.User
-import com.mohsenniazmand.maptracer.di.PendingSessionDaoEntryPoint
 import com.mohsenniazmand.maptracer.presentation.ui.components.SessionInfoCard
 import com.mohsenniazmand.maptracer.presentation.ui.components.UserInfoTopModal
 import com.mohsenniazmand.maptracer.presentation.ui.state.LocationState
@@ -65,7 +57,6 @@ import com.mohsenniazmand.maptracer.util.ImageCache
 import com.mohsenniazmand.maptracer.util.Logger
 import com.mohsenniazmand.maptracer.util.ResultBody
 import com.mohsenniazmand.maptracer.util.getCurrentLocation
-import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -333,6 +324,8 @@ fun MapScreen(
                     selectedUserId = null
                     selectedSession = null
                     selectedSessionUserId = null
+                    polylinePoints=emptyList()
+
                 }
             ) {
                 // Display markers for other users
@@ -389,7 +382,8 @@ fun MapScreen(
                                 selectedSession = sessions[currentSessionIndex + 1]
                             }
                         },
-                        onClose = { 
+                        onClose = {
+                            polylinePoints=emptyList()
                             selectedSession = null
                             selectedSessionUserId = null
                         },
@@ -545,63 +539,63 @@ fun MapScreen(
 //            }
 
             // Pending sessions dialog
-            if (showPendingSessionsDialog) {
-                // Load sessions once when dialog opens
-                LaunchedEffect(Unit) {
-                    try {
-
-
-                        val entryPoint = EntryPointAccessors.fromApplication(
-                            mContext,
-                            PendingSessionDaoEntryPoint::class.java
-                        )
-                        val dao = entryPoint.pendingSessionDao()
-                        pendingSessions = dao.getAllPendingSessions()
-                    } catch (e: Exception) {
-                        Logger.error(
-                            tag = "MapScreen",
-                            message = "Failed to load pending sessions: ${e.message}",
-                            throwable = e
-                        )
-                        pendingSessions = emptyList()
-                    }
-                }
-
-                AlertDialog(
-                    onDismissRequest = { showPendingSessionsDialog = false },
-                    confirmButton = {
-                        TextButton(onClick = { showPendingSessionsDialog = false }) {
-                            Text(text = stringResource(R.string.close))
-                        }
-                    },
-                    title = { Text(text = stringResource(R.string.pending_sessions_count, pendingSessions.size)) },
-                    text = {
-                        if (pendingSessions.isEmpty()) {
-                            Text(text = stringResource(R.string.no_pending_sessions))
-                        } else {
-                            LazyColumn(modifier = Modifier.padding(8.dp)) {
-                                items(pendingSessions) { pending ->
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .padding(8.dp)
-                                    ) {
-                                        Text(
-                                            text = pending.session.points,
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                        TextButton(onClick = {
-                                            clipboardManager.setText(AnnotatedString(pending.session.points))
-                                        }) {
-                                            Text(text = stringResource(R.string.copy))
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                )
-            }
+//            if (showPendingSessionsDialog) {
+//                // Load sessions once when dialog opens
+//                LaunchedEffect(Unit) {
+//                    try {
+//
+//
+//                        val entryPoint = EntryPointAccessors.fromApplication(
+//                            mContext,
+//                            PendingSessionDaoEntryPoint::class.java
+//                        )
+//                        val dao = entryPoint.pendingSessionDao()
+//                        pendingSessions = dao.getAllPendingSessions()
+//                    } catch (e: Exception) {
+//                        Logger.error(
+//                            tag = "MapScreen",
+//                            message = "Failed to load pending sessions: ${e.message}",
+//                            throwable = e
+//                        )
+//                        pendingSessions = emptyList()
+//                    }
+//                }
+//
+//                AlertDialog(
+//                    onDismissRequest = { showPendingSessionsDialog = false },
+//                    confirmButton = {
+//                        TextButton(onClick = { showPendingSessionsDialog = false }) {
+//                            Text(text = stringResource(R.string.close))
+//                        }
+//                    },
+//                    title = { Text(text = stringResource(R.string.pending_sessions_count, pendingSessions.size)) },
+//                    text = {
+//                        if (pendingSessions.isEmpty()) {
+//                            Text(text = stringResource(R.string.no_pending_sessions))
+//                        } else {
+//                            LazyColumn(modifier = Modifier.padding(8.dp)) {
+//                                items(pendingSessions) { pending ->
+//                                    Row(
+//                                        modifier = Modifier
+//                                            .fillMaxSize()
+//                                            .padding(8.dp)
+//                                    ) {
+//                                        Text(
+//                                            text = pending.session.points,
+//                                            modifier = Modifier.weight(1f)
+//                                        )
+//                                        TextButton(onClick = {
+//                                            clipboardManager.setText(AnnotatedString(pending.session.points))
+//                                        }) {
+//                                            Text(text = stringResource(R.string.copy))
+//                                        }
+//                                    }
+//                                }
+//                            }
+//                        }
+//                    }
+//                )
+//            }
 
             // Current location button - zooms to user's current location
             if (selectedSession == null) {

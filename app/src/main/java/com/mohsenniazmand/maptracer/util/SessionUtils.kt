@@ -5,16 +5,19 @@ import com.google.android.gms.maps.model.LatLng
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 object SessionUtils {
     /**
-     * Converts timestamp to formatted string
+     * Converts timestamp to formatted string based on user's timezone
      * @param timestamp timestamp in milliseconds
-     * @return formatted string in "MM-dd HH:mm" format
+     * @return formatted string in "MM-dd HH:mm" format in user's local timezone
      */
     fun convertTimestampToString(timestamp: Long): String {
         val date = Date(timestamp)
-        val format = SimpleDateFormat("MM-dd HH:mm", Locale.getDefault())
+        val format = SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()).apply {
+            timeZone = TimeZone.getDefault() // استفاده از timezone کاربر
+        }
         return format.format(date)
     }
 
