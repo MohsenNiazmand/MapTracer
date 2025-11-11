@@ -103,6 +103,7 @@
     <string name="image_compression_error">Error compressing image</string>
     <string name="file_too_large_error">File is too large. Maximum allowed size is 5 MB.</string>
     <string name="user_id_not_available">User ID is not available</string>
+    <string name="space_id_not_available">Space ID is not available</string>
     <string name="force_logout_message">You have been logged out due to security reasons.</string>
     <string name="new_login_force_logout_message">You have been logged out because you logged in on another device.</string>
     <string name="admin_deletion_force_logout_message">Your account has been deleted by the administrator.</string>
@@ -128,8 +129,8 @@
     <string name="passwords_are_not_equal">Passwords are not equal</string>
     <string name="successfully_registered">Successfully Registered</string>
     <string name="both_name_and_password_are_required_to_create_a_space">Both name and password are required to create a Space!</string>
-    <string name="remove_profile">Remove profile</string>
-    <string name="update_profile_picture">Update profile picture</string>
+    <string name="remove_image">Remove Image</string>
+    <string name="change_image">Change Image</string>
     <string name="you_can_create_a_new_space_or_join_existing_spaces">You can create a new space or join existing spaces</string>
     <string name="are_you_sure_to_remove_the_space_and_leave">Are you sure to remove the space and leave ?</string>
     <string name="are_you_sure_to_leave_this_space">Are you sure to leave this space?</string>

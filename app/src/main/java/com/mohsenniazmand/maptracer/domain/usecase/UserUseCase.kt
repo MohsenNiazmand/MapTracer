@@ -1,7 +1,7 @@
 package com.mohsenniazmand.maptracer.domain.usecase
 
 import com.mohsenniazmand.maptracer.data.model.CommonResponse
-import com.mohsenniazmand.maptracer.data.model.UploadProfileResponse
+import com.mohsenniazmand.maptracer.data.model.UploadProfileImageResponse
 import com.mohsenniazmand.maptracer.data.model.User
 import com.mohsenniazmand.maptracer.domain.repository.UserRepository
 import com.mohsenniazmand.maptracer.util.ResultBody
@@ -20,7 +20,7 @@ class UploadUserProfileUseCase @Inject constructor(private val repository: UserR
     suspend operator fun invoke(
         id: Int,
         picture: MultipartBody.Part
-    ): ResultBody<UploadProfileResponse>? {
+    ): ResultBody<UploadProfileImageResponse>? {
         return repository.uploadUserProfile(id, picture)
     }
 }

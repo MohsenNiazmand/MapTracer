@@ -4,27 +4,30 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.os.Build
 import android.widget.Toast
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.LinearProgressIndicator
 import androidx.compose.material.TopAppBar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -32,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -43,17 +47,27 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import coil.compose.AsyncImagePainter
+import coil.compose.rememberAsyncImagePainter
+import coil.request.CachePolicy
+import coil.request.ImageRequest
+import coil.transform.CircleCropTransformation
 import com.mohsenniazmand.maptracer.R
 import com.mohsenniazmand.maptracer.data.model.Space
 import com.mohsenniazmand.maptracer.presentation.ui.dialogs.CreateSpaceDialog
 import com.mohsenniazmand.maptracer.presentation.ui.dialogs.JoinSpaceDialog
 import com.mohsenniazmand.maptracer.presentation.ui.modal.SpaceOperationsModal
 import com.mohsenniazmand.maptracer.presentation.ui.theme.errorRed
+import com.mohsenniazmand.maptracer.presentation.ui.theme.neutral100
 import com.mohsenniazmand.maptracer.presentation.ui.theme.offWhite
 import com.mohsenniazmand.maptracer.presentation.ui.theme.primaryBlue
 import com.mohsenniazmand.maptracer.presentation.viewmodel.SpaceViewModel
@@ -69,7 +83,7 @@ fun ConnectionSpaceScreen(
     onJoinDone: () -> Unit = {},
     spaceViewModel: SpaceViewModel = hiltViewModel(),
     userViewModel: UserViewModel
-){
+) {
     val highApiPermission = listOf(
         Manifest.permission.POST_NOTIFICATIONS,
         Manifest.permission.FOREGROUND_SERVICE,
@@ -84,7 +98,7 @@ fun ConnectionSpaceScreen(
                         Manifest.permission.ACCESS_COARSE_LOCATION,
                         Manifest.permission.ACCESS_FINE_LOCATION,
                         Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                    ) ) +
+                    )) +
                     (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
         requiredPermissions =
             (
@@ -93,40 +107,40 @@ fun ConnectionSpaceScreen(
                         Manifest.permission.ACCESS_FINE_LOCATION,
                         Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
 
-                        ) ) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
+                        )) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
         onGranted = {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                PermissionBox(permissions =listOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION)) {
+                PermissionBox(permissions = listOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION)) {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                        PermissionBox(permissions =  listOf(Manifest.permission.FOREGROUND_SERVICE_LOCATION)) {
+                        PermissionBox(permissions = listOf(Manifest.permission.FOREGROUND_SERVICE_LOCATION)) {
                             ConnectionSpaceUi(
                                 onJoinDone = onJoinDone,
                                 spaceViewModel = spaceViewModel,
-                                userViewModel= userViewModel,
+                                userViewModel = userViewModel,
                             )
                         }
                     } else {
                         ConnectionSpaceUi(
                             onJoinDone = onJoinDone,
                             spaceViewModel = spaceViewModel,
-                            userViewModel= userViewModel,
+                            userViewModel = userViewModel,
                         )
                     }
                 }
             } else {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                    PermissionBox(permissions =  listOf(Manifest.permission.FOREGROUND_SERVICE_LOCATION) ) {
+                    PermissionBox(permissions = listOf(Manifest.permission.FOREGROUND_SERVICE_LOCATION)) {
                         ConnectionSpaceUi(
                             onJoinDone = onJoinDone,
                             spaceViewModel = spaceViewModel,
-                            userViewModel= userViewModel,
+                            userViewModel = userViewModel,
                         )
                     }
                 } else {
                     ConnectionSpaceUi(
                         onJoinDone = onJoinDone,
                         spaceViewModel = spaceViewModel,
-                        userViewModel= userViewModel,
+                        userViewModel = userViewModel,
                     )
                 }
             }
@@ -185,7 +199,7 @@ fun ConnectionSpaceUi(
                 stateLoading = true
             }
 
-            null ->{}
+            null -> {}
         }
     }
 
@@ -227,14 +241,14 @@ fun ConnectionSpaceUi(
             }
         }
 
-        null -> { }
+        null -> {}
     }
 
 
 
     LaunchedEffect(declineMemberState?.timestamp) {
         declineMemberState?.let { response ->
-            if(userViewModel.userId==response.userId){
+            if (userViewModel.userId == response.userId) {
                 Toast.makeText(
                     mContext,
                     mContext.getString(R.string.your_join_request_declined),
@@ -256,10 +270,11 @@ fun ConnectionSpaceUi(
         })
     }
     if (joinDialog) {
-        JoinSpaceDialog(spaceViewModel = spaceViewModel, onDismiss = {
-            setJoinDialogVisible(false)
+        JoinSpaceDialog(
+            spaceViewModel = spaceViewModel, onDismiss = {
+                setJoinDialogVisible(false)
 
-        },
+            },
             joinSpaceName = spaceName
         )
     }
@@ -296,7 +311,7 @@ fun ConnectionSpaceUi(
             }
         }
 
-        null -> { }
+        null -> {}
     }
 
 
@@ -321,7 +336,7 @@ fun ConnectionSpaceUi(
                 userViewModel.fetchUserFromServer()
                 spaceViewModel.getSpaceInfo()
                 spaceViewModel.listenSpaceEvents()
-                getCurrentLocation(mContext){}
+                getCurrentLocation(mContext) {}
                 spaceViewModel.startLocationService(mContext.applicationContext)
             }
         }
@@ -337,12 +352,12 @@ fun ConnectionSpaceUi(
             }
         }
 
-        null -> { }
+        null -> {}
     }
 
 
 
-    Scaffold (
+    Scaffold(
         topBar = {
             if (spacesList.isNotEmpty())
                 TopAppBar(
@@ -350,7 +365,7 @@ fun ConnectionSpaceUi(
                     title = {
                         Box(
                             modifier = Modifier.fillMaxSize(), // Removed height, let TopAppBar handle it
-                            contentAlignment = Alignment.Center
+                            contentAlignment = Alignment.CenterStart
                         ) {
                             Text(
                                 text = if (spacesList.isNotEmpty()) stringResource(id = R.string.recently_created) else "", // Show title only if list is not empty
@@ -363,7 +378,7 @@ fun ConnectionSpaceUi(
                 )
         },
 
-        content = {paddingValues ->
+        content = { paddingValues ->
             Surface(
                 modifier = Modifier
                     .supportWideScreen()
@@ -379,20 +394,13 @@ fun ConnectionSpaceUi(
                     }
 
                     if (spacesList.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(16.dp)) // Initial spacing before grid items
-                        LazyVerticalGrid(
-                            columns = GridCells.Fixed(3), // Set to 2 columns
-                            state = lazyGridState,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(horizontal = 16.dp), // Added horizontal padding for the grid
-                            verticalArrangement = Arrangement.spacedBy(4.dp), // Spacing between rows
-                            horizontalArrangement = Arrangement.spacedBy(8.dp) // Spacing between columns
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
                         ) {
                             items(spacesList) { space ->
                                 SpaceItem(space, onSpaceClick = {
                                     spaceViewModel.clearConnectionStates()
-                                    spaceName=space.name
+                                    spaceName = space.name
                                     setJoinDialogVisible(true)
                                 })
                             }
@@ -404,7 +412,11 @@ fun ConnectionSpaceUi(
                                             .fillMaxWidth()
                                             .padding(16.dp)
                                     ) {
-                                        CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.align(
+                                                Alignment.Center
+                                            )
+                                        )
                                     }
                                 }
                             }
@@ -434,18 +446,22 @@ fun ConnectionSpaceUi(
                 ) {
                     FloatingActionButton(
                         onClick = {
-                            spaceName=null
+                            spaceName = null
                             setSpaceOperationsModalVisible(true)
                         }
                     ) {
-                        Icon(Icons.Rounded.Add, contentDescription = "Add Icon") // Hardcoded contentDescription
+                        Icon(
+                            Icons.Rounded.Add,
+                            contentDescription = "Add Icon"
+                        ) // Hardcoded contentDescription
                     }
                 }
 
                 if (spaceOperationsModal)
-                    SpaceOperationsModal(onDismiss = {
-                        setSpaceOperationsModalVisible(false)
-                    },
+                    SpaceOperationsModal(
+                        onDismiss = {
+                            setSpaceOperationsModalVisible(false)
+                        },
                         onJoinClick = {
                             spaceViewModel.clearConnectionStates()
                             setSpaceOperationsModalVisible(false)
@@ -462,45 +478,179 @@ fun ConnectionSpaceUi(
 }
 
 @Composable
-fun SpaceItem(space: Space,onSpaceClick: () -> Unit) {
+fun SpaceItem(space: Space, onSpaceClick: () -> Unit) {
 
     val isFull = (space.membersCount ?: 0) >= 10
-    Card(
-        shape = RoundedCornerShape(12.dp), // Consistent 12dp corner radius
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), // Use theme surface color
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp), // Consistent elevation
-        onClick = if (isFull) { {} } else onSpaceClick,
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(100.dp) // Adjusted height for two lines of text
-            .padding(vertical = 4.dp) // Small vertical padding
+            .height(64.dp)
+            .clickable(
+                enabled = !isFull,
+                onClick = onSpaceClick,
+                indication = ripple(
+                    bounded = true,
+                    color = primaryBlue
+                ),
+                interactionSource = remember { MutableInteractionSource() }
+            )
     ) {
-        Column( // Changed to Column for vertical alignment
+        Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(12.dp), // Padding inside the card
-            horizontalAlignment = Alignment.CenterHorizontally, // Center text horizontally
-            verticalArrangement = Arrangement.Center // Center text vertically
+                .padding(all = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            // First Line: Space Name
-            Text(
-                text = "${space.name}",
-                style = MaterialTheme.typography.titleMedium, // Slightly larger font for name
-                color = MaterialTheme.colorScheme.onSurface, // Consistent text color
-                textAlign = TextAlign.Center,
-                maxLines = 1 // Ensure name stays on one line
+
+            SpacePicture(
+                imageUrl = space.imageUrl ?: "",
             )
 
-            Spacer(modifier = Modifier.height(4.dp)) // Small space between lines
+            Spacer(Modifier.width(8.dp))
 
-            // Second Line: Members Count
-            Text(
-                text = if(isFull) stringResource(R.string.full_capacity) else  "${space.membersCount} "+if(space.membersCount==1) stringResource(id = R.string.member) else stringResource(id = R.string.members),
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    color = if(isFull) errorRed else MaterialTheme.colorScheme.onSurfaceVariant // Use errorRed if full
-                ),
-                textAlign = TextAlign.Center,
-            )
+            Column(verticalArrangement = Arrangement.SpaceBetween) {
+                Text(
+                    text = "${space.name}",
+                    style = MaterialTheme.typography.titleMedium, // Slightly larger font for name
+                    textAlign = TextAlign.Start,
+                    maxLines = 1 // Ensure name stays on one line
+                )
+
+
+                Text(
+                    text = if (isFull) stringResource(R.string.full_capacity) else "${space.membersCount} " + if (space.membersCount == 1) stringResource(
+                        id = R.string.member
+                    ) else stringResource(id = R.string.members),
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        color = if (isFull) errorRed else MaterialTheme.colorScheme.onSurfaceVariant // Use errorRed if full
+                    ),
+                    textAlign = TextAlign.Start,
+                )
+            }
+        }
+    }
+}
+
+
+@Composable
+fun SpacePicture(
+    imageUrl: String?,
+    onClick: (() -> Unit)? = null,
+    size: Dp? = null
+) {
+    val actualSize = size ?: 40.dp
+    val context = LocalContext.current
+    val paddingForPlaceholder = 8.dp
+
+    val painter = rememberAsyncImagePainter(
+        ImageRequest.Builder(context)
+            .data(imageUrl)
+            .transformations(CircleCropTransformation())
+            .placeholder(R.drawable.group)
+            .error(R.drawable.group)
+            .diskCachePolicy(CachePolicy.ENABLED)
+            .memoryCachePolicy(CachePolicy.ENABLED)
+            .build()
+    )
+
+    val isPlaceholderVisible = painter.state is AsyncImagePainter.State.Loading ||
+            painter.state is AsyncImagePainter.State.Error
+
+    var modifier = Modifier
+        .size(actualSize)
+        .clip(CircleShape)
+        .background(neutral100)
+
+    if (onClick != null) {
+        modifier = modifier.clickable(
+            onClick = onClick,
+            indication = ripple(bounded = false),
+            interactionSource = remember { MutableInteractionSource() }
+        )
+    }
+
+    Box(
+        modifier = modifier,
+        contentAlignment = Alignment.Center
+    ) {
+        val imageModifier = if (isPlaceholderVisible) {
+            Modifier
+                .fillMaxSize()
+                .padding(paddingForPlaceholder)
+        } else {
+            Modifier.fillMaxSize()
+        }
+
+        Image(
+            painter = painter,
+            contentDescription = "profile_picture_content_desc",
+            contentScale = ContentScale.Crop,
+            modifier = imageModifier
+        )
+    }
+}
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun ConnectionSpacePreview() {
+    // Mock data
+    val fakeSpaces = listOf(
+        Space(
+            id = 1,
+            name = "Design Team",
+            imageUrl = "Design Team",
+            password = "",
+            membersCount = 4,
+            ownerId = 1,
+            members = emptyList(),
+            updatedAt = "",
+            createdAt = ""
+        ),
+        Space(
+            id = 2,
+            name = "Developers Hub",
+            imageUrl = "Design Team",
+            password = "",
+            membersCount = 10,
+            ownerId = 2,
+            members = emptyList(),
+            updatedAt = "",
+            createdAt = ""
+        ),
+        Space(
+            id = 3,
+            name = "Marketing",
+            imageUrl = "Design Team",
+            password = "",
+            membersCount = 6,
+            ownerId = 2,
+            members = emptyList(),
+            updatedAt = "",
+            createdAt = ""
+        ),
+    )
+
+    MaterialTheme {
+        Surface(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier.padding(16.dp)
+            ) {
+                Text(
+                    text = "Recently Created",
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp),
+                    textAlign = TextAlign.Center
+                )
+
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    items(fakeSpaces) { space ->
+                        SpaceItem(space = space, onSpaceClick = {})
+                    }
+                }
+            }
         }
     }
 }

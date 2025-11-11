@@ -1,11 +1,16 @@
 package com.mohsenniazmand.maptracer.presentation.viewmodel
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.app.ActivityManager
 import android.app.Application
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.result.ActivityResultLauncher
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mohsenniazmand.maptracer.R
 import com.mohsenniazmand.maptracer.data.model.CommonResponse
 import com.mohsenniazmand.maptracer.data.model.ConnectionStatus
 import com.mohsenniazmand.maptracer.data.model.DeleteSpaceResponse
@@ -21,10 +26,12 @@ import com.mohsenniazmand.maptracer.data.model.PaginatedResponse
 import com.mohsenniazmand.maptracer.data.model.ReceivedLocationResponse
 import com.mohsenniazmand.maptracer.data.model.Space
 import com.mohsenniazmand.maptracer.data.model.SyncSessionsResponse
+import com.mohsenniazmand.maptracer.data.model.UploadSpaceImageResponse
 import com.mohsenniazmand.maptracer.data.model.User
 import com.mohsenniazmand.maptracer.data.remote.SocketManager
 import com.mohsenniazmand.maptracer.domain.usecase.CreateSpaceUseCase
 import com.mohsenniazmand.maptracer.domain.usecase.DeleteAllSessionsUseCase
+import com.mohsenniazmand.maptracer.domain.usecase.DeleteSpaceImageUseCase
 import com.mohsenniazmand.maptracer.domain.usecase.DeleteSpaceUseCase
 import com.mohsenniazmand.maptracer.domain.usecase.GetLastLocationsUseCase
 import com.mohsenniazmand.maptracer.domain.usecase.GetMySessionsUseCase
@@ -37,8 +44,10 @@ import com.mohsenniazmand.maptracer.domain.usecase.ListSpacesUseCase
 import com.mohsenniazmand.maptracer.domain.usecase.ManageSpaceUseCase
 import com.mohsenniazmand.maptracer.domain.usecase.SearchSpaceUseCase
 import com.mohsenniazmand.maptracer.domain.usecase.SyncSessionsUseCase
+import com.mohsenniazmand.maptracer.domain.usecase.UploadSpaceImageUseCase
 import com.mohsenniazmand.maptracer.domain.usecase.ViewSpaceUseCase
 import com.mohsenniazmand.maptracer.service.ForegroundService
+import com.mohsenniazmand.maptracer.util.ImageHelper
 import com.mohsenniazmand.maptracer.util.ResultBody
 import com.mohsenniazmand.maptracer.util.SecureStorage
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -46,6 +55,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.asRequestBody
 import javax.inject.Inject
 
 @SuppressLint("SuspiciousIndentation")
@@ -65,10 +77,13 @@ class SpaceViewModel @Inject constructor(
     private val getUserSessionsUseCase: GetUserSessionsUseCase,
     private val syncSessionsUseCase: SyncSessionsUseCase,
     private val deleteAllSessionsUseCase: DeleteAllSessionsUseCase,
+    private val uploadSpaceImageUseCase: UploadSpaceImageUseCase,
+    private val deleteSpaceImageUseCase: DeleteSpaceImageUseCase,
     private val getToken: GetTokenUseCase,
     private val socketManager: SocketManager,
     val secureStorage: SecureStorage,
-    private val application: Application
+    private val application: Application,
+    private val imageHelper: ImageHelper
 ) : ViewModel() {
 
 
@@ -140,6 +155,23 @@ class SpaceViewModel @Inject constructor(
 
     private val _pendingJoinRequestsState = MutableStateFlow<ResultBody<List<JoinRequest>>?>(null)
     val pendingJoinRequestsState: StateFlow<ResultBody<List<JoinRequest>>?> get() = _pendingJoinRequestsState
+
+    // Space image upload/delete states
+    var _pickedImageUri = MutableStateFlow<Uri?>(null)
+    val pickedImageUri: StateFlow<Uri?> get() = _pickedImageUri
+
+    private val _croppedImageUri = MutableStateFlow<Uri?>(null)
+    val croppedImageUri: StateFlow<Uri?> get() = _croppedImageUri
+
+    private val _uploadSpaceImageResult = MutableStateFlow<ResultBody<UploadSpaceImageResponse>?>(null)
+    val uploadSpaceImageResult: StateFlow<ResultBody<UploadSpaceImageResponse>?> get() = _uploadSpaceImageResult
+
+    private val _deleteSpaceImageResult = MutableStateFlow<ResultBody<CommonResponse>?>(null)
+    val deleteSpaceImageResult: StateFlow<ResultBody<CommonResponse>?> get() = _deleteSpaceImageResult
+
+    private lateinit var pickImageLauncher: ActivityResultLauncher<String>
+    private lateinit var takePictureLauncher: ActivityResultLauncher<Uri>
+    private lateinit var uCropResultLauncher: ActivityResultLauncher<Intent>
 
 
     init {
@@ -501,6 +533,111 @@ class SpaceViewModel @Inject constructor(
             viewModelScope.launch {
                 _pendingJoinRequestsState.value = ResultBody.Loading
                 _pendingJoinRequestsState.value = getPendingJoinRequestsUseCase.invoke(spaceId.value)
+            }
+        }
+    }
+
+    // Space image functions
+    fun initLaunchers(
+        pickImageLauncher: ActivityResultLauncher<String>,
+        takePictureLauncher: ActivityResultLauncher<Uri>,
+        uCropResultLauncher: ActivityResultLauncher<Intent>
+    ) {
+        this.pickImageLauncher = pickImageLauncher
+        this.takePictureLauncher = takePictureLauncher
+        this.uCropResultLauncher = uCropResultLauncher
+    }
+
+    fun onPickImage() {
+        pickImageLauncher.launch("image/*")
+    }
+
+    fun onTakePicture(photoUri: Uri) {
+        takePictureLauncher.launch(photoUri)
+    }
+
+    fun onCropImage(uri: Uri, context: Activity) {
+        val intent = imageHelper.createCropIntent(uri, context)
+        uCropResultLauncher.launch(intent)
+    }
+
+    fun createImageUri(): Uri {
+        return imageHelper.createImageUri()
+    }
+
+    fun uploadSpaceImage(uri: Uri, context: Context) {
+        viewModelScope.launch {
+            try {
+                _uploadSpaceImageResult.value = ResultBody.Loading
+                
+                val compressedFile = imageHelper.compressImage(uri)
+                if (compressedFile == null) {
+                    _uploadSpaceImageResult.value = ResultBody.Error(
+                        Throwable(context.getString(R.string.image_compression_error)),
+                        context.getString(R.string.image_compression_error),
+                        -1
+                    )
+                    return@launch
+                }
+                
+                if (!imageHelper.validateFileSize(compressedFile)) {
+                    _uploadSpaceImageResult.value = ResultBody.Error(
+                        Throwable(context.getString(R.string.file_too_large_error)),
+                        context.getString(R.string.file_too_large_error),
+                        -1
+                    )
+                    compressedFile.delete()
+                    return@launch
+                }
+                
+                val requestBody = compressedFile.asRequestBody("image/jpeg".toMediaTypeOrNull())
+                val part = MultipartBody.Part.createFormData("image", compressedFile.name, requestBody)
+                
+                val currentSpaceId = spaceId.value
+                if (currentSpaceId != -1) {
+                    val response = uploadSpaceImageUseCase(currentSpaceId, part)
+                    _uploadSpaceImageResult.value = response
+                    compressedFile.delete()
+                } else {
+                    _uploadSpaceImageResult.value = ResultBody.Error(
+                        Throwable(context.getString(R.string.space_id_not_available)),
+                        context.getString(R.string.space_id_not_available),
+                        -1
+                    )
+                    compressedFile.delete()
+                }
+            } catch (e: Exception) {
+                _uploadSpaceImageResult.value = ResultBody.Error(
+                    e,
+                    context.getString(R.string.upload_image_error) + ": ${e.message}",
+                    -1
+                )
+            }
+        }
+    }
+
+    fun deleteSpaceImage(context: Context) {
+        viewModelScope.launch {
+            try {
+                _deleteSpaceImageResult.value = ResultBody.Loading
+                
+                val currentSpaceId = spaceId.value
+                if (currentSpaceId != -1) {
+                    val response = deleteSpaceImageUseCase(currentSpaceId)
+                    _deleteSpaceImageResult.value = response
+                } else {
+                    _deleteSpaceImageResult.value = ResultBody.Error(
+                        Throwable(context.getString(R.string.space_id_not_available)),
+                        context.getString(R.string.space_id_not_available),
+                        -1
+                    )
+                }
+            } catch (e: Exception) {
+                _deleteSpaceImageResult.value = ResultBody.Error(
+                    e,
+                    context.getString(R.string.upload_image_error) + ": ${e.message}",
+                    -1
+                )
             }
         }
     }

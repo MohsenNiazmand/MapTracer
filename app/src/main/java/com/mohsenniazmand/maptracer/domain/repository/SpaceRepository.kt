@@ -8,8 +8,10 @@ import com.mohsenniazmand.maptracer.data.model.MovementSession
 import com.mohsenniazmand.maptracer.data.model.PaginatedResponse
 import com.mohsenniazmand.maptracer.data.model.Space
 import com.mohsenniazmand.maptracer.data.model.SyncSessionsResponse
+import com.mohsenniazmand.maptracer.data.model.UploadSpaceImageResponse
 import com.mohsenniazmand.maptracer.data.model.User
 import com.mohsenniazmand.maptracer.util.ResultBody
+import okhttp3.MultipartBody
 
 interface SpaceRepository {
     suspend fun createSpace(name:String, password:String): ResultBody<Space>
@@ -26,4 +28,6 @@ interface SpaceRepository {
     suspend fun getUserSessions(userId: Int): ResultBody<GetSessionsResponse>
     suspend fun syncSessions(session: MovementSession): ResultBody<SyncSessionsResponse>
     suspend fun deleteAllSessions()
+    suspend fun uploadSpaceImage(spaceId: Int, image: MultipartBody.Part): ResultBody<UploadSpaceImageResponse>
+    suspend fun deleteSpaceImage(spaceId: Int): ResultBody<CommonResponse>
 }

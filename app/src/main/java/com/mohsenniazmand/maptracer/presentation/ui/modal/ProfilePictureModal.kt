@@ -49,7 +49,7 @@ fun ProfilePictureModal(userViewModel: UserViewModel, hasProfile: Boolean, onDis
         onPermissionGranted = {
 
             onDismiss()
-            val photoUri = userViewModel.createImageUri(mContext)
+            val photoUri = userViewModel.createImageUri()
             userViewModel._pickedImageUri.value = photoUri
             userViewModel.onTakePicture(photoUri)
 
@@ -96,7 +96,7 @@ fun ProfilePictureModal(userViewModel: UserViewModel, hasProfile: Boolean, onDis
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = stringResource(R.string.update_profile_picture),
+                            text = stringResource(R.string.change_image),
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -129,7 +129,7 @@ fun ProfilePictureModal(userViewModel: UserViewModel, hasProfile: Boolean, onDis
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = stringResource(R.string.remove_profile),
+                            text = stringResource(R.string.remove_image),
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }

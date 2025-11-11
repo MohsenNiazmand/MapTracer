@@ -16,9 +16,18 @@ val softBlue = Color(0xFFBBDEFB)
 val offWhite = Color(0xFFFDFDFD)
 
 
+val neutral10 = Color(0xFFFAFAFA)
 val neutral50 = Color(0xFFF5F5F5)
+val neutral100 = Color(0xFFE0E0E0)
+val neutral200 = Color(0xFFCCCCCC)
+val neutral300 = Color(0xFFB3B3B3)
+val neutral400 = Color(0xFF999999)
+val neutral500 = Color(0xFF7F7F7F)
+val neutral600 = Color(0xFF666666)
+val neutral700 = Color(0xFF4D4D4D)
+val neutral800 = Color(0xFF333333)
+val neutral900 = Color(0xFF1A1A1A)
 
-val neutral100 = Color(0xFFECECEC)
 
 // Accent (Cyan/Teal)
 val cyanAccent = Color(0xFF00BCD4)

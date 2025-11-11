@@ -1,12 +1,15 @@
 package com.mohsenniazmand.maptracer.data.remote
 
 
+import com.mohsenniazmand.maptracer.data.model.AppVersion
 import com.mohsenniazmand.maptracer.data.model.CommonResponse
 import com.mohsenniazmand.maptracer.data.model.ConfirmationCodeRequest
 import com.mohsenniazmand.maptracer.data.model.ConfirmationCodeResponse
 import com.mohsenniazmand.maptracer.data.model.CreateSpaceRequest
 import com.mohsenniazmand.maptracer.data.model.ForgotPasswordRequest
 import com.mohsenniazmand.maptracer.data.model.ForgotPasswordResponse
+import com.mohsenniazmand.maptracer.data.model.GetSessionsResponse
+import com.mohsenniazmand.maptracer.data.model.JoinRequest
 import com.mohsenniazmand.maptracer.data.model.JoinSpaceRequest
 import com.mohsenniazmand.maptracer.data.model.LoginResponse
 import com.mohsenniazmand.maptracer.data.model.ManageMembersBody
@@ -15,16 +18,14 @@ import com.mohsenniazmand.maptracer.data.model.PaginatedResponse
 import com.mohsenniazmand.maptracer.data.model.RefreshTokenResponse
 import com.mohsenniazmand.maptracer.data.model.ResetPasswordRequest
 import com.mohsenniazmand.maptracer.data.model.ResetPasswordResponse
-import com.mohsenniazmand.maptracer.data.model.AppVersion
 import com.mohsenniazmand.maptracer.data.model.SignInRequest
 import com.mohsenniazmand.maptracer.data.model.SignUpRequest
 import com.mohsenniazmand.maptracer.data.model.Space
-import com.mohsenniazmand.maptracer.data.model.UploadProfileResponse
-import com.mohsenniazmand.maptracer.data.model.User
-import com.mohsenniazmand.maptracer.data.model.JoinRequest
-import com.mohsenniazmand.maptracer.data.model.GetSessionsResponse
 import com.mohsenniazmand.maptracer.data.model.SyncSessionsRequest
 import com.mohsenniazmand.maptracer.data.model.SyncSessionsResponse
+import com.mohsenniazmand.maptracer.data.model.UploadProfileImageResponse
+import com.mohsenniazmand.maptracer.data.model.UploadSpaceImageResponse
+import com.mohsenniazmand.maptracer.data.model.User
 import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.Body
@@ -68,7 +69,7 @@ interface ApiService {
     @POST("user/upload-profile-picture")
     suspend fun uploadPicture(
         @Part("id") userId: Int, @Part image: MultipartBody.Part
-    ): Response<UploadProfileResponse>
+    ): Response<UploadProfileImageResponse>
 
 
     @DELETE("user/delete-profile-picture")
@@ -103,6 +104,17 @@ interface ApiService {
     @POST("spaces/{id}/manage")
     suspend fun manageSpace(@Path("id") spaceId: Int,@Body body: ManageMembersBody) : Response<ManageUserSpaceResponse>
 
+    @Multipart
+    @POST("spaces/{id}/upload-image")
+    suspend fun uploadSpaceImage(
+        @Path("id") spaceId: Int,
+        @Part image: MultipartBody.Part
+    ): Response<UploadSpaceImageResponse>
+
+    @DELETE("spaces/{id}/delete-image")
+    suspend fun deleteSpaceImage(
+        @Path("id") spaceId: Int
+    ): Response<CommonResponse>
 
     @GET("spaces/view-space/{id}")
     suspend fun viewSpace(@Path("id") spaceId: Int) : Response<Space>

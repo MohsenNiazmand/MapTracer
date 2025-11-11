@@ -3,17 +3,13 @@ package com.mohsenniazmand.maptracer.presentation.viewmodel
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.net.Uri
-import android.os.Environment
 import androidx.activity.result.ActivityResultLauncher
-import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mohsenniazmand.maptracer.R
 import com.mohsenniazmand.maptracer.data.model.CommonResponse
-import com.mohsenniazmand.maptracer.data.model.UploadProfileResponse
+import com.mohsenniazmand.maptracer.data.model.UploadProfileImageResponse
 import com.mohsenniazmand.maptracer.data.model.User
 import com.mohsenniazmand.maptracer.domain.repository.SettingsRepository
 import com.mohsenniazmand.maptracer.domain.usecase.DeleteUserProfileUseCase
@@ -23,9 +19,9 @@ import com.mohsenniazmand.maptracer.domain.usecase.GetUserUseCase
 import com.mohsenniazmand.maptracer.domain.usecase.InsertUserUseCase
 import com.mohsenniazmand.maptracer.domain.usecase.UpdateUserUseCase
 import com.mohsenniazmand.maptracer.domain.usecase.UploadUserProfileUseCase
+import com.mohsenniazmand.maptracer.util.ImageHelper
 import com.mohsenniazmand.maptracer.util.ResultBody
 import com.mohsenniazmand.maptracer.util.SecureStorage
-import com.yalantis.ucrop.UCrop
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,11 +29,6 @@ import kotlinx.coroutines.launch
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
-import java.io.File
-import java.io.FileOutputStream
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import javax.inject.Inject
 
 
@@ -51,7 +42,8 @@ class UserViewModel @Inject constructor(
     private val uploadUserProfileUseCase: UploadUserProfileUseCase,
     private val deleteUserProfileUseCase: DeleteUserProfileUseCase,
     private val secureStorage: SecureStorage,
-    private val settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository,
+    private val imageHelper: ImageHelper
 ) : ViewModel() {
 
     val currentLanguage: StateFlow<String> = settingsRepository.currentLanguage
@@ -72,8 +64,8 @@ class UserViewModel @Inject constructor(
     private val _croppedImageUri = MutableStateFlow<Uri?>(null)
     val croppedImageUri: StateFlow<Uri?> get() = _croppedImageUri
 
-    private val _uploadResult = MutableStateFlow<ResultBody<UploadProfileResponse>?>(null)
-    val uploadResult: StateFlow<ResultBody<UploadProfileResponse>?> get() = _uploadResult
+    private val _uploadResult = MutableStateFlow<ResultBody<UploadProfileImageResponse>?>(null)
+    val uploadResult: StateFlow<ResultBody<UploadProfileImageResponse>?> get() = _uploadResult
 
     private val _deleteResult = MutableStateFlow<ResultBody<CommonResponse>?>(null) // Add this line
     val deleteResult: StateFlow<ResultBody<CommonResponse>?> get() = _deleteResult
@@ -123,66 +115,12 @@ class UserViewModel @Inject constructor(
     }
 
     fun onCropImage(uri: Uri, context: Activity) {
-        val options = UCrop.Options().apply {
-            setCompressionQuality(85)
-            withAspectRatio(1f, 1f)
-            setFreeStyleCropEnabled(false)
-            setHideBottomControls(false)
-            setShowCropGrid(true)
-            setShowCropFrame(true)
-        }
-        
-        val destinationUri = Uri.fromFile(createTempFile(context))
-        val intent = UCrop.of(uri, destinationUri)
-            .withOptions(options)
-            .getIntent(context)
+        val intent = imageHelper.createCropIntent(uri, context)
         uCropResultLauncher.launch(intent)
     }
 
-    fun createImageUri(context: Context): Uri {
-        val timeStamp: String =
-            SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
-        val storageDir: File? = context.getExternalFilesDir(Environment.DIRECTORY_PICTURES)
-        val file = File.createTempFile("JPEG_${timeStamp}_", ".jpg", storageDir)
-        return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-    }
-
-    private fun createTempFile(context: Context): File {
-        val timeStamp: String =
-            SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
-        val storageDir: File? = context.cacheDir
-        return File.createTempFile("JPEG_${timeStamp}_", ".jpg", storageDir)
-    }
-
-    private fun compressImage(uri: Uri, context: Context): File? {
-        return try {
-            val inputStream = context.contentResolver.openInputStream(uri)
-            val originalBitmap = BitmapFactory.decodeStream(inputStream)
-            inputStream?.close()
-
-            val maxSize = 1024
-            val ratio = Math.min(
-                maxSize.toFloat() / originalBitmap.width,
-                maxSize.toFloat() / originalBitmap.height
-            )
-            
-            val newWidth = (originalBitmap.width * ratio).toInt()
-            val newHeight = (originalBitmap.height * ratio).toInt()
-
-            val resizedBitmap = Bitmap.createScaledBitmap(originalBitmap, newWidth, newHeight, true)
-            
-            val compressedFile = createTempFile(context)
-            val outputStream = FileOutputStream(compressedFile)
-            resizedBitmap.compress(Bitmap.CompressFormat.JPEG, 85, outputStream)
-            outputStream.close()
-            
-            originalBitmap.recycle()
-            resizedBitmap.recycle()
-            
-            compressedFile
-        } catch (e: Exception) {
-            null
-        }
+    fun createImageUri(): Uri {
+        return imageHelper.createImageUri()
     }
 
     fun uploadImage(uri: Uri, context: Context) {
@@ -190,7 +128,7 @@ class UserViewModel @Inject constructor(
             try {
                 _uploadResult.value = ResultBody.Loading
                 
-                val compressedFile = compressImage(uri, context)
+                val compressedFile = imageHelper.compressImage(uri)
                 if (compressedFile == null) {
                     _uploadResult.value = ResultBody.Error(
                         Throwable(context.getString(R.string.image_compression_error)),
@@ -200,8 +138,7 @@ class UserViewModel @Inject constructor(
                     return@launch
                 }
                 
-                val fileSizeInMB = compressedFile.length() / (1024 * 1024)
-                if (fileSizeInMB > 5) {
+                if (!imageHelper.validateFileSize(compressedFile)) {
                     _uploadResult.value = ResultBody.Error(
                         Throwable(context.getString(R.string.file_too_large_error)),
                         context.getString(R.string.file_too_large_error),

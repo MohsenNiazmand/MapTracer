@@ -2,7 +2,7 @@ package com.mohsenniazmand.maptracer.data.repository
 
 import com.mohsenniazmand.maptracer.data.dao.UserDao
 import com.mohsenniazmand.maptracer.data.model.CommonResponse
-import com.mohsenniazmand.maptracer.data.model.UploadProfileResponse
+import com.mohsenniazmand.maptracer.data.model.UploadProfileImageResponse
 import com.mohsenniazmand.maptracer.data.model.User
 import com.mohsenniazmand.maptracer.data.remote.ApiService
 import com.mohsenniazmand.maptracer.domain.repository.UserRepository
@@ -35,7 +35,7 @@ class UserRepositoryImpl @Inject constructor(
     override suspend fun uploadUserProfile(
         id: Int,
         profile: MultipartBody.Part
-    ): ResultBody<UploadProfileResponse>? {
+    ): ResultBody<UploadProfileImageResponse>? {
         return try {
             val response = apiService.uploadPicture(id, profile)
             ErrorHandler.handle(response)

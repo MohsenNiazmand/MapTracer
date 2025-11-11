@@ -1,10 +1,15 @@
 package com.mohsenniazmand.maptracer.presentation.ui.pages
 
 import android.annotation.SuppressLint
+import android.app.Activity
+import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,18 +22,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.IconButton
 import androidx.compose.material.LinearProgressIndicator
 import androidx.compose.material.TopAppBar
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ExitToApp
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -65,8 +66,10 @@ import coil.transform.CircleCropTransformation
 import com.mohsenniazmand.maptracer.R
 import com.mohsenniazmand.maptracer.data.model.ManageUserSpaceResponse
 import com.mohsenniazmand.maptracer.data.model.Space
+import com.mohsenniazmand.maptracer.data.model.UploadSpaceImageResponse
 import com.mohsenniazmand.maptracer.data.model.User
 import com.mohsenniazmand.maptracer.presentation.ui.dialogs.MapTracerWarningDialog
+import com.mohsenniazmand.maptracer.presentation.ui.modal.SpacePictureModal
 import com.mohsenniazmand.maptracer.presentation.ui.theme.cyanAccent
 import com.mohsenniazmand.maptracer.presentation.ui.theme.offWhite
 import com.mohsenniazmand.maptracer.presentation.ui.theme.successGreen
@@ -74,6 +77,7 @@ import com.mohsenniazmand.maptracer.presentation.viewmodel.SpaceViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
 import com.mohsenniazmand.maptracer.util.ResultBody
 import com.mohsenniazmand.maptracer.util.supportWideScreen
+import com.yalantis.ucrop.UCrop
 import java.util.Locale
 
 
@@ -93,6 +97,7 @@ fun ConnectedSpaceScreen(
     val (removeDialog, setRemoveDialogVisible) = remember { mutableStateOf(false) }
     var selectedMember by remember { mutableStateOf<User?>(null) }
     var spaceName by remember { mutableStateOf("") }
+    var currentSpace by remember { mutableStateOf<Space?>(null) }
 
 
     val currentSpaceState by spaceViewModel.spaceInfoState.collectAsState()
@@ -104,7 +109,119 @@ fun ConnectedSpaceScreen(
     val manageStateApi by spaceViewModel.manageState.collectAsState()
     val activeUsersList by spaceViewModel.activeUsers.collectAsState(initial = emptyList())
 
+    var showSpacePictureModalSheet by remember { mutableStateOf(false) }
+    if (showSpacePictureModalSheet) {
+        SpacePictureModal(
+            spaceViewModel = spaceViewModel,
+            hasImage = (currentSpace?.imageUrl != null)
+        ) {
+            showSpacePictureModalSheet = false
+        }
+    }
 
+    val activity = mContext as Activity
+
+    // Launchers for space image selection and cropping
+    val pickImageLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+            uri?.let {
+                spaceViewModel.onCropImage(it, activity)
+            }
+        }
+
+    val takePictureLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success: Boolean ->
+            if (success) {
+                spaceViewModel.pickedImageUri.value?.let {
+                    spaceViewModel.onCropImage(it, activity)
+                }
+            }
+        }
+
+    val uCropResultLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            result.data?.let { intent ->
+                val resultUri = UCrop.getOutput(intent)
+                resultUri?.let { uri ->
+                    spaceViewModel.uploadSpaceImage(uri, mContext)
+                }
+            }
+        } else if (result.resultCode == UCrop.RESULT_ERROR) {
+            val cropError = UCrop.getError(result.data!!)
+            cropError?.printStackTrace()
+        }
+    }
+
+    // Initialize launchers in ViewModel
+    LaunchedEffect(Unit) {
+        spaceViewModel.initLaunchers(pickImageLauncher, takePictureLauncher, uCropResultLauncher)
+    }
+
+    // Observe upload and delete results
+    val uploadSpaceImageResult by spaceViewModel.uploadSpaceImageResult.collectAsState()
+    val deleteSpaceImageResult by spaceViewModel.deleteSpaceImageResult.collectAsState()
+
+    // Handle upload result
+    when (uploadSpaceImageResult) {
+        is ResultBody.Loading -> {
+            LaunchedEffect(Unit) {
+                stateLoading = true
+            }
+        }
+
+        is ResultBody.Success -> {
+            LaunchedEffect(key1 = uploadSpaceImageResult) {
+                stateLoading = false
+                val result = uploadSpaceImageResult as ResultBody.Success<UploadSpaceImageResponse>
+                currentSpace = currentSpace?.copy(imageUrl = result.data.imageUrl)
+            }
+        }
+
+        is ResultBody.Error -> {
+            LaunchedEffect(key1 = uploadSpaceImageResult) {
+                stateLoading = false
+                Toast.makeText(
+                    mContext,
+                    "Error: ${(uploadSpaceImageResult as ResultBody.Error).message}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+        null -> {}
+    }
+
+    // Handle delete result
+    when (deleteSpaceImageResult) {
+        is ResultBody.Loading -> {
+            LaunchedEffect(Unit) {
+                stateLoading = true
+            }
+        }
+
+        is ResultBody.Success -> {
+            LaunchedEffect(key1 = deleteSpaceImageResult) {
+                stateLoading = false
+                // Update current space to remove image URL
+                currentSpace = currentSpace?.copy(imageUrl = null)
+            }
+        }
+
+        is ResultBody.Error -> {
+            LaunchedEffect(key1 = deleteSpaceImageResult) {
+                stateLoading = false
+                Toast.makeText(
+                    mContext,
+                    "Error: ${(deleteSpaceImageResult as ResultBody.Error).message}",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+        null -> {}
+    }
 
     LaunchedEffect(key1 = leaveSpaceStateSocket?.timestamp) {
         leaveSpaceStateSocket?.let {
@@ -248,6 +365,9 @@ fun ConnectedSpaceScreen(
                         members = it
                     }
                 }
+                currentSpace =
+                    (currentSpaceState as ResultBody.Success<Space>).data
+
             }
 
         }
@@ -278,49 +398,72 @@ fun ConnectedSpaceScreen(
                 modifier = Modifier.height(56.dp),
                 title = {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            IconButton(
-                                onClick = { setLeaveDialogVisible(true) },
-                                modifier = Modifier.size(56.dp)
-                            ) {
-                                Icon(
-                                    Icons.AutoMirrored.Filled.ExitToApp,
-                                    contentDescription = stringResource(R.string.item),
-                                    tint = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-
-                            IconButton(
-                                onClick = {
-                                    spaceViewModel.getSpaceInfo()
-                                    val userRole = (userState as? ResultBody.Success<User?>)?.data?.role
-                                    if (userRole == "owner") {
-                                        spaceViewModel.getPendingJoinRequests()
-                                    }
-                                },
-                                modifier = Modifier.size(56.dp)
-                            ) {
-                                Icon(
-                                    Icons.Filled.Refresh,
-                                    contentDescription = "Refresh space",
-                                    tint = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
+                            SpacePicture(imageUrl = currentSpace?.imageUrl, onClick = {
+                                if ((userViewModel.userId == spaceViewModel.ownerId)) {
+                                    showSpacePictureModalSheet = true
+                                }
+                            })
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = spaceName,
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
                         }
 
-                        Text(
-                            text = spaceName,
-                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(end = 16.dp)
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+
+                            Box(
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .clickable {
+                                        spaceViewModel.getSpaceInfo()
+                                        val userRole =
+                                            (userState as? ResultBody.Success<User?>)?.data?.role
+                                        if (userRole == "owner") {
+                                            spaceViewModel.getPendingJoinRequests()
+                                        }
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Image(
+                                    painter = painterResource(id = R.drawable.sync),
+                                    contentDescription = "Refresh space",
+                                    modifier = Modifier.size(24.dp),
+                                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
+                                )
+                            }
+
+                            Spacer(Modifier.width(4.dp))
+
+                            Box(
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .clickable { setLeaveDialogVisible(true) },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Image(
+                                    painter = painterResource(id = R.drawable.exit),
+                                    contentDescription = stringResource(R.string.item),
+                                    modifier = Modifier.size(24.dp),
+                                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
+                                )
+                            }
+
+                        }
+
+
                     }
                 },
                 backgroundColor = offWhite,
@@ -341,7 +484,11 @@ fun ConnectedSpaceScreen(
                         .padding(bottom = 40.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    if (stateLoading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    if (stateLoading) LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) else Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(4.dp)
+                    )
 
 
                     if (leaveDialog) MapTracerWarningDialog(
@@ -382,27 +529,15 @@ fun ConnectedSpaceScreen(
                     )
 
 
-//            Button(onClick = {
-//                spaceViewModel.connectSocket()
-//            }) {
-//                Text(text = "Connect")
-//            }
-//
-//            Button(onClick = {
-//                spaceViewModel.disconnectSocket()
-//            }) {
-//                Text(text = "DisConnect")
-//            }
 
 
-                    Spacer(modifier = Modifier.height(8.dp))
 
 
                     LazyVerticalGrid(
                         columns = GridCells.Fixed(3),
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        contentPadding = PaddingValues(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.fillMaxSize()
                     ) {
                         items(members.sortedByDescending { it.id == userViewModel.userId }) { member ->

@@ -8,9 +8,11 @@ import com.mohsenniazmand.maptracer.data.model.MovementSession
 import com.mohsenniazmand.maptracer.data.model.PaginatedResponse
 import com.mohsenniazmand.maptracer.data.model.Space
 import com.mohsenniazmand.maptracer.data.model.SyncSessionsResponse
+import com.mohsenniazmand.maptracer.data.model.UploadSpaceImageResponse
 import com.mohsenniazmand.maptracer.data.model.User
 import com.mohsenniazmand.maptracer.domain.repository.SpaceRepository
 import com.mohsenniazmand.maptracer.util.ResultBody
+import okhttp3.MultipartBody
 import javax.inject.Inject
 
 class CreateSpaceUseCase @Inject constructor(private val repository: SpaceRepository) {
@@ -108,5 +110,17 @@ class SyncSessionsUseCase @Inject constructor(private val repository: SpaceRepos
 class DeleteAllSessionsUseCase @Inject constructor(private val repository: SpaceRepository) {
     suspend operator fun invoke() {
         return repository.deleteAllSessions()
+    }
+}
+
+class UploadSpaceImageUseCase @Inject constructor(private val repository: SpaceRepository) {
+    suspend operator fun invoke(spaceId: Int, image: MultipartBody.Part): ResultBody<UploadSpaceImageResponse> {
+        return repository.uploadSpaceImage(spaceId, image)
+    }
+}
+
+class DeleteSpaceImageUseCase @Inject constructor(private val repository: SpaceRepository) {
+    suspend operator fun invoke(spaceId: Int): ResultBody<CommonResponse> {
+        return repository.deleteSpaceImage(spaceId)
     }
 }

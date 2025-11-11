@@ -150,7 +150,7 @@ dependencies {
     implementation ("androidx.security:security-crypto:1.1.0-alpha07")
 
     //image loading
-    implementation ("io.coil-kt:coil-compose:2.1.0")
+    implementation ("io.coil-kt:coil-compose:2.7.0")
 
 
     //cropper

@@ -109,6 +109,7 @@
     <string name="image_compression_error">خطا در فشرده‌سازی تصویر</string>
     <string name="file_too_large_error">فایل خیلی بزرگ است. حداکثر اندازه مجاز 5 مگابایت است.</string>
     <string name="user_id_not_available">شناسه کاربر در دسترس نیست</string>
+    <string name="space_id_not_available">شناسه فضا در دسترس نیست</string>
     <string name="update_available_message">نسخه جدیدی از اپلیکیشن در دسترس است. لطفاً برای دریافت آخرین ویژگی‌ها و بهبودها به‌روزرسانی کنید.</string>
     <string name="version_info">نسخه: %1$s</string>
     <string name="file_size">حجم فایل: %1$s</string>
@@ -131,8 +132,8 @@
     <string name="passwords_are_not_equal">رمزهای عبور یکسان نیستند</string>
     <string name="successfully_registered">ثبت‌نام با موفقیت انجام شد</string>
     <string name="both_name_and_password_are_required_to_create_a_space">برای ایجاد یک فضا، نام و رمز عبور هر دو الزامی هستند!</string>
-    <string name="remove_profile">حذف پروفایل</string>
-    <string name="update_profile_picture">به‌روزرسانی تصویر پروفایل</string>
+    <string name="remove_image">حذف تصویر</string>
+    <string name="change_image">تغییر تصویر</string>
     <string name="you_can_create_a_new_space_or_join_existing_spaces">می‌توانید یک فضای جدید ایجاد کنید یا به فضاهای موجود بپیوندید</string>
     <string name="are_you_sure_to_remove_the_space_and_leave">آیا مطمئن هستید که می‌خواهید فضا را حذف کرده و ترک کنید؟</string>
     <string name="are_you_sure_to_leave_this_space">آیا مطمئن هستید که می‌خواهید این فضا را ترک کنید؟</string>

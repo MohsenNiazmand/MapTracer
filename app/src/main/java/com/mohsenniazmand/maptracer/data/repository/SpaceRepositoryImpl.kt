@@ -14,12 +14,14 @@ import com.mohsenniazmand.maptracer.data.model.PendingSession
 import com.mohsenniazmand.maptracer.data.model.Space
 import com.mohsenniazmand.maptracer.data.model.SyncSessionsRequest
 import com.mohsenniazmand.maptracer.data.model.SyncSessionsResponse
+import com.mohsenniazmand.maptracer.data.model.UploadSpaceImageResponse
 import com.mohsenniazmand.maptracer.data.model.User
 import com.mohsenniazmand.maptracer.data.remote.ApiService
 import com.mohsenniazmand.maptracer.domain.repository.SpaceRepository
 import com.mohsenniazmand.maptracer.util.ErrorHandler
 import com.mohsenniazmand.maptracer.util.ResultBody
 import com.mohsenniazmand.maptracer.util.SecureStorage
+import okhttp3.MultipartBody
 import javax.inject.Inject
 
 class SpaceRepositoryImpl @Inject constructor(
@@ -279,5 +281,22 @@ class SpaceRepositoryImpl @Inject constructor(
         dao.insertAll(pendingSessions)
     }
 
+    override suspend fun uploadSpaceImage(spaceId: Int, image: MultipartBody.Part): ResultBody<UploadSpaceImageResponse> {
+        return try {
+            val response = apiService.uploadSpaceImage(spaceId, image)
+            ErrorHandler.handle(response)
+        } catch (e: Throwable) {
+            ErrorHandler.handle(e)
+        }
+    }
+
+    override suspend fun deleteSpaceImage(spaceId: Int): ResultBody<CommonResponse> {
+        return try {
+            val response = apiService.deleteSpaceImage(spaceId)
+            ErrorHandler.handle(response)
+        } catch (e: Throwable) {
+            ErrorHandler.handle(e)
+        }
+    }
 
 }
