@@ -68,6 +68,7 @@ import com.mohsenniazmand.maptracer.util.LocationServicesWarningDialog
 import com.mohsenniazmand.maptracer.util.PermissionBox
 import com.mohsenniazmand.maptracer.util.PowerManagementUtil
 import com.mohsenniazmand.maptracer.util.ResultBody
+import com.mohsenniazmand.maptracer.util.getCurrentLocation
 
 @Composable
 fun MainScreen(
@@ -313,6 +314,8 @@ fun MaterialPage(
                 if (acceptMemberState!!.userId == userViewModel.userId) {
                     spaceViewModel.getSpaceInfo()
                 }
+                getCurrentLocation(mContext){}
+
             }
         }
     }

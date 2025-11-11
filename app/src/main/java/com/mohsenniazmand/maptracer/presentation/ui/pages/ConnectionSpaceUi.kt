@@ -7,16 +7,16 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.LinearProgressIndicator
 import androidx.compose.material.TopAppBar
@@ -45,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.mohsenniazmand.maptracer.R
@@ -59,6 +60,7 @@ import com.mohsenniazmand.maptracer.presentation.viewmodel.SpaceViewModel
 import com.mohsenniazmand.maptracer.presentation.viewmodel.UserViewModel
 import com.mohsenniazmand.maptracer.util.PermissionBox
 import com.mohsenniazmand.maptracer.util.ResultBody
+import com.mohsenniazmand.maptracer.util.getCurrentLocation
 import com.mohsenniazmand.maptracer.util.supportWideScreen
 
 
@@ -72,7 +74,8 @@ fun ConnectionSpaceScreen(
         Manifest.permission.POST_NOTIFICATIONS,
         Manifest.permission.FOREGROUND_SERVICE,
         Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-    )
+
+        )
 
     PermissionBox(
         permissions =
@@ -89,7 +92,8 @@ fun ConnectionSpaceScreen(
                         Manifest.permission.ACCESS_COARSE_LOCATION,
                         Manifest.permission.ACCESS_FINE_LOCATION,
                         Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                    ) ) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
+
+                        ) ) + (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) highApiPermission else listOf()),
         onGranted = {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 PermissionBox(permissions =listOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION)) {
@@ -157,7 +161,8 @@ fun ConnectionSpaceUi(
 
     val spacesState by spaceViewModel.spacesListState.collectAsState()
     val spacesList = remember { mutableStateListOf<Space>() }
-    val lazyListState = rememberLazyListState()
+    val lazyGridState = rememberLazyGridState()
+
     LaunchedEffect(spacesState) {
         when (val result = spacesState) {
             is ResultBody.Success -> {
@@ -185,8 +190,8 @@ fun ConnectionSpaceUi(
     }
 
 
-    LaunchedEffect(lazyListState) {
-        snapshotFlow { lazyListState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
+    LaunchedEffect(lazyGridState) {
+        snapshotFlow { lazyGridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
             .collect { lastVisibleItemIndex ->
                 if (spacesState is ResultBody.Success<*>) {
                     if (lastVisibleItemIndex != null && lastVisibleItemIndex >= spacesList.size - 1 && (spacesState !is ResultBody.Loading)) {
@@ -195,8 +200,6 @@ fun ConnectionSpaceUi(
                 }
             }
     }
-
-
 
 
     LaunchedEffect(Unit) {
@@ -318,6 +321,7 @@ fun ConnectionSpaceUi(
                 userViewModel.fetchUserFromServer()
                 spaceViewModel.getSpaceInfo()
                 spaceViewModel.listenSpaceEvents()
+                getCurrentLocation(mContext){}
                 spaceViewModel.startLocationService(mContext.applicationContext)
             }
         }
@@ -341,22 +345,22 @@ fun ConnectionSpaceUi(
     Scaffold (
         topBar = {
             if (spacesList.isNotEmpty())
-            TopAppBar(
-                modifier = Modifier.height(56.dp),
-                title = {
-                    Box(
-                        modifier = Modifier.fillMaxSize(), // Removed height, let TopAppBar handle it
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = if (spacesList.isNotEmpty()) stringResource(id = R.string.recently_created) else "", // Show title only if list is not empty
-                            style = MaterialTheme.typography.titleLarge,
-                        )
-                    }
-                },
-                backgroundColor = offWhite,
-                elevation = 1.dp
-            )
+                TopAppBar(
+                    modifier = Modifier.height(56.dp),
+                    title = {
+                        Box(
+                            modifier = Modifier.fillMaxSize(), // Removed height, let TopAppBar handle it
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = if (spacesList.isNotEmpty()) stringResource(id = R.string.recently_created) else "", // Show title only if list is not empty
+                                style = MaterialTheme.typography.titleLarge,
+                            )
+                        }
+                    },
+                    backgroundColor = offWhite,
+                    elevation = 1.dp
+                )
         },
 
         content = {paddingValues ->
@@ -375,15 +379,22 @@ fun ConnectionSpaceUi(
                     }
 
                     if (spacesList.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(16.dp)) // Initial spacing before list items
-                        LazyColumn(state = lazyListState, modifier = Modifier.fillMaxSize()) { // Make LazyColumn fill remaining space
+                        Spacer(modifier = Modifier.height(16.dp)) // Initial spacing before grid items
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(3), // Set to 2 columns
+                            state = lazyGridState,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 16.dp), // Added horizontal padding for the grid
+                            verticalArrangement = Arrangement.spacedBy(4.dp), // Spacing between rows
+                            horizontalArrangement = Arrangement.spacedBy(8.dp) // Spacing between columns
+                        ) {
                             items(spacesList) { space ->
                                 SpaceItem(space, onSpaceClick = {
                                     spaceViewModel.clearConnectionStates()
                                     spaceName=space.name
                                     setJoinDialogVisible(true)
                                 })
-                                Spacer(modifier = Modifier.height(16.dp)) // Consistent spacing between items
                             }
 
                             item {
@@ -461,26 +472,34 @@ fun SpaceItem(space: Space,onSpaceClick: () -> Unit) {
         onClick = if (isFull) { {} } else onSpaceClick,
         modifier = Modifier
             .fillMaxWidth()
-            .height(80.dp) // Consistent height
-            .padding(horizontal = 24.dp) // Consistent horizontal padding
-            .padding(vertical = 4.dp) // Small vertical padding to visually separate cards
+            .height(100.dp) // Adjusted height for two lines of text
+            .padding(vertical = 4.dp) // Small vertical padding
     ) {
-        Row(
+        Column( // Changed to Column for vertical alignment
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp), // Padding inside the card
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+                .padding(12.dp), // Padding inside the card
+            horizontalAlignment = Alignment.CenterHorizontally, // Center text horizontally
+            verticalArrangement = Arrangement.Center // Center text vertically
         ) {
+            // First Line: Space Name
             Text(
-                text = stringResource(id = R.string.space) + " : ${space.name}",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface // Consistent text color
+                text = "${space.name}",
+                style = MaterialTheme.typography.titleMedium, // Slightly larger font for name
+                color = MaterialTheme.colorScheme.onSurface, // Consistent text color
+                textAlign = TextAlign.Center,
+                maxLines = 1 // Ensure name stays on one line
             )
 
+            Spacer(modifier = Modifier.height(4.dp)) // Small space between lines
+
+            // Second Line: Members Count
             Text(
-                text = if(isFull) stringResource(R.string.full_capacity) else stringResource(id = R.string.members_count) + " : ${space.membersCount}",
-                style = MaterialTheme.typography.bodyLarge.copy(color = if(isFull) errorRed else MaterialTheme.colorScheme.onSurfaceVariant), // Use onSurfaceVariant for members count color
+                text = if(isFull) stringResource(R.string.full_capacity) else  "${space.membersCount} "+if(space.membersCount==1) stringResource(id = R.string.member) else stringResource(id = R.string.members),
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    color = if(isFull) errorRed else MaterialTheme.colorScheme.onSurfaceVariant // Use errorRed if full
+                ),
+                textAlign = TextAlign.Center,
             )
         }
     }

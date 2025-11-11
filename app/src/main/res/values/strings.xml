@@ -122,6 +122,8 @@
     <string name="recently_created">Recently created</string>
     <string name="space">Space</string>
     <string name="members_count">Members count</string>
+    <string name="member">Member</string>
+    <string name="members">Members</string>
     <string name="request_sent_successfully">Request Sent Successfully</string>
     <string name="passwords_are_not_equal">Passwords are not equal</string>
     <string name="successfully_registered">Successfully Registered</string>
@@ -210,4 +212,33 @@
     <string name="spaces">Spaces</string>
     <string name="your_info">Your info</string>
     <string name="nothing_recorded_yet">Nothing recorded yet!</string>
+    
+    <!-- Activity Recognition Strings -->
+    <string name="activity_driving">Driving</string>
+    <string name="activity_walking">Walking</string>
+    <string name="activity_bicycle">Bicycle</string>
+    <string name="activity_type">Activity Type</string>
+    
+    <!-- Route Info Card Strings -->
+    <string name="session">Route</string>
+    <string name="start">Start</string>
+    <string name="end">End</string>
+    <string name="distance">Distance</string>
+    <string name="duration">Duration</string>
+    <string name="previous_session">Previous Route</string>
+    <string name="next_session">Next Route</string>
+    <string name="close_icon">Close</string>
+    
+    <!-- UserInfoTopModal Strings -->
+    <string name="no_sessions_found">No routes found</string>
+    <string name="error_loading_sessions">Error loading routes: %1$s</string>
+    <string name="load_sessions">Load Routes</string>
+    
+    <!-- MapScreen Strings -->
+    <string name="my_info">My Info</string>
+    <string name="pending_sessions">Pending Routes</string>
+    <string name="pending_sessions_count">Pending Routes (%1$d)</string>
+    <string name="no_pending_sessions">No pending routes</string>
+    <string name="copy">Copy</string>
+    <string name="current_location">Current Location</string>
 </resources>

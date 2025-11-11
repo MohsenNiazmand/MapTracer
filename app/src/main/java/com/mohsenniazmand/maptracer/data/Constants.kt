@@ -5,7 +5,10 @@ const val IS_LOCAL_SERVER = false
 const val IS_DEVELOPMENT_MODE = false
 
 //const val BASE_URL = "https://192.168.1.148:3000/"
-//const val BASE_URL = "https://maptracer-development.liara.run/"
+
+//const val BASE_URL = "https://10.86.121.229:3000/"
+
+//const val BASE_URL = "https://maptracer-development-url.liara.run/"
 const val BASE_URL = "https://maptracer.liara.run/"
 
 const val COMPANY_EMAIL = "map.tracer.co@gmail.com"

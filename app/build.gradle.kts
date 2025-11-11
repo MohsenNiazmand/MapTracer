@@ -35,8 +35,8 @@ android {
         applicationId = "com.mohsenniazmand.maptracer"
         minSdk = 23
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.2"
+        versionCode = 5
+        versionName = "1.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -168,6 +168,8 @@ dependencies {
     //Icon
 //    implementation ("androidx.compose.material:material-icons-extended")
 
+    //Shimmer
+    implementation("com.google.accompanist:accompanist-placeholder-material:0.31.5-beta")
 
     testImplementation ("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
     testImplementation ("io.mockk:mockk:1.12.0")

@@ -1,11 +1,12 @@
-// NEW CODE START
 package com.mohsenniazmand.maptracer.data.remote
 
+import com.google.gson.Gson
 import com.mohsenniazmand.maptracer.data.BASE_URL
 import com.mohsenniazmand.maptracer.data.SocketEvents
 import com.mohsenniazmand.maptracer.data.model.ConnectionStatus
 import com.mohsenniazmand.maptracer.data.model.DeleteSpaceResponse
 import com.mohsenniazmand.maptracer.data.model.ForceLogoutEvent
+import com.mohsenniazmand.maptracer.data.model.LastLocation
 import com.mohsenniazmand.maptracer.data.model.LeaveSpaceResponse
 import com.mohsenniazmand.maptracer.data.model.ManageSpaceResponse
 import com.mohsenniazmand.maptracer.data.model.NewJoinRequest
@@ -205,11 +206,15 @@ class SocketManager @Inject constructor(
     // NEW CODE END
 
 
-    fun sendLocation(latitude: Double, longitude: Double) {
+    fun sendLocation(lastLocation: LastLocation?) {
         socket?.let { socket ->
             val locationData = JSONObject().apply {
-                put("latitude", latitude)
-                put("longitude", longitude)
+                lastLocation?.let { loc ->
+                    loc.latitude?.let { put("latitude", it) }
+                    loc.longitude?.let { put("longitude", it) }
+                    loc.timestamp?.let { put("timestamp", it) }
+                    loc.currentSpeed?.let { put("currentSpeed", it) }
+                }
             }
             socket.emit(SocketEvents.LOCATION_UPDATE, locationData)
         }
@@ -347,32 +352,50 @@ class SocketManager @Inject constructor(
             val userId = data.getInt("userId")
             val username = data.getString("username")
             val profilePicture = data.getString("profilePicture")
-            val location = data.getJSONObject("location")
-            val latitude = location.getDouble("latitude")
-            val longitude = location.getDouble("longitude")
             val timestamp = data.getLong("timestamp")
             val activeUsersJsonArray = data.getJSONArray("activeUsers")
-            val points = data.getString("points")
-            val averageSpeed = data.getDouble("averageSpeed")
             val activeUsersList = mutableListOf<Int>()
             for (i in 0 until activeUsersJsonArray.length()) {
                 activeUsersList.add(activeUsersJsonArray.getInt(i))
             }
-
+            
+            // Parse lastLocation instead of movement
+            val lastLocation = try {
+                if (data.has("lastLocation")) {
+                    val lastLocationJson = data.getJSONObject("lastLocation")
+                    Gson().fromJson(lastLocationJson.toString(), LastLocation::class.java)
+                } else {
+                    // Fallback for backward compatibility
+                    null
+                }
+            } catch (e: Exception) {
+                Logger.error(message = "Error parsing lastLocation data", throwable = e)
+                null
+            }
 
             _activeUsers.value = activeUsersList
 
-            Logger.info(message = "$username : $location")
+            // Parse currentSpeed if available (from top level or from lastLocation)
+            val currentSpeed = try {
+                if (data.has("currentSpeed")) {
+                    data.getDouble("currentSpeed")
+                } else {
+                    null
+                }
+            } catch (e: Exception) {
+                null
+            }
+
+            Logger.info(message = "$username location update received : id:$userId - profilePic:$profilePicture - timeStamp:$timestamp - lastLocation:$lastLocation")
 
             _locationUpdates.value = ReceivedLocationResponse(
                 userId = userId,
                 userName = username,
                 profilePicture = profilePicture,
-                latitude = latitude,
-                longitude = longitude,
                 timestamp = timestamp,
-                points = points,
-                averageSpeed = averageSpeed,
+                lastLocation = lastLocation,
+                activeUsers = activeUsersList,
+                currentSpeed = currentSpeed
             )
         }
     }
@@ -534,4 +557,3 @@ class SocketManager @Inject constructor(
         return _connectionStatus.value == ConnectionStatus.CONNECTED
     }
 }
-// NEW CODE END

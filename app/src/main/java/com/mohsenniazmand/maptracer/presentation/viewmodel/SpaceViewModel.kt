@@ -10,26 +10,33 @@ import com.mohsenniazmand.maptracer.data.model.CommonResponse
 import com.mohsenniazmand.maptracer.data.model.ConnectionStatus
 import com.mohsenniazmand.maptracer.data.model.DeleteSpaceResponse
 import com.mohsenniazmand.maptracer.data.model.ForceLogoutEvent
+import com.mohsenniazmand.maptracer.data.model.GetSessionsResponse
 import com.mohsenniazmand.maptracer.data.model.JoinRequest
 import com.mohsenniazmand.maptracer.data.model.LeaveSpaceResponse
 import com.mohsenniazmand.maptracer.data.model.ManageSpaceResponse
 import com.mohsenniazmand.maptracer.data.model.ManageUserSpaceResponse
+import com.mohsenniazmand.maptracer.data.model.MovementSession
 import com.mohsenniazmand.maptracer.data.model.NewJoinRequest
 import com.mohsenniazmand.maptracer.data.model.PaginatedResponse
 import com.mohsenniazmand.maptracer.data.model.ReceivedLocationResponse
 import com.mohsenniazmand.maptracer.data.model.Space
+import com.mohsenniazmand.maptracer.data.model.SyncSessionsResponse
 import com.mohsenniazmand.maptracer.data.model.User
 import com.mohsenniazmand.maptracer.data.remote.SocketManager
 import com.mohsenniazmand.maptracer.domain.usecase.CreateSpaceUseCase
+import com.mohsenniazmand.maptracer.domain.usecase.DeleteAllSessionsUseCase
 import com.mohsenniazmand.maptracer.domain.usecase.DeleteSpaceUseCase
 import com.mohsenniazmand.maptracer.domain.usecase.GetLastLocationsUseCase
+import com.mohsenniazmand.maptracer.domain.usecase.GetMySessionsUseCase
 import com.mohsenniazmand.maptracer.domain.usecase.GetPendingJoinRequestsUseCase
 import com.mohsenniazmand.maptracer.domain.usecase.GetTokenUseCase
+import com.mohsenniazmand.maptracer.domain.usecase.GetUserSessionsUseCase
 import com.mohsenniazmand.maptracer.domain.usecase.JoinSpaceUseCase
 import com.mohsenniazmand.maptracer.domain.usecase.LeaveSpaceUseCase
 import com.mohsenniazmand.maptracer.domain.usecase.ListSpacesUseCase
 import com.mohsenniazmand.maptracer.domain.usecase.ManageSpaceUseCase
 import com.mohsenniazmand.maptracer.domain.usecase.SearchSpaceUseCase
+import com.mohsenniazmand.maptracer.domain.usecase.SyncSessionsUseCase
 import com.mohsenniazmand.maptracer.domain.usecase.ViewSpaceUseCase
 import com.mohsenniazmand.maptracer.service.ForegroundService
 import com.mohsenniazmand.maptracer.util.ResultBody
@@ -54,6 +61,10 @@ class SpaceViewModel @Inject constructor(
     private val listSpacesUseCase: ListSpacesUseCase, // write codes for implement this, suitable codes for paginate and show spaces in ui
     private val getLastLocationsUseCase: GetLastLocationsUseCase,
     private val getPendingJoinRequestsUseCase: GetPendingJoinRequestsUseCase,
+    private val getMySessionsUseCase: GetMySessionsUseCase,
+    private val getUserSessionsUseCase: GetUserSessionsUseCase,
+    private val syncSessionsUseCase: SyncSessionsUseCase,
+    private val deleteAllSessionsUseCase: DeleteAllSessionsUseCase,
     private val getToken: GetTokenUseCase,
     private val socketManager: SocketManager,
     val secureStorage: SecureStorage,
@@ -89,6 +100,15 @@ class SpaceViewModel @Inject constructor(
     private val _spacesListState = MutableStateFlow<ResultBody<PaginatedResponse<Space>>?>(null)
     val spacesListState: StateFlow<ResultBody<PaginatedResponse<Space>>?> get() = _spacesListState
     var currentPage: Int = 1
+
+    private val _mySessionsState = MutableStateFlow<ResultBody<GetSessionsResponse>?>(null)
+    val mySessionsState: StateFlow<ResultBody<GetSessionsResponse>?> get() = _mySessionsState
+
+    private val _userSessionsState = MutableStateFlow<ResultBody<GetSessionsResponse>?>(null)
+    val userSessionsState: StateFlow<ResultBody<GetSessionsResponse>?> get() = _userSessionsState
+
+    private val _syncSessionsState = MutableStateFlow<ResultBody<SyncSessionsResponse>?>(null)
+    val syncSessionsState: StateFlow<ResultBody<SyncSessionsResponse>?> get() = _syncSessionsState
 
 
     val ownerId: Int? get() = (spaceInfoState.value as? ResultBody.Success<Space>)?.data?.ownerId
@@ -188,12 +208,9 @@ class SpaceViewModel @Inject constructor(
                             userId = user.id,
                             userName = user.username,
                             profilePicture = user.profilePicture,
-                            points = user.points,
-                            latitude = user.lastLocation?.latitude,
-                            longitude = user.lastLocation?.longitude,
                             timestamp = user.lastLocation?.timestamp,
-                            averageSpeed = user.averageSpeed,
-
+                            lastLocation = user.lastLocation,
+                            activeUsers = emptyList()
                         )
 
                         // Update the location list with the new location data
@@ -222,7 +239,32 @@ class SpaceViewModel @Inject constructor(
         socketManager.disconnectSocket()
     }
 
-    private fun performForcedLogout() {
+    fun getMySessions() {
+        viewModelScope.launch {
+            _mySessionsState.value = ResultBody.Loading
+            val result = getMySessionsUseCase()
+            _mySessionsState.value = result
+        }
+    }
+
+    fun getUserSessions(userId: Int) {
+        viewModelScope.launch {
+            _userSessionsState.value = ResultBody.Loading
+            val result = getUserSessionsUseCase(userId)
+            _userSessionsState.value = result
+        }
+    }
+
+    fun syncSessions(session: MovementSession) {
+        viewModelScope.launch {
+            _syncSessionsState.value = ResultBody.Loading
+            val result = syncSessionsUseCase(session)
+            _syncSessionsState.value = result
+        }
+    }
+
+    private suspend fun performForcedLogout() {
+        deleteAllSessionsUseCase()
         setSpaceId(-1)
         // Stop location service if running
         if (isServiceRunning()) {
@@ -262,7 +304,8 @@ class SpaceViewModel @Inject constructor(
         return false
     }
 
-    fun stopListenSpaceEvents(context: Context) {
+    suspend fun stopListenSpaceEvents(context: Context) {
+        deleteAllSessionsUseCase()
         clearConnectionStates()
         clearSocketData()
         setSpaceId(-1)
@@ -273,7 +316,7 @@ class SpaceViewModel @Inject constructor(
 
     }
 
-        fun listenSpaceEvents() {
+    fun listenSpaceEvents() {
         socketManager.listenSpaceEvents()
     }
 

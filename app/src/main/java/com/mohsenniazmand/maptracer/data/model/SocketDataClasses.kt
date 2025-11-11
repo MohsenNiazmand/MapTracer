@@ -34,11 +34,10 @@ data class ReceivedLocationResponse(
     val userId: Int?,
     val userName: String?,
     val profilePicture: String?,
-    val latitude: Double?,
-    val longitude: Double?,
     val timestamp: Long?,
-    val points: String?,
-    val averageSpeed: Double?,
+    val lastLocation: LastLocation?,
+    val activeUsers: List<Int>?,
+    val currentSpeed: Double? = null,
 )
 
 enum class ConnectionStatus {

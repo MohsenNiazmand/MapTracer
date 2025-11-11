@@ -125,6 +125,8 @@
     <string name="recently_created">تم إنشاؤه مؤخرًا</string>
     <string name="space">مساحة</string>
     <string name="members_count">عدد الأعضاء</string>
+    <string name="member">عضو</string>
+    <string name="members">أعضاء</string>
     <string name="request_sent_successfully">تم إرسال الطلب بنجاح</string>
     <string name="passwords_are_not_equal">كلمات المرور غير متطابقة</string>
     <string name="successfully_registered">تم التسجيل بنجاح</string>
@@ -209,5 +211,34 @@
     <string name="spaces">مساحات</string>
     <string name="your_info">معلوماتك</string>
     <string name="nothing_recorded_yet">لم يتم تسجيل أي شيء بعد!</string>
+    
+    <!-- Activity Recognition Strings -->
+    <string name="activity_driving">القيادة</string>
+    <string name="activity_walking">المشي</string>
+    <string name="activity_bicycle">ركوب الدراجات</string>
+    <string name="activity_type">نوع النشاط</string>
+    
+    <!-- Route Info Card Strings -->
+    <string name="session">مسار</string>
+    <string name="start">بداية</string>
+    <string name="end">نهاية</string>
+    <string name="distance">المسافة</string>
+    <string name="duration">المدة</string>
+    <string name="previous_session">المسار السابق</string>
+    <string name="next_session">المسار التالي</string>
+    <string name="close_icon">إغلاق</string>
+    
+    <!-- UserInfoTopModal Strings -->
+    <string name="no_sessions_found">لم يتم العثور على مسارات</string>
+    <string name="error_loading_sessions">خطأ في تحميل المسارات: %1$s</string>
+    <string name="load_sessions">تحميل المسارات</string>
+    
+    <!-- MapScreen Strings -->
+    <string name="my_info">معلوماتي</string>
+    <string name="pending_sessions">المسارات المعلقة</string>
+    <string name="pending_sessions_count">المسارات المعلقة (%1$d)</string>
+    <string name="no_pending_sessions">لا توجد مسارات معلقة</string>
+    <string name="copy">نسخ</string>
+    <string name="current_location">الموقع الحالي</string>
 
 </resources>

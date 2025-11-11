@@ -22,6 +22,9 @@ import com.mohsenniazmand.maptracer.data.model.Space
 import com.mohsenniazmand.maptracer.data.model.UploadProfileResponse
 import com.mohsenniazmand.maptracer.data.model.User
 import com.mohsenniazmand.maptracer.data.model.JoinRequest
+import com.mohsenniazmand.maptracer.data.model.GetSessionsResponse
+import com.mohsenniazmand.maptracer.data.model.SyncSessionsRequest
+import com.mohsenniazmand.maptracer.data.model.SyncSessionsResponse
 import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.Body
@@ -121,4 +124,13 @@ interface ApiService {
 
     @GET("app-version")
     suspend fun checkVersion(): Response<AppVersion>
+
+    @GET("user/get-sessions")
+    suspend fun getMySessions(): Response<GetSessionsResponse>
+
+    @GET("user/get-sessions")
+    suspend fun getUserSessions(@Query("userId") userId: Int): Response<GetSessionsResponse>
+
+    @POST("user/sync-sessions")
+    suspend fun syncSessions(@Body request: SyncSessionsRequest): Response<SyncSessionsResponse>
 }

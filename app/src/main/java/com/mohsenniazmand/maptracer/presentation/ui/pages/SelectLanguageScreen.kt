@@ -186,7 +186,8 @@ fun SelectLanguageScreen(
                     onClick = {
                         selectedLanguage = Language.ENGLISH
                         userViewModel.changeLanguage("en")
-                        appLocaleManager.changeLanguage(mContext, "en")
+                        val activity = mContext as? android.app.Activity
+                        appLocaleManager.changeLanguage(mContext, "en", activity)
                     }
                 )
                 Spacer(modifier = Modifier.height(16.dp))
@@ -197,7 +198,8 @@ fun SelectLanguageScreen(
                     onClick = {
                         selectedLanguage = Language.PERSIAN
                         userViewModel.changeLanguage("fa")
-                        appLocaleManager.changeLanguage(mContext, "fa")
+                        val activity = mContext as? android.app.Activity
+                        appLocaleManager.changeLanguage(mContext, "fa", activity)
                     }
                 )
                 Spacer(modifier = Modifier.height(16.dp))
@@ -208,7 +210,8 @@ fun SelectLanguageScreen(
                     onClick = {
                         selectedLanguage = Language.ARABIC
                         userViewModel.changeLanguage("ar")
-                        appLocaleManager.changeLanguage(mContext, "ar")
+                        val activity = mContext as? android.app.Activity
+                        appLocaleManager.changeLanguage(mContext, "ar", activity)
                     }
                 )
             }

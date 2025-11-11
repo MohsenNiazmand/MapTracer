@@ -10,6 +10,7 @@ import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.location.Location
 import android.media.RingtoneManager
 import android.net.wifi.WifiManager
 import android.os.Build
@@ -29,6 +30,7 @@ import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.mohsenniazmand.maptracer.MyApp
 import com.mohsenniazmand.maptracer.R
+import com.mohsenniazmand.maptracer.data.model.LastLocation
 import com.mohsenniazmand.maptracer.data.remote.SocketManager
 import com.mohsenniazmand.maptracer.presentation.MainActivity
 import com.mohsenniazmand.maptracer.util.Logger
@@ -54,16 +56,22 @@ class ForegroundService : Service() {
     @Inject
     lateinit var secureStorage: SecureStorage
 
+     @Inject
+     lateinit var sessionManager: SessionManager
+
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private lateinit var locationCallback: LocationCallback
     private lateinit var wakeLock: PowerManager.WakeLock
     private lateinit var wifiLock: WifiManager.WifiLock
+    private var activityRecognitionPendingIntent: PendingIntent? = null
+    private var activityNotificationJob: Job? = null
     private val serviceJob = Job()
     private val serviceScope = CoroutineScope(Dispatchers.IO + serviceJob)
 
     companion object {
         const val NOTIFICATION_ID = 1
         const val NOTIFICATION_ID_NEW_JOIN_REQUEST = 2
+        const val REQUEST_CODE_INTENT_ACTIVITY_TRANSITION = 122
 
         fun startService(context: Context) {
             val startIntent = Intent(context, ForegroundService::class.java)
@@ -222,6 +230,10 @@ class ForegroundService : Service() {
             ).logError()
         }
 
+        // Cancel activity notification observation
+        activityNotificationJob?.cancel()
+        activityNotificationJob = null
+
         // Cancel all coroutines
         serviceJob.cancel()
         MyApp.appVisibility.removeObserver { handleAppStateChange(it) }
@@ -256,6 +268,19 @@ class ForegroundService : Service() {
                 message = "Failed to release WifiLock",
                 cause = e
             ).logError()
+        }
+
+
+        // Cleanup SessionManager: close current session and sync all pending sessions
+        try {
+            serviceScope.launch {
+                sessionManager.cleanup()
+            }
+        } catch (e: Exception) {
+            Logger.error(
+                message = "Failed to cleanup SessionManager",
+                throwable = e
+            )
         }
     }
 
@@ -295,29 +320,61 @@ class ForegroundService : Service() {
     }
 
     private fun setupLocationUpdates() {
+        // Previous settings (balanced power/accuracy trade-off):
+        // - Priority: PRIORITY_BALANCED_POWER_ACCURACY (medium accuracy, medium battery)
+        // - Interval: 30000ms (30 seconds)
+        // - MinUpdateInterval: 20000ms (20 seconds)
+        // - WaitForAccurateLocation: false
+        //
+        // val locationRequest = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        //     LocationRequest.Builder(
+        //         Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+        //         30000L
+        //     ).apply {
+        //         setMinUpdateIntervalMillis(20000L)
+        //         setWaitForAccurateLocation(false)
+        //     }.build()
+        // } else {
+        //     @Suppress("DEPRECATION")
+        //     LocationRequest.create().apply {
+        //         priority = LocationRequest.PRIORITY_BALANCED_POWER_ACCURACY
+        //         interval = 30000
+        //         fastestInterval = 20000
+        //     }
+        // }
+
+        // New settings (higher accuracy with reasonable battery consumption):
+        // - Priority: PRIORITY_HIGH_ACCURACY (GPS priority, better accuracy 5-15m)
+        // - Interval: 20000ms (20 seconds) - 3 updates per minute
+        // - MinUpdateInterval: 15000ms (15 seconds) - minimum gap between updates
+        // - WaitForAccurateLocation: false - don't wait, get location quickly
+        // - MaxUpdateDelay: 30000ms (30 seconds) - maximum delay if location unavailable
         val locationRequest = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             LocationRequest.Builder(
-                Priority.PRIORITY_BALANCED_POWER_ACCURACY,
-                30000L
+                Priority.PRIORITY_HIGH_ACCURACY,
+                20000L
             ).apply {
-                setMinUpdateIntervalMillis(20000L)
+                setMinUpdateIntervalMillis(15000L)
                 setWaitForAccurateLocation(false)
+                setMaxUpdateDelayMillis(30000L)
             }.build()
         } else {
             @Suppress("DEPRECATION")
             LocationRequest.create().apply {
-                priority = LocationRequest.PRIORITY_BALANCED_POWER_ACCURACY
-                interval = 30000
-                fastestInterval = 20000
+                priority = LocationRequest.PRIORITY_HIGH_ACCURACY
+                interval = 20000
+                fastestInterval = 15000
             }
         }
 
         locationCallback = object : LocationCallback() {
             override fun onLocationResult(p0: LocationResult) {
                 for (location in p0.locations) {
+
+                    
                     serviceScope.launch {
                         try {
-                            sendLocationToServer(location.latitude, location.longitude)
+                            sendLocationToServer(location)
                             Logger.debug(message = "Location sent: ${location.latitude}, ${location.longitude}")
                         } catch (e: Exception) {
                             Logger.error(
@@ -368,15 +425,42 @@ class ForegroundService : Service() {
         }
     }
 
-    private fun sendLocationToServer(lat: Double, lng: Double) {
+    private fun sendLocationToServer(location : Location) {
         try {
             // Check if socket is connected, if not try to reconnect
             if (!socketManager.isSocketConnected()) {
                 Logger.info(message = "Socket not connected, attempting to reconnect")
                 socketManager.connectSocket()
             }
-            
-            socketManager.sendLocation(latitude = lat, longitude = lng)
+            // Calculate speed in km/h with validation
+            val speedKmh = if (location.hasSpeed() && location.speed >= 0) {
+                location.speed * 3.6
+            } else {
+                null
+            }
+
+            val lastLocation = LastLocation(
+                latitude = location.latitude,
+                longitude = location.longitude,
+                timestamp = System.currentTimeMillis(),
+                currentSpeed = speedKmh
+            )
+
+            socketManager.sendLocation(lastLocation)
+
+            // Update SessionManager with location, activity, and speed
+            serviceScope.launch {
+                try {
+                    sessionManager.onLocationUpdate(
+                        location = location
+                    )
+                } catch (e: Exception) {
+                    Logger.error(
+                        message = "Failed to update SessionManager",
+                        throwable = e
+                    )
+                }
+            }
         } catch (e: Exception) {
             Logger.error(
                 message = "Failed to send location to server",
@@ -390,25 +474,30 @@ class ForegroundService : Service() {
         }
     }
 
-    private fun createLocationServiceNotification(): Notification {
+    private fun createLocationServiceNotification(contentText: String? = null): Notification {
         val notificationIntent = Intent(this, MainActivity::class.java)
         val pendingIntent: PendingIntent = PendingIntent.getActivity(
             this, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE
         )
 
-        return NotificationCompat.Builder(this, MyApp.CHANNEL_ID_LOCATION_SERVICE)
+        val builder = NotificationCompat.Builder(this, MyApp.CHANNEL_ID_LOCATION_SERVICE)
             .setContentTitle(getString(R.string.tracer_service))
             .setSmallIcon(R.drawable.ic_new)
             .setContentIntent(pendingIntent)
-//            .setContentText(contentText)
-            .build()
+            .setOngoing(true) // Keep notification persistent
+            .setOnlyAlertOnce(true) // Only alert on first notification, silent updates afterward
+            .setPriority(NotificationCompat.PRIORITY_LOW) // Low priority to prevent jumping to top
+            .setShowWhen(false) // Don't show timestamp
+        
+        contentText?.let {
+            builder.setContentText(it)
+        }
+        
+        return builder.build()
     }
 
-//    private fun updateLocationServiceNotification(contentText: String) {
-//        val notification = createLocationServiceNotification(contentText)
-//        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-//        notificationManager.notify(NOTIFICATION_ID, notification)
-//    }
+
+
 
     private fun handleAppStateChange(visible: Boolean) {
         if (visible) {
@@ -613,4 +702,6 @@ class ForegroundService : Service() {
             }
         }
     }
+
+
 }
