@@ -539,10 +539,10 @@ fun MaterialPage(
         selectedIconColor = darkBlue,             // Color for the selected icon
         unselectedIconColor = Color.Black,           // Color for the unselected icon
         selectedIndicatorColor = softBlue,        // Color for the indicator under the selected item
-        selectedTextColor = Color.Red,             // Color for the selected text label
-        unselectedTextColor = Color.Red,           // Color for the unselected text label
-        disabledIconColor = Color.Red,        // Color for the disabled icon (optional)
-        disabledTextColor = Color.Red         // Color for the disabled text label (optional)
+        selectedTextColor = Color.Black,             // Color for the selected text label
+        unselectedTextColor = Color.Black,           // Color for the unselected text label
+        disabledIconColor = Color.Black,        // Color for the disabled icon (optional)
+        disabledTextColor = Color.Black         // Color for the disabled text label (optional)
     )
 
     Scaffold(

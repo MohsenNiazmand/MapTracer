@@ -85,7 +85,13 @@ fun AppPage(
             ) {
                 Column {
                     if(loading == true)
-                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                    { LinearProgressIndicator(Modifier.fillMaxWidth())} else {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(4.dp)
+                        )
+                    }
 
                     content()
                 }

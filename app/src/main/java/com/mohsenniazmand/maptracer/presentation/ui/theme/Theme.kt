@@ -86,7 +86,7 @@ fun MapTracerTheme(
 
     MaterialTheme(
         colorScheme = colors,
-        typography = Typography,
+//        typography = Typography,
         content = content
     )
 

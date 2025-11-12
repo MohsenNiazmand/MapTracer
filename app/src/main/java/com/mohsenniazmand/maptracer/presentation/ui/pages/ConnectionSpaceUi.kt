@@ -391,6 +391,12 @@ fun ConnectionSpaceUi(
                 ) {
                     if (stateLoading) {
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    }else{
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(4.dp)
+                        )
                     }
 
                     if (spacesList.isNotEmpty()) {
