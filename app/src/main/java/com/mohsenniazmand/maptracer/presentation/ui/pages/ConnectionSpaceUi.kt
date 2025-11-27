@@ -21,9 +21,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.LinearProgressIndicator
+import androidx.compose.material.TabRowDefaults.Divider
 import androidx.compose.material.TopAppBar
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -48,8 +49,10 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -403,12 +406,18 @@ fun ConnectionSpaceUi(
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
                         ) {
-                            items(spacesList) { space ->
+                            itemsIndexed(spacesList) {index, space ->
                                 SpaceItem(space, onSpaceClick = {
                                     spaceViewModel.clearConnectionStates()
                                     spaceName = space.name
                                     setJoinDialogVisible(true)
                                 })
+                                if (index < spacesList.lastIndex) {
+                                    Divider(
+                                        modifier = Modifier.padding(horizontal = 16.dp),
+                                        thickness = 1.dp
+                                    )
+                                }
                             }
 
                             item {
@@ -490,7 +499,7 @@ fun SpaceItem(space: Space, onSpaceClick: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(64.dp)
+            .height(72.dp)
             .clickable(
                 enabled = !isFull,
                 onClick = onSpaceClick,
@@ -504,35 +513,48 @@ fun SpaceItem(space: Space, onSpaceClick: () -> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(all = 12.dp),
+                .padding(vertical =  12.dp, horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
+            Row(
+       ){
+                SpacePicture(
+                    imageUrl = space.imageUrl ?: "",
+                    size = 48.dp,
+                )
 
-            SpacePicture(
-                imageUrl = space.imageUrl ?: "",
+                Spacer(Modifier.width(8.dp))
+
+                Column(verticalArrangement = Arrangement.SpaceBetween) {
+                    Text(
+                        text = "${space.name}",
+                        style = MaterialTheme.typography.titleMedium, // Slightly larger font for name
+                        textAlign = TextAlign.Start,
+                        maxLines = 1 // Ensure name stays on one line
+                    )
+                    Spacer(Modifier.height(4.dp))
+
+
+                    Text(
+                        text = if (isFull) stringResource(R.string.full_capacity) else "${space.membersCount} " + if (space.membersCount == 1) stringResource(
+                            id = R.string.member
+                        ) else stringResource(id = R.string.members),
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            color = if (isFull) errorRed else MaterialTheme.colorScheme.onSurfaceVariant // Use errorRed if full
+                        ),
+                        textAlign = TextAlign.Start,
+                    )
+                }
+            }
+
+            Image(
+                painter = painterResource(id = R.drawable.encrypted),
+                contentDescription = null,
+                modifier = Modifier.size(24.dp)
             )
 
-            Spacer(Modifier.width(8.dp))
 
-            Column(verticalArrangement = Arrangement.SpaceBetween) {
-                Text(
-                    text = "${space.name}",
-                    style = MaterialTheme.typography.titleMedium, // Slightly larger font for name
-                    textAlign = TextAlign.Start,
-                    maxLines = 1 // Ensure name stays on one line
-                )
-
-
-                Text(
-                    text = if (isFull) stringResource(R.string.full_capacity) else "${space.membersCount} " + if (space.membersCount == 1) stringResource(
-                        id = R.string.member
-                    ) else stringResource(id = R.string.members),
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        color = if (isFull) errorRed else MaterialTheme.colorScheme.onSurfaceVariant // Use errorRed if full
-                    ),
-                    textAlign = TextAlign.Start,
-                )
-            }
         }
     }
 }
@@ -652,8 +674,15 @@ fun ConnectionSpacePreview() {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                 ) {
-                    items(fakeSpaces) { space ->
+                    itemsIndexed(fakeSpaces) { index,space ->
                         SpaceItem(space = space, onSpaceClick = {})
+                        if (index < fakeSpaces.lastIndex) {
+                            Divider(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                color = Color.LightGray,
+                                thickness = 1.dp
+                            )
+                        }
                     }
                 }
             }

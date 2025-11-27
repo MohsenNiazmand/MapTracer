@@ -2,6 +2,7 @@ package com.mohsenniazmand.maptracer.presentation.ui.pages
 
 import android.annotation.SuppressLint
 import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -58,6 +60,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -96,7 +99,7 @@ fun LoginScreen(
     var usernameError by remember { mutableStateOf("") }
     var passwordError by remember { mutableStateOf("") }
 
-    val passwordFocusRequester = FocusRequester()
+    val passwordFocusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
 
     var showTermsAndConditions by remember { mutableStateOf(false) }
@@ -172,12 +175,12 @@ fun LoginScreen(
     val privacyPolicy = stringResource(id = R.string.privacy_policy)
     val annotatedString = buildAnnotatedString {
         append(stringResource(id = R.string.by_joining_you_agree_to_the))
-        withStyle(style = SpanStyle(color = MaterialTheme.colorScheme.primary)) { // Use theme primary color for links
+        withStyle(style = SpanStyle(color = MaterialTheme.colorScheme.primary)) {
             pushStringAnnotation(tag = tnc, annotation = tnc)
             append(tnc)
         }
         append(stringResource(id = R.string.and))
-        withStyle(style = SpanStyle(color = MaterialTheme.colorScheme.primary)) { // Use theme primary color for links
+        withStyle(style = SpanStyle(color = MaterialTheme.colorScheme.primary)) {
             pushStringAnnotation(tag = privacyPolicy, annotation = privacyPolicy)
             append(privacyPolicy)
         }
@@ -235,131 +238,97 @@ fun LoginScreen(
                 }
             }
 
+
+            // --- SCROLLABLE CONTENT (Titles and Input Fields) ---
             Column(
                 modifier = Modifier
-                    .fillMaxSize() // Use fillMaxSize for the column to allow SpaceBetween to work
-                    .padding(horizontal = 24.dp) // Apply horizontal padding to the column
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp) // Apply horizontal padding
                     .verticalScroll(scrollState),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceBetween // Distribute content vertically
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Spacer(modifier = Modifier.height(80.dp)) // Initial top spacing
+                Spacer(modifier = Modifier.height(80.dp)) // Initial top spacing
 
-                    Text(
-                        text = stringResource(id = R.string.app_name),
-                        style = MaterialTheme.typography.headlineMedium.copy(fontSize = 32.sp), // Slightly larger and more prominent
-                        color = MaterialTheme.colorScheme.primary
-                    )
+                Text(
+                    text = stringResource(id = R.string.app_name),
+                    style = MaterialTheme.typography.headlineMedium, // Retain standard size for better hierarchy
+                    color = MaterialTheme.colorScheme.primary
+                )
 
-                    Spacer(modifier = Modifier.height(16.dp)) // Space between app name and title
+                Spacer(modifier = Modifier.height(12.dp)) // Space between app name and title
 
-                    Text(
-                        text = stringResource(R.string.sign_in_to_your_account),
-                        style = MaterialTheme.typography.headlineLarge.copy(fontSize = 24.sp), // Adjusted size for better hierarchy
-                        modifier = Modifier.padding(bottom = 48.dp) // Space after title
-                    )
+                Text(
+                    text = stringResource(R.string.sign_in_to_your_account),
+                    style = MaterialTheme.typography.headlineSmall, // Adjusted for clearer hierarchy (headlineSmall is usually 24sp)
+                    modifier = Modifier.padding(bottom = 40.dp) // Space after title, slightly reduced
+                )
 
-                    OutlinedTextField(
-                        singleLine = true,
-                        value = usernameText,
-                        onValueChange = { newValue ->
-                            // Remove spaces from input
-                            val filteredValue = newValue.text.replace(" ", "")
-                            usernameText = newValue.copy(text = filteredValue)
-                        },
-                        label = { Text(text = stringResource(id = R.string.username_or_email)) },
-                        leadingIcon = {
+                // --- Input Fields Block ---
+                OutlinedTextField(
+                    singleLine = true,
+                    value = usernameText,
+                    onValueChange = { newValue ->
+                        val filteredValue = newValue.text.replace(" ", "")
+                        usernameText = newValue.copy(text = filteredValue)
+                    },
+                    label = { Text(text = stringResource(id = R.string.username_or_email)) },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Outlined.Email,
+                            contentDescription = "Email Icon",
+                            modifier = Modifier.padding(start = 8.dp)
+                        )
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
+                    keyboardActions = KeyboardActions(
+                        onNext = { passwordFocusRequester.requestFocus() }
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
+                    isError = usernameError.isNotEmpty(),
+                    supportingText = if (usernameError.isNotEmpty()) {
+                        { Text(text = usernameError, color = MaterialTheme.colorScheme.error) }
+                    } else null
+                )
+
+                Spacer(modifier = Modifier.height(16.dp)) // Consistent vertical space between fields
+
+                OutlinedTextField(
+                    singleLine = true,
+                    value = passwordText,
+                    onValueChange = { newValue ->
+                        val filteredValue = newValue.text.replace(" ", "")
+                        passwordText = newValue.copy(text = filteredValue)
+                    },
+                    label = { Text(text = stringResource(id = R.string.password)) },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Outlined.Lock,
+                            contentDescription = "Lock Icon",
+                            modifier = Modifier.padding(start = 8.dp)
+                        )
+                    },
+                    trailingIcon = {
+                        val image = if (passwordVisible) R.drawable.visibility else R.drawable.visibility_off
+                        val description = if (passwordVisible) "Hide password" else "Show password"
+
+                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
                             Icon(
-                                imageVector = Icons.Outlined.Email,
-                                contentDescription = "Email Icon",
-                                modifier = Modifier.padding(start = 8.dp)
+                                modifier = Modifier.size(24.dp),
+                                painter = painterResource(id = image),
+                                contentDescription = description
                             )
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 16.dp), // Consistent vertical padding
-                        keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
-                        keyboardActions = KeyboardActions(
-                            onNext = { passwordFocusRequester.requestFocus() }
-                        ),
-                        shape = RoundedCornerShape(12.dp), // Slightly more rounded corners
-                        textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
-                        isError = usernameError.isNotEmpty(),
-                        supportingText = if (usernameError.isNotEmpty()) {
-                            { Text(text = usernameError, color = MaterialTheme.colorScheme.error) }
-                        } else null
-                    )
-
-                    OutlinedTextField(
-                        singleLine = true,
-                        value = passwordText,
-                        onValueChange = { newValue ->
-                            // Remove spaces from input
-                            val filteredValue = newValue.text.replace(" ", "")
-                            passwordText = newValue.copy(text = filteredValue)
-                        },
-                        label = { Text(text = stringResource(id = R.string.password)) },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = Icons.Outlined.Lock,
-                                contentDescription = "Lock Icon",
-                                modifier = Modifier.padding(start = 8.dp)
-                            )
-                        },
-                        trailingIcon = {
-                            val image = if (passwordVisible)
-                                R.drawable.visibility
-                            else R.drawable.visibility_off
-                            val description =
-                                if (passwordVisible) "Hide password" else "Show password"
-
-                            IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                                Icon(
-                                    modifier = Modifier.size(24.dp),
-                                    painter = painterResource(id = image),
-                                    contentDescription = description
-                                )
-                            }
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .focusRequester(passwordFocusRequester), // Removed vertical padding here, using Spacer below
-                        visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
-                        keyboardActions = KeyboardActions(
-                            onDone = {
-                                if (validateFields()) {
-                                    authViewModel.login(
-                                        usernameText.text,
-                                        passwordText.text,
-                                        mContext.getString(R.string.admin_users_are_not_allowed_to_log_in)
-                                    )
-                                }
-                                focusManager.clearFocus()
-                            }
-                        ),
-                        shape = RoundedCornerShape(12.dp), // Slightly more rounded corners
-                        textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
-                        isError = passwordError.isNotEmpty(),
-                        supportingText = if (passwordError.isNotEmpty()) {
-                            { Text(text = passwordError, color = MaterialTheme.colorScheme.error) }
-                        } else null
-                    )
-
-                    Spacer(modifier = Modifier.height(32.dp)) // Space after password field
-                }
-
-                // Buttons and Links (can be grouped in another Column if needed, but current setup is fine)
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Button(
-                        onClick = {
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(passwordFocusRequester),
+                    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
                             if (validateFields()) {
                                 authViewModel.login(
                                     usernameText.text,
@@ -367,77 +336,114 @@ fun LoginScreen(
                                     mContext.getString(R.string.admin_users_are_not_allowed_to_log_in)
                                 )
                             }
-                        },
-                        colors = ButtonDefaults.buttonColors(primaryBlue),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp) // Consistent button height
-                            .padding(horizontal = 8.dp), // Padding inside the column for button
-                        shape = RoundedCornerShape(12.dp) // Consistent rounded corners
-                    ) {
-                        Text(
-                            text = stringResource(R.string.login),
-                            color = Color.White,
-                            style = MaterialTheme.typography.labelLarge
-                        ) // Use a defined typography style
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp)) // Space after login button
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.don_t_have_an_account),
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                        TextButton(onClick = {
-                            onSignUpClicked()
-                        }) {
-                            Text(
-                                text = stringResource(R.string.sign_up),
-                                style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.primary) // Use theme primary color
-                            )
+                            focusManager.clearFocus()
                         }
-                    }
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
+                    isError = passwordError.isNotEmpty(),
+                    supportingText = if (passwordError.isNotEmpty()) {
+                        { Text(text = passwordError, color = MaterialTheme.colorScheme.error) }
+                    } else null
+                )
 
+                // Forgot Password Link (Immediately after password field)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp, bottom = 40.dp), // Padding to separate from fields and button
+                    contentAlignment = Alignment.CenterEnd
+                ) {
                     TextButton(onClick = {
                         onForgotClicked()
                     }) {
                         Text(
                             text = stringResource(R.string.forgot_password),
-                            style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.primary) // Use theme primary color
+                            style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.primary)
                         )
                     }
-
-                    Spacer(modifier = Modifier.height(48.dp)) // Space before terms and conditions
-
-                    ClickableText(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 8.dp), // Padding inside the column for text
-                        style = TextStyle(
-                            lineHeight = 20.sp, // Reduced line height for better readability of a paragraph
-                            fontSize = 12.sp, // Slightly smaller font size for legal text
-                            color = MaterialTheme.colorScheme.onSurface // Use onSurface for better contrast
-                        ),
-                        text = annotatedString,
-                        onClick = { offset ->
-                            annotatedString.getStringAnnotations(offset, offset)
-                                .firstOrNull()?.let { span ->
-                                    if (span.item == tnc) {
-                                        showTermsAndConditions = true
-                                    } else {
-                                        showPrivacyPolicy = true
-                                    }
-                                }
-                        }
-                    )
-
-                    Spacer(modifier = Modifier.height(24.dp)) // Bottom padding
                 }
+
+                // Placeholder to push content up if needed (ensures bottom links aren't too low on tall screens)
+                Spacer(modifier = Modifier.height(40.dp))
+            }
+
+
+            // --- FIXED BOTTOM CTA AREA (Sticky Footer) ---
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 24.dp) // Horizontal padding for the content
+                    .imePadding() // Ensures content moves up when keyboard appears
+                    .background(MaterialTheme.colorScheme.surface), // Use surface color for continuity
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Button(
+                    onClick = {
+                        if (validateFields()) {
+                            authViewModel.login(
+                                usernameText.text,
+                                passwordText.text,
+                                mContext.getString(R.string.admin_users_are_not_allowed_to_log_in)
+                            )
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(primaryBlue),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp) // Consistent button height
+                        .padding(horizontal = 8.dp), // Padding inside the column for button
+                    shape = RoundedCornerShape(12.dp) // Consistent rounded corners
+                ) {
+                    Text(
+                        text = stringResource(R.string.login),
+                        color = Color.White,
+                        style = MaterialTheme.typography.labelLarge
+                    ) // Use a defined typography style
+                }
+
+                // Sign Up Link (Next action after Login)
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.don_t_have_an_account),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    TextButton(onClick = { onSignUpClicked() }) {
+                        Text(
+                            text = stringResource(R.string.sign_up),
+                            style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.primary)
+                        )
+                    }
+                }
+
+                // Terms and Conditions / Privacy Policy (Legal text at the very bottom)
+                ClickableText(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 16.dp, horizontal = 8.dp),
+                    style = TextStyle(
+                        lineHeight = 18.sp,
+                        fontSize = 12.sp,
+                        textAlign = TextAlign.Center, // Center align legal text
+                        color = MaterialTheme.colorScheme.onSurface
+                    ),
+                    text = annotatedString,
+                    onClick = { offset ->
+                        annotatedString.getStringAnnotations(offset, offset)
+                            .firstOrNull()?.let { span ->
+                                if (span.item == tnc) {
+                                    showTermsAndConditions = true
+                                } else {
+                                    showPrivacyPolicy = true
+                                }
+                            }
+                    }
+                )
             }
         }
     }

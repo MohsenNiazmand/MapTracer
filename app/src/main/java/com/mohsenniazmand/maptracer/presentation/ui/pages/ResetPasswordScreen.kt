@@ -2,13 +2,15 @@ package com.mohsenniazmand.maptracer.presentation.ui.pages
 
 
 import android.widget.Toast
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -49,6 +51,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.mohsenniazmand.maptracer.R
@@ -56,8 +59,8 @@ import com.mohsenniazmand.maptracer.data.IS_DEVELOPMENT_MODE
 import com.mohsenniazmand.maptracer.presentation.ui.AppPage
 import com.mohsenniazmand.maptracer.presentation.ui.theme.primaryBlue
 import com.mohsenniazmand.maptracer.presentation.viewmodel.AuthViewModel
+import com.mohsenniazmand.maptracer.util.PasswordValidationHelper
 import com.mohsenniazmand.maptracer.util.ResultBody
-
 
 @Composable
 fun ResetPasswordScreen(
@@ -97,37 +100,39 @@ fun ResetPasswordScreen(
     val mustContainUppercaseLowercaseText = stringResource(id = R.string.must_contain_uppercase_lowercase)
     val passwordsNotEqualText = stringResource(id = R.string.passwords_are_not_equal)
 
+    // Password strength validation
+    val passwordRequirements = PasswordValidationHelper.checkPasswordRequirements(passwordText.text)
+    val passwordMinLengthMet = passwordRequirements.minLengthMet
+    val passwordHasUppercase = passwordRequirements.hasUppercase
+    val passwordHasLowercase = passwordRequirements.hasLowercase
+    val passwordRequirementsMet = passwordRequirements.allMet
+
     // Validation function
     fun validateFields(): Boolean {
         var isValid = true
         
-        // Password validation
-        if (passwordText.text.isBlank()) {
-            passwordError = "$passwordLabelText $isRequiredText"
+        // Password validation using helper
+        passwordError = PasswordValidationHelper.validatePassword(
+            password = passwordText.text,
+            passwordLabel = passwordLabelText,
+            isRequiredText = isRequiredText,
+            mustBeAtLeast8CharactersText = mustBeAtLeast8CharactersText,
+            mustContainUppercaseLowercaseText = mustContainUppercaseLowercaseText
+        )
+        if (passwordError.isNotEmpty()) {
             isValid = false
-        } else if (!IS_DEVELOPMENT_MODE) {
-            if (passwordText.text.length < 8) {
-                passwordError = "$passwordLabelText $mustBeAtLeast8CharactersText"
-                isValid = false
-            } else if (!passwordText.text.any { it.isUpperCase() } || !passwordText.text.any { it.isLowerCase() }) {
-                passwordError = "$passwordLabelText $mustContainUppercaseLowercaseText"
-                isValid = false
-            } else {
-                passwordError = ""
-            }
-        } else {
-            passwordError = ""
         }
         
-        // Confirm password validation
-        if (confirmPasswordText.text.isBlank()) {
-            confirmPasswordError = "$confirmPasswordLabelText $isRequiredText"
+        // Confirm password validation using helper
+        confirmPasswordError = PasswordValidationHelper.validateConfirmPassword(
+            password = passwordText.text,
+            confirmPassword = confirmPasswordText.text,
+            confirmPasswordLabel = confirmPasswordLabelText,
+            isRequiredText = isRequiredText,
+            passwordsNotEqualText = passwordsNotEqualText
+        )
+        if (confirmPasswordError.isNotEmpty()) {
             isValid = false
-        } else if (passwordText.text != confirmPasswordText.text) {
-            confirmPasswordError = passwordsNotEqualText
-            isValid = false
-        } else {
-            confirmPasswordError = ""
         }
         
         // Confirmation code validation
@@ -161,6 +166,10 @@ fun ResetPasswordScreen(
         if (confirmationCodeError.isNotEmpty() && emailConfirmationCodeText.text.isNotBlank()) {
             confirmationCodeError = ""
         }
+        // UX Enhancement: Auto-focus New Password field when 6 digits are entered
+        if (emailConfirmationCodeText.text.length == 6) {
+            fPasswordFocusRequester.requestFocus()
+        }
     }
 
 
@@ -186,7 +195,7 @@ fun ResetPasswordScreen(
                     LaunchedEffect(Unit) {
                         Toast.makeText(
                             mContext,
-                            mContext.getString(R.string.password_reset_successful), // New string resource
+                            mContext.getString(R.string.password_reset_successful),
                             Toast.LENGTH_SHORT
                         ).show()
                         onConfirmClicked()
@@ -200,35 +209,40 @@ fun ResetPasswordScreen(
                             (resetPasswordState as ResultBody.Error).message,
                             Toast.LENGTH_SHORT
                         ).show()
-                        // Consider setting isCodeError = true or specific error state for password fields here
                     }
                 }
 
-                null -> {
-                    // No state yet, do nothing or hide the indicator
-                }
+                null -> { /* Do nothing */ }
             }
 
+            // --- SCROLLABLE CONTENT (Instructions and Input Fields) ---
             Column(
                 modifier = Modifier
-                    .fillMaxSize() // Fill max size for SpaceBetween
+                    .fillMaxWidth()
                     .padding(horizontal = 24.dp) // Consistent horizontal padding
                     .verticalScroll(scrollState),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center // Center content vertically
             ) {
                 Spacer(modifier = Modifier.height(48.dp)) // Top padding
+
+                // Instructional Text (UX Improvement)
+                Text(
+                    text = stringResource(R.string.enter_code_and_new_password_instruction), // New string resource needed
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                )
+                Spacer(modifier = Modifier.height(32.dp))
 
                 // Email Confirmation Code Field
                 OutlinedTextField(
                     singleLine = true,
                     value = emailConfirmationCodeText,
                     onValueChange = { newValue ->
-                        // Remove spaces from input
                         val filteredValue = newValue.text.replace(" ", "")
                         emailConfirmationCodeText = newValue.copy(text = filteredValue)
                     },
-                    label = { Text(text = stringResource(id = R.string.email_confirmation_code)) }, // Use label
+                    label = { Text(text = stringResource(id = R.string.email_confirmation_code)) },
                     leadingIcon = {
                         Icon(
                             painter = painterResource(id = R.drawable.key),
@@ -240,35 +254,33 @@ fun ResetPasswordScreen(
                     placeholder = { Text(text = "123456") },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 16.dp), // Consistent vertical padding
+                        .padding(bottom = 16.dp),
                     keyboardOptions = KeyboardOptions.Default.copy(
-                        keyboardType = KeyboardType.NumberPassword, // Suggest numeric keyboard for codes
+                        keyboardType = KeyboardType.NumberPassword,
                         imeAction = ImeAction.Next
                     ),
                     keyboardActions = KeyboardActions(
                         onNext = { fPasswordFocusRequester.requestFocus() }
                     ),
-                    shape = RoundedCornerShape(12.dp), // Consistent rounded corners
+                    shape = RoundedCornerShape(12.dp),
                     textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
                     supportingText = if (confirmationCodeError.isNotEmpty()) {
                         { Text(text = confirmationCodeError, color = MaterialTheme.colorScheme.error) }
                     } else null
                 )
-                // Optional: Add a Text for code error message if isCodeError is true
 
-                // New Password Field
+                // New Password Field with Live Strength Indicator
                 OutlinedTextField(
                     singleLine = true,
                     value = passwordText,
                     onValueChange = { newValue ->
-                        // Remove spaces from input
                         val filteredValue = newValue.text.replace(" ", "")
                         val updatedValue = newValue.copy(text = filteredValue)
                         passwordText = updatedValue
                         passwordsMismatch =
                             filteredValue != confirmPasswordText.text && confirmPasswordText.text.isNotBlank()
                     },
-                    label = { Text(text = stringResource(id = R.string.new_password)) }, // Use label
+                    label = { Text(text = stringResource(id = R.string.new_password)) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Outlined.Lock,
@@ -277,22 +289,19 @@ fun ResetPasswordScreen(
                         )
                     },
                     trailingIcon = {
-                        val image = if (passwordVisible)
-                            R.drawable.visibility
-                        else R.drawable.visibility_off
+                        val image = if (passwordVisible) R.drawable.visibility else R.drawable.visibility_off
                         val description = if (passwordVisible) "Hide password" else "Show password"
                         IconButton(onClick = { passwordVisible = !passwordVisible }) {
                             Icon(
                                 painter = painterResource(id = image),
                                 contentDescription = description,
-                                modifier = Modifier.size(24.dp),
+                                modifier = Modifier.size(24.dp)
                             )
                         }
                     },
-                    placeholder = { Text(text = stringResource(R.string.at_least_8_digits)) },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 16.dp) // Consistent vertical padding
+                        .padding(bottom = 16.dp)
                         .focusRequester(fPasswordFocusRequester),
                     visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions.Default.copy(
@@ -302,26 +311,50 @@ fun ResetPasswordScreen(
                     keyboardActions = KeyboardActions(
                         onNext = { sPasswordFocusRequester.requestFocus() }
                     ),
-                    shape = RoundedCornerShape(12.dp), // Consistent rounded corners
+                    shape = RoundedCornerShape(12.dp),
                     textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
-                    isError = passwordError.isNotEmpty(),
-                    supportingText = if (passwordError.isNotEmpty()) {
-                        { Text(text = passwordError, color = MaterialTheme.colorScheme.error) }
+                    isError = passwordError.isNotEmpty() && passwordText.text.isNotBlank(),
+                    supportingText = if (passwordError.isNotEmpty() && passwordText.text.isNotBlank()) {
+                        {
+                            Text(
+                                text = passwordError,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
                     } else null
                 )
+
+                // Live Password Requirements
+                if (passwordText.text.isNotEmpty()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                            .padding(bottom = 16.dp)
+                    ) {
+                        PasswordRequirementItem(
+                            text = stringResource(R.string.password_requirement_min_length),
+                            met = passwordMinLengthMet
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        PasswordRequirementItem(
+                            text = stringResource(R.string.password_requirement_uppercase_lowercase),
+                            met = passwordHasUppercase && passwordHasLowercase
+                        )
+                    }
+                }
 
                 // Re-type New Password Field
                 OutlinedTextField(
                     singleLine = true,
                     value = confirmPasswordText,
                     onValueChange = { newValue ->
-                        // Remove spaces from input
                         val filteredValue = newValue.text.replace(" ", "")
                         val updatedValue = newValue.copy(text = filteredValue)
                         confirmPasswordText = updatedValue
                         passwordsMismatch = passwordText.text != filteredValue
                     },
-                    label = { Text(text = stringResource(R.string.retype_new_password)) }, // Use label
+                    label = { Text(text = stringResource(R.string.retype_new_password)) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Outlined.Lock,
@@ -330,44 +363,55 @@ fun ResetPasswordScreen(
                         )
                     },
                     trailingIcon = {
-                        val image = if (confirmPasswordVisible)
-                            R.drawable.visibility
-                        else R.drawable.visibility_off
+                        val image = if (confirmPasswordVisible) R.drawable.visibility else R.drawable.visibility_off
                         val description = if (confirmPasswordVisible) "Hide password" else "Show password"
                         IconButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
                             Icon(
                                 painter = painterResource(id = image),
                                 contentDescription = description,
-                                modifier = Modifier.size(24.dp),
+                                modifier = Modifier.size(24.dp)
                             )
                         }
                     },
-                    isError = confirmPasswordError.isNotEmpty() || passwordsMismatch,
-                    placeholder = { Text(text = "********") }, // Placeholder text
+                    isError = confirmPasswordError.isNotEmpty() || (IS_DEVELOPMENT_MODE && passwordsMismatch),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 24.dp)
+                        .padding(bottom = 16.dp)
                         .focusRequester(sPasswordFocusRequester),
                     visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions.Default.copy(
                         keyboardType = KeyboardType.Password,
-                        imeAction = ImeAction.Done // Changed to Done
+                        imeAction = ImeAction.Done
                     ),
                     keyboardActions = KeyboardActions(
-                        onDone = {
-                            focusManager.clearFocus()
-                            // Validation moved to button click for single source of truth
-                        }
+                        onDone = { focusManager.clearFocus() }
                     ),
-                    shape = RoundedCornerShape(12.dp), // Consistent rounded corners
+                    shape = RoundedCornerShape(12.dp),
                     textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
-                    supportingText = if (confirmPasswordError.isNotEmpty()) {
-                        { Text(text = confirmPasswordError, color = MaterialTheme.colorScheme.error) }
+                    supportingText = if (confirmPasswordError.isNotEmpty() || (IS_DEVELOPMENT_MODE && passwordsMismatch)) {
+                        {
+                            Text(
+                                text = if (IS_DEVELOPMENT_MODE && passwordsMismatch) passwordsNotEqualText else confirmPasswordError,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
                     } else null
                 )
 
-                Spacer(modifier = Modifier.height(48.dp)) // Space before the Confirm button
+                Spacer(modifier = Modifier.height(32.dp)) // Placeholder to push content up
+            }
 
+
+            // --- FIXED BOTTOM CTA AREA (Sticky Footer) ---
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 24.dp)
+                    .imePadding()
+                    .background(MaterialTheme.colorScheme.surface), // Use surface color for continuity
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
                 Button(
                     onClick = {
                         if (validateFields()) {
@@ -386,7 +430,8 @@ fun ResetPasswordScreen(
                     enabled = emailConfirmationCodeText.text.isNotBlank() &&
                             passwordText.text.isNotBlank() && confirmPasswordText.text.isNotBlank() &&
                             passwordText.text == confirmPasswordText.text &&
-                            resetPasswordState !is ResultBody.Loading // Enable only if all fields are filled, passwords match, and not loading
+                            (IS_DEVELOPMENT_MODE || passwordRequirementsMet) &&
+                            resetPasswordState !is ResultBody.Loading
                 ) {
                     Text(
                         text = stringResource(R.string.confirm),
@@ -397,5 +442,26 @@ fun ResetPasswordScreen(
                 Spacer(modifier = Modifier.height(24.dp)) // Bottom padding
             }
         }
+    }
+}
+
+@Composable
+private fun PasswordRequirementItem(
+    text: String,
+    met: Boolean
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(
+            text = "• $text",
+            style = MaterialTheme.typography.bodySmall,
+            color = if (met) {
+                Color(0xFF4CAF50) // Green when met
+            } else {
+                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f) // Gray when not met
+            }
+        )
     }
 }

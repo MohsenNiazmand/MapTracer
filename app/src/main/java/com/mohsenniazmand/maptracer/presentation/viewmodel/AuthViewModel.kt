@@ -22,6 +22,7 @@ import com.mohsenniazmand.maptracer.domain.usecase.SignUpUseCase
 import com.mohsenniazmand.maptracer.util.ResultBody
 import com.mohsenniazmand.maptracer.util.SecureStorage
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -79,8 +80,21 @@ class AuthViewModel @Inject constructor(
     private val _resetEmail = MutableStateFlow<String?>(null)
     val resetEmail: StateFlow<String?> get() = _resetEmail
 
+    private val _resendTimerSeconds = MutableStateFlow<Int>(0)
+    val resendTimerSeconds: StateFlow<Int> get() = _resendTimerSeconds
+
     fun setResetEmail(email: String) {
         _resetEmail.value = email
+    }
+
+    fun startResendTimer(initialSeconds: Int = 60) {
+        viewModelScope.launch {
+            _resendTimerSeconds.value = initialSeconds
+            while (_resendTimerSeconds.value > 0) {
+                delay(1000)
+                _resendTimerSeconds.value = _resendTimerSeconds.value - 1
+            }
+        }
     }
 
 
@@ -112,7 +126,12 @@ class AuthViewModel @Inject constructor(
     fun sendConfirmationCode(email: String) {
         viewModelScope.launch {
             _sendConfirmationCodeState.value = ResultBody.Loading
-            _sendConfirmationCodeState.value = sendConfirmationCodeUseCase(email)
+            val result = sendConfirmationCodeUseCase(email)
+            _sendConfirmationCodeState.value = result
+            // Start timer after successful confirmation code send
+            if (result is ResultBody.Success) {
+                startResendTimer(60)
+            }
         }
     }
 
@@ -180,5 +199,6 @@ class AuthViewModel @Inject constructor(
         _forgotPasswordState.value = null
         _resetPasswordState.value = null
         _checkVersionState.value = null
+        _resendTimerSeconds.value = 0
     }
 }

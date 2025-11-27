@@ -242,4 +242,17 @@
     <string name="no_pending_sessions">No pending routes</string>
     <string name="copy">Copy</string>
     <string name="current_location">Current Location</string>
+    
+    <!-- SignUpScreen Strings -->
+    <string name="enter_email_to_continue">Enter your email address to receive a confirmation code</string>
+    <string name="complete_your_profile">Complete Your Profile</string>
+    <string name="complete_profile_description">Please fill in the following information to complete your registration</string>
+    <string name="confirmation_code_sent_to_email">A confirmation code has been sent to %1$s</string>
+    <string name="enter_code_sent_to_email">Enter the confirmation code sent to %1$s</string>
+    <string name="change_email">Change Email</string>
+    <string name="password_requirement_min_length">At least 8 characters</string>
+    <string name="password_requirement_uppercase_lowercase">Contains uppercase and lowercase</string>
+    <string name="send_confirmation_code">Send Confirmation Code</string>
+    <string name="continue_button">Continue</string>
+    <string name="enter_code_and_new_password_instruction">Please enter the confirmation code sent to your email address and choose a new, secure password.</string>
 </resources>

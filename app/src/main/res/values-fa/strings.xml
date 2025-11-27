@@ -245,4 +245,17 @@
     <string name="no_pending_sessions">مسیر در انتظاری وجود ندارد</string>
     <string name="copy">کپی</string>
     <string name="current_location">موقعیت فعلی</string>
+    
+    <!-- SignUpScreen Strings -->
+    <string name="enter_email_to_continue">آدرس ایمیل خود را وارد کنید تا کد تأیید برایتان ارسال شود</string>
+    <string name="complete_your_profile">تکمیل مشخصات</string>
+    <string name="complete_profile_description">لطفاً اطلاعات زیر را وارد کنید تا ثبت‌نام شما تکمیل شود</string>
+    <string name="confirmation_code_sent_to_email">کد تأیید به %1$s ارسال شده است</string>
+    <string name="enter_code_sent_to_email">کد تأیید ارسال شده به %1$s را وارد کنید</string>
+    <string name="change_email">تغییر ایمیل</string>
+    <string name="password_requirement_min_length">حداقل 8 کاراکتر</string>
+    <string name="password_requirement_uppercase_lowercase">شامل حروف بزرگ و کوچک</string>
+    <string name="send_confirmation_code">ارسال کد تأیید</string>
+    <string name="continue_button">ادامه</string>
+    <string name="enter_code_and_new_password_instruction">لطفاً کد تأییدی را که به آدرس ایمیل شما ارسال شده، وارد کرده و یک رمز عبور جدید و ایمن انتخاب نمایید.</string>
 </resources>

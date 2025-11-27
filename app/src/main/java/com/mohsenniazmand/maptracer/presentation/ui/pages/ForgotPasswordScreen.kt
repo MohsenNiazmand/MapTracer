@@ -3,12 +3,14 @@ package com.mohsenniazmand.maptracer.presentation.ui.pages
 
 import android.widget.Toast
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -72,7 +74,7 @@ fun ForgotPasswordScreen(
     val focusManager = LocalFocusManager.current
 
     AppPage(
-        onBackClick = onBackClicked, // Changed to onBackClicked for consistency
+        onBackClick = onBackClicked,
         appBarTitle = stringResource(R.string.forgot_password)
     ) {
         DisposableEffect(Unit) {
@@ -82,6 +84,7 @@ fun ForgotPasswordScreen(
         }
 
         Box(modifier = Modifier.fillMaxSize()) {
+            // --- [Loading, Success, Error State Handling (remains the same)] ---
             when (forgotPasswordState) {
                 is ResultBody.Loading -> {
                     LinearProgressIndicator(
@@ -91,7 +94,6 @@ fun ForgotPasswordScreen(
                             .align(Alignment.TopCenter)
                     )
                 }
-
                 is ResultBody.Success -> {
                     LaunchedEffect(Unit) {
                         Toast.makeText(
@@ -103,7 +105,6 @@ fun ForgotPasswordScreen(
                         onSendClicked()
                     }
                 }
-
                 is ResultBody.Error -> {
                     LaunchedEffect(Unit) {
                         Toast.makeText(
@@ -113,43 +114,40 @@ fun ForgotPasswordScreen(
                         ).show()
                     }
                 }
-
-                null -> {
-                    // No state yet, do nothing or hide the indicator
-                }
+                null -> { /* Do nothing */ }
             }
 
+            // --- SCROLLABLE CONTENT (Icon, Text, Input Field) ---
             Column(
                 modifier = Modifier
-                    .fillMaxSize() // Use fillMaxSize for the Column to allow SpaceBetween to work
-                    .padding(horizontal = 24.dp) // Apply horizontal padding to the column
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
                     .verticalScroll(scrollState),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Spacer(modifier = Modifier.height(48.dp)) // Initial top spacing
+                Spacer(modifier = Modifier.height(64.dp)) // Increased top spacing for visual balance
 
                 Image(
-                    modifier = Modifier.size(80.dp), // Slightly smaller icon size for better balance
+                    modifier = Modifier.size(72.dp), // Consistent icon size
                     painter = painterResource(id = R.drawable.lock_reset),
-                    contentDescription = ("forgot_password_icon_desc") // Add content description
+                    contentDescription = ("forgot_password_icon_desc")
                 )
-                Spacer(modifier = Modifier.height(48.dp)) // Space after icon
+                Spacer(modifier = Modifier.height(40.dp)) // Space after icon
 
                 Text(
-                    text = stringResource(R.string.enter_email_for_reset), // New string resource for detailed instruction
+                    text = stringResource(R.string.enter_email_for_reset),
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 8.dp) // Adjust padding for text
+                    modifier = Modifier.padding(horizontal = 8.dp)
                 )
-                Spacer(modifier = Modifier.height(24.dp)) // Space after instruction text
+                Spacer(modifier = Modifier.height(32.dp)) // Increased space before field
 
 
                 OutlinedTextField(
                     singleLine = true,
                     value = emailText,
-                    shape = RoundedCornerShape(12.dp), // Consistent rounded corners
+                    shape = RoundedCornerShape(12.dp),
                     onValueChange = { newValue ->
-                        // Remove spaces from input
                         val filteredValue = newValue.text.replace(" ", "")
                         val updatedValue = newValue.copy(text = filteredValue)
                         emailText = updatedValue
@@ -159,14 +157,13 @@ fun ForgotPasswordScreen(
                         Icon(
                             imageVector = Icons.Outlined.Email,
                             contentDescription = "Email Icon",
-                            modifier = Modifier.padding(start = 8.dp) // Consistent padding
+                            modifier = Modifier.padding(start = 8.dp)
                         )
                     },
                     isError = isEmailError,
                     label = { Text(text = stringResource(R.string.email)) },
                     placeholder = { Text(text = stringResource(R.string.email_hint)) },
-                    modifier = Modifier
-                        .fillMaxWidth(), // Removed vertical padding from here
+                    modifier = Modifier.fillMaxWidth(),
                     keyboardOptions = KeyboardOptions.Default.copy(
                         keyboardType = KeyboardType.Email,
                         imeAction = ImeAction.Done
@@ -180,7 +177,7 @@ fun ForgotPasswordScreen(
                                 isEmailError = true
                                 Toast.makeText(
                                     mContext,
-                                    mContext.getString(R.string.please_enter_a_valid_email), // Use existing string resource
+                                    mContext.getString(R.string.please_enter_a_valid_email),
                                     Toast.LENGTH_SHORT
                                 ).show()
                             }
@@ -189,7 +186,7 @@ fun ForgotPasswordScreen(
                     textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
                 )
 
-                if (isEmailError && emailText.text.isNotEmpty()) { // Show error message only if error and not empty
+                if (isEmailError && emailText.text.isNotEmpty()) {
                     Text(
                         text = stringResource(R.string.please_enter_a_valid_email),
                         color = MaterialTheme.colorScheme.error,
@@ -201,21 +198,35 @@ fun ForgotPasswordScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(24.dp)) // Space before the "Back to sign in" button
+                // Placeholder to ensure content is pushed up when scrolling
+                Spacer(modifier = Modifier.height(100.dp))
+            }
 
-                TextButton(onClick = {
-                    onBackClicked()
-                }) {
+
+            // --- FIXED BOTTOM CTA AREA (Sticky Footer) ---
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 24.dp)
+                    .imePadding()
+                    .background(MaterialTheme.colorScheme.surface),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                // Back to Sign In Link (moved to footer)
+                TextButton(
+                    onClick = { onBackClicked() },
+                    modifier = Modifier.padding(top = 16.dp, bottom = 8.dp) // Added padding
+                ) {
                     Text(
                         text = stringResource(R.string.back_to_sign_in),
-                        style = MaterialTheme.typography.bodyMedium, // Slightly larger for better readability
-                        color = MaterialTheme.colorScheme.primary, // Use theme primary color for better visibility
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
                         textAlign = TextAlign.Center
                     )
                 }
 
-                Spacer(modifier = Modifier.height(48.dp)) // Space before the Send button
-
+                // Send Button
                 Button(
                     onClick = {
                         if (emailRegex.matches(emailText.text)) {

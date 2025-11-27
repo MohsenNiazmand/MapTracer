@@ -241,5 +241,18 @@
     <string name="no_pending_sessions">لا توجد مسارات معلقة</string>
     <string name="copy">نسخ</string>
     <string name="current_location">الموقع الحالي</string>
+    
+    <!-- SignUpScreen Strings -->
+    <string name="enter_email_to_continue">أدخل عنوان بريدك الإلكتروني لتلقي رمز التأكيد</string>
+    <string name="complete_your_profile">إكمال ملفك الشخصي</string>
+    <string name="complete_profile_description">يرجى ملء المعلومات التالية لإكمال التسجيل</string>
+    <string name="confirmation_code_sent_to_email">تم إرسال رمز التأكيد إلى %1$s</string>
+    <string name="enter_code_sent_to_email">أدخل رمز التأكيد المرسل إلى %1$s</string>
+    <string name="change_email">تغيير البريد الإلكتروني</string>
+    <string name="password_requirement_min_length">8 أحرف على الأقل</string>
+    <string name="password_requirement_uppercase_lowercase">يحتوي على أحرف كبيرة وصغيرة</string>
+    <string name="send_confirmation_code">إرسال رمز التأكيد</string>
+    <string name="continue_button">متابعة</string>
+    <string name="enter_code_and_new_password_instruction">الرجاء إدخال رمز التحقق الذي تم إرساله إلى بريدك الإلكتروني واختيار كلمة مرور جديدة وآمنة.</string>
 
 </resources>
