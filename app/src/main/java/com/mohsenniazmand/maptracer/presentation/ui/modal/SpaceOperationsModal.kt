@@ -6,23 +6,24 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.mohsenniazmand.maptracer.R
-import com.mohsenniazmand.maptracer.presentation.ui.theme.darkAccent
 import com.mohsenniazmand.maptracer.presentation.ui.theme.primaryBlue
 
 
@@ -33,58 +34,70 @@ fun SpaceOperationsModal(
     onJoinClick: () -> Unit,
     onCreateClick: () -> Unit
 ) {
-    val modalBottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true) // Consistent with others
-    val mContext = LocalContext.current
-
+    val modalBottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     ModalBottomSheet(
-        onDismissRequest = {
-            onDismiss()
-        },
+        onDismissRequest = onDismiss,
         sheetState = modalBottomSheetState,
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = MaterialTheme.colorScheme.surface, // Use surface for better appearance
         dragHandle = { BottomSheetDefaults.DragHandle() },
     ) {
         Column(
-            // Adjusted padding for consistency and better bottom spacing
             modifier = Modifier.padding(
                 start = 24.dp,
                 end = 24.dp,
-                bottom = 24.dp // Consistent bottom padding
+                bottom = 48.dp // Increased bottom padding for aesthetic finish
             ),
-            verticalArrangement = Arrangement.Bottom,
+            verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
 
+            // 1. Title/Subtitle - Improved Clarity
             Text(
-                text = stringResource(R.string.you_can_create_a_new_space_or_join_existing_spaces),
-                style = MaterialTheme.typography.bodyLarge, // Adjusted style for better readability
-                color = MaterialTheme.colorScheme.onSurfaceVariant // Use a softer text color for explanation
+                // Assuming R.string.space_operations_title is "Space Options" or similar
+                text = stringResource(R.string.space_operations_title),
+                style = MaterialTheme.typography.titleLarge,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(bottom = 8.dp)
             )
-            Spacer(modifier = Modifier.height(32.dp)) // Consistent spacing
 
+            // 2. Subtitle - More focused explanation
+            Text(
+                text = stringResource(R.string.select_action_create_or_join), // New string for clarity: "Select an action to continue."
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            // 3. Primary Action: Create New Space
             Button(
-                onClick = { onJoinClick() },
-                colors = ButtonDefaults.buttonColors(darkAccent),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp), // Consistent button height
-                shape = MaterialTheme.shapes.medium // Consistent rounded corners (or RoundedCornerShape(12.dp))
-            ) {
-                Text(text = stringResource(R.string.join_space), color = Color.White) // Changed to Color.White for better contrast
-            }
-
-            Spacer(modifier = Modifier.height(16.dp)) // Consistent spacing between buttons
-
-            Button(
-                onClick = { onCreateClick() },
+                onClick = onCreateClick,
                 colors = ButtonDefaults.buttonColors(primaryBlue),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp), // Consistent button height
-                shape = MaterialTheme.shapes.medium // Consistent rounded corners (or RoundedCornerShape(12.dp))
+                    .height(56.dp),
+                shape = RoundedCornerShape(12.dp) // Consistent shape
             ) {
-                Text(text = stringResource(R.string.create_space_as_host), color = Color.White)
+                // Simplified text: "Create New Space"
+                Text(text = stringResource(R.string.create_new_space), color = Color.White)
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // 4. Secondary Action: Join Space (Reduced Visual Weight)
+            OutlinedButton( // Changed to OutlinedButton
+                onClick = onJoinClick,
+                // Using MaterialTheme.colorScheme.primary for the border color
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+                shape = RoundedCornerShape(12.dp) // Consistent shape
+            ) {
+                // Simplified text: "Join Space"
+                Text(text = stringResource(R.string.join_space_action))
             }
         }
     }

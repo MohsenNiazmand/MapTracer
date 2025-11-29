@@ -68,6 +68,10 @@
     <string name="create_space_title">Create Space</string>
     <string name="create_space_subtitle">Enter the name and password for your new space.</string>
     <string name="create_space_as_host">Create Space as host</string>
+    <string name="space_operations_title">Space Options</string>
+    <string name="select_action_create_or_join">Select an action to continue.</string>
+    <string name="create_new_space">Create New Space</string>
+    <string name="join_space_action">Join Space</string>
     <string name="by_joining_you_agree_to_the">"By joining, you agree to the "</string>
     <string name="and">" and "</string>
     <string name="welcome_to">Welcome To</string>

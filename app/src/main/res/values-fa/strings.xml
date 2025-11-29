@@ -71,6 +71,10 @@
     <string name="create_space_title">ایجاد فضا</string>
     <string name="create_space_subtitle">نام و رمز عبور فضا جدید خود را وارد کنید.</string>
     <string name="create_space_as_host">ایجاد فضا به‌عنوان میزبان</string>
+    <string name="space_operations_title">گزینه‌های فضا</string>
+    <string name="select_action_create_or_join">یک عمل را برای ادامه انتخاب کنید.</string>
+    <string name="create_new_space">ایجاد فضا جدید</string>
+    <string name="join_space_action">پیوستن به فضا</string>
     <string name="by_joining_you_agree_to_the">"با پیوستن، شما موافقت می‌کنید با "</string>
     <string name="and">" و "</string>
     <string name="welcome_to">خوش آمدید به</string>
