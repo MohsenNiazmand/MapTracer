@@ -62,6 +62,8 @@
     <string name="t_and_c_7">These terms and conditions are governed by and construed in accordance with your country\'s laws. Any disputes arising under or in connection with these terms shall be subject to the exclusive jurisdiction of the courts in your country.</string>
     <string name="t_and_c_8">If you have any questions or concerns regarding these terms and conditions, please contact us at</string>
     <string name="join_space">Join space</string>
+    <string name="join_space_title">Join Space</string>
+    <string name="join_space_subtitle">Enter the password to join this space.</string>
     <string name="joined_the_space">Joined the space</string>
     <string name="create_space_as_host">Create Space as host</string>
     <string name="by_joining_you_agree_to_the">"By joining, you agree to the "</string>

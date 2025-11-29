@@ -8,17 +8,23 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.LocalTextStyle
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,39 +38,50 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.mohsenniazmand.maptracer.R
 import com.mohsenniazmand.maptracer.data.IS_DEVELOPMENT_MODE
-import com.mohsenniazmand.maptracer.presentation.ui.theme.darkAccent
 import com.mohsenniazmand.maptracer.presentation.ui.theme.primaryBlue
 import com.mohsenniazmand.maptracer.presentation.viewmodel.SpaceViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun JoinSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,joinSpaceName:String?) {
+fun JoinSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit, joinSpaceName: String?) {
     rememberModalBottomSheetState()
-    var spaceNameText by remember { mutableStateOf(TextFieldValue("")) }
+    
+    val isSpaceNameRequired = joinSpaceName == null
+    
+    var spaceNameText by remember { mutableStateOf(TextFieldValue(joinSpaceName ?: "")) }
     var spacePasswordText by remember { mutableStateOf(TextFieldValue("")) }
     var spaceNameError by remember { mutableStateOf("") }
     var spacePasswordError by remember { mutableStateOf("") }
-    LocalFocusManager.current
+    var passwordVisible by remember { mutableStateOf(false) }
+    
+    val focusManager = LocalFocusManager.current
+    val spaceNameFocusRequester = remember { FocusRequester() }
     val passwordFocusRequester = remember { FocusRequester() }
 
-    LaunchedEffect(spaceNameText.text) {
-        if (spaceNameError.isNotEmpty() && spaceNameText.text.isNotBlank()) {
-            spaceNameError = ""
-        }
-    }
-    
     LaunchedEffect(spacePasswordText.text) {
         if (spacePasswordError.isNotEmpty() && spacePasswordText.text.isNotBlank()) {
             spacePasswordError = ""
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (isSpaceNameRequired) {
+            spaceNameFocusRequester.requestFocus()
+        } else {
+            passwordFocusRequester.requestFocus()
         }
     }
 
@@ -77,14 +94,16 @@ fun JoinSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,joinSp
     fun validateFields(): Boolean {
         var isValid = true
         
-        if (spaceNameText.text.isBlank()) {
-            spaceNameError = "$spaceNameLabel $isRequiredText"
-            isValid = false
-        } else if (!IS_DEVELOPMENT_MODE && spaceNameText.text.length < 3) {
-            spaceNameError = "$spaceNameLabel $mustBeAtLeast3CharactersText"
-            isValid = false
-        } else {
-            spaceNameError = ""
+        if (isSpaceNameRequired) {
+            if (spaceNameText.text.isBlank()) {
+                spaceNameError = "$spaceNameLabel $isRequiredText"
+                isValid = false
+            } else if (!IS_DEVELOPMENT_MODE && spaceNameText.text.length < 3) {
+                spaceNameError = "$spaceNameLabel $mustBeAtLeast3CharactersText"
+                isValid = false
+            } else {
+                spaceNameError = ""
+            }
         }
         
         if (spacePasswordText.text.isBlank()) {
@@ -100,11 +119,7 @@ fun JoinSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,joinSp
         return isValid
     }
 
-    LaunchedEffect(joinSpaceName) {
-        if(joinSpaceName!=null){
-            spaceNameText=TextFieldValue(joinSpaceName)
-        }
-    }
+    val finalSpaceName = if (isSpaceNameRequired) spaceNameText.text else joinSpaceName!!
 
     Dialog(
         onDismissRequest = {
@@ -113,70 +128,124 @@ fun JoinSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,joinSp
             onDismiss()
         },
     ) {
-        Column( // Column directly inside Dialog, handling padding and shape
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
                     color = MaterialTheme.colorScheme.surface,
-                    shape = RoundedCornerShape(16.dp)
+                    shape = RoundedCornerShape(20.dp)
                 )
-                .padding(all = 24.dp), // Consistent padding for dialog content
+                .padding(all = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            // Title
             Text(
-                modifier = Modifier.padding(bottom = 24.dp), // Adjusted padding for spacing
-                text = stringResource(R.string.enter_the_specifications_of_the_desired_space),
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center
-            )
-
-            OutlinedTextField(
-                value = spaceNameText,
-                onValueChange = { newValue ->
-                    // Remove spaces from input
-                    val filteredValue = newValue.text.replace(" ", "")
-                    if (IS_DEVELOPMENT_MODE || filteredValue.length <= 30) {
-                        spaceNameText = newValue.copy(text = filteredValue)
-                    }
-                },
-                label = { Text(text = stringResource(id = R.string.space_name)) },
-                singleLine = true,
+                text = stringResource(R.string.join_space_title),
+                style = MaterialTheme.typography.titleLarge,
+                textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 16.dp),
-                keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
-                keyboardActions = KeyboardActions(
-                    onNext = { passwordFocusRequester.requestFocus() }
-                ),
-                shape = RoundedCornerShape(12.dp),
-                textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
-                isError = spaceNameError.isNotEmpty(),
-                supportingText = if (spaceNameError.isNotEmpty()) {
-                    { Text(text = spaceNameError, color = MaterialTheme.colorScheme.error) }
-                } else null
+                    .padding(bottom = 8.dp)
             )
+
+            // Subtitle
+            Text(
+                text = stringResource(R.string.join_space_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 24.dp)
+            )
+
+            // Space Name Field (if required)
+            if (isSpaceNameRequired) {
+                OutlinedTextField(
+                    value = spaceNameText,
+                    onValueChange = { newValue ->
+                        val filteredValue = newValue.text.replace(" ", "")
+                        if (IS_DEVELOPMENT_MODE || filteredValue.length <= 30) {
+                            spaceNameText = newValue.copy(text = filteredValue)
+                        }
+                    },
+                    label = { Text(text = spaceNameLabel) },
+                    singleLine = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 16.dp)
+                        .focusRequester(spaceNameFocusRequester),
+                    keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Next),
+                    keyboardActions = KeyboardActions(
+                        onNext = { passwordFocusRequester.requestFocus() }
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
+                    isError = spaceNameError.isNotEmpty(),
+                    supportingText = if (spaceNameError.isNotEmpty()) {
+                        { Text(text = spaceNameError, color = MaterialTheme.colorScheme.error) }
+                    } else null
+                )
+            } else {
+                // Space Name Field (prefilled and disabled)
+                OutlinedTextField(
+                    value = spaceNameText,
+                    onValueChange = {},
+                    label = { Text(text = spaceNameLabel) },
+                    singleLine = true,
+                    enabled = false,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 16.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr)
+                )
+            }
+
+            // Password Field with visibility toggle
             OutlinedTextField(
                 value = spacePasswordText,
                 onValueChange = { newValue ->
-                    // Remove spaces from input
                     val filteredValue = newValue.text.replace(" ", "")
                     if (IS_DEVELOPMENT_MODE || filteredValue.length <= 20) {
                         spacePasswordText = newValue.copy(text = filteredValue)
                     }
                 },
-                label = { Text(text = stringResource(id = R.string.space_password)) },
+                label = { Text(text = spacePasswordLabel) },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Outlined.Lock,
+                        contentDescription = "Lock Icon",
+                        modifier = Modifier.padding(start = 8.dp)
+                    )
+                },
+                trailingIcon = {
+                    val image = if (passwordVisible)
+                        R.drawable.visibility
+                    else R.drawable.visibility_off
+                    val description = if (passwordVisible) "Hide password" else "Show password"
+                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                        Icon(
+                            painter = painterResource(id = image),
+                            contentDescription = description,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                },
                 singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(passwordFocusRequester)
                     .padding(bottom = 32.dp),
+                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions.Default.copy(
+                    keyboardType = KeyboardType.Password,
                     imeAction = ImeAction.Done
                 ),
                 keyboardActions = KeyboardActions(
                     onDone = {
                         if (validateFields()) {
-                            spaceViewModel.joinSpace(spaceNameText.text, spacePasswordText.text)
+                            spaceViewModel.joinSpace(finalSpaceName, spacePasswordText.text)
                             spaceNameText = TextFieldValue("")
                             spacePasswordText = TextFieldValue("")
                             spaceViewModel.listenAdmissionEvents()
@@ -192,29 +261,29 @@ fun JoinSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,joinSp
                 } else null
             )
 
+            // Action Buttons
             Row(modifier = Modifier.fillMaxWidth()) {
-                Button(
+                TextButton(
                     onClick = {
                         spaceNameText = TextFieldValue("")
                         spacePasswordText = TextFieldValue("")
                         onDismiss()
                     },
-                    colors = ButtonDefaults.buttonColors(darkAccent),
                     modifier = Modifier
                         .weight(1f)
-                        .height(56.dp), // Consistent button height
-                    shape = RoundedCornerShape(12.dp) // Consistent rounded corners
+                        .height(56.dp),
+                    shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(
                         text = stringResource(id = R.string.cancel),
-                        color = Color.White // Changed to Color.White for better contrast
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
-                Spacer(modifier = Modifier.width(16.dp)) // Increased spacing between buttons
+                Spacer(modifier = Modifier.width(16.dp))
                 Button(
                     onClick = {
                         if (validateFields()) {
-                            spaceViewModel.joinSpace(spaceNameText.text, spacePasswordText.text)
+                            spaceViewModel.joinSpace(finalSpaceName, spacePasswordText.text)
                             spaceNameText = TextFieldValue("")
                             spacePasswordText = TextFieldValue("")
                             spaceViewModel.listenAdmissionEvents()
@@ -224,8 +293,15 @@ fun JoinSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,joinSp
                     colors = ButtonDefaults.buttonColors(primaryBlue),
                     modifier = Modifier
                         .weight(1f)
-                        .height(56.dp), // Consistent button height
-                    shape = RoundedCornerShape(12.dp) // Consistent rounded corners
+                        .height(56.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    enabled = if (isSpaceNameRequired) {
+                        spaceNameText.text.isNotBlank() && spacePasswordText.text.isNotBlank() &&
+                                (IS_DEVELOPMENT_MODE || (spaceNameText.text.length >= 3 && spacePasswordText.text.length >= 4))
+                    } else {
+                        spacePasswordText.text.isNotBlank() &&
+                                (IS_DEVELOPMENT_MODE || spacePasswordText.text.length >= 4)
+                    }
                 ) {
                     Text(text = stringResource(R.string.join), color = Color.White)
                 }
