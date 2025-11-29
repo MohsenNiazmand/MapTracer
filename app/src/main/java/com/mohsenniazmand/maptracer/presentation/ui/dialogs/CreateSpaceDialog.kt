@@ -1,6 +1,5 @@
 package com.mohsenniazmand.maptracer.presentation.ui.dialogs
 
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,16 +7,22 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.LocalTextStyle
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,28 +34,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.mohsenniazmand.maptracer.R
 import com.mohsenniazmand.maptracer.data.IS_DEVELOPMENT_MODE
-import com.mohsenniazmand.maptracer.presentation.ui.theme.darkAccent
 import com.mohsenniazmand.maptracer.presentation.ui.theme.primaryBlue
 import com.mohsenniazmand.maptracer.presentation.viewmodel.SpaceViewModel
 
 @Composable
-fun CreateSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,) {
+fun CreateSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit) {
     var spaceNameText by remember { mutableStateOf(TextFieldValue("")) }
     var spacePasswordText by remember { mutableStateOf(TextFieldValue("")) }
     var spaceNameError by remember { mutableStateOf("") }
     var spacePasswordError by remember { mutableStateOf("") }
-    val mContext = LocalContext.current
+    var passwordVisible by remember { mutableStateOf(false) }
 
     val passwordFocusRequester = remember { FocusRequester() }
 
@@ -98,30 +104,43 @@ fun CreateSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,) {
         return isValid
     }
 
-
     Dialog(
         onDismissRequest = { onDismiss() },
     ) {
-        Column( // Column directly inside Dialog, handling padding and shape
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
                     color = MaterialTheme.colorScheme.surface,
-                    shape = RoundedCornerShape(16.dp)
+                    shape = RoundedCornerShape(20.dp)
                 )
-                .padding(all = 24.dp), // Consistent padding for dialog content
+                .padding(all = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            // Title
             Text(
-                modifier = Modifier.padding(bottom = 24.dp), // Adjusted padding for spacing
-                text = stringResource(R.string.enter_the_desired_information),
-                style = MaterialTheme.typography.titleMedium.copy(color = MaterialTheme.colorScheme.primary, fontSize = 20.sp)
+                text = stringResource(R.string.create_space_title),
+                style = MaterialTheme.typography.titleLarge,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 8.dp)
+            )
+
+            // Subtitle
+            Text(
+                text = stringResource(R.string.create_space_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 24.dp)
             )
 
             OutlinedTextField(
                 value = spaceNameText,
                 onValueChange = { newValue ->
-                    // Remove spaces from input
                     val filteredValue = newValue.text.replace(" ", "")
                     if (IS_DEVELOPMENT_MODE || filteredValue.length <= 30) {
                         spaceNameText = newValue.copy(text = filteredValue)
@@ -143,22 +162,44 @@ fun CreateSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,) {
                     { Text(text = spaceNameError, color = MaterialTheme.colorScheme.error) }
                 } else null
             )
+
             OutlinedTextField(
                 value = spacePasswordText,
                 onValueChange = { newValue ->
-                    // Remove spaces from input
                     val filteredValue = newValue.text.replace(" ", "")
                     if (IS_DEVELOPMENT_MODE || filteredValue.length <= 20) {
                         spacePasswordText = newValue.copy(text = filteredValue)
                     }
                 },
                 label = { Text(text = stringResource(R.string.space_password)) },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Outlined.Lock,
+                        contentDescription = "Lock Icon",
+                        modifier = Modifier.padding(start = 8.dp)
+                    )
+                },
+                trailingIcon = {
+                    val image = if (passwordVisible)
+                        R.drawable.visibility
+                    else R.drawable.visibility_off
+                    val description = if (passwordVisible) "Hide password" else "Show password"
+                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                        Icon(
+                            painter = painterResource(id = image),
+                            contentDescription = description,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                },
                 singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(passwordFocusRequester)
                     .padding(bottom = 32.dp),
+                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions.Default.copy(
+                    keyboardType = KeyboardType.Password,
                     imeAction = ImeAction.Done
                 ),
                 keyboardActions = KeyboardActions(
@@ -180,20 +221,19 @@ fun CreateSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,) {
             )
 
             Row(modifier = Modifier.fillMaxWidth()) {
-                Button(
+                TextButton(
                     onClick = { onDismiss() },
-                    colors = ButtonDefaults.buttonColors(darkAccent),
                     modifier = Modifier
                         .weight(1f)
-                        .height(56.dp), // Consistent button height
-                    shape = RoundedCornerShape(12.dp) // Consistent rounded corners
+                        .height(56.dp),
+                    shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(
                         text = stringResource(R.string.cancel),
-                        color = Color.White // Changed to Color.White for better contrast
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
-                Spacer(modifier = Modifier.width(16.dp)) // Increased spacing between buttons
+                Spacer(modifier = Modifier.width(16.dp))
                 Button(
                     onClick = {
                         if (validateFields()) {
@@ -203,18 +243,12 @@ fun CreateSpaceDialog(spaceViewModel: SpaceViewModel, onDismiss: () -> Unit,) {
                     colors = ButtonDefaults.buttonColors(primaryBlue),
                     modifier = Modifier
                         .weight(1f)
-                        .height(56.dp), // Consistent button height
-                    shape = RoundedCornerShape(12.dp) // Consistent rounded corners
+                        .height(56.dp),
+                    shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(text = stringResource(R.string.create), color = Color.White)
                 }
             }
         }
     }
-}
-
-@Preview
-@Composable
-fun ModalPreview() {
-    // Preview logic
 }

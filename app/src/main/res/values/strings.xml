@@ -65,6 +65,8 @@
     <string name="join_space_title">Join Space</string>
     <string name="join_space_subtitle">Enter the password to join this space.</string>
     <string name="joined_the_space">Joined the space</string>
+    <string name="create_space_title">Create Space</string>
+    <string name="create_space_subtitle">Enter the name and password for your new space.</string>
     <string name="create_space_as_host">Create Space as host</string>
     <string name="by_joining_you_agree_to_the">"By joining, you agree to the "</string>
     <string name="and">" and "</string>

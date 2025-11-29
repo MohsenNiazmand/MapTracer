@@ -65,6 +65,8 @@
     <string name="join_space_title">الانضمام إلى المساحة</string>
     <string name="join_space_subtitle">أدخل كلمة مرور المساحة.</string>
     <string name="joined_the_space">انضمت إلى المساحة</string>
+    <string name="create_space_title">إنشاء مساحة</string>
+    <string name="create_space_subtitle">أدخل اسم وكلمة مرور المساحة الجديدة.</string>
     <string name="create_space_as_host">إنشاء مساحة كمضيف</string>
     <string name="by_joining_you_agree_to_the">"من خلال الانضمام، توافق على "</string>
     <string name="and">" و "</string>
