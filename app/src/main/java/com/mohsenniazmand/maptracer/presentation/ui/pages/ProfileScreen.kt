@@ -274,6 +274,7 @@ fun ProfileScreen(
         is ResultBody.Success -> {
             LaunchedEffect(key1 = deleteSpaceStateApi) {
                 profileLoading = false
+                mContext.deleteDatabase("app_database")
                 authViewModel.deleteAccount()
             }
         }
@@ -303,6 +304,7 @@ fun ProfileScreen(
         is ResultBody.Success -> {
             LaunchedEffect(key1 = leaveSpaceStateApi) {
                 profileLoading = false
+                mContext.deleteDatabase("app_database")
                 authViewModel.deleteAccount()
             }
         }
@@ -439,6 +441,7 @@ fun ProfileScreen(
                     onAccept = {
                         setLogoutDialogVisible(false)
                         authViewModel.logout()
+                        mContext.deleteDatabase("app_database")
                     },
                     onDecline = {
                         setLogoutDialogVisible(false)
@@ -458,6 +461,7 @@ fun ProfileScreen(
                                 spaceViewModel.deleteSpace()
                             }
                         }else{
+                            mContext.deleteDatabase("app_database")
                             authViewModel.deleteAccount()
                         }
 

@@ -73,6 +73,9 @@ class TokenAuthenticator @Inject constructor(
                                 clearSocketData()
                             }
 
+                            applicationContext.deleteDatabase("app_database")
+
+
                             // Navigate to login screen
                             val intent =
                                 Intent(applicationContext, MainActivity::class.java).apply {
